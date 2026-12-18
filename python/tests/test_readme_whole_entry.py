@@ -71,7 +71,7 @@ TEMPLATE = [
 # and the rows already placed from the owner-approved words. The story that places a row removes its title from NOT_YET_PLACED and
 # adds its owner-approved words to PLACED_ROWS: check (b) fails for a title of LATER_ROWS that is in neither.
 LATER_ROWS = ("Build Your Own Dataset", "Embedded Python", "IPM Package Deployment", "Online Demo")
-NOT_YET_PLACED = ["IPM Package Deployment", "Online Demo"]
+NOT_YET_PLACED = []
 # The parts this story edits besides the new ones: their whole text is held to US spelling and the banned words.
 EDITED_PARTS = (
     "09-online-demo.md",
@@ -187,6 +187,25 @@ PLACED_ROWS = [
         (
             '`./install.sh` (or `docker compose up -d`) runs OcuDocket on the required Supply Chain Orchestrator '
             'Community Edition image. "Five minutes as Sam" walks one warehouse task after the install.'
+        ),
+        '+',
+    ),
+    (
+        'IPM Package Deployment',
+        (
+            '`zpm "install ocudocket"` installs the package published with the Open Exchange listing from the community package '
+            'registry, in place of the `zpm "load /tmp/ocudocket"` line of "Install into your own instance with IPM". If the '
+            'package manager has no repository yet, run `zpm "repo -r -n registry -url https://pm.community.intersystems.com/"` '
+            'first. To verify the install: `Write ##class(OcuDocket.Core.SavedCopy).IsReady()` prints 1, and the install prints a '
+            '`CHECK` line for each of the 17 tables and each reference figure (see "Install into your own instance with IPM").'
+        ),
+        '+',
+    ),
+    (
+        'Online Demo',
+        (
+            'https://demo.ocudocket.com/: press "Enter the demo" on its sign-in page; no account or password is needed. Some '
+            'controls are switched off on the demo and listed under "The online demo".'
         ),
         '+',
     ),
@@ -782,9 +801,8 @@ class WholeEntryTest(CopyAndMutant, unittest.TestCase):
         self.red(check_placed, self.in_part("05-bonus-table.md", "Tableau Desktop workbook", "Tableau workbook"), "Business Intelligence")
         self.red(check_placed, self.in_part("05-bonus-table.md", "from seed `1`", "from seed `2`"), "Build Your Own Dataset")
         self.red(check_placed, self.in_part("05-bonus-table.md", "So do the weather feed", "So does the weather feed"), "Embedded Python")
-        # A story removes a later row's title from NOT_YET_PLACED but does not add its words to PLACED_ROWS.
-        later = [title for title in NOT_YET_PLACED if title != "Online Demo"]
-        self.red(lambda root: check_placed(root, later), lambda root: None, "Online Demo")
+        self.red(check_placed, self.in_part("05-bonus-table.md", "community package registry", "package registry"), "IPM Package Deployment")
+        self.red(check_placed, self.in_part("05-bonus-table.md", "no account or password is needed", "no account is needed"), "Online Demo")
 
     def test_c_the_bonus_table_follows_the_template(self):
         self.green(check_bonus)
@@ -809,7 +827,7 @@ class WholeEntryTest(CopyAndMutant, unittest.TestCase):
         self.red(check_bonus, self.in_part("05-bonus-table.md", "| Added |", "| Added | Status |"), "header")
         self.red(check_bonus, self.in_part("05-bonus-table.md", "| Find a Bug in Supply Chain Orchestrator |", "| Find a Bug in Everything |"), "template")
         self.red(check_bonus, self.in_part("05-bonus-table.md", "| + |\n| Docker", "| yes |\n| Docker"), "Added is not")
-        self.red(check_bonus, self.in_part("05-bonus-table.md", "| Docker Container Usage |", "| Online Demo |"), "another story")
+        self.red(check_bonus, self.in_part("05-bonus-table.md", "| Docker Container Usage |", "| Online Demo |"), "repeated")
         docker = "`./install.sh` (or `docker compose up -d`) runs"
         self.red(check_bonus, self.in_part("05-bonus-table.md", docker, "[AFTER release] runs"), "placeholder")
         # A Proof may hold a Markdown link: the rows the owner adds later as README-only changes can carry one.
