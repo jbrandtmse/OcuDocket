@@ -1,0 +1,26 @@
+/* The three bundled faces, served unhashed from fonts/ beside their license texts. Each address is root-relative and repeats
+   the build's baseHref (/ocudocket/), so the build leaves it as written; brand.test.mjs ties the two together. The wordmark's
+   face blocks instead of swapping: it is preloaded, and the wordmark is never shown in a fallback face. */
+@font-face {
+  font-family: Inter;
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('/ocudocket/fonts/Inter-Regular.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: Inter;
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url('/ocudocket/fonts/Inter-SemiBold.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: Montserrat;
+  font-style: normal;
+  font-weight: 700;
+  font-display: block;
+  src: url('/ocudocket/fonts/Montserrat-Bold.woff2') format('woff2');
+}

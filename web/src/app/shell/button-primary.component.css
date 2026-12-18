@@ -1,0 +1,28 @@
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--spacing-12);
+}
+
+.button {
+  border-color: var(--color-action);
+  background-color: var(--color-action);
+  color: var(--color-on-action);
+}
+
+.button:hover {
+  border-color: var(--color-action-hover);
+  background-color: var(--color-action-hover);
+}
+
+.button:disabled {
+  border-color: var(--color-neutral-soft);
+  background-color: var(--color-neutral-soft);
+  color: var(--color-ink-muted);
+}
+
+.reason {
+  min-width: 0;
+  color: var(--color-ink-muted);
+}

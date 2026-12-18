@@ -1,0 +1,66 @@
+:host {
+  display: block;
+}
+
+p {
+  margin: 0;
+}
+
+/* The line that says nothing is compared stands above the table. */
+.other {
+  margin-bottom: var(--spacing-view-gap);
+  color: var(--color-ink-muted);
+}
+
+/* One container on the surface with a line border; every row has the grid of one flexible column and two answer columns. */
+.table {
+  overflow: hidden;
+  border: var(--spacing-hairline) solid var(--color-line);
+  border-radius: var(--rounded-lg);
+  background-color: var(--color-surface);
+}
+
+.head,
+.check {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) repeat(2, var(--spacing-deadline-column));
+  column-gap: var(--spacing-16);
+  padding-inline: var(--spacing-20);
+}
+
+.head {
+  align-items: center;
+  min-height: var(--spacing-row-height);
+  border-bottom: var(--spacing-hairline) solid var(--color-line);
+  background-color: var(--color-canvas);
+  color: var(--color-ink-muted);
+}
+
+.check {
+  row-gap: var(--spacing-8);
+  align-items: baseline;
+  padding-block: var(--spacing-16);
+  border-bottom: var(--spacing-hairline) solid var(--color-line);
+}
+
+.check:last-child {
+  border-bottom: 0;
+}
+
+/* Line two of a check: the mark's pill, then its sentence, across the whole row. */
+.mark {
+  display: flex;
+  grid-column: 1 / -1;
+  align-items: baseline;
+  gap: var(--spacing-8);
+}
+
+.sentence {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+/* The caller's content under a row: across the whole row, after the mark. */
+.under {
+  grid-column: 1 / -1;
+}

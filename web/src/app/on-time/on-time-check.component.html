@@ -1,0 +1,5 @@
+<ocu-task-check [title]="title" [asks]="asks" [heading]="heading" [load]="load">
+  @if (loaded()) {
+    <ocu-kpi-definition [name]="name" [definition]="definition" />
+  }
+</ocu-task-check>

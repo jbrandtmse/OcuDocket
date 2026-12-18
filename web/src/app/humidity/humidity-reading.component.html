@@ -1,0 +1,30 @@
+@switch (state()) {
+  @case ('live') {
+    @if (humidity().live; as live) {
+      <p class="figure-line">
+        <span class="type-figure live-figure">{{ live.humidity.text }}</span>
+        <span class="type-body live-now">{{ 'humidity.tile.now' | ocuText }}</span>
+      </p>
+      @if (humidity().peak; as peak) {
+        <p class="type-body peak-line">{{ 'humidity.tile.forecast-peak' | ocuText: { value: peak.humidity.text } }}</p>
+      }
+      <div class="fields">
+        @if (humidity().peak; as peak) {
+          <ocu-clock-time label="humidity.tile.peak" [instant]="peak.at" />
+        }
+        <ocu-clock-time label="humidity.tile.data-from" [instant]="live.dataTime" />
+      </div>
+    }
+  }
+  @case ('stale') {
+    @if (humidity().live; as live) {
+      <p class="figure-line">
+        <span class="type-body last-reading">{{ 'humidity.tile.last-reading' | ocuText: { value: live.humidity.text } }}</span>
+        <ocu-status-pill tone="warning">{{ 'humidity.tile.stale' | ocuText }}</ocu-status-pill>
+      </p>
+      <div class="fields">
+        <ocu-clock-time label="humidity.tile.data-from" [instant]="live.dataTime" />
+      </div>
+    }
+  }
+}

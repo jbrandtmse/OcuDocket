@@ -1,0 +1,45 @@
+:host {
+  display: block;
+}
+
+/* A section title sits one section gap below what stands above it and 12 above its own container. */
+.strip {
+  margin-top: var(--spacing-section-gap);
+}
+
+.heading {
+  margin: 0 0 var(--spacing-12);
+}
+
+/* One container on the surface with a line border and rounded corners that clips its rows, divided by a hairline. */
+.rows {
+  display: flex;
+  flex-direction: column;
+  border: var(--spacing-hairline) solid var(--color-line);
+  border-radius: var(--rounded-lg);
+  background-color: var(--color-surface);
+  overflow: hidden;
+}
+
+ocu-job-row,
+ocu-confirm-notice.alone,
+ocu-warning-row {
+  border-bottom: var(--spacing-hairline) solid var(--color-line);
+}
+
+ocu-job-row:last-child,
+ocu-confirm-notice.alone:last-child,
+ocu-warning-row:last-child {
+  border-bottom: 0;
+}
+
+/* A state in the container, the progress line or the failure notice, stands inset from the container's border. */
+.state {
+  display: block;
+  padding: var(--spacing-16) var(--spacing-20);
+}
+
+/* A press whose job has left the strip stands alone in its place with a row's padding. */
+.alone {
+  padding: var(--spacing-12) var(--spacing-16) var(--spacing-12) var(--spacing-20);
+}

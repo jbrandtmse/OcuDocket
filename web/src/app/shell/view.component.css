@@ -1,0 +1,13 @@
+:host {
+  display: block;
+}
+
+.title {
+  margin: 0 0 var(--spacing-16);
+}
+
+.blocks {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-view-gap);
+}

@@ -1,0 +1,91 @@
+/* A column centered on the canvas that holds one panel: the mark, the title, the fields and the button. */
+:host {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  box-sizing: border-box;
+  min-height: 100vh;
+  padding: var(--spacing-section-gap) var(--spacing-gutter);
+  background-color: var(--color-canvas);
+}
+
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-16);
+  box-sizing: border-box;
+  width: 27.5rem;
+  max-width: 100%;
+  padding: var(--spacing-24);
+  border: var(--spacing-hairline) solid var(--color-line);
+  border-radius: var(--rounded-lg);
+  background-color: var(--color-surface);
+}
+
+/* The lockup stands the design's lockup gap (spacing 24) above the title: the panel's gap and the difference. */
+.panel > ocu-brand {
+  margin-bottom: calc(var(--spacing-24) - var(--spacing-16));
+}
+
+.title {
+  margin: 0;
+}
+
+.form,
+.demo,
+.submit {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-16);
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-8);
+}
+
+.label {
+  color: var(--color-ink-muted);
+}
+
+.box {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: var(--spacing-control-lg);
+  padding: 0 var(--spacing-16);
+  border: var(--spacing-control-border) solid var(--color-line-strong);
+  border-radius: var(--rounded-md);
+  background-color: var(--color-surface);
+  color: var(--color-ink);
+}
+
+.password {
+  position: relative;
+}
+
+.password .box {
+  padding-right: calc(var(--spacing-touch-min) + var(--spacing-36));
+}
+
+/* The control that shows the password stands at the right end of the box and is as high as it. */
+.show {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  min-width: var(--spacing-touch-min);
+  padding: 0 var(--spacing-16);
+  cursor: pointer;
+}
+
+.line {
+  margin: 0;
+  color: var(--color-ink-muted);
+}
+
+/* The two large buttons fill the panel. */
+.wide ::ng-deep .button {
+  display: flex;
+  width: 100%;
+}

@@ -1,0 +1,18 @@
+database_name: SCO data
+sqlalchemy_uri: iris://ocudocket_bi:XXXXXXXXXX@iris:1972/SC
+cache_timeout: null
+expose_in_sqllab: true
+allow_run_async: false
+allow_ctas: false
+allow_cvas: false
+allow_dml: false
+allow_file_upload: false
+extra:
+  metadata_params: {}
+  engine_params: {}
+  metadata_cache_timeout: {}
+  schemas_allowed_for_file_upload: []
+impersonate_user: false
+configuration_method: sqlalchemy_form
+uuid: 9e3209ac-d6d5-4f27-91a5-e5722c2017dc
+version: 1.0.0

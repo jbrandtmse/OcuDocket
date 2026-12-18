@@ -1,0 +1,46 @@
+:host {
+  display: block;
+}
+
+/* The count and, on the same baseline, one muted sentence; the sentence wraps under the count only when the window is too narrow. */
+.count {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--spacing-12) var(--spacing-20);
+  margin-bottom: var(--spacing-20);
+}
+
+.figure {
+  flex: none;
+  margin: 0;
+  white-space: nowrap;
+}
+
+.line {
+  flex: 1 1 auto;
+  min-width: 0;
+  margin: 0;
+  color: var(--color-ink-muted);
+}
+
+/* The changed look, as the KPI tile has it: a highlight fill behind the figure alone, reaching past its text without moving it, that
+   fades out. The fill lives only in the keyframes, so with reduced motion (animation: none) none of it shows. The "Changed" pill
+   follows the figure's text at the tile's pill gap (8 px), not at the row's 20 px gap. */
+.changed {
+  margin: calc(var(--spacing-2) * -1) calc((var(--spacing-6) + var(--spacing-20) - var(--spacing-8)) * -1) calc(var(--spacing-2) * -1)
+    calc(var(--spacing-6) * -1);
+  padding: var(--spacing-2) var(--spacing-6);
+  border-radius: var(--rounded-sm);
+  animation: decision-count-fade 2s ease-out;
+}
+
+@keyframes decision-count-fade {
+  from {
+    background-color: var(--color-highlight);
+  }
+
+  to {
+    background-color: transparent;
+  }
+}

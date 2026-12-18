@@ -1,0 +1,8 @@
+:host {
+  display: block;
+}
+
+.line {
+  margin: 0;
+  color: var(--color-ink-muted);
+}

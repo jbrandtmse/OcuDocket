@@ -1,0 +1,23 @@
+:host {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: var(--spacing-note-column);
+  min-width: 0;
+  padding: var(--spacing-12) var(--spacing-16);
+  border: var(--spacing-hairline) solid var(--color-line);
+  border-left: var(--spacing-note-edge) solid var(--color-line-strong);
+  border-radius: var(--rounded-sm);
+  background-color: var(--color-sunken);
+  color: var(--color-ink);
+}
+
+.heading {
+  display: block;
+  margin-bottom: var(--spacing-2);
+  color: var(--color-ink-muted);
+}
+
+p {
+  margin: 0;
+}

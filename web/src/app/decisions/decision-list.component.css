@@ -1,0 +1,17 @@
+:host {
+  display: block;
+}
+
+/* One container on the surface with a line border and rounded corners that clips its rows. */
+.list {
+  display: flex;
+  flex-direction: column;
+  border: var(--spacing-hairline) solid var(--color-line);
+  border-radius: var(--rounded-lg);
+  background-color: var(--color-surface);
+  overflow: hidden;
+}
+
+.empty {
+  padding: var(--spacing-16) var(--spacing-20);
+}

@@ -1,0 +1,372 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "OcuDocket API: humidity",
+    "version": "1.0.0"
+  },
+  "paths": {
+    "/v1/humidity": {
+      "get": {
+        "operationId": "getHumidity",
+        "summary": "The humidity readings and the warnings.",
+        "x-codeSamples": [
+          {
+            "lang": "Shell",
+            "label": "HTTP Basic",
+            "source": "curl -s -u sam:ocudocket http://localhost:52773/ocudocket/api/v1/humidity"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The envelope around the payload.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "common.json#/components/schemas/Envelope"
+                    },
+                    {
+                      "type": "object",
+                      "required": ["data"],
+                      "properties": {
+                        "data": {
+                          "$ref": "#/components/schemas/Humidity"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "common.json#/components/responses/Unauthorized"
+          },
+          "default": {
+            "$ref": "common.json#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/v1/humidity/task-check": {
+      "get": {
+        "operationId": "getHumidityTaskCheck",
+        "summary": "The check of the humidity task.",
+        "x-codeSamples": [
+          {
+            "lang": "Shell",
+            "label": "HTTP Basic",
+            "source": "curl -s -u sam:ocudocket http://localhost:52773/ocudocket/api/v1/humidity/task-check"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The envelope around the payload.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "common.json#/components/schemas/Envelope"
+                    },
+                    {
+                      "type": "object",
+                      "required": ["data"],
+                      "properties": {
+                        "data": {
+                          "$ref": "#/components/schemas/HumidityTaskCheck"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "common.json#/components/responses/Unauthorized"
+          },
+          "default": {
+            "$ref": "common.json#/components/responses/Error"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Humidity": {
+        "type": "object",
+        "description": "The latest reading, the highest one, whether the latest is stale, the recorded one, the warnings and, when the answer says so, whether the live feed is switched off and whether the weather source holds a storm warning.",
+        "required": ["live", "peak", "stale", "recorded", "warnings"],
+        "additionalProperties": false,
+        "properties": {
+          "live": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/Reading"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "peak": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/Reading"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "stale": {
+            "type": "boolean"
+          },
+          "liveOff": {
+            "type": "boolean",
+            "description": "True when the install recorded an empty weather source: the live feed is switched off and makes no call. False when a source is set. An answer without it reads as false."
+          },
+          "liveWarning": {
+            "type": "boolean",
+            "description": "True when a storm warning of the weather source is open or confirmed, whether or not it is listed yet, or failed. False when there is none, or when each one is withdrawn or settled. An answer without it reads as false."
+          },
+          "recorded": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/Reading"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "warnings": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Warning"
+            }
+          }
+        }
+      },
+      "Reading": {
+        "type": "object",
+        "description": "A humidity reading with the time it holds for, its source and the time of its data.",
+        "required": ["humidity", "at", "source", "dataTime"],
+        "additionalProperties": false,
+        "properties": {
+          "humidity": {
+            "$ref": "common.json#/components/schemas/Figure"
+          },
+          "at": {
+            "$ref": "common.json#/components/schemas/Instant"
+          },
+          "source": {
+            "type": "string",
+            "enum": ["weather-source", "recorded-sample"]
+          },
+          "dataTime": {
+            "$ref": "common.json#/components/schemas/Instant"
+          }
+        }
+      },
+      "Warning": {
+        "type": "object",
+        "description": "A warning: its head, its facts, its source and assumption, and the soft goods block when it has one.",
+        "required": ["uid", "kind", "subject", "state", "issueUid", "listedAt", "title", "facts", "source", "dataTime", "assumption"],
+        "additionalProperties": false,
+        "properties": {
+          "uid": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string"
+          },
+          "subject": {
+            "type": "string"
+          },
+          "state": {
+            "type": "string",
+            "enum": ["open", "settled", "confirmed", "withdrawn", "failed"]
+          },
+          "issueUid": {
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "listedAt": {
+            "oneOf": [
+              {
+                "$ref": "common.json#/components/schemas/Instant"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "cause": {
+            "oneOf": [
+              {
+                "type": "string",
+                "enum": ["action", "product"]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "title": {
+            "type": "string"
+          },
+          "facts": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Fact"
+            }
+          },
+          "source": {
+            "type": "string",
+            "enum": ["weather-source", "recorded-sample"]
+          },
+          "dataTime": {
+            "$ref": "common.json#/components/schemas/Instant"
+          },
+          "assumption": {
+            "type": "string"
+          },
+          "softGoods": {
+            "$ref": "#/components/schemas/SoftGoods"
+          }
+        }
+      },
+      "Fact": {
+        "type": "object",
+        "description": "One fact of a warning: a name, its figure or its time, and notes.",
+        "required": ["name", "notes"],
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "figure": {
+            "$ref": "common.json#/components/schemas/Figure"
+          },
+          "at": {
+            "$ref": "common.json#/components/schemas/Instant"
+          },
+          "notes": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "SoftGoods": {
+        "type": "object",
+        "description": "The soft goods block of a warning: a sentence, the units and value, and the groups.",
+        "required": ["sentence", "units", "value", "groups"],
+        "additionalProperties": false,
+        "properties": {
+          "sentence": {
+            "type": "string"
+          },
+          "units": {
+            "$ref": "common.json#/components/schemas/Figure"
+          },
+          "value": {
+            "$ref": "common.json#/components/schemas/Figure"
+          },
+          "groups": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SoftGoodsGroup"
+            }
+          }
+        }
+      },
+      "SoftGoodsGroup": {
+        "type": "object",
+        "description": "One group of the soft goods block.",
+        "required": ["name", "units", "value"],
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "units": {
+            "$ref": "common.json#/components/schemas/Figure"
+          },
+          "value": {
+            "$ref": "common.json#/components/schemas/Figure"
+          }
+        }
+      },
+      "TwoCounts": {
+        "type": "object",
+        "description": "A share with the two counts it is worked from: share is count over total.",
+        "required": ["share", "count", "total"],
+        "additionalProperties": false,
+        "properties": {
+          "share": {
+            "$ref": "common.json#/components/schemas/Figure"
+          },
+          "count": {
+            "$ref": "common.json#/components/schemas/Figure"
+          },
+          "total": {
+            "$ref": "common.json#/components/schemas/Figure"
+          }
+        }
+      },
+      "HumidityTaskCheck": {
+        "type": "object",
+        "description": "The check of the humidity task with the latest live reading and the rule that raises a warning.",
+        "required": ["check", "live", "rule"],
+        "additionalProperties": false,
+        "properties": {
+          "check": {
+            "$ref": "kpis.json#/components/schemas/TaskCheck"
+          },
+          "live": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/Reading"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "rule": {
+            "$ref": "#/components/schemas/HumidityRule"
+          }
+        }
+      },
+      "HumidityRule": {
+        "type": "object",
+        "description": "The rule that raises a humidity warning: a level held for a number of hours, in a period that is under way or starts within the look-ahead of the forecast. The look-ahead is the install's storm look-ahead setting, in hours.",
+        "required": ["threshold", "hours", "lookAhead"],
+        "additionalProperties": false,
+        "properties": {
+          "threshold": {
+            "$ref": "common.json#/components/schemas/Figure"
+          },
+          "hours": {
+            "$ref": "common.json#/components/schemas/Figure"
+          },
+          "lookAhead": {
+            "$ref": "common.json#/components/schemas/Figure"
+          }
+        }
+      }
+    }
+  }
+}

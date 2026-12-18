@@ -1,0 +1,1525 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "OcuDocket API: decisions",
+    "version": "1.0.0"
+  },
+  "paths": {
+    "/v1/decisions": {
+      "get": {
+        "operationId": "listDecisions",
+        "summary": "The decision list: the count of open decisions and the deadline groups.",
+        "x-codeSamples": [
+          {
+            "lang": "Shell",
+            "label": "HTTP Basic",
+            "source": "curl -s -u sam:ocudocket http://localhost:52773/ocudocket/api/v1/decisions"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The envelope around the payload.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "common.json#/components/schemas/Envelope"
+                    },
+                    {
+                      "type": "object",
+                      "required": ["data"],
+                      "properties": {
+                        "data": {
+                          "$ref": "#/components/schemas/DecisionList"
+                        }
+                      }
+                    }
+                  ]
+                },
+                "examples": {
+                  "fresh-must-ship": {
+                    "summary": "The fresh must-ship list: nothing is due today and two decisions are due this week.",
+                    "value": {
+                      "asOf": "2026-12-11",
+                      "asOfText": "Friday, December 11, 2026",
+                      "dataset": "supplied",
+                      "stateVersion": "1-0",
+                      "data": {
+                        "count": {
+                          "text": "2 decisions",
+                          "value": "2"
+                        },
+                        "noneLeft": null,
+                        "groups": [
+                          {
+                            "id": "today",
+                            "name": "Today",
+                            "empty": "Nothing is due today. 2 decisions are due this week.",
+                            "decisions": []
+                          },
+                          {
+                            "id": "this-week",
+                            "name": "This week",
+                            "decisions": [
+                              {
+                                "uid": "stop-buying__all",
+                                "state": "open",
+                                "title": "Stop buying parts that are already covered",
+                                "deadline": "2026-12-13",
+                                "deadlineText": "Sunday, December 13",
+                                "dueToday": false,
+                                "moneyAtRisk": {
+                                  "text": "$343,457.50",
+                                  "value": "343457.50"
+                                },
+                                "recommended": "Cancel 172 purchase order lines"
+                              },
+                              {
+                                "uid": "shipping-rule__all",
+                                "state": "open",
+                                "title": "Keep or relax the 3-week shipping rule",
+                                "deadline": "2026-12-12",
+                                "deadlineText": "Saturday, December 12",
+                                "dueToday": false,
+                                "moneyAtRisk": {
+                                  "text": "$96,135.00",
+                                  "value": "96135.00"
+                                },
+                                "recommended": "Keep the 3-week rule"
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    }
+                  },
+                  "none-left": {
+                    "summary": "No decision left on a local install.",
+                    "value": {
+                      "asOf": "2026-12-11",
+                      "asOfText": "Friday, December 11, 2026",
+                      "dataset": "supplied",
+                      "stateVersion": "1-4",
+                      "data": {
+                        "count": {
+                          "text": "No decisions",
+                          "value": "0"
+                        },
+                        "noneLeft": "No decision is left. Everything on the list has been decided. The README says how to reset.",
+                        "groups": [
+                          {
+                            "id": "today",
+                            "name": "Today",
+                            "empty": "Nothing is due today.",
+                            "decisions": []
+                          }
+                        ]
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "common.json#/components/responses/Unauthorized"
+          },
+          "default": {
+            "$ref": "common.json#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/v1/decisions/{uid}": {
+      "get": {
+        "operationId": "getDecision",
+        "summary": "One decision as it stands, open, settled or failed.",
+        "parameters": [
+          {
+            "name": "uid",
+            "in": "path",
+            "required": true,
+            "description": "The uid of the decision.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "x-codeSamples": [
+          {
+            "lang": "Shell",
+            "label": "HTTP Basic",
+            "source": "curl -s -u sam:ocudocket http://localhost:52773/ocudocket/api/v1/decisions/stop-buying__all"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The envelope around the payload.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "common.json#/components/schemas/Envelope"
+                    },
+                    {
+                      "type": "object",
+                      "required": ["data"],
+                      "properties": {
+                        "data": {
+                          "$ref": "#/components/schemas/Decision"
+                        }
+                      }
+                    }
+                  ]
+                },
+                "examples": {
+                  "open": {
+                    "summary": "An open decision: stop buying parts that are already covered.",
+                    "value": {
+                      "asOf": "2026-12-11",
+                      "asOfText": "Friday, December 11, 2026",
+                      "dataset": "supplied",
+                      "stateVersion": "1-0",
+                      "data": {
+                        "uid": "stop-buying__all",
+                        "kind": "stop-buying",
+                        "subject": "all",
+                        "state": "open",
+                        "issueUid": "issue-0001",
+                        "listedAt": "2026-12-11T13:00:00Z",
+                        "title": "Stop buying parts that are already covered",
+                        "deadline": "2026-12-13",
+                        "deadlineText": "Sunday, December 13",
+                        "dueToday": false,
+                        "moneyAtRisk": {
+                          "text": "$343,457.50",
+                          "value": "343457.50"
+                        },
+                        "facts": [
+                          {
+                            "sentence": "Value on order for 10 parts that are already covered through Sunday, January 31, 2027: 212 purchase order lines for 57,611 units.",
+                            "figure": {
+                              "text": "$415,894.50",
+                              "value": "415894.50"
+                            },
+                            "notes": []
+                          },
+                          {
+                            "sentence": "If everything arrives, these parts end January at 4,906 to 10,460 units each.",
+                            "notes": []
+                          }
+                        ],
+                        "options": [
+                          {
+                            "id": "cancel",
+                            "productNumber": 1,
+                            "labels": ["recommended"],
+                            "name": "Cancel the lines that can still be stopped",
+                            "effect": [
+                              {
+                                "name": "Value on order for covered parts",
+                                "before": {
+                                  "text": "$415,894.50",
+                                  "value": "415894.50"
+                                },
+                                "after": {
+                                  "text": "$72,437.00",
+                                  "value": "72437.00"
+                                }
+                              }
+                            ],
+                            "amount": {
+                              "text": "$343,457.50",
+                              "value": "343457.50"
+                            },
+                            "asksFirst": true,
+                            "agreeLabel": "Agree to cancel 172 lines worth $343,457.50",
+                            "progressText": "Canceling 172 purchase order lines\u2026",
+                            "notes": [],
+                            "reason": "These parts stay covered even if the demand forecast is too high, because cover is measured against the forecast."
+                          },
+                          {
+                            "id": "defer",
+                            "productNumber": 2,
+                            "labels": ["cautious"],
+                            "name": "Defer the lines to after the horizon, so that they arrive in February",
+                            "effect": [
+                              {
+                                "name": "Value on order for covered parts",
+                                "before": {
+                                  "text": "$415,894.50",
+                                  "value": "415894.50"
+                                },
+                                "after": {
+                                  "text": "$72,437.00",
+                                  "value": "72437.00"
+                                }
+                              }
+                            ],
+                            "amount": {
+                              "text": "$343,457.50",
+                              "value": "343457.50"
+                            },
+                            "asksFirst": true,
+                            "agreeLabel": "Agree to defer 172 lines worth $343,457.50",
+                            "progressText": "Deferring 172 purchase order lines\u2026",
+                            "notes": []
+                          },
+                          {
+                            "id": "keep",
+                            "productNumber": 3,
+                            "labels": ["leave-as-is"],
+                            "name": "Keep everything on order",
+                            "effect": [],
+                            "amount": null,
+                            "asksFirst": false,
+                            "agreeLabel": "Approve",
+                            "progressText": "Recording your choice\u2026",
+                            "notes": ["$415,894.50 arrives for parts that are already losing stock to expiry."]
+                          }
+                        ],
+                        "rows": {
+                          "label": "See the lines",
+                          "hideLabel": "Hide the lines",
+                          "path": "/ocudocket/api/v1/decisions/stop-buying__all/rows"
+                        }
+                      }
+                    }
+                  },
+                  "settled": {
+                    "summary": "A settled decision: the shipping rule, kept at 21 days.",
+                    "value": {
+                      "asOf": "2026-12-11",
+                      "asOfText": "Friday, December 11, 2026",
+                      "dataset": "supplied",
+                      "stateVersion": "1-3",
+                      "data": {
+                        "uid": "shipping-rule__all",
+                        "kind": "shipping-rule",
+                        "subject": "all",
+                        "state": "settled",
+                        "issueUid": "issue-0002",
+                        "listedAt": "2026-12-11T13:00:00Z",
+                        "title": "Keep or relax the 3-week shipping rule",
+                        "deadline": "2026-12-12",
+                        "deadlineText": "Saturday, December 12",
+                        "dueToday": false,
+                        "moneyAtRisk": {
+                          "text": "$96,135.00",
+                          "value": "96135.00"
+                        },
+                        "facts": [
+                          {
+                            "sentence": "The longest delivery to a store took 4 days, so 14 days leaves stores at least 10 days, 7 days leaves 3, and packing until expiry leaves none.",
+                            "notes": []
+                          }
+                        ],
+                        "options": [
+                          {
+                            "id": "keep-21",
+                            "productNumber": 1,
+                            "labels": ["recommended", "cautious", "leave-as-is"],
+                            "name": "Keep the 3-week rule",
+                            "effect": [],
+                            "amount": null,
+                            "asksFirst": false,
+                            "agreeLabel": "Approve",
+                            "progressText": "Recording your choice\u2026",
+                            "notes": ["Saves nothing. Shelf life left for stores: 17 days."],
+                            "reason": "OcuDocket recommends keeping 21 days."
+                          },
+                          {
+                            "id": "relax-14",
+                            "productNumber": 2,
+                            "labels": [],
+                            "name": "Relax to 14 days",
+                            "effect": [
+                              {
+                                "name": "Minimum days",
+                                "before": {
+                                  "text": "21 days",
+                                  "value": "21"
+                                },
+                                "after": {
+                                  "text": "14 days",
+                                  "value": "14"
+                                }
+                              }
+                            ],
+                            "amount": {
+                              "text": "$31,661.00",
+                              "value": "31661.00"
+                            },
+                            "asksFirst": true,
+                            "agreeLabel": "Agree to 14 days: saves $31,661.00",
+                            "progressText": "Changing the minimum days to 14\u2026",
+                            "notes": ["Saves 5,906 units, $31,661.00. Shelf life left for stores: 10 days."]
+                          },
+                          {
+                            "id": "relax-7",
+                            "productNumber": 3,
+                            "labels": [],
+                            "name": "Relax to 7 days",
+                            "effect": [
+                              {
+                                "name": "Minimum days",
+                                "before": {
+                                  "text": "21 days",
+                                  "value": "21"
+                                },
+                                "after": {
+                                  "text": "7 days",
+                                  "value": "7"
+                                }
+                              }
+                            ],
+                            "amount": {
+                              "text": "$61,855.00",
+                              "value": "61855.00"
+                            },
+                            "asksFirst": true,
+                            "agreeLabel": "Agree to 7 days: saves $61,855.00",
+                            "progressText": "Changing the minimum days to 7\u2026",
+                            "notes": ["Saves 11,689 units, $61,855.00. Shelf life left for stores: 3 days."]
+                          },
+                          {
+                            "id": "relax-0",
+                            "productNumber": 4,
+                            "labels": [],
+                            "name": "Pack until expiry",
+                            "effect": [
+                              {
+                                "name": "Minimum days",
+                                "before": {
+                                  "text": "21 days",
+                                  "value": "21"
+                                },
+                                "after": {
+                                  "text": "0 days",
+                                  "value": "0"
+                                }
+                              }
+                            ],
+                            "amount": {
+                              "text": "$96,135.00",
+                              "value": "96135.00"
+                            },
+                            "asksFirst": true,
+                            "agreeLabel": "Agree to 0 days: saves $96,135.00",
+                            "progressText": "Changing the minimum days to 0\u2026",
+                            "notes": ["Saves 18,129 units, $96,135.00. Shelf life left for stores: none."]
+                          }
+                        ],
+                        "chosenOption": "keep-21",
+                        "approvedBy": "Demo visitor",
+                        "channel": "screen",
+                        "approvedAt": "2026-12-11T15:20:00Z",
+                        "logEntry": "log-0003"
+                      }
+                    }
+                  },
+                  "failed": {
+                    "summary": "A failed decision: the action failed after Approve.",
+                    "value": {
+                      "asOf": "2026-12-11",
+                      "asOfText": "Friday, December 11, 2026",
+                      "dataset": "supplied",
+                      "stateVersion": "1-2",
+                      "data": {
+                        "uid": "stop-buying__all",
+                        "kind": "stop-buying",
+                        "subject": "all",
+                        "state": "failed",
+                        "issueUid": "issue-0001",
+                        "listedAt": "2026-12-11T13:00:00Z",
+                        "title": "Stop buying parts that are already covered",
+                        "deadline": "2026-12-13",
+                        "deadlineText": "Sunday, December 13",
+                        "dueToday": false,
+                        "moneyAtRisk": {
+                          "text": "$343,457.50",
+                          "value": "343457.50"
+                        },
+                        "facts": [
+                          {
+                            "sentence": "Value on order for 10 parts that are already covered through Sunday, January 31, 2027: 212 purchase order lines for 57,611 units.",
+                            "figure": {
+                              "text": "$415,894.50",
+                              "value": "415894.50"
+                            },
+                            "notes": []
+                          },
+                          {
+                            "sentence": "If everything arrives, these parts end January at 4,906 to 10,460 units each.",
+                            "notes": []
+                          }
+                        ],
+                        "options": [
+                          {
+                            "id": "cancel",
+                            "productNumber": 1,
+                            "labels": ["recommended"],
+                            "name": "Cancel the lines that can still be stopped",
+                            "effect": [
+                              {
+                                "name": "Value on order for covered parts",
+                                "before": {
+                                  "text": "$415,894.50",
+                                  "value": "415894.50"
+                                },
+                                "after": {
+                                  "text": "$72,437.00",
+                                  "value": "72437.00"
+                                }
+                              }
+                            ],
+                            "amount": {
+                              "text": "$343,457.50",
+                              "value": "343457.50"
+                            },
+                            "asksFirst": true,
+                            "agreeLabel": "Agree to cancel 172 lines worth $343,457.50",
+                            "progressText": "Canceling 172 purchase order lines\u2026",
+                            "notes": [],
+                            "reason": "These parts stay covered even if the demand forecast is too high, because cover is measured against the forecast."
+                          },
+                          {
+                            "id": "defer",
+                            "productNumber": 2,
+                            "labels": ["cautious"],
+                            "name": "Defer the lines to after the horizon, so that they arrive in February",
+                            "effect": [
+                              {
+                                "name": "Value on order for covered parts",
+                                "before": {
+                                  "text": "$415,894.50",
+                                  "value": "415894.50"
+                                },
+                                "after": {
+                                  "text": "$72,437.00",
+                                  "value": "72437.00"
+                                }
+                              }
+                            ],
+                            "amount": {
+                              "text": "$343,457.50",
+                              "value": "343457.50"
+                            },
+                            "asksFirst": true,
+                            "agreeLabel": "Agree to defer 172 lines worth $343,457.50",
+                            "progressText": "Deferring 172 purchase order lines\u2026",
+                            "notes": []
+                          },
+                          {
+                            "id": "keep",
+                            "productNumber": 3,
+                            "labels": ["leave-as-is"],
+                            "name": "Keep everything on order",
+                            "effect": [],
+                            "amount": null,
+                            "asksFirst": false,
+                            "agreeLabel": "Approve",
+                            "progressText": "Recording your choice\u2026",
+                            "notes": ["$415,894.50 arrives for parts that are already losing stock to expiry."]
+                          }
+                        ],
+                        "cause": "action",
+                        "failure": "This decision failed when it was approved. It cannot be approved again before the next reset."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "common.json#/components/responses/Unauthorized"
+          },
+          "default": {
+            "$ref": "common.json#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/v1/decisions/{uid}/rows": {
+      "get": {
+        "operationId": "getDecisionRows",
+        "summary": "The rows behind an open decision's main number, with the total row first.",
+        "parameters": [
+          {
+            "name": "uid",
+            "in": "path",
+            "required": true,
+            "description": "The uid of the decision.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "x-codeSamples": [
+          {
+            "lang": "Shell",
+            "label": "HTTP Basic",
+            "source": "curl -s -u sam:ocudocket http://localhost:52773/ocudocket/api/v1/decisions/stop-buying__all/rows"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The envelope around the payload.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "common.json#/components/schemas/Envelope"
+                    },
+                    {
+                      "type": "object",
+                      "required": ["data"],
+                      "properties": {
+                        "data": {
+                          "$ref": "#/components/schemas/Rows"
+                        }
+                      }
+                    }
+                  ]
+                },
+                "examples": {
+                  "stop-buying": {
+                    "summary": "The rows behind stop buying: the total row and two lines (abbreviated; the line figures are illustrative).",
+                    "value": {
+                      "asOf": "2026-12-11",
+                      "asOfText": "Friday, December 11, 2026",
+                      "dataset": "supplied",
+                      "stateVersion": "1-0",
+                      "data": {
+                        "asOf": "2026-12-11",
+                        "asOfText": "Friday, December 11, 2026",
+                        "columns": ["Part", "Units", "Value"],
+                        "rows": [
+                          {
+                            "kind": "total",
+                            "cells": [
+                              {
+                                "text": "172 lines",
+                                "value": "172"
+                              },
+                              {
+                                "text": "48,640 units",
+                                "value": "48640"
+                              },
+                              {
+                                "text": "$343,457.50",
+                                "value": "343457.50"
+                              }
+                            ],
+                            "changedBy": []
+                          },
+                          {
+                            "kind": "row",
+                            "cells": [
+                              {
+                                "text": "Peppermint Bark",
+                                "value": "Peppermint Bark"
+                              },
+                              {
+                                "text": "100 units",
+                                "value": "100"
+                              },
+                              {
+                                "text": "$450.00",
+                                "value": "450.00"
+                              }
+                            ],
+                            "changedBy": ["cancel", "defer"]
+                          },
+                          {
+                            "kind": "row",
+                            "cells": [
+                              {
+                                "text": "Hot Cocoa Mix",
+                                "value": "Hot Cocoa Mix"
+                              },
+                              {
+                                "text": "200 units",
+                                "value": "200"
+                              },
+                              {
+                                "text": "$700.00",
+                                "value": "700.00"
+                              }
+                            ],
+                            "changedBy": ["cancel", "defer"]
+                          }
+                        ]
+                      }
+                    }
+                  },
+                  "shipments-on-the-way": {
+                    "summary": "The shipments on the way: a date cell for an estimated arrival, the fixed text cell of an overdue one, and chasedAt on a chased one (the figures are illustrative).",
+                    "value": {
+                      "asOf": "2026-12-11",
+                      "asOfText": "Friday, December 11, 2026",
+                      "dataset": "supplied",
+                      "stateVersion": "1-0",
+                      "data": {
+                        "asOf": "2026-12-11",
+                        "asOfText": "Friday, December 11, 2026",
+                        "columns": ["Shipment", "Supplier", "Estimated arrival"],
+                        "rows": [
+                          {
+                            "kind": "total",
+                            "cells": [
+                              {
+                                "text": "3 shipments",
+                                "value": "3"
+                              },
+                              {
+                                "text": "2 suppliers",
+                                "value": "2"
+                              },
+                              {
+                                "text": "1 overdue",
+                                "value": "1"
+                              }
+                            ],
+                            "changedBy": []
+                          },
+                          {
+                            "kind": "row",
+                            "cells": [
+                              {
+                                "text": "SHP-A1",
+                                "value": "SHP-A1"
+                              },
+                              {
+                                "text": "Riverbend Supply",
+                                "value": "Riverbend Supply"
+                              },
+                              {
+                                "text": "Monday, December 14, 2026",
+                                "value": "2026-12-14"
+                              }
+                            ],
+                            "changedBy": []
+                          },
+                          {
+                            "kind": "row",
+                            "cells": [
+                              {
+                                "text": "SHP-A2",
+                                "value": "SHP-A2"
+                              },
+                              {
+                                "text": "Northgate Foods",
+                                "value": "Northgate Foods"
+                              },
+                              {
+                                "text": "At least as long as the longest delivery on record",
+                                "value": "At least as long as the longest delivery on record"
+                              }
+                            ],
+                            "changedBy": []
+                          },
+                          {
+                            "kind": "row",
+                            "cells": [
+                              {
+                                "text": "SHP-A3",
+                                "value": "SHP-A3"
+                              },
+                              {
+                                "text": "Riverbend Supply",
+                                "value": "Riverbend Supply"
+                              },
+                              {
+                                "text": "Tuesday, December 15, 2026",
+                                "value": "2026-12-15"
+                              }
+                            ],
+                            "changedBy": [],
+                            "chasedAt": "2026-12-10T15:20:00Z"
+                          }
+                        ]
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "common.json#/components/responses/Unauthorized"
+          },
+          "default": {
+            "$ref": "common.json#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/v1/decisions/{uid}/approve": {
+      "post": {
+        "operationId": "approveDecision",
+        "summary": "Approve an option of an open decision, resting on the option and the amount shown.",
+        "parameters": [
+          {
+            "name": "uid",
+            "in": "path",
+            "required": true,
+            "description": "The uid of the decision.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ApproveRequest"
+              },
+              "examples": {
+                "cancel": {
+                  "summary": "Approve the cancel option with the amount shown.",
+                  "value": {
+                    "optionId": "cancel",
+                    "amountShown": "343457.50"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "x-codeSamples": [
+          {
+            "lang": "Shell",
+            "label": "HTTP Basic",
+            "source": "curl -s -u sam:ocudocket -X POST -H \"Content-Type: application/json\" -d '{\"optionId\":\"cancel\",\"amountShown\":\"343457.50\"}' http://localhost:52773/ocudocket/api/v1/decisions/stop-buying__all/approve"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The envelope around the payload.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "common.json#/components/schemas/Envelope"
+                    },
+                    {
+                      "type": "object",
+                      "required": ["data"],
+                      "properties": {
+                        "data": {
+                          "$ref": "#/components/schemas/PressAnswer"
+                        }
+                      }
+                    }
+                  ]
+                },
+                "examples": {
+                  "applied": {
+                    "summary": "The applied answer of canceling the lines.",
+                    "value": {
+                      "asOf": "2026-12-11",
+                      "asOfText": "Friday, December 11, 2026",
+                      "dataset": "supplied",
+                      "stateVersion": "1-4",
+                      "data": {
+                        "outcome": "applied",
+                        "sentence": "You canceled 172 purchase order lines.",
+                        "effect": [
+                          {
+                            "name": "Value on order for covered parts",
+                            "before": {
+                              "text": "$415,894.50",
+                              "value": "415894.50"
+                            },
+                            "after": {
+                              "text": "$72,437.00",
+                              "value": "72437.00"
+                            }
+                          }
+                        ],
+                        "moved": [],
+                        "remaining": "1 decision left.",
+                        "logEntry": "log-0004",
+                        "stateVersion": "1-4"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "common.json#/components/responses/Unauthorized"
+          },
+          "default": {
+            "$ref": "common.json#/components/responses/Error"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "DecisionList": {
+        "type": "object",
+        "description": "The decision list: the count of open decisions, the sentence that says none is left, and the deadline groups.",
+        "required": ["count", "noneLeft", "groups"],
+        "additionalProperties": false,
+        "properties": {
+          "count": {
+            "$ref": "common.json#/components/schemas/Figure"
+          },
+          "noneLeft": {
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The message that says no decision is left; null while an open decision is left."
+          },
+          "groups": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DeadlineGroup"
+            }
+          }
+        }
+      },
+      "DeadlineGroup": {
+        "type": "object",
+        "description": "One group of the list: today always first, the others only when they hold a decision.",
+        "required": ["id", "name", "decisions"],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "enum": ["today", "this-week", "later"]
+          },
+          "name": {
+            "type": "string"
+          },
+          "decisions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DecisionRow"
+            }
+          },
+          "empty": {
+            "type": "string",
+            "description": "The line that says nothing is due today; only on an empty today group."
+          }
+        }
+      },
+      "DecisionRow": {
+        "type": "object",
+        "description": "One row of the list: the decision's title, deadline, money at risk and recommended option.",
+        "required": ["uid", "state", "title", "deadline", "deadlineText", "dueToday", "moneyAtRisk", "recommended"],
+        "additionalProperties": false,
+        "properties": {
+          "uid": {
+            "type": "string"
+          },
+          "state": {
+            "type": "string",
+            "enum": ["open", "failed"]
+          },
+          "title": {
+            "type": "string"
+          },
+          "deadline": {
+            "type": "string",
+            "format": "date"
+          },
+          "deadlineText": {
+            "type": "string"
+          },
+          "dueToday": {
+            "type": "boolean"
+          },
+          "moneyAtRisk": {
+            "$ref": "common.json#/components/schemas/Figure"
+          },
+          "recommended": {
+            "type": "string",
+            "description": "The short form of the recommended option."
+          }
+        }
+      },
+      "Decision": {
+        "description": "A decision as it stands: open, settled or failed. Each state has its own shape.",
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/OpenDecision"
+          },
+          {
+            "$ref": "#/components/schemas/SettledDecision"
+          },
+          {
+            "$ref": "#/components/schemas/FailedDecision"
+          }
+        ]
+      },
+      "OpenDecision": {
+        "type": "object",
+        "description": "An open decision, with the link to the rows behind its main number.",
+        "required": ["uid", "kind", "subject", "state", "issueUid", "listedAt", "title", "deadline", "deadlineText", "dueToday", "moneyAtRisk", "facts", "options", "rows"],
+        "additionalProperties": false,
+        "properties": {
+          "uid": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string"
+          },
+          "subject": {
+            "type": "string"
+          },
+          "state": {
+            "const": "open"
+          },
+          "issueUid": {
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "listedAt": {
+            "oneOf": [
+              {
+                "$ref": "common.json#/components/schemas/Instant"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "title": {
+            "type": "string"
+          },
+          "deadline": {
+            "type": "string",
+            "format": "date"
+          },
+          "deadlineText": {
+            "type": "string"
+          },
+          "dueToday": {
+            "type": "boolean"
+          },
+          "moneyAtRisk": {
+            "$ref": "common.json#/components/schemas/Figure"
+          },
+          "facts": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ItemFact"
+            }
+          },
+          "options": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Option"
+            }
+          },
+          "rows": {
+            "$ref": "#/components/schemas/RowsLink"
+          },
+          "weeks": {
+            "$ref": "#/components/schemas/WeekTable"
+          }
+        }
+      },
+      "SettledDecision": {
+        "type": "object",
+        "description": "A settled decision as it stood when it was approved, without its rows.",
+        "required": ["uid", "kind", "subject", "state", "issueUid", "listedAt", "title", "deadline", "deadlineText", "dueToday", "moneyAtRisk", "facts", "options", "chosenOption", "approvedBy", "channel", "approvedAt", "logEntry"],
+        "additionalProperties": false,
+        "properties": {
+          "uid": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string"
+          },
+          "subject": {
+            "type": "string"
+          },
+          "state": {
+            "const": "settled"
+          },
+          "issueUid": {
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "listedAt": {
+            "oneOf": [
+              {
+                "$ref": "common.json#/components/schemas/Instant"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "title": {
+            "type": "string"
+          },
+          "deadline": {
+            "type": "string",
+            "format": "date"
+          },
+          "deadlineText": {
+            "type": "string"
+          },
+          "dueToday": {
+            "type": "boolean"
+          },
+          "moneyAtRisk": {
+            "$ref": "common.json#/components/schemas/Figure"
+          },
+          "facts": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ItemFact"
+            }
+          },
+          "options": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Option"
+            }
+          },
+          "chosenOption": {
+            "type": "string",
+            "description": "The id of the option that was approved."
+          },
+          "approvedBy": {
+            "type": "string"
+          },
+          "channel": {
+            "type": "string",
+            "enum": ["screen", "mcp", "API"]
+          },
+          "approvedAt": {
+            "$ref": "common.json#/components/schemas/Instant"
+          },
+          "logEntry": {
+            "type": "string",
+            "description": "The id of the decision log entry of the approval."
+          },
+          "weeks": {
+            "$ref": "#/components/schemas/WeekTable"
+          },
+          "record": {
+            "$ref": "log.json#/components/schemas/LogRecord"
+          }
+        }
+      },
+      "FailedDecision": {
+        "type": "object",
+        "description": "A failed decision, without its rows, and the sentence that says which of the two ways it failed.",
+        "required": ["uid", "kind", "subject", "state", "issueUid", "listedAt", "title", "deadline", "deadlineText", "dueToday", "moneyAtRisk", "facts", "options", "cause", "failure"],
+        "additionalProperties": false,
+        "properties": {
+          "uid": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string"
+          },
+          "subject": {
+            "type": "string"
+          },
+          "state": {
+            "const": "failed"
+          },
+          "issueUid": {
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "listedAt": {
+            "oneOf": [
+              {
+                "$ref": "common.json#/components/schemas/Instant"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "title": {
+            "type": "string"
+          },
+          "deadline": {
+            "type": "string",
+            "format": "date"
+          },
+          "deadlineText": {
+            "type": "string"
+          },
+          "dueToday": {
+            "type": "boolean"
+          },
+          "moneyAtRisk": {
+            "$ref": "common.json#/components/schemas/Figure"
+          },
+          "facts": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ItemFact"
+            }
+          },
+          "options": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Option"
+            }
+          },
+          "cause": {
+            "type": "string",
+            "enum": ["action", "product"]
+          },
+          "failure": {
+            "type": "string"
+          },
+          "weeks": {
+            "$ref": "#/components/schemas/WeekTable"
+          }
+        }
+      },
+      "ItemFact": {
+        "type": "object",
+        "description": "One fact behind a decision or a job: a sentence, its figure or its two counts, and its assumption notes.",
+        "required": ["sentence", "notes"],
+        "additionalProperties": false,
+        "properties": {
+          "sentence": {
+            "type": "string"
+          },
+          "notes": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "figure": {
+            "$ref": "common.json#/components/schemas/Figure"
+          },
+          "counts": {
+            "$ref": "humidity.json#/components/schemas/TwoCounts"
+          }
+        }
+      },
+      "EffectLine": {
+        "type": "object",
+        "description": "One figure an option or a press changes, as stated before and after.",
+        "required": ["name", "before", "after"],
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "before": {
+            "$ref": "common.json#/components/schemas/Figure"
+          },
+          "after": {
+            "$ref": "common.json#/components/schemas/Figure"
+          }
+        }
+      },
+      "Option": {
+        "type": "object",
+        "description": "One option of a decision: its labels, its stated effect, its amount and the words the screen shows for it.",
+        "required": ["id", "productNumber", "labels", "name", "effect", "amount", "asksFirst", "agreeLabel", "progressText", "notes"],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "productNumber": {
+            "type": "integer",
+            "description": "The number of the option in the product's own option list."
+          },
+          "labels": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": ["recommended", "cautious", "leave-as-is"]
+            }
+          },
+          "name": {
+            "type": "string"
+          },
+          "effect": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/EffectLine"
+            }
+          },
+          "amount": {
+            "oneOf": [
+              {
+                "$ref": "common.json#/components/schemas/Figure"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The money the option moves; null for an option that has none."
+          },
+          "asksFirst": {
+            "type": "boolean",
+            "description": "Whether Approve asks first: true for an amount at or above the large amount setting, false for a leave-as-is option and for a null amount."
+          },
+          "agreeLabel": {
+            "type": "string"
+          },
+          "progressText": {
+            "type": "string"
+          },
+          "notes": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "reason": {
+            "type": "string",
+            "description": "Why the option is recommended; present exactly when the labels hold recommended."
+          }
+        }
+      },
+      "RowsLink": {
+        "type": "object",
+        "description": "The link to the rows behind a main number: its text and the full path of the rows call.",
+        "required": ["label", "path"],
+        "additionalProperties": false,
+        "properties": {
+          "label": {
+            "type": "string"
+          },
+          "hideLabel": {
+            "type": "string",
+            "description": "The link's words while its block is open; when absent, the link keeps its label."
+          },
+          "path": {
+            "type": "string"
+          }
+        }
+      },
+      "Rows": {
+        "type": "object",
+        "description": "The rows behind a decision's or a job's main number, with the total row first.",
+        "required": ["asOf", "asOfText", "columns", "rows"],
+        "additionalProperties": false,
+        "properties": {
+          "asOf": {
+            "type": "string",
+            "format": "date"
+          },
+          "asOfText": {
+            "type": "string"
+          },
+          "columns": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "rows": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Row"
+            }
+          }
+        }
+      },
+      "Row": {
+        "type": "object",
+        "description": "One row: its kind, one cell for each column, the options that change it, the note of a left-out row and, on a chased shipment's row, when it was chased. A shipment on the way carries its estimated arrival as a date cell (the long date as text, YYYY-MM-DD as value), an overdue one the fixed text cell \"At least as long as the longest delivery on record\" (text and value the same), and a chased one chasedAt, an instant that is its own field and never inside a sentence.",
+        "required": ["kind", "cells", "changedBy"],
+        "additionalProperties": false,
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": ["total", "row", "left-out"]
+          },
+          "cells": {
+            "type": "array",
+            "items": {
+              "$ref": "common.json#/components/schemas/Figure"
+            }
+          },
+          "changedBy": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "The ids of the options that change the row; empty for none."
+          },
+          "note": {
+            "type": "string",
+            "description": "Only on a left-out row."
+          },
+          "chasedAt": {
+            "$ref": "common.json#/components/schemas/Instant"
+          }
+        }
+      },
+      "WeekTable": {
+        "type": "object",
+        "description": "The week-by-week table of supply against need that the order-short-parts decision carries.",
+        "required": ["label", "columns", "weeks"],
+        "additionalProperties": false,
+        "properties": {
+          "label": {
+            "type": "string"
+          },
+          "hideLabel": {
+            "type": "string",
+            "description": "The link's words while its block is open; when absent, the link keeps its label."
+          },
+          "columns": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "weeks": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "description": "One week of the table.",
+              "required": ["week", "weekText", "cells"],
+              "additionalProperties": false,
+              "properties": {
+                "week": {
+                  "type": "string",
+                  "format": "date"
+                },
+                "weekText": {
+                  "type": "string"
+                },
+                "cells": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "common.json#/components/schemas/Figure"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "ApproveRequest": {
+        "type": "object",
+        "description": "What an Approve rests on: the option and the amount the reader was shown.",
+        "required": ["optionId", "amountShown"],
+        "additionalProperties": false,
+        "properties": {
+          "optionId": {
+            "type": "string"
+          },
+          "amountShown": {
+            "description": "The amount the reader was shown, as a decimal string with two places; null states that the option has none.",
+            "oneOf": [
+              {
+                "type": "string",
+                "pattern": "^[0-9]+\\.[0-9]{2}$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        }
+      },
+      "PressAnswer": {
+        "type": "object",
+        "description": "The answer to a press that was applied or failed: the sentence, the stated effect, the figures it moved and the state version it moved to.",
+        "required": ["outcome", "sentence", "effect", "moved", "remaining", "logEntry", "stateVersion"],
+        "additionalProperties": false,
+        "properties": {
+          "outcome": {
+            "type": "string",
+            "enum": ["applied", "failed"]
+          },
+          "sentence": {
+            "type": "string"
+          },
+          "effect": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/EffectLine"
+            }
+          },
+          "moved": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MovedFigure"
+            }
+          },
+          "remaining": {
+            "type": "string",
+            "description": "The sentence on the decisions left; empty for a press that is not a decision."
+          },
+          "logEntry": {
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "stateVersion": {
+            "type": "string",
+            "description": "The state version the press moved the instance to."
+          }
+        }
+      },
+      "MovedFigure": {
+        "type": "object",
+        "description": "A KPI figure that a press moved.",
+        "required": ["id", "figure"],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "figure": {
+            "$ref": "common.json#/components/schemas/Figure"
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,16 @@
+:host {
+  display: contents;
+}
+
+/* An entry's link and the line an area puts under it share one cell. */
+.cell {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-8);
+  min-width: 0;
+}
+
+.note {
+  color: var(--color-ink-muted);
+  font-weight: var(--type-body-font-weight);
+}

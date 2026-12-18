@@ -1,0 +1,18 @@
+<ocu-task-check [title]="title" [asks]="asks" [heading]="heading" [load]="load" [under]="rowUnder">
+  @if (loaded()) {
+    <a class="dashboard type-body-strong" [href]="address" target="_blank" rel="noopener noreferrer">
+      <span>{{ link }}</span>
+      <ocu-icon class="mark" name="external-link" size="lg" />
+    </a>
+    <p class="line type-body">{{ 'warehouse.task.dashboard-line' | ocuText }}@if (compared()) {<span> {{ 'warehouse.task.dashboard-compare' | ocuText }}</span>}</p>
+  }
+</ocu-task-check>
+<ng-template #rowUnder let-row>
+  @if (definitions().get(row.checked); as found) {
+    <ocu-in-place class="definition" closed="kpis.tile.definition" open="kpis.tile.definition" linkType="label" [load]="found.load" [openOnArrival]="row.checked === openName">
+      <ng-template let-definition>
+        <ocu-kpi-definition [name]="row.checked" [definition]="definition" />
+      </ng-template>
+    </ocu-in-place>
+  }
+</ng-template>

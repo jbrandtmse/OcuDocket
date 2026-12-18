@@ -1,0 +1,14 @@
+<ocu-status [quiet]="true">
+  @if (notice() !== null) {
+    <ocu-approve-notice />
+  }
+</ocu-status>
+@if (figure(); as count) {
+  <div class="count">
+    <h1 class="figure type-display-lg" [class.changed]="changed()">{{ count.text }}</h1>
+    @if (changed()) {
+      <ocu-status-pill>{{ 'kpis.tile.changed' | ocuText }}</ocu-status-pill>
+    }
+    <p class="line type-body">{{ 'decision-list.count.line' | ocuText }}</p>
+  </div>
+}

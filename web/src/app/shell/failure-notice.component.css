@@ -1,0 +1,11 @@
+:host {
+  display: block;
+}
+
+.sentence {
+  margin: 0;
+}
+
+.again {
+  margin-top: var(--spacing-12);
+}

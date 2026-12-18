@@ -1,0 +1,17 @@
+<ocu-status>
+  @if (state() === 'failed') {
+    <ocu-failure-notice [read]="reload" />
+  } @else if (state() !== 'ready') {
+    <ocu-progress-line text="shell.frame.loading" />
+  }
+</ocu-status>
+@if (state() === 'ready' && list()) {
+  <div class="list">
+    @if (noneLeft(); as key) {
+      <ocu-empty-state class="empty">{{ key | ocuText }}</ocu-empty-state>
+    }
+    @for (group of groups(); track group.id) {
+      <ocu-deadline-group [group]="group" />
+    }
+  </div>
+}

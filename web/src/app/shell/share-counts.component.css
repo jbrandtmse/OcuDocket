@@ -1,0 +1,14 @@
+:host {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--spacing-4) var(--spacing-16);
+  min-width: 0;
+}
+
+.share,
+.counts {
+  margin: 0;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}

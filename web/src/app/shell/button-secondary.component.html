@@ -1,0 +1,10 @@
+<ocu-status>
+  @if (progress(); as words) {
+    <ocu-progress-line [text]="words.text" [served]="words.served" [params]="words.params" [later]="words.later" [laterParams]="words.laterParams" />
+  }
+</ocu-status>
+@if (!progress()) {
+  <button class="button type-body-strong" [class.large]="large()" [class.action]="tone() === 'action'" [attr.type]="type()" (click)="press.emit()">
+    <ng-content />
+  </button>
+}

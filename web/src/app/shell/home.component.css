@@ -1,0 +1,12 @@
+/* Shown only in a window narrower than 1024 px, where the page wraps. */
+.narrow {
+  display: none;
+  margin: 0 0 var(--spacing-view-gap);
+  color: var(--color-ink-muted);
+}
+
+@media (width < 64rem) {
+  .narrow {
+    display: block;
+  }
+}

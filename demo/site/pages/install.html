@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>OcuDocket demo</title>
+<link rel="stylesheet" href="/_demo/demo.css">
+<script src="/_demo/fresh.js" defer></script>
+</head>
+<body>
+<main class="panel" data-form="install">
+<div class="brand">
+<picture>
+<source media="(prefers-color-scheme: dark)" srcset="/_demo/OcuDocket-Mark-dark.png">
+<img class="mark" src="/_demo/OcuDocket-Mark-light.png" alt="">
+</picture>
+<span class="wordmark"><span class="ocu">Ocu</span><span class="docket">Docket</span></span>
+</div>
+<h1>The demo is being installed again from scratch, as it is once a day</h1>
+<p>This takes about {{ $n := env "DEMO_INSTALL_MINUTES" }}{{ if regexMatch `^([2-9]|[1-9][0-9])$` $n }}{{ $n }}{{ else }}3{{ end }} minutes. Stay on this page: it goes on by itself.</p>
+</main>
+</body>
+</html>

@@ -1,0 +1,12 @@
+# Test only: an iris service for the proxy test that holds no IRIS (demo/tests/stub/Caddyfile). Use it with demo/compose.yml.
+# Three listeners on 52781 to 52783 answer after 65 seconds (demo/tests/stub/slow.sh); the stub's /zz-slow paths go to them.
+services:
+  iris:
+    image: caddy:2.11.9
+    build: !reset null
+    healthcheck:
+      disable: true
+    env_file: !reset []
+    volumes: !override
+      - ./demo/tests/stub:/etc/stub:ro
+    command: ["sh", "-c", "for n in 1 2 3; do nc -lk -p 5278$$n -e sh /etc/stub/slow.sh $$n & done; exec caddy run --config /etc/stub/Caddyfile --adapter caddyfile"]

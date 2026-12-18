@@ -1,0 +1,14 @@
+<button
+  type="button"
+  class="link link-standalone"
+  [class.type-body-strong]="type() === 'body-strong'"
+  [class.type-label]="type() === 'label'"
+  [attr.aria-expanded]="expanded()"
+  [attr.aria-controls]="controls()"
+  (click)="expanded.set(!expanded())"
+>
+  @if (icon(); as name) {
+    <ocu-icon [name]="name" size="md" />
+  }
+  <span>@if (words().text; as served) {{{ served }}} @else if (words().key; as key) {{{ key | ocuText }}}</span>
+</button>

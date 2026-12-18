@@ -1,0 +1,38 @@
+<ocu-in-place closed="pack-list.link.open" open="pack-list.link.open" [load]="load()" [openOnArrival]="openOnArrival()">
+  <ng-template let-list>
+    <div class="box">
+      <table class="table">
+        <thead>
+          <tr>
+            @for (column of columns; track column.key) {
+              <th scope="col" class="head type-label" [class.num]="column.numeric">{{ list.columns[column.key] }}</th>
+            }
+          </tr>
+        </thead>
+        @for (group of groups; track group) {
+          @let shown = list.groups[group];
+          <tbody class="group-body">
+            <tr class="group-head">
+              <th scope="rowgroup" colspan="7" class="type-body">
+                <span class="name type-body-strong">{{ 'pack-list.group.head' | ocuText: { name: shown.name } }}</span>&ngsp;
+                <span class="figure">{{ shown.count.text }}</span>&ngsp;
+                <span class="figure">{{ shown.revenue.text }}</span>
+              </th>
+            </tr>
+            @for (line of linesOf(list, group); track $index) {
+              <tr class="line">
+                @for (column of columns; track column.key) {
+                  <td class="cell" [class.num]="column.numeric" [class.first]="$first" [class.empty]="cellText(line, column.key) === ''">
+                    <span class="label type-label">{{ list.columns[column.key] }}</span>
+                    <span class="value type-body">{{ cellText(line, column.key) }}</span>
+                  </td>
+                }
+              </tr>
+            }
+          </tbody>
+        }
+      </table>
+      <p class="plan type-body">{{ 'pack-list.view.plan' | ocuText }}</p>
+    </div>
+  </ng-template>
+</ocu-in-place>

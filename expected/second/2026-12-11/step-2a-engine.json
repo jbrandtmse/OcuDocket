@@ -1,0 +1,30 @@
+{
+  "figures": {
+    "need.forecast.baskets": 3392,
+    "need.open-orders.baskets": 401,
+    "supply.short.parts": "PART009 PART011",
+    "supply.covered.parts": "PART001 PART002 PART003 PART004 PART005 PART006 PART007 PART008 PART010 PART012 PART013 PART014 PART015 PART016",
+    "supply.covered.on-order.lines": 75,
+    "supply.covered.on-order.units": 20400,
+    "supply.covered.on-order.value": "86445.50",
+    "supply.expires-unused.21.units": 3272,
+    "supply.expires-unused.21.value": "14048.00",
+    "supply.expires-unused.14.units": 2217,
+    "supply.expires-unused.14.value": "9674.00",
+    "supply.expires-unused.7.units": 854,
+    "supply.expires-unused.7.value": "3465.00",
+    "supply.expires-unused.0.units": 21,
+    "supply.expires-unused.0.value": "39.00",
+    "supply.saves.14.units": 1055,
+    "supply.saves.14.value": "4373.00",
+    "supply.saves.7.units": 2418,
+    "supply.saves.7.value": "10583.00",
+    "supply.saves.0.units": 3251,
+    "supply.saves.0.value": "14008.00",
+    "supply.store-delivery.longest-days": 4,
+    "supply.shelf-life-left.21": 17,
+    "supply.shelf-life-left.14": 10,
+    "supply.shelf-life-left.7": 3,
+    "supply.shelf-life-left.0": 0
+  }
+}

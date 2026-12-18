@@ -1,0 +1,93 @@
+<ocu-view>
+  <span ocu-title>{{ 'settings.view.title' | ocuText }}</span>
+  <ocu-status>
+    @if (state() === 'failed') {
+      <ocu-failure-notice [read]="reload" />
+    } @else if (state() === 'loading') {
+      <ocu-progress-line text="shell.in-place.loading" />
+    }
+  </ocu-status>
+  @if (settings(); as list) {
+    <div class="box">
+      @for (setting of list; track setting.id) {
+        <div class="row">
+          <div class="line">
+            <div class="text">
+              <p class="name type-body-strong">{{ setting.name }}</p>
+              <p class="affects type-body">{{ setting.affects }}</p>
+            </div>
+            <div class="side">
+              <p class="value type-title">{{ setting.value }}</p>
+              @if (!setting.changeable) {
+                <p class="fixed type-label">{{ 'settings.row.fixed' | ocuText }}</p>
+              }
+            </div>
+          </div>
+          @if (setting.changeable && setting.choices) {
+            @if (choices(); as options) {
+              <fieldset class="group">
+                <legend class="legend">{{ setting.name }}</legend>
+                <div class="choices">
+                  @for (choice of options; track choice.days) {
+                    <div class="choice">
+                      <label class="segment" [class.chosen]="chosen()?.days === choice.days">
+                        <input class="radio" type="radio" name="minimum-days" [value]="choice.days" [attr.aria-describedby]="'settings-under-' + choice.days" [checked]="chosen()?.days === choice.days" (change)="choose(choice.days)" />
+                        <span class="text-label type-body">{{ choice.text }}</span>
+                        @if (chosen()?.days === choice.days) {
+                          <ocu-icon name="check" size="md" />
+                        }
+                      </label>
+                      <dl class="under" [id]="'settings-under-' + choice.days">
+                        <dt class="type-label">{{ 'settings.panel.saves' | ocuText }}</dt>
+                        <dd class="type-body">{{ choice.saves }}</dd>
+                        <dt class="type-label">{{ 'settings.panel.shelf-life' | ocuText }}</dt>
+                        <dd class="type-body">{{ choice.shelfLifeLeft }}</dd>
+                      </dl>
+                    </div>
+                  }
+                </div>
+              </fieldset>
+              @if (chosen(); as pick) {
+                <div class="action">
+                  <ocu-button-primary [progress]="progress()" [unavailable]="unavailable()" (press)="change()">
+                    {{ 'log.setting.choice' | ocuText: { days: pick.days } }}
+                  </ocu-button-primary>
+                </div>
+              }
+            }
+          }
+          @if (setting.changeable && setting.choices) {
+            <ocu-status>
+              @switch (view()?.kind) {
+                @case ('applied') {
+                  <ocu-approve-notice [notice]="applied()" />
+                }
+                @case ('refused') {
+                  <ocu-approve-notice [notice]="refused()" />
+                }
+                @case ('failed') {
+                  <ocu-failure-notice [read]="retry" />
+                }
+                @case ('no-answer') {
+                  <ocu-failure-notice [read]="retry" [decisionLog]="logPath()" />
+                }
+                @case ('no-answer-yet') {
+                  <ocu-result-notice tone="warning">{{ 'press.notice.no-answer-yet' | ocuText }}</ocu-result-notice>
+                }
+                @case ('no-outcome') {
+                  <ocu-result-notice tone="warning">
+                    <p class="sentence">{{ 'press.notice.no-outcome' | ocuText }}</p>
+                    @if (logPath(); as path) {
+                      <p class="sentence">{{ 'shell.failure.no-answer' | ocuText }}</p>
+                      <a class="link link-standalone" [routerLink]="path">{{ 'shell.failure.open-log' | ocuText }}</a>
+                    }
+                  </ocu-result-notice>
+                }
+              }
+            </ocu-status>
+          }
+        </div>
+      }
+    </div>
+  }
+</ocu-view>

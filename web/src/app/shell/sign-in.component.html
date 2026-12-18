@@ -1,0 +1,78 @@
+<div class="panel">
+  <ocu-brand />
+  <h1 class="title type-display">{{ 'shell.sign-in.title' | ocuText }}</h1>
+  <ocu-status>
+    @if (unreadable()) {
+      <ocu-failure-notice [read]="load" />
+    } @else if (spoken(); as words) {
+      <span class="spoken">{{ words }}</span>
+    }
+  </ocu-status>
+  @if (!unreadable() && file(); as signIn) {
+    <form class="form" novalidate (submit)="submit($event, nameField.value, passwordField.value)">
+      @if (signIn.demo) {
+        <div class="demo">
+          <ng-container *ngTemplateOutlet="notice; context: { $implicit: 'demo' }" />
+          <ocu-button-primary class="wide" type="button" [large]="true" [progress]="busy() === 'demo' ? checking : null" (press)="enterDemo(signIn)">
+            {{ 'shell.sign-in.enter-demo' | ocuText }}
+          </ocu-button-primary>
+          <p class="line type-body">{{ 'shell.sign-in.demo-line' | ocuText }}</p>
+        </div>
+      }
+      <div class="field">
+        <label class="label type-label" for="ocu-sign-in-name">{{ 'shell.sign-in.name' | ocuText }}</label>
+        <input
+          #nameField
+          class="box type-body"
+          id="ocu-sign-in-name"
+          name="name"
+          type="text"
+          autocomplete="username"
+          autocapitalize="none"
+          spellcheck="false"
+        />
+      </div>
+      <div class="field">
+        <label class="label type-label" for="ocu-sign-in-password">{{ 'shell.sign-in.password' | ocuText }}</label>
+        <div class="password">
+          <input
+            #passwordField
+            class="box type-body"
+            id="ocu-sign-in-password"
+            name="password"
+            [attr.type]="showing() ? 'text' : 'password'"
+            autocomplete="current-password"
+          />
+          <button class="link show type-body-strong" type="button" aria-controls="ocu-sign-in-password" (click)="toggle()">
+            {{ (showing() ? 'shell.sign-in.hide' : 'shell.sign-in.show') | ocuText }}
+          </button>
+        </div>
+      </div>
+      <div class="submit">
+        <ng-container *ngTemplateOutlet="notice; context: { $implicit: 'form' }" />
+        @if (signIn.demo) {
+          <ocu-button-secondary class="wide" type="submit" [large]="true" [progress]="busy() === 'form' ? checking : null">
+            {{ 'shell.sign-in.submit' | ocuText }}
+          </ocu-button-secondary>
+        } @else {
+          <ocu-button-primary class="wide" type="submit" [large]="true" [progress]="busy() === 'form' ? checking : null">
+            {{ 'shell.sign-in.submit' | ocuText }}
+          </ocu-button-primary>
+          <p class="line type-body">{{ 'shell.sign-in.readme' | ocuText }}</p>
+        }
+      </div>
+    </form>
+  }
+</div>
+
+<ng-template #notice let-origin>
+  <ocu-status [quiet]="true">
+    @if (placed(origin); as shown) {
+      @if (shown.failure) {
+        <ocu-failure-notice [read]="again" />
+      } @else {
+        <ocu-result-notice [tone]="shown.tone">{{ shown.text | ocuText }}</ocu-result-notice>
+      }
+    }
+  </ocu-status>
+</ng-template>

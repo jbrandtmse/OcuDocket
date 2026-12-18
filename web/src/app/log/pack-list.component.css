@@ -1,0 +1,154 @@
+/* The host is the container the layout queries ask about: its own width, not the window's, tells how many columns fit. */
+:host {
+  display: block;
+  min-width: 0;
+  container-type: inline-size;
+}
+
+.box {
+  min-width: 0;
+  border: var(--spacing-hairline) solid var(--color-line);
+  border-radius: var(--rounded-lg);
+  background-color: var(--color-surface);
+  overflow: hidden;
+}
+
+.table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+}
+
+th,
+td {
+  padding: var(--spacing-8) var(--spacing-8);
+  text-align: left;
+  vertical-align: middle;
+  overflow-wrap: anywhere;
+}
+
+th:first-child,
+td:first-child {
+  padding-left: var(--spacing-20);
+}
+
+th:last-child,
+td:last-child {
+  padding-right: var(--spacing-20);
+}
+
+.head {
+  background-color: var(--color-canvas);
+  color: var(--color-ink-muted);
+}
+
+/* A group's heading row has the same colors for both groups: they are told apart by their words. */
+.group-head th {
+  display: table-cell;
+  background-color: var(--color-canvas);
+  color: var(--color-ink);
+  border-top: var(--spacing-hairline) solid var(--color-line);
+}
+
+.group-head .name {
+  margin-right: var(--spacing-12);
+}
+
+.group-head .figure {
+  margin-right: var(--spacing-12);
+  color: var(--color-ink-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.line td {
+  border-top: var(--spacing-hairline) solid var(--color-line);
+  color: var(--color-ink);
+}
+
+/* Money and counts stand at the right, in tabular numerals, in the head as well. */
+.num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Each cell holds its column heading as a label, which the table's head row replaces. */
+.label {
+  display: none;
+}
+
+.plan {
+  margin: 0;
+  padding: var(--spacing-12) var(--spacing-20);
+  border-top: var(--spacing-hairline) solid var(--color-line);
+  color: var(--color-ink);
+}
+
+/* Below the width the seven columns need, the head row goes and each line stacks. The columns of the 131/8 fixture need 47 rem with
+   no wrapped cell (measured in Chromium); 52 rem leaves room for longer store names. */
+@container (width < 52rem) {
+  .table,
+  tbody,
+  tr,
+  th,
+  td {
+    display: block;
+  }
+
+  thead {
+    display: none;
+  }
+
+  .group-head th {
+    display: block;
+    padding: var(--spacing-12) var(--spacing-20);
+  }
+
+  .line {
+    min-height: var(--spacing-row-height);
+    padding: var(--spacing-8) var(--spacing-20);
+    border-top: var(--spacing-hairline) solid var(--color-line);
+  }
+
+  .line td {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--spacing-4) var(--spacing-8);
+    padding: 0;
+    border-top: 0;
+    text-align: left;
+  }
+
+  .line td:first-child {
+    padding: 0;
+  }
+
+  .line td:last-child {
+    padding: 0;
+  }
+
+  .label {
+    display: inline;
+    color: var(--color-ink-muted);
+  }
+
+  .cell.first .label {
+    display: none;
+  }
+
+  /* A cell whose served text is empty draws neither its label nor its value; the wide table and print leave it blank. The selector
+     names the line so that it outranks `.line td`, which makes each cell a flex row. */
+  .line td.cell.empty {
+    display: none;
+  }
+
+  .cell.first .value {
+    font-size: var(--type-body-strong-font-size);
+    font-weight: var(--type-body-strong-font-weight);
+    line-height: var(--type-body-strong-line-height);
+  }
+
+  .cell.num .value {
+    margin-left: auto;
+  }
+}

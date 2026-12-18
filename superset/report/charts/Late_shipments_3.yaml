@@ -1,0 +1,52 @@
+slice_name: Late shipments
+description: null
+certified_by: null
+certification_details: null
+viz_type: table
+params:
+  datasource: 1__table
+  adhoc_filters: []
+  extra_form_data: {}
+  dashboards: []
+  viz_type: table
+  query_mode: raw
+  all_columns:
+  - supplier
+  - purchaseOrder
+  - requestedDelivery
+  - delivered
+  - daysLate
+  groupby: []
+  metrics: []
+  percent_metrics: []
+  row_limit: 1000
+  order_by_cols:
+  - '["daysLate", false]'
+  - '["delivered", false]'
+  table_timestamp_format: '%Y-%m-%d'
+  page_length: 10
+  include_search: false
+  show_cell_bars: false
+  color_pn: false
+  allow_render_html: false
+  order_desc: true
+  align_pn: false
+  column_config: {}
+query_context: '{"datasource": {"id": 1, "type": "table"}, "force": false, "queries":
+  [{"filters": [], "extras": {"having": "", "where": ""}, "applied_time_extras": {},
+  "annotation_layers": [], "series_limit": 0, "order_desc": true, "url_params": {},
+  "custom_params": {}, "custom_form_data": {}, "columns": ["supplier", "purchaseOrder",
+  "requestedDelivery", "delivered", "daysLate"], "orderby": [["daysLate", false],
+  ["delivered", false]], "row_limit": 1000, "post_processing": []}], "form_data":
+  {"datasource": "1__table", "adhoc_filters": [], "extra_form_data": {}, "dashboards":
+  [], "viz_type": "table", "query_mode": "raw", "all_columns": ["supplier", "purchaseOrder",
+  "requestedDelivery", "delivered", "daysLate"], "groupby": [], "metrics": [], "percent_metrics":
+  [], "row_limit": 1000, "order_by_cols": ["[\"daysLate\", false]", "[\"delivered\",
+  false]"], "table_timestamp_format": "%Y-%m-%d", "page_length": 10, "include_search":
+  false, "show_cell_bars": false, "color_pn": false, "allow_render_html": false, "order_desc":
+  true, "align_pn": false, "column_config": {}}, "result_format": "json", "result_type":
+  "full"}'
+cache_timeout: null
+uuid: 3774ce43-9eb6-4dc8-b59a-86a784091a19
+version: 1.0.0
+dataset_uuid: ab33d121-ba47-4953-ab2f-0154a259dd66

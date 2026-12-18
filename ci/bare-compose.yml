@@ -1,0 +1,17 @@
+# A bare stack: the required image with nothing installed, started by `ci/stack.sh up --bare`. It has no build, no install and
+# no volume. The tree it was assembled from is visible read-only inside the container at /tmp/ocudocket, so the package manager's
+# own install can be run on the instance from that folder. The web port is published on 127.0.0.1 only, from the stack's .env.
+services:
+  iris:
+    image: containers.intersystems.com/intersystems/supplychainorchestrator-community:2026.1-1.7.3
+    ports:
+      - "127.0.0.1:${OCUDOCKET_WEB_PORT:?ci/stack.sh pins the port in .env}:52773"
+    # No test or CI instance fetches the real weather service: the address is one that never resolves (RFC 6761). ci/hermetic.py
+    # checks that this line stays.
+    environment:
+      OCUDOCKET_WEATHER_SOURCE: https://weather-source.invalid
+    volumes:
+      - type: bind
+        source: ..
+        target: /tmp/ocudocket
+        read_only: true

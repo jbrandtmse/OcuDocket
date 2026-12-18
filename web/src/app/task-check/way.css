@@ -1,0 +1,42 @@
+/* The look of the four ways into the tasks and of the entries under "Other views": a section one section gap below what stands above
+   it, its muted label heading 12 above two equal columns of rows, each a link on the surface with the control-width line, its words in
+   body-strong and a chevron (or the new-tab icon) in action-ink at the right. The two components take this one file in their
+   styleUrls, so the two looks cannot part. */
+.section {
+  margin-top: var(--spacing-section-gap);
+}
+
+.heading {
+  margin: 0 0 var(--spacing-12);
+  color: var(--color-ink-muted);
+}
+
+.list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--spacing-12);
+}
+
+.way {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--spacing-12);
+  box-sizing: border-box;
+  min-height: var(--spacing-entry-height);
+  padding: var(--spacing-8) var(--spacing-16) var(--spacing-8) var(--spacing-20);
+  border: var(--spacing-control-border) solid var(--color-line-strong);
+  border-radius: var(--rounded-md);
+  background-color: var(--color-surface);
+  color: var(--color-ink);
+  text-decoration: none;
+}
+
+.way:hover {
+  background-color: var(--color-action-soft);
+}
+
+.mark {
+  flex: none;
+  color: var(--color-action-ink);
+}

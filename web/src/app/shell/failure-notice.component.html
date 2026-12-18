@@ -1,0 +1,8 @@
+<ocu-result-notice tone="warning">
+  <p class="sentence">{{ 'shell.failure.message' | ocuText }}</p>
+  @if (decisionLog(); as path) {
+    <p class="sentence">{{ 'shell.failure.no-answer' | ocuText }}</p>
+    <a class="link link-standalone" [routerLink]="path">{{ 'shell.failure.open-log' | ocuText }}</a>
+  }
+  <ocu-button-secondary class="again" (press)="tryAgain()">{{ 'shell.failure.try-again' | ocuText }}</ocu-button-secondary>
+</ocu-result-notice>

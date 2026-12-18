@@ -1,0 +1,512 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "OcuDocket API: log",
+    "version": "1.0.0"
+  },
+  "paths": {
+    "/v1/log": {
+      "get": {
+        "operationId": "listLogEntries",
+        "summary": "Every entry of the decision log, newest first.",
+        "x-codeSamples": [
+          {
+            "lang": "Shell",
+            "label": "HTTP Basic",
+            "source": "curl -s -u sam:ocudocket http://localhost:52773/ocudocket/api/v1/log"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The envelope around the payload.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "common.json#/components/schemas/Envelope"
+                    },
+                    {
+                      "type": "object",
+                      "required": ["data"],
+                      "properties": {
+                        "data": {
+                          "type": "array",
+                          "items": {
+                            "$ref": "#/components/schemas/LogEntry"
+                          }
+                        }
+                      }
+                    }
+                  ]
+                },
+                "examples": {
+                  "newest-first": {
+                    "summary": "A change of the minimum days, a confirmed job, an approved decision and a failed action.",
+                    "value": {
+                      "asOf": "2026-12-11",
+                      "asOfText": "Friday, December 11, 2026",
+                      "dataset": "supplied",
+                      "stateVersion": "1-6",
+                      "data": [
+                        {
+                          "id": "log-0006",
+                          "at": "2026-12-11T16:10:00Z",
+                          "asOf": "2026-12-11",
+                          "asOfText": "Friday, December 11, 2026",
+                          "result": "done",
+                          "title": "Minimum days",
+                          "choice": "Change to 14 days",
+                          "effect": "Minimum days: 21 \u2192 14.",
+                          "figures": [
+                            {
+                              "name": "Minimum days",
+                              "before": {
+                                "text": "21 days",
+                                "value": "21"
+                              },
+                              "after": {
+                                "text": "14 days",
+                                "value": "14"
+                              }
+                            }
+                          ],
+                          "byLine": "By Demo visitor. Channel: Sam's screen.",
+                          "decision": null
+                        },
+                        {
+                          "id": "log-0005",
+                          "at": "2026-12-11T15:40:00Z",
+                          "asOf": "2026-12-11",
+                          "asOfText": "Friday, December 11, 2026",
+                          "result": "done",
+                          "title": "Remove expired stock",
+                          "choice": "Confirmed: 7 lots",
+                          "effect": "Expired stock: 8 lots \u2192 1 lot.",
+                          "figures": [
+                            {
+                              "name": "Expired stock",
+                              "before": {
+                                "text": "8 lots",
+                                "value": "8"
+                              },
+                              "after": {
+                                "text": "1 lot",
+                                "value": "1"
+                              }
+                            }
+                          ],
+                          "byLine": "By Demo visitor. Channel: Sam's screen.",
+                          "decision": null
+                        },
+                        {
+                          "id": "log-0003",
+                          "at": "2026-12-11T15:20:00Z",
+                          "asOf": "2026-12-11",
+                          "asOfText": "Friday, December 11, 2026",
+                          "result": "done",
+                          "title": "Keep or relax the 3-week shipping rule",
+                          "choice": "Keep the 3-week rule",
+                          "effect": "Nothing was changed.",
+                          "figures": [],
+                          "byLine": "By Demo visitor. Channel: Sam's screen.",
+                          "decision": "shipping-rule__all"
+                        },
+                        {
+                          "id": "log-0002",
+                          "at": "2026-12-11T15:00:00Z",
+                          "asOf": "2026-12-11",
+                          "asOfText": "Friday, December 11, 2026",
+                          "result": "not-done",
+                          "title": "Stop buying parts that are already covered",
+                          "choice": "Cancel the lines that can still be stopped",
+                          "effect": "The action failed. Nothing was changed.",
+                          "figures": [],
+                          "byLine": "By Demo visitor. Channel: Sam's screen.",
+                          "decision": null
+                        }
+                      ]
+                    }
+                  },
+                  "with-pack-list": {
+                    "summary": "A done entry whose record holds a pack list: the headings, the ship and wait groups and three lines (the figures are illustrative).",
+                    "value": {
+                      "asOf": "2026-12-11",
+                      "asOfText": "Friday, December 11, 2026",
+                      "dataset": "supplied",
+                      "stateVersion": "1-7",
+                      "data": [
+                        {
+                          "id": "log-0007",
+                          "at": "2026-12-11T16:40:00Z",
+                          "asOf": "2026-12-11",
+                          "asOfText": "Friday, December 11, 2026",
+                          "result": "done",
+                          "title": "Pack the short shipments",
+                          "choice": "Ship what is in stock",
+                          "effect": "Two lines ship and one waits.",
+                          "figures": [],
+                          "byLine": "By Demo visitor. Channel: Sam's screen.",
+                          "decision": null,
+                          "record": {
+                            "packList": {
+                              "columns": {
+                                "store": "Store",
+                                "basket": "Basket",
+                                "quantity": "Quantity",
+                                "requestedShipDate": "Requested ship date",
+                                "units": "Units",
+                                "revenue": "Revenue",
+                                "revenuePerUnit": "Value"
+                              },
+                              "groups": {
+                                "ship": {
+                                  "name": "Ship",
+                                  "count": {
+                                    "text": "2 lines",
+                                    "value": 2
+                                  },
+                                  "revenue": {
+                                    "text": "$30.00",
+                                    "value": "30.00"
+                                  }
+                                },
+                                "wait": {
+                                  "name": "Wait",
+                                  "count": {
+                                    "text": "1 line",
+                                    "value": 1
+                                  },
+                                  "revenue": {
+                                    "text": "$5.50",
+                                    "value": "5.50"
+                                  }
+                                }
+                              },
+                              "lines": [
+                                {
+                                  "group": "ship",
+                                  "store": "Harbor Market",
+                                  "basket": "B-2001",
+                                  "quantity": {
+                                    "text": "4",
+                                    "value": 4
+                                  },
+                                  "requestedShipDate": {
+                                    "text": "Monday, December 14, 2026",
+                                    "value": "2026-12-14"
+                                  },
+                                  "units": {
+                                    "text": "12",
+                                    "value": 12
+                                  },
+                                  "revenue": {
+                                    "text": "$18.00",
+                                    "value": "18.00"
+                                  },
+                                  "revenuePerUnit": {
+                                    "text": "$1.50",
+                                    "value": "1.50"
+                                  }
+                                },
+                                {
+                                  "group": "wait",
+                                  "store": "Hilltop Grocer",
+                                  "basket": "B-2002",
+                                  "quantity": {
+                                    "text": "2",
+                                    "value": 2
+                                  },
+                                  "requestedShipDate": {
+                                    "text": "Tuesday, December 15, 2026",
+                                    "value": "2026-12-15"
+                                  },
+                                  "units": {
+                                    "text": "5",
+                                    "value": 5
+                                  },
+                                  "revenue": {
+                                    "text": "$5.50",
+                                    "value": "5.50"
+                                  },
+                                  "revenuePerUnit": {
+                                    "text": "$1.10",
+                                    "value": "1.10"
+                                  }
+                                },
+                                {
+                                  "group": "ship",
+                                  "store": "Harbor Market",
+                                  "basket": "B-2003",
+                                  "quantity": {
+                                    "text": "1",
+                                    "value": 1
+                                  },
+                                  "requestedShipDate": {
+                                    "text": "Monday, December 14, 2026",
+                                    "value": "2026-12-14"
+                                  },
+                                  "units": {
+                                    "text": "8",
+                                    "value": 8
+                                  },
+                                  "revenue": {
+                                    "text": "$12.00",
+                                    "value": "12.00"
+                                  },
+                                  "revenuePerUnit": {
+                                    "text": "$1.50",
+                                    "value": "1.50"
+                                  }
+                                }
+                              ]
+                            },
+                            "other": 1
+                          }
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "common.json#/components/responses/Unauthorized"
+          },
+          "default": {
+            "$ref": "common.json#/components/responses/Error"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "LogEntry": {
+        "type": "object",
+        "description": "One entry of the decision log: when it was made, the result, what was chosen, its effect as stated at the time, and who decided.",
+        "required": ["id", "at", "asOf", "asOfText", "result", "title", "choice", "effect", "figures", "byLine", "decision"],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "at": {
+            "$ref": "common.json#/components/schemas/Instant"
+          },
+          "asOf": {
+            "type": "string",
+            "format": "date"
+          },
+          "asOfText": {
+            "type": "string"
+          },
+          "result": {
+            "type": "string",
+            "enum": ["done", "not-done"]
+          },
+          "title": {
+            "type": "string"
+          },
+          "choice": {
+            "type": "string"
+          },
+          "effect": {
+            "type": "string"
+          },
+          "figures": {
+            "type": "array",
+            "items": {
+              "$ref": "decisions.json#/components/schemas/EffectLine"
+            }
+          },
+          "byLine": {
+            "type": "string"
+          },
+          "decision": {
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The uid of the settled decision the entry opens; null for an entry that has none."
+          },
+          "record": {
+            "$ref": "#/components/schemas/LogRecord"
+          }
+        }
+      },
+      "LogRecord": {
+        "type": "object",
+        "description": "The record a plan attaches to a log entry, kept and served as it was written. It holds a pack list under packList when the plan has one, and may hold any other plain data.",
+        "additionalProperties": true,
+        "properties": {
+          "packList": {
+            "$ref": "#/components/schemas/PackList"
+          }
+        }
+      },
+      "PackList": {
+        "type": "object",
+        "description": "A pack list with its display text, rendered once when the entry was built: the seven headings, the two groups with their counts and revenue, and the lines in the order to show. Every figure is a {text, value}; the server adds nothing up, the plan supplies each count and revenue.",
+        "required": ["columns", "groups", "lines"],
+        "additionalProperties": false,
+        "properties": {
+          "columns": {
+            "$ref": "#/components/schemas/PackColumns"
+          },
+          "groups": {
+            "$ref": "#/components/schemas/PackGroups"
+          },
+          "lines": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PackLine"
+            }
+          }
+        }
+      },
+      "PackColumns": {
+        "type": "object",
+        "description": "The seven headings, named as the fields of a line. The headings of units and revenuePerUnit name the part.",
+        "required": ["store", "basket", "quantity", "requestedShipDate", "units", "revenue", "revenuePerUnit"],
+        "additionalProperties": false,
+        "properties": {
+          "store": {
+            "type": "string"
+          },
+          "basket": {
+            "type": "string"
+          },
+          "quantity": {
+            "type": "string"
+          },
+          "requestedShipDate": {
+            "type": "string"
+          },
+          "units": {
+            "type": "string"
+          },
+          "revenue": {
+            "type": "string"
+          },
+          "revenuePerUnit": {
+            "type": "string"
+          }
+        }
+      },
+      "PackGroups": {
+        "type": "object",
+        "description": "The two groups of the list: the lines to ship and the lines to wait.",
+        "required": ["ship", "wait"],
+        "additionalProperties": false,
+        "properties": {
+          "ship": {
+            "$ref": "#/components/schemas/PackGroup"
+          },
+          "wait": {
+            "$ref": "#/components/schemas/PackGroup"
+          }
+        }
+      },
+      "PackGroup": {
+        "type": "object",
+        "description": "One group: its name, its number of lines and the revenue of those lines.",
+        "required": ["name", "count", "revenue"],
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "count": {
+            "$ref": "#/components/schemas/PackCount"
+          },
+          "revenue": {
+            "$ref": "#/components/schemas/PackMoney"
+          }
+        }
+      },
+      "PackLine": {
+        "type": "object",
+        "description": "One line of the list: the group it is in, the store and basket, the quantity, the requested ship date, the units and the revenue and its price for each unit.",
+        "required": ["group", "store", "basket", "quantity", "requestedShipDate", "units", "revenue", "revenuePerUnit"],
+        "additionalProperties": false,
+        "properties": {
+          "group": {
+            "type": "string",
+            "enum": ["ship", "wait"]
+          },
+          "store": {
+            "type": "string"
+          },
+          "basket": {
+            "type": "string"
+          },
+          "quantity": {
+            "$ref": "#/components/schemas/PackCount"
+          },
+          "requestedShipDate": {
+            "$ref": "#/components/schemas/PackDate"
+          },
+          "units": {
+            "$ref": "#/components/schemas/PackCount"
+          },
+          "revenue": {
+            "$ref": "#/components/schemas/PackMoney"
+          },
+          "revenuePerUnit": {
+            "$ref": "#/components/schemas/PackMoney"
+          }
+        }
+      },
+      "PackMoney": {
+        "type": "object",
+        "description": "A money figure: the display text with its cents and the decimal string.",
+        "required": ["text", "value"],
+        "additionalProperties": false,
+        "properties": {
+          "text": {
+            "type": "string"
+          },
+          "value": {
+            "type": "string",
+            "pattern": "^[0-9]+\\.[0-9]{2}$"
+          }
+        }
+      },
+      "PackCount": {
+        "type": "object",
+        "description": "A count: the display text and the whole number.",
+        "required": ["text", "value"],
+        "additionalProperties": false,
+        "properties": {
+          "text": {
+            "type": "string"
+          },
+          "value": {
+            "type": "integer"
+          }
+        }
+      },
+      "PackDate": {
+        "type": "object",
+        "description": "A date: the display text with its year and the date YYYY-MM-DD.",
+        "required": ["text", "value"],
+        "additionalProperties": false,
+        "properties": {
+          "text": {
+            "type": "string"
+          },
+          "value": {
+            "type": "string",
+            "format": "date"
+          }
+        }
+      }
+    }
+  }
+}

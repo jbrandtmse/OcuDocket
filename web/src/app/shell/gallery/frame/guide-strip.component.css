@@ -1,0 +1,8 @@
+.strip {
+  display: flex;
+  align-items: center;
+  min-height: var(--spacing-row-height);
+  padding: var(--spacing-12) var(--spacing-gutter);
+  background-color: var(--color-sunken);
+  border-bottom: var(--spacing-hairline) solid var(--color-line);
+}

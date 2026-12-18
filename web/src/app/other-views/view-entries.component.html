@@ -1,0 +1,25 @@
+@if (entries().length > 0) {
+  <section class="section">
+    <h2 class="heading type-label">{{ 'views.list.heading' | ocuText }}</h2>
+    <div class="list">
+      @for (entry of entries(); track entry.folder) {
+        <div class="cell">
+          @if (newTab(entry); as address) {
+            <a class="way type-body-strong" [href]="address" target="_blank" rel="noopener noreferrer">
+              <span>{{ entry.label | ocuText }} <span class="note type-body">{{ 'views.entry.new-tab' | ocuText }}</span></span>
+              <ocu-icon class="mark" name="external-link" size="lg" />
+            </a>
+          } @else {
+            <a class="way type-body-strong" [routerLink]="route(entry)">
+              <span>{{ entry.label | ocuText }}</span>
+              <ocu-icon class="mark" name="chevron-right" size="lg" />
+            </a>
+          }
+          @if (entry.under; as under) {
+            <ng-container *ngComponentOutlet="under" />
+          }
+        </div>
+      }
+    </div>
+  </section>
+}

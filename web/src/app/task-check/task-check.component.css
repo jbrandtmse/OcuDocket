@@ -1,0 +1,8 @@
+:host {
+  display: block;
+}
+
+/* The line under the title: its spacing to the next block is the view's gap alone. */
+p {
+  margin: 0;
+}

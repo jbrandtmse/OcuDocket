@@ -1,0 +1,27 @@
+/* The clear space of the logo: at least spacing-20 left and right and spacing-12 above and below the mark and wordmark together. */
+:host {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-10);
+  padding: var(--spacing-12) var(--spacing-20);
+}
+
+.mark {
+  display: block;
+  flex: none;
+  height: var(--spacing-mark);
+  width: auto;
+}
+
+.wordmark {
+  white-space: nowrap;
+}
+
+.ocu {
+  color: var(--color-ink);
+}
+
+/* The one use of the logo's own orange-red. */
+.docket {
+  color: var(--colors-brand-orange);
+}

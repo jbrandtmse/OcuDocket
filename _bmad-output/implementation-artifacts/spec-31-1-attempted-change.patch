@@ -1,0 +1,1689 @@
+diff --git a/.env.example b/.env.example
+index c8e9c629..aaf9e97d 100644
+--- a/.env.example
++++ b/.env.example
+@@ -12,3 +12,8 @@
+ #OCUDOCKET_BI_PORT=8088
+ # The live feed's weather source: the US National Weather Service by default. An empty value (OCUDOCKET_WEATHER_SOURCE=) makes no fetch.
+ #OCUDOCKET_WEATHER_SOURCE=https://api.weather.gov
++# Tableau reads three SQL views over the instance's superserver port. It is off by default. To turn it on, set OCUDOCKET_TABLEAU=1
++# in .env before the first ./install.sh: install.sh then pins COMPOSE_FILE (the override that publishes the port on 127.0.0.1 only),
++# OCUDOCKET_TABLEAU_PORT and OCUDOCKET_TABLEAU_PASSWORD (the password of the read-only SQL account ocudocket_tableau). Setting it after the first install has no effect.
++#OCUDOCKET_TABLEAU=1
++#OCUDOCKET_TABLEAU_PORT=1972
+diff --git a/bi/tableau/compose.yml b/bi/tableau/compose.yml
+new file mode 100644
+index 00000000..63693033
+--- /dev/null
++++ b/bi/tableau/compose.yml
+@@ -0,0 +1,8 @@
++# The Tableau override: publishes the instance's superserver port, on this machine only, so that Tableau Desktop reads the three
++# views over JDBC as the read-only account ocudocket_tableau. It is not part of a default install. With OCUDOCKET_TABLEAU=1 in
++# .env before the first ./install.sh, install.sh pins COMPOSE_FILE=docker-compose.yml:bi/tableau/compose.yml and
++# OCUDOCKET_TABLEAU_PORT in .env, and docker compose then reads this file with docker-compose.yml.
++services:
++  iris:
++    ports:
++      - "127.0.0.1:${OCUDOCKET_TABLEAU_PORT:-1972}:1972"
+diff --git a/ci/install-tier.sh b/ci/install-tier.sh
+index 5cef135c..a953c96b 100755
+--- a/ci/install-tier.sh
++++ b/ci/install-tier.sh
+@@ -2,7 +2,7 @@
+ # The install tier: runs the marked commands of a release tree's README.md, word for word, in that tree, and checks what
+ # they leave behind.
+ #
+-#   ci/install-tier.sh --tree <dir> [--down] [--no-bash | --stack | --rules | --adapter | --marker | --changes | --screen | --offline | --on-time | --dashboards | --settings | --demo | --bi | --repeat | --decisions | --stops [figures|after-install ...] | --ipm [clean|hash|unreachable|manifest|loaded|other|unchecked|nobom|figures ...]]
++#   ci/install-tier.sh --tree <dir> [--down] [--no-bash | --stack | --rules | --adapter | --marker | --changes | --screen | --offline | --on-time | --dashboards | --settings | --demo | --bi | --tableau | --repeat | --decisions | --stops [figures|after-install ...] | --ipm [clean|hash|unreachable|manifest|loaded|other|unchecked|nobom|figures ...]]
+ #
+ # --down  removes this tree's compose project, its volume and its built image at the end (and on failure). Only that project.
+ # The cases and the helpers are in ci/install-tier/: one file per case flag (default.sh when no case flag is given), each with the
+@@ -13,7 +13,7 @@
+ # It needs bash, Docker with Compose, curl and python3 (standard library, for JSON).
+ set -u
+ 
+-usage="usage: ci/install-tier.sh --tree <dir> [--down] [--no-bash | --stack | --rules | --adapter | --marker | --changes | --screen | --offline | --on-time | --dashboards | --settings | --demo | --bi | --repeat | --decisions | --stops [figures|after-install ...] | --ipm [clean|hash|unreachable|manifest|loaded|other|unchecked|nobom|figures ...]]"
++usage="usage: ci/install-tier.sh --tree <dir> [--down] [--no-bash | --stack | --rules | --adapter | --marker | --changes | --screen | --offline | --on-time | --dashboards | --settings | --demo | --bi | --tableau | --repeat | --decisions | --stops [figures|after-install ...] | --ipm [clean|hash|unreachable|manifest|loaded|other|unchecked|nobom|figures ...]]"
+ tree=""
+ down=0
+ nobash=0
+@@ -29,6 +29,7 @@ dashboards=0
+ settings=0
+ demo=0
+ bi=0
++tableau=0
+ repeat=0
+ decisions=0
+ stops=0
+@@ -98,6 +99,10 @@ while [ $# -gt 0 ]; do
+       bi=1
+       shift
+       ;;
++    --tableau)
++      tableau=1
++      shift
++      ;;
+     --repeat)
+       repeat=1
+       shift
+@@ -142,7 +147,7 @@ done
+ [ -n "$stops_cases" ] || stops_cases=" figures after-install"
+ tree=$(cd "$tree" 2>/dev/null && pwd) || { echo "install-tier: no such folder: $tree" >&2; exit 2; }
+ [ -f "$tree/README.md" ] || { echo "install-tier: $tree has no README.md" >&2; exit 2; }
+-[ $((nobash + stacktier + rules + adapter + marker + changes + screen + offline + on_time + dashboards + settings + demo + bi + repeat + decisions + stops + ipm)) -le 1 ] || { echo "$usage" >&2; exit 2; }
++[ $((nobash + stacktier + rules + adapter + marker + changes + screen + offline + on_time + dashboards + settings + demo + bi + tableau + repeat + decisions + stops + ipm)) -le 1 ] || { echo "$usage" >&2; exit 2; }
+ unset COMPOSE_PROJECT_NAME COMPOSE_PROFILES
+ stack="$(cd "$(dirname "$0")" && pwd)/stack.sh"
+ dataset_py="$(cd "$(dirname "$0")" && pwd)/dataset.py"
+@@ -181,6 +186,8 @@ elif [ "$demo" -eq 1 ]; then
+   tier_case=demo
+ elif [ "$bi" -eq 1 ]; then
+   tier_case=bi
++elif [ "$tableau" -eq 1 ]; then
++  tier_case=tableau
+ elif [ "$repeat" -eq 1 ]; then
+   tier_case=repeat
+ elif [ "$decisions" -eq 1 ]; then
+diff --git a/ci/install-tier/tableau-reader.java b/ci/install-tier/tableau-reader.java
+new file mode 100644
+index 00000000..6463e48b
+--- /dev/null
++++ b/ci/install-tier/tableau-reader.java
+@@ -0,0 +1,76 @@
++import java.io.BufferedReader;
++import java.io.InputStreamReader;
++import java.sql.Connection;
++import java.sql.DriverManager;
++import java.sql.ResultSet;
++import java.sql.SQLException;
++import java.sql.Statement;
++
++/**
++ * The client of the install tier's Tableau case (ci/install-tier/tableau.sh): the JDBC driver that Tableau uses, from the instance's
++ * own image. Arguments: host, port, account, and a mode, login or read. The account's password is the first line of standard input;
++ * it is never an argument and is never printed. It prints only counts and SQL codes, one line each:
++ *   login ok | login refused <code>
++ *   count <view> <rows>               each of the three views, read
++ *   late <supplier> <rows>            LateShipments grouped by supplier
++ *   stake <supplier> <rows>           OrdersAtStake grouped by supplier
++ *   refused <label> <sqlcode>         a statement that the account may not run and the SQLCODE the instance answers (negative)
++ *   allowed <label>                   a statement that the account may not run and that ran
++ * Every statement is constant text.
++ */
++public class TableauReader {
++    public static void main(String[] args) throws Exception {
++        String url = "jdbc:IRIS://" + args[0] + ":" + args[1] + "/SC";
++        String password = new BufferedReader(new InputStreamReader(System.in)).readLine();
++        Connection connection;
++        try {
++            connection = DriverManager.getConnection(url, args[2], password);
++        } catch (SQLException e) {
++            System.out.println("login refused " + e.getErrorCode());
++            return;
++        }
++        System.out.println("login ok");
++        if (!args[3].equals("read")) {
++            connection.close();
++            return;
++        }
++        count(connection, "Suppliers", "SELECT COUNT(*) FROM OcuDocket_BI_Tableau.Suppliers");
++        count(connection, "LateShipments", "SELECT COUNT(*) FROM OcuDocket_BI_Tableau.LateShipments");
++        count(connection, "OrdersAtStake", "SELECT COUNT(*) FROM OcuDocket_BI_Tableau.OrdersAtStake");
++        grouped(connection, "late", "SELECT SupplierId, COUNT(*) FROM OcuDocket_BI_Tableau.LateShipments GROUP BY SupplierId");
++        grouped(connection, "stake", "SELECT SupplierId, COUNT(*) FROM OcuDocket_BI_Tableau.OrdersAtStake GROUP BY SupplierId");
++        refuse(connection, "insert-view", "INSERT INTO OcuDocket_BI_Tableau.LateShipments (SupplierId) VALUES ('none')");
++        refuse(connection, "update-view", "UPDATE OcuDocket_BI_Tableau.LateShipments SET SupplierId = 'none' WHERE ShipmentId = 'none'");
++        refuse(connection, "delete-view", "DELETE FROM OcuDocket_BI_Tableau.LateShipments WHERE ShipmentId = 'none'");
++        refuse(connection, "insert-table", "INSERT INTO SC_Data.Supplier (uid, name) VALUES ('none', 'none')");
++        refuse(connection, "update-table", "UPDATE SC_Data.Supplier SET name = 'none' WHERE uid = 'none'");
++        refuse(connection, "delete-table", "DELETE FROM SC_Data.Supplier WHERE uid = 'none'");
++        refuse(connection, "select-shipments", "SELECT COUNT(*) FROM SC_Data.SupplyShipment");
++        refuse(connection, "select-orders", "SELECT COUNT(*) FROM SC_Data.PurchaseOrder");
++        connection.close();
++    }
++
++    private static void count(Connection connection, String label, String sql) throws SQLException {
++        try (Statement statement = connection.createStatement(); ResultSet rows = statement.executeQuery(sql)) {
++            rows.next();
++            System.out.println("count " + label + " " + rows.getLong(1));
++        }
++    }
++
++    private static void grouped(Connection connection, String label, String sql) throws SQLException {
++        try (Statement statement = connection.createStatement(); ResultSet rows = statement.executeQuery(sql)) {
++            while (rows.next()) {
++                System.out.println(label + " " + rows.getString(1) + " " + rows.getLong(2));
++            }
++        }
++    }
++
++    private static void refuse(Connection connection, String label, String sql) {
++        try (Statement statement = connection.createStatement()) {
++            statement.execute(sql);
++            System.out.println("allowed " + label);
++        } catch (SQLException e) {
++            System.out.println("refused " + label + " " + (-Math.abs(e.getErrorCode())));
++        }
++    }
++}
+diff --git a/ci/install-tier/tableau.sh b/ci/install-tier/tableau.sh
+new file mode 100644
+index 00000000..366e68b3
+--- /dev/null
++++ b/ci/install-tier/tableau.sh
+@@ -0,0 +1,226 @@
++# --tableau  runs only the Tableau case (Story 31.1), on a stack that ci/stack.sh starts with OCUDOCKET_TABLEAU=1 under a scratch
++#         OCD_STACK_ROOT and always removes: up --env OCUDOCKET_TABLEAU=1 from the tree, then
++#         - the stack's .env: one COMPOSE_FILE line that names bi/tableau/compose.yml, a Tableau port from 1972 to 2071, one 64-hex
++#           password of the Tableau reader, and mode 600; the listing of the instance's ports holds exactly one mapping to 1972, on
++#           127.0.0.1 and at the Tableau port, and the web port's mapping;
++#         - the instance: the schema OcuDocket_BI_Tableau holds the three views, and the account ocudocket_tableau holds only the role
++#           OcuDocket_TableauReader;
++#         - as that account over JDBC 3.10.5 (the driver Tableau uses, taken from the instance's own image and run in a one-off container
++#           of that image, with the password on standard input): each view answers the stack's own count, the late shipments and the
++#           orders at stake of each supplier equal expected/<dataset>/<as-of>/tableau-views.json of the tree under test when the
++#           instance holds the supplied dataset at 2026-12-11, and IRIS refuses an INSERT, an UPDATE and a DELETE on LateShipments
++#           (SQLCODE -35, -21 or -35, and -35: the view is not updatable) and on SC_Data.Supplier (-99), and a SELECT on SC_Data.SupplyShipment
++#           and on SC_Data.PurchaseOrder (-99) (only the codes and counts are printed); a wrong password does not sign in;
++#         - the same reads and refusals after ci/stack.sh restore, and again after a second ./install.sh in the stack, which changes
++#           nothing in .env and prints the two Tableau lines;
++#         - the password stands in none of the up output, the second install's output, the compose logs or the container's
++#           /durable/ocudocket/log (grep -F -f over a scratch file; only counts are printed).
++#         It prints tableau_seconds= (the whole case) and removes the stack at the end.
++. "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
++export OCD_STACK_ROOT="$scratch/stacks"
++mkdir -p "$OCD_STACK_ROOT"
++sname="tab$$"
++trap 'bash "$stack" down --name "$sname" >/dev/null 2>&1; cleanup' EXIT
++tableau_t0=$SECONDS
++reader_java="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/tableau-reader.java"
++jar=/usr/irissys/dev/java/lib/1.8/intersystems-jdbc-3.10.5.jar
++[ -f "$reader_java" ] || { echo "install-tier: ci/install-tier/tableau-reader.java is missing" >&2; exit 2; }
++image=$(sed -n 's/^FROM \([^ ]*\).*/\1/p' "$tree/Dockerfile" 2>/dev/null | head -n 1)
++[ -n "$image" ] || { echo "install-tier: the tree's Dockerfile names no FROM image" >&2; exit 2; }
++# Docker Desktop reaches the host's published 127.0.0.1 ports through host.docker.internal; elsewhere the one-off container shares the host's network.
++if docker info --format '{{.OperatingSystem}}' </dev/null 2>/dev/null | grep -q 'Docker Desktop'; then
++  jdbc_host=host.docker.internal
++  jdbc_network=""
++else
++  jdbc_host=127.0.0.1
++  jdbc_network="--network host"
++fi
++
++up_out=$(bash "$stack" up --env OCUDOCKET_TABLEAU=1 --name "$sname" --from "$tree" 2>&1)
++up_rc=$?
++tableau_up_seconds=$((SECONDS - tableau_t0))
++sdir=$(stack_field "$up_out" dir)
++sport=$(stack_field "$up_out" port)
++surl=$(stack_field "$up_out" url)
++sproject=$(stack_field "$up_out" project)
++umask 077
++values="$scratch/tableau-values"
++: > "$values"
++env_value "$sdir" OCUDOCKET_TABLEAU_PASSWORD >> "$values" 2>/dev/null
++# leaked <text>: the number of lines of the text that hold the password (0 is the answer a check wants).
++leaked() { printf '%s\n' "$1" | grep -c -F -f "$values"; }
++# masked: standard input without the lines that hold the password, so that a failure line never prints it.
++masked() { grep -v -F -f "$values"; }
++if [ "$up_rc" -eq 0 ] && [ -d "$sdir" ] && [ -n "$sport" ] && [ -s "$values" ]; then
++  pass "tableau: ci/stack.sh up --env OCUDOCKET_TABLEAU=1 started the stack ($tableau_up_seconds s): $surl"
++else
++  fail "tableau: ci/stack.sh up --env OCUDOCKET_TABLEAU=1 exit $up_rc: $(printf '%s\n' "$up_out" | tail -n 8 | masked)"
++  echo "tableau_seconds=$((SECONDS - tableau_t0))"
++  exit 1
++fi
++
++# The stack's .env.
++tport=$(env_value "$sdir" OCUDOCKET_TABLEAU_PORT)
++hex_ok=1
++case $(cat "$values") in *[!0-9a-f]* | '') hex_ok=0 ;; esac
++[ "$(wc -c < "$values" | tr -d ' ')" -eq 65 ] || hex_ok=0
++mode=$(ls -l "$sdir/.env" | cut -c1-10)
++compose_lines=$(grep -c '^COMPOSE_FILE=' "$sdir/.env")
++password_lines=$(grep -c '^OCUDOCKET_TABLEAU_PASSWORD=' "$sdir/.env")
++port_lines=$(grep -c '^OCUDOCKET_TABLEAU_PORT=' "$sdir/.env")
++if [ "$(env_value "$sdir" COMPOSE_FILE)" = "docker-compose.yml:bi/tableau/compose.yml" ] && [ "$compose_lines" = 1 ] && [ "$password_lines" = 1 ] && [ "$port_lines" = 1 ] \
++  && [ "$tport" -ge 1972 ] 2>/dev/null && [ "$tport" -le 2071 ] && [ "$hex_ok" = 1 ] && [ "$mode" = "-rw-------" ]; then
++  pass "tableau: .env holds one COMPOSE_FILE line that names bi/tableau/compose.yml, the Tableau port $tport, one 64-hex password, and is mode 600"
++else
++  fail "tableau: .env COMPOSE_FILE '$(env_value "$sdir" COMPOSE_FILE)' ($compose_lines lines), Tableau port '$tport' ($port_lines lines), password lines $password_lines, hex $hex_ok, mode $mode"
++fi
++
++# The instance's ports: one mapping to 1972, on 127.0.0.1 and at the Tableau port, and the web port's.
++ports=$(cd "$sdir" && docker compose ps --format '{{.Ports}}' </dev/null 2>/dev/null)
++mapped=$(printf '%s\n' "$ports" | tr ', ' '\n\n' | grep -c -e '->1972/tcp')
++if [ "$mapped" = 1 ] && printf '%s\n' "$ports" | tr ', ' '\n\n' | grep -qx "127.0.0.1:$tport->1972/tcp" && printf '%s\n' "$ports" | grep -q ":$sport->52773"; then
++  pass "tableau: the instance publishes 127.0.0.1:$tport->1972/tcp and no other mapping to 1972, and the web port $sport"
++else
++  fail "tableau: the listing of the ports is: ${ports//$'\n'/ | }"
++fi
++
++# The instance's own figures and the account, read in the stack's session.
++tableau_figures() {
++  session_lines "$1" SC <<'COS'
++For view = "Suppliers", "LateShipments", "OrdersAtStake" { Set rs = ##class(%SQL.Statement).%ExecDirect(, "SELECT COUNT(*) AS n FROM OcuDocket_BI_Tableau." _ view) Do rs.%Next() Write !, "RES count ", view, " ", rs.n }
++Set rs = ##class(%SQL.Statement).%ExecDirect(, "SELECT TABLE_NAME FROM INFORMATION_SCHEMA.TABLES WHERE TABLE_SCHEMA = 'OcuDocket_BI_Tableau' ORDER BY TABLE_NAME") Set names = "" While rs.%Next() { Set names = names _ $Select(names = "": "", 1: ",") _ rs.%GetData(1) } Write !, "RES views ", names
++Write !, "RES roles ", ##class(OcuDocket.Ops.ServiceAccount).RolesHeld("ocudocket_tableau")
++Write !, "RES dataset ", ##class(OcuDocket.Core.Config).Dataset(), " ", ##class(OcuDocket.Core.Config).AsOf()
++COS
++}
++figures=$(tableau_figures "$sdir")
++if [ "$(printf '%s\n' "$figures" | sed -n 's/^RES views //p')" = "LateShipments,OrdersAtStake,Suppliers" ] && [ "$(printf '%s\n' "$figures" | sed -n 's/^RES roles //p')" = OcuDocket_TableauReader ]; then
++  pass "tableau: the schema OcuDocket_BI_Tableau holds the three views, and the account ocudocket_tableau holds only the role OcuDocket_TableauReader"
++else
++  fail "tableau: views '$(printf '%s\n' "$figures" | sed -n 's/^RES views //p')', the account's roles '$(printf '%s\n' "$figures" | sed -n 's/^RES roles //p')'"
++fi
++dataset_line=$(printf '%s\n' "$figures" | sed -n 's/^RES dataset //p')
++
++# tableau_client <mode>: the JDBC client in a one-off container of the instance's image; the password of the stack's .env is on its
++# standard input. Prints its lines (counts and codes only).
++tableau_client() {
++  env_value "$sdir" OCUDOCKET_TABLEAU_PASSWORD | docker run --rm -i $jdbc_network -v "$reader_java:/work/TableauReader.java:ro" --entrypoint java "$image" \
++    -cp "$jar" /work/TableauReader.java "$jdbc_host" "$tport" ocudocket_tableau "$1" 2>/dev/null
++}
++
++# tableau_rows <label>: the read and refusal rows of the integration, for one point of the case.
++tableau_rows() {
++  local got want expected_file late_ok=1 stake_ok=1 name n lc code refused_ok=1 label uid
++  figures=$(tableau_figures "$sdir")
++  got=$(tableau_client read | tr -d '\r')
++  if printf '%s\n' "$got" | grep -qx 'login ok'; then pass "tableau: $1: the account ocudocket_tableau signs in over JDBC at 127.0.0.1:$tport"; else fail "tableau: $1: the sign-in answers '$(printf '%s\n' "$got" | head -n 1)'"; return; fi
++  for name in Suppliers LateShipments OrdersAtStake; do
++    want=$(printf '%s\n' "$figures" | sed -n "s/^RES count $name //p")
++    n=$(printf '%s\n' "$got" | sed -n "s/^count $name //p")
++    if [ -n "$want" ] && [ "$n" = "$want" ]; then pass "tableau: $1: $name answers the instance's own count ($n)"; else fail "tableau: $1: $name answers '$n', the instance counts '$want'"; fi
++  done
++  expected_file="$tree/expected/supplied/2026-12-11/tableau-views.json"
++  if [ "$dataset_line" = "supplied 2026-12-11" ] && [ -f "$expected_file" ]; then
++    while read -r uid want; do
++      n=$(printf '%s\n' "$got" | sed -n "s/^late $uid //p")
++      [ "${n:-0}" = "$want" ] || { late_ok=0; fail "tableau: $1: $uid has ${n:-0} late shipments, tableau-views.json says $want"; }
++    done < <(python3 -I - "$expected_file" late shipments <<'PY'
++import json, sys
++figures = json.load(open(sys.argv[1]))["figures"]
++for name, value in figures.items():
++    parts = name.split(".")
++    if parts[0] == sys.argv[2] and parts[2] == sys.argv[3]:
++        print(parts[1].upper(), value)
++PY
++)
++    while read -r uid want; do
++      n=$(printf '%s\n' "$got" | sed -n "s/^stake $uid //p")
++      [ "${n:-0}" = "$want" ] || { stake_ok=0; fail "tableau: $1: $uid has ${n:-0} orders at stake, tableau-views.json says $want"; }
++    done < <(python3 -I - "$expected_file" at-stake orders <<'PY'
++import json, sys
++figures = json.load(open(sys.argv[1]))["figures"]
++for name, value in figures.items():
++    parts = name.split(".")
++    if parts[0] == sys.argv[2] and parts[2] == sys.argv[3]:
++        print(parts[1].upper(), value)
++PY
++)
++    [ "$late_ok" = 1 ] && pass "tableau: $1: the late shipments of every supplier equal tableau-views.json"
++    [ "$stake_ok" = 1 ] && pass "tableau: $1: the orders at stake of every supplier equal tableau-views.json"
++  else
++    pass "tableau: $1: the instance holds '$dataset_line', not the supplied dataset at 2026-12-11: the counts of tableau-views.json are not compared"
++  fi
++  # The views are not updatable (IRIS answers -35 to an INSERT or a DELETE and -21 or -35 to an UPDATE of a view before it looks at
++  # a privilege, for every account); the tables and the two base-table reads answer the privilege violation -99.
++  for label in insert-view:-35 update-view:-21,-35 delete-view:-35 insert-table:-99 update-table:-99 delete-table:-99 select-shipments:-99 select-orders:-99; do
++    code=$(printf '%s\n' "${got}" | sed -n "s/^refused ${label%%:*} //p")
++    case ",${label##*:}," in
++      *",$code,"*) [ -n "$code" ] || { refused_ok=0; fail "tableau: $1: ${label%%:*} answers nothing"; } ;;
++      *) refused_ok=0; fail "tableau: $1: ${label%%:*} answers '${code:-nothing}' (SQLCODE ${label##*:} wanted)" ;;
++    esac
++  done
++  [ "$refused_ok" = 1 ] && pass "tableau: $1: IRIS refuses an INSERT, an UPDATE and a DELETE on LateShipments (SQLCODE -35, -21 or -35, -35: not updatable) and on SC_Data.Supplier (-99), and a SELECT on SC_Data.SupplyShipment and on SC_Data.PurchaseOrder (-99)"
++  lc=$(printf '%s\n' "$got" | grep -c '^allowed ')
++  [ "$lc" = 0 ] || fail "tableau: $1: $lc statement(s) that must be refused ran"
++}
++
++tableau_rows "after the install"
++
++# A wrong password does not sign in (the refusal's code is printed, never the password).
++wrong=$(printf 'not-the-password\n' | docker run --rm -i $jdbc_network -v "$reader_java:/work/TableauReader.java:ro" --entrypoint java "$image" \
++  -cp "$jar" /work/TableauReader.java "$jdbc_host" "$tport" ocudocket_tableau login 2>/dev/null | tr -d '\r')
++case $wrong in
++  'login refused '*) pass "tableau: a wrong password does not sign in ($wrong)" ;;
++  *) fail "tableau: a wrong password answers '$wrong'" ;;
++esac
++
++# Restore: the views and the account are in the saved copy.
++bash "$stack" restore --name "$sname" >/dev/null 2>&1
++restore_rc=$?
++if [ "$restore_rc" -eq 0 ] && wait_status "$surl" sam ocudocket 120; then
++  pass "tableau: ci/stack.sh restore ended and the status call answers"
++  tableau_rows "after the restore"
++else
++  fail "tableau: restore ended with $restore_rc or the status call does not answer"
++fi
++
++# A second ./install.sh: .env is as it was, the two Tableau lines are printed, and no value is.
++cp "$sdir/.env" "$scratch/tableau-env-before"
++second=$(cd "$sdir" && ./install.sh 2>&1 </dev/null)
++second_rc=$?
++if [ "$second_rc" -eq 0 ] && cmp -s "$sdir/.env" "$scratch/tableau-env-before" && [ "$(ls -l "$sdir/.env" | cut -c1-10)" = "-rw-------" ] \
++  && printf '%s\n' "$second" | grep -qx "  Tableau:  jdbc:IRIS://127.0.0.1:$tport/SC" \
++  && printf '%s\n' "$second" | grep -qx '  Tableau account:  ocudocket_tableau (its password is OCUDOCKET_TABLEAU_PASSWORD in .env)' && [ "$(leaked "$second")" = 0 ]; then
++  pass "tableau: a second ./install.sh changes nothing in .env, prints the Tableau address and the account line, and prints no password (count 0)"
++else
++  fail "tableau: the second ./install.sh exit $second_rc, .env changed $(cmp -s "$sdir/.env" "$scratch/tableau-env-before" && echo no || echo yes), password printed $(leaked "$second"): $(printf '%s\n' "$second" | grep -v '^Waiting, ' | tail -n 4 | masked)"
++fi
++tableau_rows "after the second install"
++
++# No password in any log.
++logs=$(cd "$sdir" && docker compose logs --no-color </dev/null 2>&1)
++instlog=$(in_tree "$sdir" cat /durable/ocudocket/log | tr -d '\r')
++if [ -n "$logs" ] && [ -n "$instlog" ] && [ "$(leaked "$up_out")" = 0 ] && [ "$(leaked "$logs")" = 0 ] && [ "$(leaked "$instlog")" = 0 ]; then
++  pass "tableau: the password stands in none of the up output, the compose logs ($(printf '%s\n' "$logs" | wc -l | tr -d ' ') lines) or /durable/ocudocket/log ($(printf '%s\n' "$instlog" | wc -l | tr -d ' ') lines): count 0"
++else
++  fail "tableau: the password in the up output $(leaked "$up_out"), in the compose logs $(leaked "$logs"), in the installer log $(leaked "$instlog") (read: $(printf '%s\n' "$logs" | wc -l | tr -d ' ') and $(printf '%s\n' "$instlog" | wc -l | tr -d ' ') lines)"
++fi
++
++bash "$stack" down --name "$sname" >/dev/null 2>&1
++left=$(bash "$stack" ls 2>/dev/null | awk -v p="$sproject" '$1 == p' | wc -l | tr -d ' ')
++if [ "$left" = 0 ] && [ ! -e "$sdir" ]; then pass "tableau: down removed the project, its volumes and the folder"; else fail "tableau: down left projects $left, folder $([ -e "$sdir" ] && echo present || echo gone)"; fi
++tableau_seconds=$((SECONDS - tableau_t0))
++echo "tableau_seconds=$tableau_seconds"
++if [ -n "${GITHUB_STEP_SUMMARY:-}" ]; then
++  {
++    echo "### Tableau case"
++    echo ""
++    echo "- tableau_seconds=$tableau_seconds"
++  } >> "$GITHUB_STEP_SUMMARY"
++fi
++if [ "$fails" -ne 0 ]; then
++  echo "install-tier: $fails check(s) failed"
++  exit 1
++fi
++echo "install-tier: all checks passed"
++exit 0
+diff --git a/ci/tests/install-sh.test.sh b/ci/tests/install-sh.test.sh
+index aa78f559..e818f36c 100755
+--- a/ci/tests/install-sh.test.sh
++++ b/ci/tests/install-sh.test.sh
+@@ -37,6 +37,12 @@
+ #     port holds; a .env with no newline at the end keeps its last line and every added line is on its own line; an od that gives
+ #     too few characters, non-hex text or nothing stops the install before docker compose up with a plain line; no generated value
+ #     is in a docker argument or in any file but .env; two installs share no generated value;
++#   - Tableau (Story 31.1), with the same fake docker: with OCUDOCKET_TABLEAU=1 in .env, COMPOSE_FILE=docker-compose.yml:bi/tableau/compose.yml,
++#     OCUDOCKET_TABLEAU_PORT (the override's default, or the next free port) and a 64-hex OCUDOCKET_TABLEAU_PASSWORD are pinned once, .env
++#     is mode 600, a second run changes nothing, the value is never in the output or in a docker argument, and the two closing lines
++#     come after the ready lines; a COMPOSE_FILE line that does not name the override stops the install before anything changes; a
++#     COMPOSE_FILE line that names it is kept; a password already there is kept; without OCUDOCKET_TABLEAU=1 (and with 0) no
++#     Tableau or COMPOSE_FILE line is written and nothing of Tableau is printed;
+ #   - the wait ceiling (R-20, DW-73): install.sh's default of OCUDOCKET_INSTALL_WAIT is at least 300 (the package load) +
+ #     2 x AfterInstall ChangesWait x the items that AfterInstall starts (its ..StartItem( calls: an item that runs already is
+ #     restarted, which waits ChangesWait for the stop and again for the new job) + AfterInstall WeatherStopWait (the production
+@@ -109,6 +115,28 @@ done
+ bidefault=$bipair
+ binext=$((bipair + 1))
+ 
++# The same for Tableau's port: the copy of the override of each case gets these two as the default of OCUDOCKET_TABLEAU_PORT.
++tabpair=$pair
++while [ "$tabpair" = "$pair" ] || [ "$tabpair" = "$next" ] || [ "$tabpair" = $((pair - 1)) ] || [ "$tabpair" = "$bipair" ] || [ "$tabpair" = $((bipair + 1)) ] || [ "$tabpair" = $((bipair - 1)) ]; do
++  tabpair=$(python3 - <<'PY'
++import socket
++while True:
++    a = socket.socket(); a.bind(("127.0.0.1", 0)); p = a.getsockname()[1]
++    b = socket.socket()
++    try:
++        b.bind(("127.0.0.1", p + 1))
++        print(p)
++        break
++    except (OSError, OverflowError):
++        pass
++    finally:
++        a.close(); b.close()
++PY
++)
++done
++tabdefault=$tabpair
++tabnext=$((tabpair + 1))
++
+ # The fake docker. State lives in $FAKE_DIR: calls (a log, with the compose variables `up` sees), ps-seq (one
+ # "<state> <health>" line per poll, the last repeated; bi-ps-seq and bi-ps-count are the same for the superset service, which
+ # answers "running healthy" when bi-ps-seq is absent), ps-count, failed (the text of the installer's failure marker: the
+@@ -193,6 +221,8 @@ new_case() {
+   mkdir -p "$case_dir" "$state"
+   cp "$root/install.sh" "$case_dir/install.sh"
+   sed -e "s/:-52773}/:-$default}/" -e "s/:-8088}/:-$bidefault}/" "$root/docker-compose.yml" > "$case_dir/docker-compose.yml"
++  mkdir -p "$case_dir/bi/tableau"
++  sed -e "s/:-1972}/:-$tabdefault}/" "$root/bi/tableau/compose.yml" > "$case_dir/bi/tableau/compose.yml"
+   if [ "${2:-}" != nobundle ]; then mkdir -p "$case_dir/web/dist" && printf '<html></html>\n' > "$case_dir/web/dist/index.html"; fi
+   printf 'running healthy\n' > "$state/ps-seq"
+ }
+@@ -758,4 +788,119 @@ printf 'running starting\n' > "$state/ps-seq"
+ run_install env OCUDOCKET_INSTALL_WAIT=2 OCUDOCKET_INSTALL_POLL=1
+ if [ "$rc" -eq 1 ] && echo "$out" | grep -q 'not healthy after' && echo "$out" | grep -q 'docker compose logs'; then pass "no healthy state in time: exit 1 pointing to docker compose logs"; else fail "no healthy state in time: rc $rc: $out"; fi
+ 
++# --- Tableau (Story 31.1) ---
++
++# tab_secret <case dir>: the case's Tableau password into $tmp/values (empty when there is none).
++tab_secret() { sed -n 's/^OCUDOCKET_TABLEAU_PASSWORD=//p' "$1/.env" | tail -n 1 > "$tmp/values"; }
++tab_lines_ok() {
++  printf '%s\n' "$1" | grep -qx "  Tableau:  jdbc:IRIS://127.0.0.1:$2/SC" && printf '%s\n' "$1" | grep -qx '  Tableau account:  ocudocket_tableau (its password is OCUDOCKET_TABLEAU_PASSWORD in .env)'
++}
++
++# A first run with the opt-in: the three lines are pinned once, the port is the override's default, the password is 64 hex characters,
++# .env is mode 600, and the output holds the two closing lines after the ready lines and no value.
++new_case tabfirst
++printf 'OCUDOCKET_TABLEAU=1\nCOMPOSE_PROFILES=\n' > "$case_dir/.env"
++run_install env
++tab_secret "$case_dir"
++hex_ok=1
++value=$(cat "$tmp/values")
++case $value in *[!0-9a-f]* | '') hex_ok=0 ;; esac
++[ "${#value}" -eq 64 ] || hex_ok=0
++if [ "$rc" -eq 0 ] && [ "$(grep -c '^COMPOSE_FILE=' "$case_dir/.env")" = 1 ] && grep -qx 'COMPOSE_FILE=docker-compose.yml:bi/tableau/compose.yml' "$case_dir/.env" \
++  && [ "$(grep -c '^OCUDOCKET_TABLEAU_PORT=' "$case_dir/.env")" = 1 ] && grep -qx "OCUDOCKET_TABLEAU_PORT=$tabdefault" "$case_dir/.env" \
++  && [ "$(grep -c '^OCUDOCKET_TABLEAU_PASSWORD=' "$case_dir/.env")" = 1 ] && [ "$hex_ok" = 1 ]; then
++  pass "Tableau first run: COMPOSE_FILE names the override, the Tableau port $tabdefault and a 64-hex password are pinned once in .env"
++else
++  fail "Tableau first run: rc $rc, hex $hex_ok, .env names $(sed 's/=.*//' "$case_dir/.env" | tr '\n' ' '): $(echo "$out" | tail -n 4)"
++fi
++if [ "$(mode_of "$case_dir/.env")" = "-rw-------" ]; then pass "Tableau first run: .env is mode 600"; else fail "Tableau first run: .env is $(mode_of "$case_dir/.env")"; fi
++ready_line=$(printf '%s\n' "$out" | grep -n 'OcuDocket is ready after' | head -n 1 | cut -d: -f1)
++tab_line=$(printf '%s\n' "$out" | grep -n '^  Tableau:  ' | head -n 1 | cut -d: -f1)
++if tab_lines_ok "$out" "$tabdefault" && [ -n "$ready_line" ] && [ -n "$tab_line" ] && [ "$ready_line" -lt "$tab_line" ] && [ "$(count_in "$out")" = 0 ] && [ "$(count_in "$(cat "$state/calls")")" = 0 ]; then
++  pass "Tableau first run: the closing lines follow the ready lines, and the password is in no output line and no docker argument (count 0)"
++else
++  fail "Tableau first run: closing lines missing or out of order, or the password is printed (output count $(count_in "$out"), docker calls $(count_in "$(cat "$state/calls")")): $(echo "$out" | grep -i tableau | grep -v -F -f "$tmp/values")"
++fi
++
++# A second run changes nothing and prints the same two lines.
++before=$(cat "$case_dir/.env")
++run_install env
++if [ "$rc" -eq 0 ] && [ "$(cat "$case_dir/.env")" = "$before" ] && tab_lines_ok "$out" "$tabdefault" && [ "$(count_in "$out")" = 0 ] && echo "$out" | grep -q "Tableau port $tabdefault is already pinned"; then
++  pass "Tableau second run: .env is byte for byte as it was, the port is kept, the two lines are printed and no value is"
++else
++  fail "Tableau second run: rc $rc, .env changed: $(diff <(echo "$before" | sed 's/=.*//') <(sed 's/=.*//' "$case_dir/.env") | head -n 3)"
++fi
++
++# The port: the next free one when the override's default is taken.
++python3 -c '
++import socket, sys, time
++s = socket.socket(); s.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
++s.bind(("127.0.0.1", int(sys.argv[1]))); s.listen(5); time.sleep(120)
++' "$tabdefault" &
++tab_listener_pid=$!
++tries=0
++while ! (exec 3<>"/dev/tcp/127.0.0.1/$tabdefault") 2>/dev/null && [ "$tries" -lt 50 ]; do
++  tries=$((tries + 1))
++  sleep 0.1
++done
++new_case tabtaken
++printf 'OCUDOCKET_TABLEAU=1\nCOMPOSE_PROFILES=\n' > "$case_dir/.env"
++run_install env
++if [ "$rc" -eq 0 ] && grep -qx "OCUDOCKET_TABLEAU_PORT=$tabnext" "$case_dir/.env" && tab_lines_ok "$out" "$tabnext"; then
++  pass "Tableau port taken: the next free port $tabnext is pinned and printed"
++else
++  fail "Tableau port taken: rc $rc, .env $(sed 's/=.*//' "$case_dir/.env" | tr '\n' ' ')"
++fi
++kill "$tab_listener_pid" 2>/dev/null
++wait "$tab_listener_pid" 2>/dev/null
++
++# A COMPOSE_FILE line that does not name the override stops the install before anything is changed.
++new_case tabconflict
++printf 'OCUDOCKET_TABLEAU=1\nCOMPOSE_FILE=docker-compose.yml\n' > "$case_dir/.env"
++chmod 644 "$case_dir/.env"
++before=$(cat "$case_dir/.env")
++run_install env
++if [ "$rc" -eq 1 ] && echo "$out" | grep -q 'does not name bi/tableau/compose.yml' && echo "$out" | grep -q 'Nothing was changed' && [ "$(cat "$case_dir/.env")" = "$before" ] \
++  && [ "$(mode_of "$case_dir/.env")" = "-rw-r--r--" ] && ! grep -q '^compose up' "$state/calls"; then
++  pass "Tableau with a COMPOSE_FILE line that does not name the override: exit 1 with a plain message, .env as it was, and no compose up"
++else
++  fail "Tableau conflict: rc $rc, .env changed $([ "$(cat "$case_dir/.env")" = "$before" ] && echo no || echo yes): $(echo "$out" | tail -n 3)"
++fi
++
++# A COMPOSE_FILE line that names the override is kept, once; a password already there is kept.
++new_case tabkept
++printf 'OCUDOCKET_TABLEAU=1\nCOMPOSE_PROFILES=\nCOMPOSE_FILE=docker-compose.yml:bi/tableau/compose.yml\nOCUDOCKET_TABLEAU_PASSWORD=abc\n' > "$case_dir/.env"
++run_install env
++if [ "$rc" -eq 0 ] && [ "$(grep -c '^COMPOSE_FILE=' "$case_dir/.env")" = 1 ] && [ "$(sed -n 's/^OCUDOCKET_TABLEAU_PASSWORD=//p' "$case_dir/.env")" = abc ] && tab_lines_ok "$out" "$tabdefault"; then
++  pass "Tableau kept: a COMPOSE_FILE line that names the override and a password already in .env are kept, and the lines are printed"
++else
++  fail "Tableau kept: rc $rc, .env $(sed 's/=.*//' "$case_dir/.env" | tr '\n' ' ')"
++fi
++
++# No opt-in (nothing, 0, or an empty value): no Tableau or COMPOSE_FILE line, nothing printed, no mention in the docker calls.
++for optin in unset 0 ""; do
++  new_case "tabno-${optin:-empty}"
++  printf 'COMPOSE_PROFILES=\n' > "$case_dir/.env"
++  if [ "$optin" != unset ]; then printf 'OCUDOCKET_TABLEAU=%s\n' "$optin" >> "$case_dir/.env"; fi
++  run_install env
++  if [ "$rc" -eq 0 ] && ! grep -q -e 'TABLEAU_PORT' -e 'TABLEAU_PASSWORD' -e '^COMPOSE_FILE=' "$case_dir/.env" && ! echo "$out" | grep -qi 'tableau' && ! grep -qi 'tableau' "$state/calls"; then
++    pass "no Tableau opt-in (OCUDOCKET_TABLEAU=${optin:-empty}, or none): no Tableau or COMPOSE_FILE line, no password, nothing printed"
++  else
++    fail "no Tableau opt-in (OCUDOCKET_TABLEAU=${optin:-empty}): rc $rc, .env $(sed 's/=.*//' "$case_dir/.env" | tr '\n' ' ')"
++  fi
++done
++
++# With the Superset default on as well, both blocks run, and the Superset lines are as they were.
++new_case tabwithbi
++printf 'OCUDOCKET_TABLEAU=1\n' > "$case_dir/.env"
++run_install env
++secrets_of "$case_dir"
++if [ "$rc" -eq 0 ] && tab_lines_ok "$out" "$tabdefault" && echo "$out" | grep -qx "  Superset:  http://localhost:$bidefault/" && echo "$out" | grep -qx '  Superset user:  admin (its password is SUPERSET_ADMIN_PASSWORD in .env)' \
++  && [ "$(count_in "$out")" = 0 ] && ! grep -q '^OCUDOCKET_BI_PASSWORD=$' "$case_dir/.env" && [ "$(grep -c '^OCUDOCKET_TABLEAU_PASSWORD=' "$case_dir/.env")" = 1 ] \
++  && [ "$(sed -n 's/^OCUDOCKET_TABLEAU_PASSWORD=//p' "$case_dir/.env")" != "$(sed -n 's/^OCUDOCKET_BI_PASSWORD=//p' "$case_dir/.env")" ]; then
++  pass "Tableau beside Superset: both blocks run, the Superset lines are printed as before, and the two accounts' passwords differ"
++else
++  fail "Tableau beside Superset: rc $rc: $(echo "$out" | tail -n 6)"
++fi
++
+ [ "$fails" -eq 0 ]
+diff --git a/ci/tests/install-tier-cli.test.sh b/ci/tests/install-tier-cli.test.sh
+index 9d4f0bb2..148d1f2e 100755
+--- a/ci/tests/install-tier-cli.test.sh
++++ b/ci/tests/install-tier-cli.test.sh
+@@ -2,14 +2,14 @@
+ # Tier 1, hermetic: the command line of ci/install-tier.sh, with no Docker. The script is copied into a temporary ci/ folder next to
+ # stub case files (ci/install-tier/<case>.sh) that print `CASE <name> down=<down> ipm=<ipm_cases> stops=<stops_cases>` and exit with
+ # OCD_STUB_RC (0 unless a row sets it), and it runs against a fixture tree that holds only README.md. Pins that:
+-#   - each case flag (none, --no-bash, --stack, --rules, --adapter, --marker, --changes, --screen, --offline, --on-time, --dashboards, --demo, --bi, --repeat, --stops, --ipm), with and
++#   - each case flag (none, --no-bash, --stack, --rules, --adapter, --marker, --changes, --screen, --offline, --on-time, --dashboards, --demo, --bi, --tableau, --repeat, --stops, --ipm), with and
+ #     without --down, runs its own case file (default.sh when no case flag is given), and a case's exit code is the script's;
+ #   - --ipm names all nine IPM cases and --stops both stops cases when none is named, a named case list keeps its order and drops
+ #     a repeat, and the case words are read as cases only after their own flag;
+ #   - every bad command line (no --tree, a --tree with no value, two case flags, --ipm after-install, --stops clean, a case word
+ #     with no flag, an unknown flag, a folder that is not there, a folder with no README.md) exits 2 with its own stderr text and
+ #     sources no case file;
+-#   - the real ci/install-tier/ holds exactly the eighteen case files and lib.sh, and the first line of each case file that is not a
++#   - the real ci/install-tier/ holds exactly the nineteen case files and lib.sh (and tableau-reader.java, the Tableau case's Java client), and the first line of each case file that is not a
+ #     comment is the line that sources lib.sh;
+ #   - tree_env of lib.sh (DW-165), sourced with stub values: two folders of one name get two compose projects (readme-<folder>-<checksum>,
+ #     never ocd-) and two ports in 25000-25999; a second call on one folder changes nothing and prints the same line; the lines a
+@@ -38,7 +38,7 @@ fail() {
+   fails=$((fails + 1))
+ }
+ 
+-cases="default no-bash stack rules adapter marker changes screen offline on-time dashboards settings demo bi repeat decisions stops ipm"
++cases="default no-bash stack rules adapter marker changes screen offline on-time dashboards settings demo bi tableau repeat decisions stops ipm"
+ work=$tmp/work
+ tree=$tmp/tree
+ mkdir -p "$work/ci/install-tier" "$tree" "$tmp/scratch" "$tmp/nodoc"
+@@ -48,7 +48,7 @@ for name in $cases; do
+   printf 'printf "CASE %%s down=%%s ipm=%%s stops=%%s\\n" %s "$down" "$ipm_cases" "$stops_cases"\nexit "${OCD_STUB_RC:-0}"\n' "$name" > "$work/ci/install-tier/$name.sh"
+ done
+ 
+-usage="usage: ci/install-tier.sh --tree <dir> [--down] [--no-bash | --stack | --rules | --adapter | --marker | --changes | --screen | --offline | --on-time | --dashboards | --settings | --demo | --bi | --repeat | --decisions | --stops [figures|after-install ...] | --ipm [clean|hash|unreachable|manifest|loaded|other|unchecked|nobom|figures ...]]"
++usage="usage: ci/install-tier.sh --tree <dir> [--down] [--no-bash | --stack | --rules | --adapter | --marker | --changes | --screen | --offline | --on-time | --dashboards | --settings | --demo | --bi | --tableau | --repeat | --decisions | --stops [figures|after-install ...] | --ipm [clean|hash|unreachable|manifest|loaded|other|unchecked|nobom|figures ...]]"
+ all_ipm=" clean hash unreachable manifest loaded other unchecked nobom figures"
+ all_stops=" figures after-install"
+ 
+@@ -95,6 +95,7 @@ for down in 0 1; do
+   ok "--settings runs settings.sh, down=$down" "$(line settings $down)" --tree "$tree" $flag --settings
+   ok "--demo runs demo.sh, down=$down" "$(line demo $down)" --tree "$tree" $flag --demo
+   ok "--bi runs bi.sh, down=$down" "$(line bi $down)" --tree "$tree" $flag --bi
++  ok "--tableau runs tableau.sh, down=$down" "$(line tableau $down)" --tree "$tree" $flag --tableau
+   ok "--repeat runs repeat.sh, down=$down" "$(line repeat $down)" --tree "$tree" $flag --repeat
+   ok "--decisions runs decisions.sh, down=$down" "$(line decisions $down)" --tree "$tree" $flag --decisions
+   ok "--stops runs stops.sh with both cases, down=$down" "$(line stops $down)" --tree "$tree" $flag --stops
+@@ -129,6 +130,8 @@ refused "--dashboards with --on-time" "$usage" --tree "$tree" --dashboards --on-
+ refused "--settings with --dashboards" "$usage" --tree "$tree" --settings --dashboards
+ refused "--settings with a case word" "$usage" --tree "$tree" --settings clean
+ refused "--repeat with --bi" "$usage" --tree "$tree" --repeat --bi
++refused "--tableau with --bi" "$usage" --tree "$tree" --tableau --bi
++refused "--tableau with a case word" "$usage" --tree "$tree" --tableau clean
+ refused "--repeat with --stops" "$usage" --tree "$tree" --repeat --stops
+ refused "--decisions with --repeat" "$usage" --tree "$tree" --decisions --repeat
+ refused "--decisions with --stops" "$usage" --tree "$tree" --decisions --stops
+@@ -148,8 +151,9 @@ refused "a folder with no README.md" "install-tier: $nodoc has no README.md" --t
+ # The real folder.
+ dir=$root/ci/install-tier
+ want=$(printf '%s\n' $cases lib | LC_ALL=C sort | sed 's/$/.sh/' | tr '\n' ' ')
+-have=$(cd "$dir" 2>/dev/null && LC_ALL=C ls | tr '\n' ' ')
+-if [ "$have" = "$want" ]; then pass "ci/install-tier/ holds exactly the eighteen case files and lib.sh"; else fail "ci/install-tier/ holds '$have', not '$want'"; fi
++have=$(cd "$dir" 2>/dev/null && LC_ALL=C ls | grep -v -x 'tableau-reader.java' | tr '\n' ' ')
++if [ "$have" = "$want" ]; then pass "ci/install-tier/ holds exactly the nineteen case files and lib.sh (and the Tableau case's Java client)"; else fail "ci/install-tier/ holds '$have', not '$want'"; fi
++if [ -f "$dir/tableau-reader.java" ]; then pass "ci/install-tier/ holds tableau-reader.java, the Java client of the Tableau case"; else fail "ci/install-tier/tableau-reader.java is missing"; fi
+ source_line='. "$(dirname "${BASH_SOURCE[0]}")/lib.sh"'
+ for name in $cases; do
+   first=$(grep -v -e '^[[:space:]]*#' -e '^[[:space:]]*$' "$dir/$name.sh" 2>/dev/null | head -n 1)
+diff --git a/ci/tests/tableau-files.test.sh b/ci/tests/tableau-files.test.sh
+new file mode 100644
+index 00000000..a25cba06
+--- /dev/null
++++ b/ci/tests/tableau-files.test.sh
+@@ -0,0 +1,108 @@
++#!/usr/bin/env bash
++# Tier 1, hermetic, no Docker daemon: the files of the Tableau views and their account (Story 31.1). Pins that:
++#   - bi/tableau/compose.yml holds one published port and no other setting: 127.0.0.1, the variable OCUDOCKET_TABLEAU_PORT with the
++#     default 1972, to container port 1972; with docker-compose.yml, `docker compose config` publishes the instance's web port and
++#     this one port, both on 127.0.0.1, and with no override nothing publishes 1972;
++#   - docker-compose.yml names no 1972 (the port is published through the override only, and only when .env selects it);
++#   - each of the three view classes under src/OcuDocket/BI/Tableau/ has ClassType = view, exactly one ViewQuery, Owner = {_SYSTEM},
++#     and no dollar sign, no concatenation operator and no hoursDelayed in its text, and the package holds exactly the three;
++#   - no LIMIT stands in the view classes, the two tier 2 test classes, bi/tableau/ or the install-tier case files of Tableau (a
++#     ranked, grouped read takes TOP n);
++#   - OcuDocket.Ops.TableauReaderRole names exactly the three views in Tables, extends the Superset reader, and holds no method.
++# Needs bash and python3; the config row needs docker compose (no daemon) and is skipped with a stated reason without it.
++# Prints one PASS or FAIL line per case.
++set -u
++
++root=$(cd "$(dirname "$0")/../.." && pwd)
++tmp=$(mktemp -d "${TMPDIR:-/tmp}/ocd-tableaufiles.XXXXXX") || exit 1
++trap 'rm -rf "$tmp"' EXIT
++
++fails=0
++pass() { echo "PASS $1"; }
++fail() {
++  echo "FAIL $1"
++  fails=$((fails + 1))
++}
++
++override=$root/bi/tableau/compose.yml
++compose=$root/docker-compose.yml
++views="Suppliers LateShipments OrdersAtStake"
++view_dir=$root/src/OcuDocket/BI/Tableau
++role=$root/src/OcuDocket/Ops/TableauReaderRole.cls
++
++# The override: its lines that are not comments or blank are exactly these.
++want_lines=$(printf '%s\n' 'services:' '  iris:' '    ports:' '      - "127.0.0.1:${OCUDOCKET_TABLEAU_PORT:-1972}:1972"')
++have_lines=$(grep -v -e '^[[:space:]]*#' -e '^[[:space:]]*$' "$override" 2>/dev/null)
++if [ -n "$have_lines" ] && [ "$have_lines" = "$want_lines" ]; then
++  pass "bi/tableau/compose.yml publishes the one mapping 127.0.0.1:\${OCUDOCKET_TABLEAU_PORT:-1972}:1972 and holds no other setting"
++else
++  fail "bi/tableau/compose.yml holds: $have_lines"
++fi
++
++# docker-compose.yml names no 1972.
++if [ -f "$compose" ] && ! grep -q '1972' "$compose"; then pass "docker-compose.yml names no 1972"; else fail "docker-compose.yml names 1972 (or is missing)"; fi
++
++# The merged configuration.
++if docker compose version >/dev/null 2>&1 </dev/null; then
++  mkdir -p "$tmp/cfg/bi/tableau"
++  cp "$compose" "$tmp/cfg/docker-compose.yml"
++  cp "$override" "$tmp/cfg/bi/tableau/compose.yml"
++  with=$(cd "$tmp/cfg" && printf 'COMPOSE_FILE=docker-compose.yml:bi/tableau/compose.yml\nOCUDOCKET_TABLEAU_PORT=2001\nOCUDOCKET_WEB_PORT=24111\n' > .env && docker compose config --format json 2>/dev/null </dev/null)
++  without=$(cd "$tmp/cfg" && printf 'OCUDOCKET_WEB_PORT=24111\n' > .env && docker compose config --format json 2>/dev/null </dev/null)
++  mapped=$(printf '%s' "$with" | python3 -I -c 'import json, sys; ports = json.load(sys.stdin)["services"]["iris"]["ports"]; print(" ".join(sorted("%s:%s>%s" % (p["host_ip"], p["published"], p["target"]) for p in ports)))' 2>/dev/null)
++  plain=$(printf '%s' "$without" | python3 -I -c 'import json, sys; ports = json.load(sys.stdin)["services"]["iris"]["ports"]; print(" ".join(sorted("%s:%s>%s" % (p["host_ip"], p["published"], p["target"]) for p in ports)))' 2>/dev/null)
++  if [ "$mapped" = "127.0.0.1:2001>1972 127.0.0.1:24111>52773" ]; then
++    pass "docker compose config with the override publishes 127.0.0.1:2001 to 1972 and 127.0.0.1:24111 to 52773, both on 127.0.0.1 and nothing else"
++  else
++    fail "docker compose config with the override publishes: $mapped"
++  fi
++  if [ "$plain" = "127.0.0.1:24111>52773" ]; then pass "docker compose config without the override publishes the web port only"; else fail "docker compose config without the override publishes: $plain"; fi
++else
++  pass "docker compose config rows skipped: docker compose is not installed on this machine (the override's text is pinned above)"
++fi
++
++# The view classes.
++for name in $views; do
++  file=$view_dir/$name.cls
++  if [ ! -f "$file" ]; then fail "$name.cls is missing under src/OcuDocket/BI/Tableau/"; continue; fi
++  kind=$(grep -c 'ClassType = view' "$file")
++  queries=$(grep -o 'ViewQuery = {' "$file" | wc -l | tr -d ' ')
++  owner=$(grep -c 'Owner = {_SYSTEM}' "$file")
++  dollars=$(grep -c '\$' "$file")
++  concat=$(grep -c ' _ ' "$file")
++  hours=$(grep -c 'hoursDelayed' "$file")
++  if [ "$kind" = 1 ] && [ "$queries" = 1 ] && [ "$owner" = 1 ] && [ "$dollars" = 0 ] && [ "$concat" = 0 ] && [ "$hours" = 0 ]; then
++    pass "$name.cls is a view with one ViewQuery, Owner = {_SYSTEM}, and no dollar sign, concatenation or hoursDelayed"
++  else
++    fail "$name.cls: ClassType lines $kind, ViewQuery $queries, Owner lines $owner, dollar signs $dollars, concatenations $concat, hoursDelayed $hours"
++  fi
++  schema=$(sed -n 's/^Class OcuDocket\.BI\.Tableau\.\([A-Za-z]*\) .*/\1/p' "$file" | head -n 1)
++  table=$(sed -n 's/.*SqlTableName = \([A-Za-z]*\),.*/\1/p' "$file" | head -n 1)
++  if [ "$schema" = "$name" ] && [ "$table" = "$name" ]; then pass "$name.cls is the class OcuDocket.BI.Tableau.$name with the SQL name $name"; else fail "$name.cls: class '$schema', SQL name '$table'"; fi
++done
++found=$(cd "$view_dir" 2>/dev/null && ls | tr '\n' ' ')
++if [ "$found" = "LateShipments.cls OrdersAtStake.cls Suppliers.cls " ]; then pass "src/OcuDocket/BI/Tableau/ holds exactly the three view classes"; else fail "src/OcuDocket/BI/Tableau/ holds: $found"; fi
++
++# No LIMIT.
++limited=""
++for path in "$view_dir" "$root/src/OcuDocket/Test/BI/TableauViewsTest.cls" "$root/src/OcuDocket/Test/Ops/TableauReaderRoleTest.cls" "$root/bi/tableau" "$root"/ci/install-tier/tableau*; do
++  [ -e "$path" ] || { fail "$path is missing"; continue; }
++  if grep -r -w -q 'LIMIT' "$path"; then limited="$limited $path"; fi
++done
++if [ -z "$limited" ]; then pass "no LIMIT stands in the views, the two tests, bi/tableau/ or the Tableau install-tier files (TOP n is the ranked read)"; else fail "LIMIT stands in:$limited"; fi
++
++# The role.
++tables=$(sed -n 's/^Parameter Tables = "\(.*\)";/\1/p' "$role" 2>/dev/null)
++if [ "$tables" = "OcuDocket_BI_Tableau.Suppliers,OcuDocket_BI_Tableau.LateShipments,OcuDocket_BI_Tableau.OrdersAtStake" ]; then
++  pass "TableauReaderRole.Tables names exactly the three views"
++else
++  fail "TableauReaderRole.Tables is '$tables'"
++fi
++methods=$(grep -c -E '^(Class)?Method ' "$role" 2>/dev/null)
++if grep -q '^Class OcuDocket.Ops.TableauReaderRole Extends OcuDocket.Ops.BiReaderRole$' "$role" 2>/dev/null && [ "$methods" = 0 ]; then
++  pass "TableauReaderRole extends BiReaderRole and holds no method (parameters only)"
++else
++  fail "TableauReaderRole: its Class line or its methods ($methods) differ"
++fi
++
++[ "$fails" -eq 0 ]
+diff --git a/expected/supplied/2026-12-11/tableau-views.json b/expected/supplied/2026-12-11/tableau-views.json
+new file mode 100644
+index 00000000..6b113e4a
+--- /dev/null
++++ b/expected/supplied/2026-12-11/tableau-views.json
+@@ -0,0 +1,28 @@
++{
++  "figures": {
++    "late.sup-0001.shipments": 17,
++    "late.sup-0001.days": 46,
++    "at-stake.sup-0001.orders": 1,
++    "at-stake.sup-0001.ids": "da8ba9a3-13e0-481a-b05e-077c00bb0619",
++    "late.sup-0002.shipments": 106,
++    "late.sup-0002.days": 294,
++    "at-stake.sup-0002.orders": 87,
++    "at-stake.sup-0002.ids": "003b2608-90a2-45ea-9d8b-4d700a3f2119 007084a5-e611-4390-84a6-bc30a333521a 074e7c7b-568c-4088-9d8e-79a530e8dbb7 07ab0190-fa44-47d5-9252-31e477d0852e 0832d2ad-0f72-459f-932e-6c301bafbc00 084f5cb3-4681-4c70-855f-138b3ed2d05f 0b912990-5b3a-406c-9b6d-b48dc195d4e3 0c139c8b-a621-4375-9d32-6edad59dddcb 0db2efbc-2249-4397-9585-94271ecce50c 0f7e0390-8d3a-45b2-8538-a8ce9cbb7d48 0fec5d42-d714-4747-b18e-b7e210f3485a 1130116b-bd31-4420-9c62-a3fb085712c0 12879be1-306f-43e7-870c-98942972b42e 15521913-5af3-40f9-87ea-d1a428152b65 17af2951-44da-4a76-9640-cab39f4f13bb 1a32230c-30bf-4824-8e42-facd18c4dac2 200db7e5-d1f5-4bc8-9c3c-6072db6ac52b 2011a724-7c8f-4b31-9a56-e8a185536d5f 20dabf33-d300-4bdb-9907-e9a68764423a 2333fbe2-edf1-48e7-87df-0906e779b0b2 23ba3037-3ef0-4616-afb1-256c0edb41cc 28cc4e7d-a903-421f-a545-fd26441a5f5b 293e462c-3a03-45b2-bf8e-f54bf84ddf5d 2a661c65-4fed-4297-b85e-506243f22818 2ad5fbb1-c317-423a-bd03-90b962057fcb 2c5db7da-9661-4bed-a25b-7dbf97a9255e 2e5d7b63-c3f3-4c93-9fbe-af9c9b101e10 2ff10e81-da9c-47b4-b98d-f58759dc6d5d 34a332bd-8402-4b8f-94b3-e47bf8b83f80 417f29df-b13f-44e4-ac57-3a386a03996c 41fbea2b-6afa-444e-b501-ec83a35ac0c0 4339544a-7bc7-442b-a0d0-4b341c9299e9 4a431035-2a40-4896-b4db-51237915f9fc 4a4b17e6-f797-4f85-bca2-0f3c525bbdbd 4c58db30-6740-4037-9e3c-8694ffe09374 4efe003d-4be2-40e2-9e01-c5d5e15ad097 588703a2-503a-4921-a0ab-4bae1a4aa6d5 60273bce-bdd3-4e53-8723-8b802745fb84 663c865c-f683-4334-b257-bb4121d1593a 6846802d-66f9-4ffb-ac93-e5e6edd5d5cb 690a420e-9353-45e7-8465-b94120e0b959 6950087e-5fca-46df-bba4-d7ce3f77d40e 6ac6d24f-1bbf-4321-9976-92d9600d3a13 6b5b39c2-515d-4611-a47b-e6fb13c4052d 6db7ccfe-9d86-4e4a-86d6-95e131e26faa 6dd0aec7-6959-4b8a-ac8e-2e9117ecd44c 73ab7ec7-1ecd-4ca7-894d-77a3b89b22a0 747c1910-d8b9-42e4-bc0f-f36c3ca0072a 77274bce-b8d1-4777-98e5-9d0a44c4bc94 7bd00afe-8735-48d0-a7ec-21129fa03eb1 86d5d86c-59ea-498b-b160-5a9cf821709c 8fe54ccf-4b03-4490-8eac-13edfb4e0cc6 95047ea9-9fd0-4ceb-8e75-c9608430761f 96093b5d-189a-49c0-abde-4cfe4848135a 972f0062-6a39-4d66-bddc-09a06adb6b71 97361fa5-c41c-4103-ae07-5b1ce0b947ca 9802cda6-52b5-4b95-8ecc-7dc2138e694b 9f4fabf2-f3af-4ad1-8398-7bf331c61419 ad061191-222e-43c2-9e75-a5d703dac452 ad89844d-b48b-4bf7-a7a8-0f76e31d8837 af924333-c970-456f-a492-524711cb347d b01b1fc3-0e8a-406f-a41d-88beb825f39f b024602a-5785-4e1a-a5a6-6a85e643b7c4 b606b54b-9034-48c4-a2bf-cd40974c6508 bd761a44-c58b-4fd0-9861-26de811d52f4 c50b94fe-7150-4a64-8b34-44f9ecad80fa cbcc8f68-9229-49c7-826a-6017875de14d d20cceb8-1ee5-4b42-a109-6bcc45384e60 d2713230-03fa-4f9d-a65d-225f15eae2aa d44acd97-0865-4a95-b6bb-bf282a11672d d8ab9ebf-5e65-40fa-80bc-52dc48c0eb17 d916095b-06b3-4623-9d0a-66598b57a855 da8ba9a3-13e0-481a-b05e-077c00bb0619 dc6720f5-a8a4-453c-afff-7e7c2c97af4b de9a5575-66ce-4c5f-ba9e-02d317e45ac9 deb95eaa-7358-482d-acdb-2d674d78509a e0bbaaeb-8f25-4e8e-a9d4-758e60b89e80 e29009d9-9d9d-4671-817b-933b2c978e68 e2de90d7-1b93-451c-8062-8d868ada2fc5 e4dfd51e-8619-4a17-beed-cf2363d83a7e ee05a91c-f442-4a86-847b-0d0cd7c277d9 efda7ab8-7fbc-4823-83b5-6bdab28eaafb f294c2d5-434b-457e-93dc-c4f3388fcf41 f3928f09-1da1-480b-af78-4bd5700a1fc9 f583966b-0743-42db-9565-13b387dece9f fd20014a-ac59-49dd-b7cb-0bc6121eeb26 ff9b67c0-1157-429c-a2f8-7b53c64b0c5e",
++    "late.sup-0003.shipments": 29,
++    "late.sup-0003.days": 90,
++    "at-stake.sup-0003.orders": 35,
++    "at-stake.sup-0003.ids": "003b2608-90a2-45ea-9d8b-4d700a3f2119 007084a5-e611-4390-84a6-bc30a333521a 07ab0190-fa44-47d5-9252-31e477d0852e 084f5cb3-4681-4c70-855f-138b3ed2d05f 0b912990-5b3a-406c-9b6d-b48dc195d4e3 0f7e0390-8d3a-45b2-8538-a8ce9cbb7d48 12879be1-306f-43e7-870c-98942972b42e 17af2951-44da-4a76-9640-cab39f4f13bb 2011a724-7c8f-4b31-9a56-e8a185536d5f 293e462c-3a03-45b2-bf8e-f54bf84ddf5d 4339544a-7bc7-442b-a0d0-4b341c9299e9 4c58db30-6740-4037-9e3c-8694ffe09374 588703a2-503a-4921-a0ab-4bae1a4aa6d5 690a420e-9353-45e7-8465-b94120e0b959 6950087e-5fca-46df-bba4-d7ce3f77d40e 6ac6d24f-1bbf-4321-9976-92d9600d3a13 6b5b39c2-515d-4611-a47b-e6fb13c4052d 6db7ccfe-9d86-4e4a-86d6-95e131e26faa 7bd00afe-8735-48d0-a7ec-21129fa03eb1 86d5d86c-59ea-498b-b160-5a9cf821709c 8fe54ccf-4b03-4490-8eac-13edfb4e0cc6 95047ea9-9fd0-4ceb-8e75-c9608430761f 9f4fabf2-f3af-4ad1-8398-7bf331c61419 ad061191-222e-43c2-9e75-a5d703dac452 ad89844d-b48b-4bf7-a7a8-0f76e31d8837 af924333-c970-456f-a492-524711cb347d b01b1fc3-0e8a-406f-a41d-88beb825f39f b606b54b-9034-48c4-a2bf-cd40974c6508 bd761a44-c58b-4fd0-9861-26de811d52f4 d8ab9ebf-5e65-40fa-80bc-52dc48c0eb17 da8ba9a3-13e0-481a-b05e-077c00bb0619 e29009d9-9d9d-4671-817b-933b2c978e68 e2de90d7-1b93-451c-8062-8d868ada2fc5 e4dfd51e-8619-4a17-beed-cf2363d83a7e ff9b67c0-1157-429c-a2f8-7b53c64b0c5e",
++    "late.sup-0004.shipments": 19,
++    "late.sup-0004.days": 62,
++    "at-stake.sup-0004.orders": 49,
++    "at-stake.sup-0004.ids": "007084a5-e611-4390-84a6-bc30a333521a 07ab0190-fa44-47d5-9252-31e477d0852e 1a32230c-30bf-4824-8e42-facd18c4dac2 200db7e5-d1f5-4bc8-9c3c-6072db6ac52b 2011a724-7c8f-4b31-9a56-e8a185536d5f 20dabf33-d300-4bdb-9907-e9a68764423a 22fdf518-4b08-479d-884b-5add9831c9b0 2333fbe2-edf1-48e7-87df-0906e779b0b2 2a661c65-4fed-4297-b85e-506243f22818 2c5db7da-9661-4bed-a25b-7dbf97a9255e 2e5d7b63-c3f3-4c93-9fbe-af9c9b101e10 2ff10e81-da9c-47b4-b98d-f58759dc6d5d 3fe476cb-b029-4f23-83b2-dafe77035a08 417f29df-b13f-44e4-ac57-3a386a03996c 41fbea2b-6afa-444e-b501-ec83a35ac0c0 4339544a-7bc7-442b-a0d0-4b341c9299e9 4a431035-2a40-4896-b4db-51237915f9fc 4a4b17e6-f797-4f85-bca2-0f3c525bbdbd 588703a2-503a-4921-a0ab-4bae1a4aa6d5 60273bce-bdd3-4e53-8723-8b802745fb84 60ac70d4-06ad-4fbb-b718-0bac13b3db72 690a420e-9353-45e7-8465-b94120e0b959 6950087e-5fca-46df-bba4-d7ce3f77d40e 6b5b39c2-515d-4611-a47b-e6fb13c4052d 77274bce-b8d1-4777-98e5-9d0a44c4bc94 7bd00afe-8735-48d0-a7ec-21129fa03eb1 86d5d86c-59ea-498b-b160-5a9cf821709c 8fe54ccf-4b03-4490-8eac-13edfb4e0cc6 95047ea9-9fd0-4ceb-8e75-c9608430761f 96093b5d-189a-49c0-abde-4cfe4848135a 972f0062-6a39-4d66-bddc-09a06adb6b71 9f4fabf2-f3af-4ad1-8398-7bf331c61419 ad061191-222e-43c2-9e75-a5d703dac452 af924333-c970-456f-a492-524711cb347d b01b1fc3-0e8a-406f-a41d-88beb825f39f b024602a-5785-4e1a-a5a6-6a85e643b7c4 bd761a44-c58b-4fd0-9861-26de811d52f4 cdbf983d-9422-4594-b850-228bff369165 d20cceb8-1ee5-4b42-a109-6bcc45384e60 d2713230-03fa-4f9d-a65d-225f15eae2aa d916095b-06b3-4623-9d0a-66598b57a855 da8ba9a3-13e0-481a-b05e-077c00bb0619 dc6720f5-a8a4-453c-afff-7e7c2c97af4b dea0e0b7-94ec-47a4-a08b-f63474bcf9ab ee05a91c-f442-4a86-847b-0d0cd7c277d9 f066d9cd-6698-45a9-b1bc-4076e169d549 f583966b-0743-42db-9565-13b387dece9f fd20014a-ac59-49dd-b7cb-0bc6121eeb26 ff9b67c0-1157-429c-a2f8-7b53c64b0c5e",
++    "late.sup-0005.shipments": 108,
++    "late.sup-0005.days": 280,
++    "at-stake.sup-0005.orders": 73,
++    "at-stake.sup-0005.ids": "003b2608-90a2-45ea-9d8b-4d700a3f2119 007084a5-e611-4390-84a6-bc30a333521a 07ab0190-fa44-47d5-9252-31e477d0852e 0832d2ad-0f72-459f-932e-6c301bafbc00 084f5cb3-4681-4c70-855f-138b3ed2d05f 0b912990-5b3a-406c-9b6d-b48dc195d4e3 0c139c8b-a621-4375-9d32-6edad59dddcb 0db2efbc-2249-4397-9585-94271ecce50c 0f7e0390-8d3a-45b2-8538-a8ce9cbb7d48 0fec5d42-d714-4747-b18e-b7e210f3485a 1130116b-bd31-4420-9c62-a3fb085712c0 12879be1-306f-43e7-870c-98942972b42e 17af2951-44da-4a76-9640-cab39f4f13bb 1a32230c-30bf-4824-8e42-facd18c4dac2 200db7e5-d1f5-4bc8-9c3c-6072db6ac52b 2011a724-7c8f-4b31-9a56-e8a185536d5f 22fdf518-4b08-479d-884b-5add9831c9b0 2333fbe2-edf1-48e7-87df-0906e779b0b2 23ba3037-3ef0-4616-afb1-256c0edb41cc 28cc4e7d-a903-421f-a545-fd26441a5f5b 293e462c-3a03-45b2-bf8e-f54bf84ddf5d 2ad5fbb1-c317-423a-bd03-90b962057fcb 2c5db7da-9661-4bed-a25b-7dbf97a9255e 2e5d7b63-c3f3-4c93-9fbe-af9c9b101e10 2ff10e81-da9c-47b4-b98d-f58759dc6d5d 34a332bd-8402-4b8f-94b3-e47bf8b83f80 417f29df-b13f-44e4-ac57-3a386a03996c 41fbea2b-6afa-444e-b501-ec83a35ac0c0 4339544a-7bc7-442b-a0d0-4b341c9299e9 4a431035-2a40-4896-b4db-51237915f9fc 4c58db30-6740-4037-9e3c-8694ffe09374 4efe003d-4be2-40e2-9e01-c5d5e15ad097 588703a2-503a-4921-a0ab-4bae1a4aa6d5 60273bce-bdd3-4e53-8723-8b802745fb84 60ac70d4-06ad-4fbb-b718-0bac13b3db72 6846802d-66f9-4ffb-ac93-e5e6edd5d5cb 690a420e-9353-45e7-8465-b94120e0b959 6950087e-5fca-46df-bba4-d7ce3f77d40e 6ac6d24f-1bbf-4321-9976-92d9600d3a13 6b5b39c2-515d-4611-a47b-e6fb13c4052d 6db7ccfe-9d86-4e4a-86d6-95e131e26faa 6dd0aec7-6959-4b8a-ac8e-2e9117ecd44c 6fe12b7d-8b77-4063-9089-e2eaca3cc0f8 73ab7ec7-1ecd-4ca7-894d-77a3b89b22a0 77274bce-b8d1-4777-98e5-9d0a44c4bc94 7bd00afe-8735-48d0-a7ec-21129fa03eb1 86d5d86c-59ea-498b-b160-5a9cf821709c 8fe54ccf-4b03-4490-8eac-13edfb4e0cc6 95047ea9-9fd0-4ceb-8e75-c9608430761f 96093b5d-189a-49c0-abde-4cfe4848135a 97361fa5-c41c-4103-ae07-5b1ce0b947ca 9f4fabf2-f3af-4ad1-8398-7bf331c61419 ad061191-222e-43c2-9e75-a5d703dac452 ad89844d-b48b-4bf7-a7a8-0f76e31d8837 af924333-c970-456f-a492-524711cb347d b01b1fc3-0e8a-406f-a41d-88beb825f39f b606b54b-9034-48c4-a2bf-cd40974c6508 bd761a44-c58b-4fd0-9861-26de811d52f4 d20cceb8-1ee5-4b42-a109-6bcc45384e60 d2713230-03fa-4f9d-a65d-225f15eae2aa d44acd97-0865-4a95-b6bb-bf282a11672d d8ab9ebf-5e65-40fa-80bc-52dc48c0eb17 d916095b-06b3-4623-9d0a-66598b57a855 da8ba9a3-13e0-481a-b05e-077c00bb0619 dc6720f5-a8a4-453c-afff-7e7c2c97af4b e0bbaaeb-8f25-4e8e-a9d4-758e60b89e80 e29009d9-9d9d-4671-817b-933b2c978e68 e2de90d7-1b93-451c-8062-8d868ada2fc5 e4dfd51e-8619-4a17-beed-cf2363d83a7e ee05a91c-f442-4a86-847b-0d0cd7c277d9 f583966b-0743-42db-9565-13b387dece9f fd20014a-ac59-49dd-b7cb-0bc6121eeb26 ff9b67c0-1157-429c-a2f8-7b53c64b0c5e",
++    "late.sup-0006.shipments": 7,
++    "late.sup-0006.days": 16,
++    "at-stake.sup-0006.orders": 12,
++    "at-stake.sup-0006.ids": "17af2951-44da-4a76-9640-cab39f4f13bb 2011a724-7c8f-4b31-9a56-e8a185536d5f 34a332bd-8402-4b8f-94b3-e47bf8b83f80 417f29df-b13f-44e4-ac57-3a386a03996c 4339544a-7bc7-442b-a0d0-4b341c9299e9 6ac6d24f-1bbf-4321-9976-92d9600d3a13 97361fa5-c41c-4103-ae07-5b1ce0b947ca 9f4fabf2-f3af-4ad1-8398-7bf331c61419 b606b54b-9034-48c4-a2bf-cd40974c6508 da8ba9a3-13e0-481a-b05e-077c00bb0619 e29009d9-9d9d-4671-817b-933b2c978e68 f583966b-0743-42db-9565-13b387dece9f"
++  }
++}
+diff --git a/install.sh b/install.sh
+index 6ba45d8c..9c7aea97 100755
+--- a/install.sh
++++ b/install.sh
+@@ -36,6 +36,12 @@
+ # with exit 1 after the OcuDocket lines. With no bi profile, nothing of Superset is pinned, started, waited for or printed, and
+ # the stack starts with docker compose up -d.
+ #
++# Tableau. Only when .env has OCUDOCKET_TABLEAU=1 before the first install: it pins COMPOSE_FILE=docker-compose.yml:bi/tableau/compose.yml
++# (the override that publishes the instance's superserver port on 127.0.0.1 only; a COMPOSE_FILE line that does not name the
++# override stops the install before anything is changed), pins OCUDOCKET_TABLEAU_PORT once (1972, or the next free port up to
++# 2071) and generates OCUDOCKET_TABLEAU_PASSWORD once, the password of the read-only SQL account ocudocket_tableau, written only
++# to .env (mode 600) and never printed. Without the line, nothing of Tableau is pinned, generated, published or printed.
++#
+ # It runs in the shell that macOS ships (bash 3.2): no associative arrays, mapfile, ${v,,}, |&, &>>, timeout, sed -i or grep -P.
+ # Four overrides exist for the tests only (whole seconds; anything else means the default): OCUDOCKET_INSTALL_POLL, the
+ # seconds between two polls (5), OCUDOCKET_INSTALL_DOWN, the seconds a container may be down (60), OCUDOCKET_INSTALL_WAIT, the
+@@ -257,6 +263,21 @@ new_secret() {
+   printf '%s' "$value"
+ }
+ 
++# --- Tableau's override must be named by a COMPOSE_FILE line that is already there: checked before anything is pinned ---
++
++tableau_override=bi/tableau/compose.yml
++tableau_files="docker-compose.yml:$tableau_override"
++if [ "$(env_value OCUDOCKET_TABLEAU)" = 1 ] && [ -n "$(env_value COMPOSE_FILE)" ]; then
++  case ":$(env_value COMPOSE_FILE):" in
++    *":$tableau_override:"*) ;;
++    *)
++      die "OCUDOCKET_TABLEAU=1 is set, but .env has a COMPOSE_FILE line that does not name $tableau_override." \
++        "Put $tableau_files in that line, or remove the line, then run ./install.sh again." \
++        "Nothing was changed."
++      ;;
++  esac
++fi
++
+ # --- the port: pinned in .env once, never picked again ---
+ 
+ port=""
+@@ -296,6 +317,34 @@ if [ "$bi" -eq 1 ]; then
+   done
+ fi
+ 
++# --- Tableau: only with OCUDOCKET_TABLEAU=1 in .env: the port override, its port and the reader's password, pinned in .env once ---
++
++tableau=0
++tableau_port=""
++if [ "$(env_value OCUDOCKET_TABLEAU)" = 1 ]; then
++  tableau=1
++  tableau_pinned=$(env_value COMPOSE_FILE)
++  default_tableau_port=$(sed -n 's/.*\${OCUDOCKET_TABLEAU_PORT:-\([0-9][0-9]*\)}.*/\1/p' "$tableau_override" 2>/dev/null | head -n 1)
++  if [ -z "$default_tableau_port" ]; then
++    die "$tableau_override names no default Tableau port." \
++      "Nothing else was changed."
++  fi
++  default_tableau_port=$((10#$default_tableau_port))
++  chmod 600 .env || die "The file .env could not be set to mode 600." "Nothing else was changed."
++  if [ -z "$tableau_pinned" ]; then
++    env_append COMPOSE_FILE "$tableau_files"
++    echo "Tableau is turned on: COMPOSE_FILE=$tableau_files is pinned in .env."
++  fi
++  pin_port OCUDOCKET_TABLEAU_PORT "$default_tableau_port" $((default_tableau_port + 99)) Tableau
++  tableau_port=$pinned
++  if [ -z "$(env_value OCUDOCKET_TABLEAU_PASSWORD)" ]; then
++    value=$(new_secret) || die "A secret could not be generated from /dev/urandom." "Nothing else was changed."
++    env_append OCUDOCKET_TABLEAU_PASSWORD "$value"
++    value=""
++    echo "OCUDOCKET_TABLEAU_PASSWORD is generated into .env."
++  fi
++fi
++
+ # --- start, then wait for healthy ---
+ 
+ echo "Starting OcuDocket with docker compose up -d. The first start takes a few minutes and restarts the container once."
+@@ -362,6 +411,14 @@ else
+   echo "The password is in the README, unless OCUDOCKET_PASSWORD is set in .env."
+ fi
+ 
++# --- Tableau: where it connects, after the OcuDocket lines ---
++
++if [ "$tableau" -eq 1 ]; then
++  echo
++  echo "  Tableau:  jdbc:IRIS://127.0.0.1:$tableau_port/SC"
++  echo "  Tableau account:  ocudocket_tableau (its password is OCUDOCKET_TABLEAU_PASSWORD in .env)"
++fi
++
+ # --- Superset: waits for it after the OcuDocket lines, so that a Superset that fails never hides the instance's address ---
+ 
+ if [ "$bi" -eq 1 ]; then
+diff --git a/python/tests/test_dashboards_source.py b/python/tests/test_dashboards_source.py
+index 04be614a..663b9341 100644
+--- a/python/tests/test_dashboards_source.py
++++ b/python/tests/test_dashboards_source.py
+@@ -89,6 +89,8 @@ def cubes_defined():
+     found = {}
+     folder = os.path.join(SRC, "BI")
+     for name in sorted(os.listdir(folder)):
++        if not os.path.isfile(os.path.join(folder, name)):
++            continue
+         with open(os.path.join(folder, name), encoding="utf-8") as handle:
+             for match in re.finditer(r'<cube [^>]*\bname="([^"]+)"', handle.read()):
+                 found[match.group(1)] = name
+diff --git a/python/tests/test_tableau_views.py b/python/tests/test_tableau_views.py
+new file mode 100644
+index 00000000..8dee2e3f
+--- /dev/null
++++ b/python/tests/test_tableau_views.py
+@@ -0,0 +1,272 @@
++"""Tier 1: the oracle of the three Tableau views (OcuDocket_BI_Tableau.Suppliers, LateShipments, OrdersAtStake) and its figures in
++expected/supplied/2026-12-11/tableau-views.json (the file is written by write() from this oracle and never by hand).
++
++The oracle uses only the engine's own readers and rules: deliveries.supply_shipments (the dates as their date parts), sales.sales_orders,
++sales.sales_lines, sales.shipped_line_uids and sales.unshipped_lines (AR-31), and need.bill_of_materials. A shipment is late when an
++arrival is recorded and either no requested arrival is recorded or the arrival's date is after the requested arrival's date (the
++on-time KPI's lateness), and its days late are the whole days between the two dates. An order is at stake for a supplier when a late
++shipment of the supplier has a line for a part that a basket holds through a bill of materials row that is not alternate, the order
++has an unshipped line of that basket, and the order's requested ship date is on or after the shipment's requested arrival date and
++before its actual arrival date."""
++import json
++import os
++import unittest
++from datetime import date
++
++from ocudocket.engine import deliveries, need, sales
++from ocudocket_io import csv_files, expected
++from tests import dataset_cache
++from tests.test_engine_deliveries import line_row, shipment_row
++
++EXPECTED = os.path.join(dataset_cache.ROOT, "expected")
++DATASET = "supplied"
++AS_OF = "2026-12-11"
++OWNER = "tableau-views"
++FILE = os.path.join(EXPECTED, DATASET, AS_OF, OWNER + ".json")
++
++
++def late_shipments(shipments):
++    """[{shipment, supplier, expected, actual, days, parts}] of the late shipments in the order given. expected and days are None
++    when the shipment has no requested arrival."""
++    found = []
++    for shipment in shipments:
++        if shipment["delivered"] is None:
++            continue
++        days = None
++        if shipment["requested"] is not None:
++            days = (date.fromisoformat(shipment["delivered"]) - date.fromisoformat(shipment["requested"])).days
++            if days <= 0:
++                continue
++        found.append(
++            {
++                "shipment": shipment["uid"],
++                "supplier": shipment["supplier"],
++                "expected": shipment["requested"],
++                "actual": shipment["delivered"],
++                "days": days,
++                "parts": sorted({line["part"] for line in shipment["lines"]}),
++            }
++        )
++    return found
++
++
++def orders_at_stake(tables, late):
++    """The set of (supplier, sales order uid) pairs that the late shipments hold up."""
++    baskets = {}
++    for row in need.bill_of_materials(tables):
++        if not row["alternate"]:
++            baskets.setdefault(row["part"], set()).add(row["basket"])
++    orders = sales.sales_orders(tables)
++    due = {order["uid"]: order["requested"] for order in orders}
++    unshipped = sales.unshipped_lines(orders, sales.sales_lines(tables), sales.shipped_line_uids(tables))
++    waiting = {}
++    for line in unshipped:
++        waiting.setdefault(line["basket"], set()).add(line["order"])
++    found = set()
++    for row in late:
++        if row["expected"] is None:
++            continue
++        for part in row["parts"]:
++            for basket in baskets.get(part, ()):
++                for order in waiting.get(basket, ()):
++                    if due[order] is not None and row["expected"] <= due[order] < row["actual"]:
++                        found.add((row["supplier"], order))
++    return found
++
++
++def figures_of(tables):
++    """The figures of the file, {name: value} in file order, worked over the tables."""
++    suppliers = deliveries.suppliers(tables)
++    late = late_shipments(deliveries.supply_shipments(tables))
++    stake = orders_at_stake(tables, late)
++    found = {}
++    for uid in suppliers:
++        key = uid.lower()
++        mine = [row for row in late if row["supplier"] == uid]
++        ids = sorted(order for supplier, order in stake if supplier == uid)
++        found["late.%s.shipments" % key] = len(mine)
++        found["late.%s.days" % key] = sum(row["days"] for row in mine if row["days"] is not None)
++        found["at-stake.%s.orders" % key] = len(ids)
++        found["at-stake.%s.ids" % key] = " ".join(ids)
++    return found
++
++
++def write(path=FILE):
++    """Writes the figures over the supplied dataset's cached tables to path."""
++    tables = csv_files.read(dataset_cache.SUPPLIED, dataset_cache.load_folder())
++    with open(path, "w", encoding="utf-8", newline="\n") as handle:
++        json.dump({"figures": figures_of(tables)}, handle, indent=2)
++        handle.write("\n")
++
++
++def synthetic(shipments=(), lines=(), orders=(), order_lines=(), shipped=(), bill=(), suppliers=("S1",)):
++    return {
++        deliveries.SHIPMENTS: list(shipments),
++        deliveries.LINES: list(lines),
++        deliveries.SUPPLIERS: [{"ID": uid, "Name": "n"} for uid in suppliers],
++        sales.ORDERS: list(orders),
++        sales.LINES: list(order_lines),
++        sales.SHIPPED: list(shipped),
++        need.BILL: list(bill),
++    }
++
++
++def order_row(uid, status="Open", requested="2026-12-10"):
++    return {"ID": uid, "Status": status, "RequestShipDate": requested}
++
++
++def order_line_row(uid, order, basket="B1"):
++    return {"ID": uid, "OrderId": order, "ProductId": basket, "Quantity": "1", "Value": "1"}
++
++
++def bom_row(uid, basket, part, alternate="0"):
++    return {"bomid": uid, "ProductId": basket, "ItemId": part, "Quantity": "1", "IsAlternate": alternate}
++
++
++def stake(tables):
++    return sorted(order for _, order in orders_at_stake(tables, late_shipments(deliveries.supply_shipments(tables))))
++
++
++def one_late_world(requested="2026-12-05 09:00:00", delivered="2026-12-08 09:00:00", order_requested="2026-12-06", status="Open", alternate="0", shipped=()):
++    """A late shipment of part P1 (due 12-05, arrived 12-08), the basket B1 that holds P1, and one order with one line of B1."""
++    return synthetic(
++        shipments=[shipment_row("s", "S1", "2026-12-01 09:00:00", delivered, requested)],
++        lines=[line_row("s", "P1", "5")],
++        orders=[order_row("o1", status, order_requested)],
++        order_lines=[order_line_row("l1", "o1")],
++        shipped=list(shipped),
++        bill=[bom_row("bom1", "B1", "P1", alternate)],
++    )
++
++
++class LateRowsTest(unittest.TestCase):
++    def late(self, delivered, requested):
++        return late_shipments(deliveries.supply_shipments(synthetic(shipments=[shipment_row("s", "S1", "2026-12-01 09:00:00", delivered, requested)])))
++
++    def test_an_arrival_on_the_requested_date_is_not_late_whatever_the_time(self):
++        self.assertEqual(self.late("2026-12-05 23:59:59", "2026-12-05 00:00:00"), [])
++        self.assertEqual(self.late("2026-12-05 00:00:00", "2026-12-05 23:59:59"), [])
++
++    def test_an_arrival_the_day_after_is_late_by_one_day_whatever_the_time(self):
++        found = self.late("2026-12-06 00:00:01", "2026-12-05 23:59:59")
++        self.assertEqual([(row["days"], row["expected"], row["actual"]) for row in found], [(1, "2026-12-05", "2026-12-06")])
++
++    def test_a_shipment_with_no_arrival_is_not_late_however_overdue(self):
++        self.assertEqual(self.late("", "2026-11-01 09:00:00"), [])
++
++    def test_an_arrival_with_no_requested_date_is_late_with_no_days(self):
++        found = self.late("2026-12-06 09:00:00", "")
++        self.assertEqual([(row["days"], row["expected"], row["actual"]) for row in found], [(None, None, "2026-12-06")])
++
++    def test_the_late_count_is_the_delivered_less_the_on_time_count_of_the_kpi(self):
++        shipments = [
++            shipment_row("a", "S1", "2026-12-01 09:00:00", "2026-12-04 09:00:00", "2026-12-05 09:00:00"),
++            shipment_row("b", "S1", "2026-12-01 09:00:00", "2026-12-05 09:00:00", "2026-12-05 09:00:00"),
++            shipment_row("c", "S1", "2026-12-01 09:00:00", "2026-12-07 09:00:00", "2026-12-05 09:00:00"),
++            shipment_row("d", "S1", "2026-12-01 09:00:00", "2026-12-09 09:00:00", "2026-12-05 09:00:00"),
++            shipment_row("e", "S1", "2026-12-01 09:00:00", "", "2026-12-01 09:00:00"),
++        ]
++        read = deliveries.supply_shipments(synthetic(shipments=shipments))
++        share = deliveries.on_time_share(read, ["S1"])["S1"]
++        self.assertEqual(share["delivered"] - share["onTime"], len(late_shipments(read)))
++        self.assertEqual([row["days"] for row in late_shipments(read)], [2, 4])
++
++
++class OrdersAtStakeTest(unittest.TestCase):
++    def test_an_order_due_inside_the_window_is_at_stake(self):
++        self.assertEqual(stake(one_late_world()), ["o1"])
++
++    def test_an_order_due_on_the_requested_arrival_date_is_at_stake(self):
++        self.assertEqual(stake(one_late_world(order_requested="2026-12-05")), ["o1"])
++
++    def test_an_order_due_on_the_actual_arrival_date_is_not_at_stake(self):
++        self.assertEqual(stake(one_late_world(order_requested="2026-12-08")), [])
++
++    def test_an_order_due_before_the_requested_arrival_date_is_not_at_stake(self):
++        self.assertEqual(stake(one_late_world(order_requested="2026-12-04")), [])
++
++    def test_a_shipment_that_is_not_late_holds_up_no_order(self):
++        self.assertEqual(stake(one_late_world(delivered="2026-12-05 09:00:00", order_requested="2026-12-05")), [])
++
++    def test_a_late_shipment_with_no_requested_date_holds_up_no_order(self):
++        self.assertEqual(stake(one_late_world(requested="")), [])
++
++    def test_open_and_part_shipped_orders_count_and_the_status_is_exact(self):
++        self.assertEqual(stake(one_late_world(status="PartialShip")), ["o1"])
++        self.assertEqual(stake(one_late_world(status="Closed")), [])
++        self.assertEqual(stake(one_late_world(status="open")), [])
++
++    def test_a_line_shipped_only_by_lines_of_quantity_0_is_unshipped(self):
++        zero = [{"ID": "z", "OrderLineId": "l1", "Quantity": "0"}]
++        self.assertEqual(stake(one_late_world(shipped=zero)), ["o1"])
++
++    def test_a_line_shipped_by_a_line_above_0_is_not_unshipped(self):
++        some = [{"ID": "z", "OrderLineId": "l1", "Quantity": "3"}]
++        self.assertEqual(stake(one_late_world(shipped=some)), [])
++
++    def test_an_alternate_row_of_the_bill_of_materials_links_nothing(self):
++        self.assertEqual(stake(one_late_world(alternate="1")), [])
++        self.assertEqual(stake(one_late_world(alternate="")), ["o1"])
++
++    def test_an_order_is_counted_once_however_many_shipments_and_parts_hold_it_up(self):
++        tables = one_late_world()
++        tables[deliveries.SHIPMENTS].append(shipment_row("t", "S1", "2026-12-01 09:00:00", "2026-12-09 09:00:00", "2026-12-04 09:00:00"))
++        tables[deliveries.LINES].extend([line_row("t", "P1", "1"), line_row("t", "P2", "1")])
++        tables[need.BILL].append(bom_row("bom2", "B1", "P2"))
++        self.assertEqual(stake(tables), ["o1"])
++
++    def test_an_order_with_no_requested_ship_date_is_not_at_stake(self):
++        self.assertEqual(stake(one_late_world(order_requested="")), [])
++
++
++class SuppliedDatasetTest(unittest.TestCase):
++    @classmethod
++    def setUpClass(cls):
++        cls.tables = csv_files.read(dataset_cache.SUPPLIED, dataset_cache.load_folder())
++        cls.shipments = deliveries.supply_shipments(cls.tables)
++        cls.late = late_shipments(cls.shipments)
++        cls.engine = expected.read(EXPECTED, DATASET, AS_OF, ["step-1-engine"])[0]["figures"]
++        cls.file = expected.read(EXPECTED, DATASET, AS_OF, [OWNER])[0]["figures"]
++
++    def test_each_suppliers_late_count_is_the_delivered_less_the_on_time_count_in_the_engine_and_in_step_1_engine_json(self):
++        share = deliveries.on_time_share(self.shipments, deliveries.suppliers(self.tables))
++        self.assertEqual(len(share), 6)
++        for uid, count in share.items():
++            key = uid.lower()
++            mine = len([row for row in self.late if row["supplier"] == uid])
++            self.assertEqual(mine, count["delivered"] - count["onTime"], uid)
++            self.assertEqual(mine, self.engine["on-time.%s.delivered" % key] - self.engine["on-time.%s.on-time" % key], uid)
++            self.assertEqual(mine, self.file["late.%s.shipments" % key], uid)
++
++    def test_the_figures_of_the_file_are_the_oracles(self):
++        self.assertEqual(figures_of(self.tables), self.file)
++
++    def test_the_file_holds_four_figures_for_each_of_six_suppliers_and_is_what_write_makes(self):
++        self.assertEqual(len(self.file), 24)
++        with open(FILE, encoding="utf-8") as handle:
++            text = handle.read()
++        self.assertEqual(text, json.dumps({"figures": figures_of(self.tables)}, indent=2) + "\n")
++
++    def test_every_late_shipment_has_a_requested_date_in_the_supplied_data_and_no_arrival_follows_the_as_of_date(self):
++        self.assertTrue(self.late)
++        for row in self.late:
++            self.assertGreater(row["days"], 0, row["shipment"])
++            self.assertLessEqual(row["actual"], AS_OF, row["shipment"])
++
++    def test_each_suppliers_count_of_orders_at_stake_is_the_number_of_its_ids_and_the_ids_are_sorted_and_distinct(self):
++        for name, value in self.file.items():
++            if name.endswith(".ids"):
++                ids = value.split()
++                self.assertEqual(ids, sorted(set(ids)), name)
++                self.assertEqual(len(ids), self.file[name[: -len(".ids")] + ".orders"], name)
++
++    def test_the_orders_at_stake_of_all_suppliers_are_the_engines_late_sales_orders(self):
++        orders = sales.sales_orders(self.tables)
++        unshipped = sales.unshipped_lines(orders, sales.sales_lines(self.tables), sales.shipped_line_uids(self.tables))
++        engine = {order["uid"] for order in sales.late_sales_orders(orders, unshipped, AS_OF)}
++        union = set()
++        for name, value in self.file.items():
++            if name.endswith(".ids"):
++                union |= set(value.split())
++        self.assertEqual(union, engine)
++
+diff --git a/src/OcuDocket/BI/Tableau/LateShipments.cls b/src/OcuDocket/BI/Tableau/LateShipments.cls
+new file mode 100644
+index 00000000..d38e37a0
+--- /dev/null
++++ b/src/OcuDocket/BI/Tableau/LateShipments.cls
+@@ -0,0 +1,15 @@
++/// The view OcuDocket_BI_Tableau.LateShipments: one row for each late supplier shipment, with its supplier, its shipment, the
++/// date it was due, the date it arrived and the whole days between the two dates. It reads SC_Data.SupplyShipment and
++/// SC_Data.Supplier and writes nothing.
++///
++/// The rule is the on-time KPI's lateness (OcuDocket.BI.OnTime, Timeliness equal to Late). A shipment is late when an arrival is
++/// recorded and either no requested arrival is recorded, or the date part of the arrival is after the date part of the requested
++/// arrival. A time of day never makes a shipment late. A shipment with no requested arrival is late with no due date and no days
++/// late. For each supplier, the rows are the delivered shipments less the on-time ones that the KPI counts. Neither the clock, the
++/// as-of date nor the product's delay-hours column is read: the view depends on the shipment's own date fields.
++///
++/// SupplierName is the supplier's name, or its uid when the supplier table has no name for it. Every string column is selected
++/// through %EXACT, so that a GROUP BY over it gives the stored value and not its upper-case collation.
++Class OcuDocket.BI.Tableau.LateShipments [ ClassType = view, DdlAllowed, Not ProcedureBlock, Owner = {_SYSTEM}, SqlTableName = LateShipments, ViewQuery = { SELECT %EXACT(sh.supplierId) AS SupplierId, %EXACT(CASE WHEN sp.name IS NULL OR sp.name = '' THEN sh.supplierId ELSE sp.name END) AS SupplierName, %EXACT(sh.uid) AS ShipmentId, CAST(SUBSTRING(sh.requestedTimeOfArrival, 1, 10) AS DATE) AS ExpectedDate, CAST(SUBSTRING(sh.actualTimeOfArrival, 1, 10) AS DATE) AS ActualDate, DATEDIFF('dd', CAST(SUBSTRING(sh.requestedTimeOfArrival, 1, 10) AS DATE), CAST(SUBSTRING(sh.actualTimeOfArrival, 1, 10) AS DATE)) AS DaysLate FROM SC_Data.SupplyShipment sh LEFT JOIN SC_Data.Supplier sp ON sp.uid = sh.supplierId WHERE sh.actualTimeOfArrival IS NOT NULL AND sh.actualTimeOfArrival <> '' AND (sh.requestedTimeOfArrival IS NULL OR sh.requestedTimeOfArrival = '' OR SUBSTRING(sh.actualTimeOfArrival, 1, 10) > SUBSTRING(sh.requestedTimeOfArrival, 1, 10)) } ]
++{
++}
+diff --git a/src/OcuDocket/BI/Tableau/OrdersAtStake.cls b/src/OcuDocket/BI/Tableau/OrdersAtStake.cls
+new file mode 100644
+index 00000000..8e4dbe0e
+--- /dev/null
++++ b/src/OcuDocket/BI/Tableau/OrdersAtStake.cls
+@@ -0,0 +1,23 @@
++/// The view OcuDocket_BI_Tableau.OrdersAtStake: one row for each pair of a supplier and a sales order that a late shipment of the
++/// supplier holds up, with the order's customer and requested ship date. It reads OcuDocket_BI_Tableau.LateShipments (so "late"
++/// is defined once), SC_Data.SupplyShipmentLine, SC_Data.BOM, SC_Data.SalesOrderLine, SC_Data.SalesOrder and
++/// SC_Data.SalesShipmentLine, and writes nothing.
++///
++/// A sales order is at stake for a supplier when all of these hold:
++/// <ul>
++/// <li>A late shipment of the supplier has a line for a part, and a row of the bill of materials that is not alternate (an empty
++/// flag is not alternate) puts the part in a basket.</li>
++/// <li>The order has an unshipped line of that basket. This is the engine's rule (python/ocudocket/engine/sales.py, AR-31): the
++/// order's status is exactly Open or PartialShip, and no sales shipment line of quantity above 0 ships the line. A shipment line
++/// of quantity 0 counts nowhere.</li>
++/// <li>The order's requested ship date (the date part) is on or after the shipment's requested arrival date and before its actual
++/// arrival date: the part was due in time for the order, and it arrived after the order was due to ship.</li>
++/// </ul>
++/// A late shipment with no requested arrival date, and an order with no requested ship date, hold up nothing. A pair is listed
++/// once however many shipments, parts and lines link it.
++///
++/// Every string column is selected through %EXACT, so that a GROUP BY over it gives the stored value and not its upper-case
++/// collation.
++Class OcuDocket.BI.Tableau.OrdersAtStake [ ClassType = view, CompileAfter = OcuDocket.BI.Tableau.LateShipments, DdlAllowed, Not ProcedureBlock, Owner = {_SYSTEM}, SqlTableName = OrdersAtStake, ViewQuery = { SELECT DISTINCT late.SupplierId AS SupplierId, late.SupplierName AS SupplierName, %EXACT(so.uid) AS SalesOrderId, %EXACT(so.customerId) AS CustomerId, CAST(SUBSTRING(so.requestedShipDate, 1, 10) AS DATE) AS RequestedShipDate FROM OcuDocket_BI_Tableau.LateShipments late JOIN SC_Data.SupplyShipmentLine sl ON sl.supplyShipmentId = late.ShipmentId JOIN SC_Data.BOM bom ON bom.itemId = sl.productId AND (bom.isAlternate IS NULL OR bom.isAlternate = 0) JOIN SC_Data.SalesOrderLine ol ON ol.productId = bom.productId JOIN SC_Data.SalesOrder so ON so.uid = ol.salesOrderId WHERE %EXACT(so.orderStatus) IN ('Open', 'PartialShip') AND NOT EXISTS (SELECT 1 FROM SC_Data.SalesShipmentLine ssl WHERE ssl.salesOrderLineId = ol.uid AND ssl.quantityShipped > 0) AND late.ExpectedDate <= CAST(SUBSTRING(so.requestedShipDate, 1, 10) AS DATE) AND CAST(SUBSTRING(so.requestedShipDate, 1, 10) AS DATE) < late.ActualDate } ]
++{
++}
+diff --git a/src/OcuDocket/BI/Tableau/Suppliers.cls b/src/OcuDocket/BI/Tableau/Suppliers.cls
+new file mode 100644
+index 00000000..25874a87
+--- /dev/null
++++ b/src/OcuDocket/BI/Tableau/Suppliers.cls
+@@ -0,0 +1,6 @@
++/// The view OcuDocket_BI_Tableau.Suppliers: one row for each supplier of the product, with its uid and its name, for the
++/// supplier filter of the Tableau workbook. It reads SC_Data.Supplier and writes nothing. Every string column is selected through
++/// %EXACT, so that a GROUP BY over it gives the stored value and not its upper-case collation.
++Class OcuDocket.BI.Tableau.Suppliers [ ClassType = view, DdlAllowed, Not ProcedureBlock, Owner = {_SYSTEM}, SqlTableName = Suppliers, ViewQuery = { SELECT %EXACT(sp.uid) AS SupplierId, %EXACT(sp.name) AS SupplierName FROM SC_Data.Supplier sp } ]
++{
++}
+diff --git a/src/OcuDocket/Ops/TableauReaderRole.cls b/src/OcuDocket/Ops/TableauReaderRole.cls
+new file mode 100644
+index 00000000..fefc3db8
+--- /dev/null
++++ b/src/OcuDocket/Ops/TableauReaderRole.cls
+@@ -0,0 +1,23 @@
++/// The role and the account of the Tableau workbook: the role OcuDocket_TableauReader reads exactly the three views of the schema
++/// OcuDocket_BI_Tableau (the suppliers, their late shipments and the sales orders at stake) over an SQL connection, and the account
++/// ocudocket_tableau holds only that role. It is the sibling of the Superset reader (OcuDocket.Ops.BiReaderRole) and changes
++/// parameters only: the role holds no resource and the SQL privilege SELECT on the views of Tables, nothing else. The account is
++/// made only when the environment variable OCUDOCKET_TABLEAU_PASSWORD is not empty (an install with OCUDOCKET_TABLEAU=1), so a
++/// plain stack and the package manager's install have the role and no account. The password is never logged or returned.
++Class OcuDocket.Ops.TableauReaderRole Extends OcuDocket.Ops.BiReaderRole
++{
++
++Parameter RoleName = "OcuDocket_TableauReader";
++
++Parameter Description = "OcuDocket: reads the three views of the Tableau workbook over SQL";
++
++/// The views the role may SELECT from, separated by commas.
++Parameter Tables = "OcuDocket_BI_Tableau.Suppliers,OcuDocket_BI_Tableau.LateShipments,OcuDocket_BI_Tableau.OrdersAtStake";
++
++Parameter AccountName = "ocudocket_tableau";
++
++Parameter FullName = "OcuDocket Tableau reader";
++
++Parameter PasswordVariable = "OCUDOCKET_TABLEAU_PASSWORD";
++
++}
+diff --git a/src/OcuDocket/Test/BI/TableauViewsTest.cls b/src/OcuDocket/Test/BI/TableauViewsTest.cls
+new file mode 100644
+index 00000000..a0ae4450
+--- /dev/null
++++ b/src/OcuDocket/Test/BI/TableauViewsTest.cls
+@@ -0,0 +1,250 @@
++/// Pins the three read-only views of the Tableau workbook (OcuDocket_BI_Tableau.Suppliers, LateShipments and OrdersAtStake, the
++/// classes under OcuDocket.BI.Tableau) on an installed instance of the install tier that holds the supplied dataset at the as-of
++/// date 2026-12-11 (never on a development slot); on any other install the class fails with a plain message. Like OnTimeTest it sets
++/// the step list "0 1" (put back after) and applies the loaded declarations through Test.Product.KpiFixture.Declared. It pins: that
++/// the schema holds exactly the three views and that each is a view class of the package; the suppliers; the late shipments (every
++/// row the on-time cube's Timeliness calls Late and no other, for each supplier the count the on-time KPI's raw values give as
++/// delivered less on time, the engine owner's file and the file of the views, the days late as the date difference and their sum
++/// for each supplier); the orders at stake of each supplier against the ids of the file of the views (the first id that differs is
++/// named); a grouped, ranked read (TOP n, not a row-limit clause) and a GROUP BY on the supplier's name, which gives the name as the supplier
++/// table stores it.
++Class OcuDocket.Test.BI.TableauViewsTest Extends %UnitTest.TestCase
++{
++
++Parameter Schema = "OcuDocket_BI_Tableau";
++
++Parameter Owner = "tableau-views";
++
++Property Figures As %DynamicObject;
++
++Method OnBeforeAllTests() As %Status
++{
++    Kill ^||OcuDocketTableauSteps
++    If $Data(^OcuDocket.Config("steps")) Set ^||OcuDocketTableauSteps = ^OcuDocket.Config("steps")
++    If '$$$AssertTrue(##class(OcuDocket.Core.Config).InstallEnded() '= "", "an install has ended on this instance") {
++        Quit $$$ERROR($$$GeneralError, "no install has ended on this instance")
++    }
++    Set context = ##class(OcuDocket.Core.Context).Recorded()
++    If (context.Dataset '= "supplied") || (context.AsOf '= "2026-12-11") {
++        Quit $$$ERROR($$$GeneralError, "this test needs the supplied dataset at the as-of date 2026-12-11; the install holds " _ context.Dataset _ " at " _ context.AsOf)
++    }
++    Set ..Figures = ##class(OcuDocket.Api.Marks).Expected([(..#Owner)], context).%Get(..#Owner)
++    If '$IsObject(..Figures) Quit $$$ERROR($$$GeneralError, "the file expected/supplied/2026-12-11/" _ ..#Owner _ ".json cannot be read")
++    Set ^OcuDocket.Config("steps") = "0 1"
++    Set sc = ##class(OcuDocket.Test.Product.KpiFixture).Declared()
++    Do $$$AssertStatusOK(sc, "the loaded declarations apply and the cubes are built")
++    Quit sc
++}
++
++Method OnAfterAllTests() As %Status
++{
++    If $Data(^||OcuDocketTableauSteps) {
++        Set ^OcuDocket.Config("steps") = ^||OcuDocketTableauSteps
++    } Else {
++        Kill ^OcuDocket.Config("steps")
++    }
++    Kill ^||OcuDocketTableauSteps
++    Quit $$$OK
++}
++
++Method OnBeforeOneTest(testname As %String) As %Status
++{
++    Set ^OcuDocket.Config("steps") = "0 1"
++    Quit $$$OK
++}
++
++/// The supplier uids of the file of the views, in uid order, as a $ListBuild list.
++Method Suppliers() As %List
++{
++    Set list = "", iterator = ..Figures.%GetIterator()
++    While iterator.%GetNext(.name, .value) {
++        If ($Piece(name, ".", 1) = "late") && ($Piece(name, ".", 3) = "shipments") Set list = list _ $ListBuild($ZConvert($Piece(name, ".", 2), "U"))
++    }
++    Quit list
++}
++
++/// The figure of the file for a supplier uid: "<kind>.<lowercase uid>.<what>".
++Method Figure(kind As %String, uid As %String, what As %String) As %String
++{
++    Quit ..Figures.%Get(kind _ "." _ $ZConvert(uid, "L") _ "." _ what)
++}
++
++/// The count of rows of a view for one supplier: "late" or "stake".
++ClassMethod CountFor(view As %String, uid As %String) As %Integer
++{
++    If view = "late" {
++        Set result = ##class(%SQL.Statement).%ExecDirect(, "SELECT COUNT(*) AS n FROM OcuDocket_BI_Tableau.LateShipments WHERE SupplierId = ?", uid)
++    } Else {
++        Set result = ##class(%SQL.Statement).%ExecDirect(, "SELECT COUNT(*) AS n FROM OcuDocket_BI_Tableau.OrdersAtStake WHERE SupplierId = ?", uid)
++    }
++    Do result.%Next()
++    Quit +result.%Get("n")
++}
++
++Method TestTheSchemaHoldsExactlyTheThreeViewsAndEachIsAViewClassOfThePackage()
++{
++    Set names = "", types = ""
++    Set result = ##class(%SQL.Statement).%ExecDirect(, "SELECT TABLE_NAME, TABLE_TYPE FROM INFORMATION_SCHEMA.TABLES WHERE TABLE_SCHEMA = ? ORDER BY TABLE_NAME", ..#Schema)
++    While result.%Next() {
++        Set names = names _ $Select(names = "": "", 1: ",") _ result.%Get("TABLE_NAME")
++        Set types = types _ $Select(types = "": "", 1: ",") _ result.%Get("TABLE_TYPE")
++    }
++    Do $$$AssertEquals(names, "LateShipments,OrdersAtStake,Suppliers", "the schema " _ ..#Schema _ " holds exactly the three views")
++    Do $$$AssertEquals(types, "VIEW,VIEW,VIEW", "and each is a view")
++    Set found = 0
++    Set result = ##class(%SQL.Statement).%ExecDirect(, "SELECT Name, ClassType FROM %Dictionary.CompiledClass WHERE Name %STARTSWITH ?", "OcuDocket.BI.Tableau.")
++    While result.%Next() {
++        Set found = found + 1
++        Do $$$AssertEquals(result.%Get("ClassType"), "view", result.%Get("Name") _ " is a view class")
++    }
++    Do $$$AssertEquals(found, 3, "the package OcuDocket.BI.Tableau holds three classes")
++}
++
++Method TestTheSuppliersViewHoldsEverySupplierWithItsNameAsStored()
++{
++    Set view = ##class(%SQL.Statement).%ExecDirect(, "SELECT SupplierId, SupplierName FROM OcuDocket_BI_Tableau.Suppliers")
++    Set shown = 0
++    While view.%Next() {
++        Set shown = shown + 1
++        Set own = ##class(%SQL.Statement).%ExecDirect(, "SELECT %EXACT(name) AS name FROM SC_Data.Supplier WHERE %EXACT(uid) = ?", view.%Get("SupplierId"))
++        Do $$$AssertTrue(own.%Next(), view.%Get("SupplierId") _ " is a supplier of the product")
++        Do $$$AssertEquals(view.%Get("SupplierName"), own.%Get("name"), view.%Get("SupplierId") _ " has its stored name")
++    }
++    Set all = ##class(%SQL.Statement).%ExecDirect(, "SELECT COUNT(*) AS n FROM SC_Data.Supplier")
++    Do all.%Next()
++    Do $$$AssertEquals(shown, all.%Get("n"), "the view holds every supplier")
++    Do $$$AssertEquals(shown, 6, "the six suppliers")
++}
++
++/// Every shipment that the cube's Timeliness calls Late is a row of the view, and no other shipment is.
++Method TestTheLateShipmentsAreTheShipmentsTheOnTimeCubeCallsLate()
++{
++    Kill late
++    Set expectedCount = 0
++    Set rows = ##class(%SQL.Statement).%ExecDirect(, "SELECT %EXACT(uid) AS uid, actualTimeOfArrival AS actual, requestedTimeOfArrival AS requested FROM SC_Data.SupplyShipment")
++    While rows.%Next() {
++        If ##class(OcuDocket.BI.OnTime).Timeliness(rows.%Get("actual"), rows.%Get("requested")) = "Late" {
++            Set late("k" _ rows.%Get("uid")) = ""
++            Set expectedCount = expectedCount + 1
++        }
++    }
++    Do $$$AssertTrue(expectedCount > 0, "some shipments are late")
++    Set view = ##class(%SQL.Statement).%ExecDirect(, "SELECT ShipmentId FROM OcuDocket_BI_Tableau.LateShipments")
++    Set shown = 0, extra = ""
++    While view.%Next() {
++        Set shown = shown + 1
++        If '$Data(late("k" _ view.%Get("ShipmentId"))) && (extra = "") Set extra = view.%Get("ShipmentId")
++        Kill late("k" _ view.%Get("ShipmentId"))
++    }
++    Set missing = $Order(late(""))
++    Do $$$AssertEquals(extra, "", "the view holds no shipment that Timeliness does not call Late")
++    Do $$$AssertEquals($Extract(missing, 2, *), "", "the view holds every shipment that Timeliness calls Late")
++    Do $$$AssertEquals(shown, expectedCount, "the view holds one row for each late shipment")
++}
++
++/// For each supplier: rows of LateShipments = delivered less on time of the KPI's raw values = the engine owner's file = the file of
++/// the views.
++Method TestEachSuppliersLateCountIsTheKpisAndTheFilesFigure()
++{
++    Set values = ##class(OcuDocket.Test.BI.OnTimeTest).Values()
++    Set onTime = values.%Get("OcuOnTime|supplier"), delivered = values.%Get("OcuOnTimeDelivered|supplier")
++    If '$$$AssertTrue($IsObject(onTime) && $IsObject(delivered) && (onTime.%Size() = 6) && (delivered.%Size() = 6), "the two KPI reads give six suppliers each") Quit
++    Set engine = ##class(OcuDocket.Test.BI.OnTimeTest).Engine()
++    Do $$$AssertTrue(engine.%Size() > 0, "the engine owner's file is read")
++    For i = 0:1:onTime.%Size() - 1 {
++        Set uid = onTime.%Get(i).label, onTimeCount = onTime.%Get(i).value, total = 0
++        For j = 0:1:delivered.%Size() - 1 {
++            If delivered.%Get(j).label = uid Set total = delivered.%Get(j).value
++        }
++        Set rows = ..CountFor("late", uid)
++        Do $$$AssertEquals(rows, total - onTimeCount, uid _ ": the late shipments are the KPI's delivered less its on-time count")
++        Set key = "on-time." _ $ZConvert(uid, "L")
++        Do $$$AssertEquals(rows, engine.%Get(key _ ".delivered") - engine.%Get(key _ ".on-time"), uid _ ": and step-1-engine.json's")
++        Do $$$AssertEquals(rows, ..Figure("late", uid, "shipments"), uid _ ": and tableau-views.json's")
++    }
++}
++
++Method TestDaysLateIsTheDateDifferenceAndTheirSumIsTheFiles()
++{
++    Set result = ##class(%SQL.Statement).%ExecDirect(, "SELECT COUNT(*) AS n FROM OcuDocket_BI_Tableau.LateShipments WHERE ExpectedDate IS NOT NULL AND (DaysLate IS NULL OR DaysLate <= 0 OR DaysLate <> DATEDIFF('dd', ExpectedDate, ActualDate))")
++    Do result.%Next()
++    Do $$$AssertEquals(result.%Get("n"), 0, "every row with a due date has DaysLate above 0 and equal to the difference of its two dates")
++    Set result = ##class(%SQL.Statement).%ExecDirect(, "SELECT COUNT(*) AS n FROM OcuDocket_BI_Tableau.LateShipments WHERE (ExpectedDate IS NULL AND DaysLate IS NOT NULL) OR (ExpectedDate IS NOT NULL AND DaysLate IS NULL)")
++    Do result.%Next()
++    Do $$$AssertEquals(result.%Get("n"), 0, "a row has no days late exactly when it has no due date")
++    Set suppliers = ..Suppliers()
++    For i = 1:1:$ListLength(suppliers) {
++        Set uid = $List(suppliers, i)
++        Set result = ##class(%SQL.Statement).%ExecDirect(, "SELECT COALESCE(SUM(DaysLate), 0) AS days FROM OcuDocket_BI_Tableau.LateShipments WHERE SupplierId = ?", uid)
++        Do result.%Next()
++        Do $$$AssertEquals(+result.%Get("days"), ..Figure("late", uid, "days"), uid _ ": the days late add up to the file's")
++    }
++}
++
++Method TestTheOrdersAtStakeOfEachSupplierAreTheFilesIds()
++{
++    Set suppliers = ..Suppliers()
++    Do $$$AssertEquals($ListLength(suppliers), 6, "the file names six suppliers")
++    For i = 1:1:$ListLength(suppliers) {
++        Set uid = $List(suppliers, i)
++        Kill want
++        Set ids = ..Figure("at-stake", uid, "ids")
++        For k = 1:1:$Length(ids, " ") {
++            If $Piece(ids, " ", k) '= "" Set want("k" _ $Piece(ids, " ", k)) = ""
++        }
++        Set view = ##class(%SQL.Statement).%ExecDirect(, "SELECT SalesOrderId FROM OcuDocket_BI_Tableau.OrdersAtStake WHERE SupplierId = ?", uid)
++        Set rows = 0, extra = ""
++        While view.%Next() {
++            Set rows = rows + 1
++            If '$Data(want("k" _ view.%Get("SalesOrderId"))) && (extra = "") Set extra = view.%Get("SalesOrderId")
++            Kill want("k" _ view.%Get("SalesOrderId"))
++        }
++        Set missing = $Extract($Order(want("")), 2, *)
++        Do $$$AssertEquals(extra, "", uid _ ": the view holds no order that is not in the file (the first that differs)")
++        Do $$$AssertEquals(missing, "", uid _ ": the view holds every order of the file (the first that differs)")
++        Do $$$AssertEquals(rows, ..Figure("at-stake", uid, "orders"), uid _ ": the view holds one row for each order of the file")
++        Do $$$AssertEquals(..CountFor("stake", uid), rows, uid _ ": and no order twice")
++    }
++}
++
++Method TestTheTopThreeSuppliersByLateShipmentsAreTheHighestOfTheFile()
++{
++    Set suppliers = ..Suppliers()
++    For i = 1:1:$ListLength(suppliers) {
++        Set count($List(suppliers, i)) = ..Figure("late", $List(suppliers, i), "shipments")
++    }
++    Set want = ""
++    For rank = 1:1:3 {
++        Set best = "", uid = ""
++        For {
++            Set uid = $Order(count(uid))
++            If uid = "" Quit
++            If (best = "") || (count(uid) > count(best)) Set best = uid
++        }
++        Set want = want _ $Select(want = "": "", 1: ",") _ best _ "=" _ count(best)
++        Kill count(best)
++    }
++    Set got = ""
++    Set result = ##class(%SQL.Statement).%ExecDirect(, "SELECT TOP 3 SupplierId, COUNT(*) AS n FROM OcuDocket_BI_Tableau.LateShipments GROUP BY SupplierId ORDER BY 2 DESC")
++    Do $$$AssertEquals(result.%SQLCODE, 0, "the grouped, ranked read with TOP runs")
++    While result.%Next() {
++        Set got = got _ $Select(got = "": "", 1: ",") _ result.%Get("SupplierId") _ "=" _ result.%Get("n")
++    }
++    Do $$$AssertEquals(got, want, "it gives the three highest counts of the file, highest first")
++}
++
++Method TestAGroupByOnTheSupplierNameGivesTheNameAsTheSupplierTableStoresIt()
++{
++    Set groups = 0
++    Set result = ##class(%SQL.Statement).%ExecDirect(, "SELECT SupplierName, COUNT(*) AS n FROM OcuDocket_BI_Tableau.LateShipments GROUP BY SupplierName")
++    Do $$$AssertEquals(result.%SQLCODE, 0, "the read grouped by the supplier's name runs")
++    While result.%Next() {
++        Set groups = groups + 1
++        Set own = ##class(%SQL.Statement).%ExecDirect(, "SELECT COUNT(*) AS n FROM SC_Data.Supplier WHERE %EXACT(name) = ?", result.%Get("SupplierName"))
++        Do own.%Next()
++        Do $$$AssertEquals(own.%Get("n"), 1, "the group " _ result.%Get("SupplierName") _ " is a name as the supplier table stores it")
++    }
++    Do $$$AssertEquals(groups, 6, "there is one group for each of the six suppliers")
++}
++
++}
+diff --git a/src/OcuDocket/Test/Ops/TableauReaderRoleTest.cls b/src/OcuDocket/Test/Ops/TableauReaderRoleTest.cls
+new file mode 100644
+index 00000000..68a067ba
+--- /dev/null
++++ b/src/OcuDocket/Test/Ops/TableauReaderRoleTest.cls
+@@ -0,0 +1,165 @@
++/// Tier 2, on a stack and never on a developer slot: it changes security. The role OcuDocket_TableauReader and the account
++/// ocudocket_tableau (OcuDocket.Ops.TableauReaderRole, the sibling of the Superset reader): the role holds no resource, reads
++/// exactly the three views of the schema OcuDocket_BI_Tableau and nothing else, and writes nothing; the account holds only the role;
++/// a second Apply changes nothing; no password means no account; an account of that name that holds another role is refused. A
++/// test makes the account with a password of its own and removes it, with the full name recorded for it. Each test skips on an
++/// instance whose environment holds the account's password (the real account of a stack installed with OCUDOCKET_TABLEAU=1, which
++/// it never touches), and fails when the account exists on an instance whose environment holds none.
++Class OcuDocket.Test.Ops.TableauReaderRoleTest Extends %UnitTest.TestCase
++{
++
++Parameter Role = "OcuDocket.Ops.TableauReaderRole";
++
++Property Made As %Boolean;
++
++Method OnBeforeAllTests() As %Status
++{
++    Quit ##class(OcuDocket.Ops.TableauReaderRole).Apply()
++}
++
++Method OnBeforeOneTest(testname As %String) As %Status
++{
++    Set ..Made = 0
++    If ##class(OcuDocket.Ops.ServiceAccount).RolesHeld(..Account()) '= "" {
++        If ##class(OcuDocket.Core.Config).Env($Parameter(..#Role, "PasswordVariable"), "") = "" {
++            Quit $$$ERROR($$$GeneralError, "The account " _ ..Account() _ " exists on an instance whose environment holds no password for it.")
++        }
++        Do $$$AssertSkipped("the instance holds the real account " _ ..Account() _ ", whose password is in its environment")
++        Quit $$$OK
++    }
++    Set ..Made = 1
++    Quit $$$OK
++}
++
++Method OnAfterOneTest(testname As %String) As %Status
++{
++    If ..Made {
++        Do ##class(OcuDocket.Ops.TableauReaderRole).Remove()
++        If ##class(OcuDocket.Ops.ServiceAccount).RolesHeld(..Account()) '= "" Do ##class(OcuDocket.Ops.ServiceAccount).DeleteAccount(..Account())
++    }
++    Quit $$$OK
++}
++
++ClassMethod Account() As %String
++{
++    Quit $Parameter(..#Role, "AccountName")
++}
++
++/// What the instance holds about the role and the account, in %SYS, as one string.
++ClassMethod Snapshot() As %String
++{
++    Quit ..SnapshotOf($Parameter(..#Role, "RoleName"), ..Account())
++}
++
++/// The security calls of Snapshot, in %SYS, where no OcuDocket class exists: the caller passes the names.
++ClassMethod SnapshotOf(roleName As %String, account As %String) As %String [ Private ]
++{
++    New $Namespace
++    Set $Namespace = "%SYS"
++    Set text = "role " _ $Select($$$ISERR(##class(Security.Roles).Get(roleName, .role)): "(no such role)", 1: $Get(role("Resources")))
++    If ##class(Security.Users).Exists(account) {
++        Do ##class(Security.Users).Get(account, .user)
++        Set text = text _ "|user " _ $Get(user("Roles")) _ "," _ $Get(user("Enabled")) _ "," _ $Get(user("FullName")) _ "," _ $Get(user("ChangePassword"))
++    }
++    Quit text
++}
++
++/// The resources the role holds, in %SYS.
++ClassMethod RoleResources() As %String
++{
++    Quit ..RoleResourcesOf($Parameter(..#Role, "RoleName"))
++}
++
++/// The security call of RoleResources, in %SYS, where no OcuDocket class exists: the caller passes the name.
++ClassMethod RoleResourcesOf(roleName As %String) As %String [ Private ]
++{
++    New $Namespace
++    Set $Namespace = "%SYS"
++    If $$$ISERR(##class(Security.Roles).Get(roleName, .role)) Quit "(no such role)"
++    Quit $Get(role("Resources"))
++}
++
++/// Whether the account has the SQL privilege (one letter) on the view (type 3, the default) or the table (type 1): 1 or 0, and -1
++/// when the check itself answers an error.
++ClassMethod Holds(object As %String, action As %String, type As %Integer = 3) As %Integer
++{
++    Set answer = ##class(%SYSTEM.SQL.Security).CheckPrivilege(..Account(), type, object, action)
++    If (answer '= 0) && (answer '= 1) Quit -1
++    Quit answer
++}
++
++Method TestTheAccountHoldsOnlyTheRole()
++{
++    If '..Made Quit
++    Do $$$AssertStatusOK(##class(OcuDocket.Ops.TableauReaderRole).Ensure(##class(OcuDocket.Ops.ServiceAccount).NewPassword()), "the account is made")
++    Do $$$AssertEquals(##class(OcuDocket.Ops.ServiceAccount).RolesHeld(..Account()), "OcuDocket_TableauReader", "it holds the one role and no other")
++    Do $$$AssertEquals($Find("," _ ##class(OcuDocket.Ops.ServiceAccount).RolesHeld(..Account()) _ ",", ",%All,"), 0, "it does not hold %All")
++}
++
++Method TestTheRoleHoldsNoResource()
++{
++    Do $$$AssertEquals(..RoleResources(), "", "the role holds no resource: the view privileges are all it has")
++}
++
++Method TestTheRoleReadsTheThreeViewsAndWritesNothing()
++{
++    If '..Made Quit
++    Do $$$AssertStatusOK(##class(OcuDocket.Ops.TableauReaderRole).Ensure(##class(OcuDocket.Ops.ServiceAccount).NewPassword()), "the account is made")
++    Set views = $Parameter(..#Role, "Tables")
++    Do $$$AssertEquals($Length(views, ","), 3, "the role names three views")
++    For i = 1:1:$Length(views, ",") {
++        Set view = $Piece(views, ",", i)
++        Do $$$AssertEquals($Piece(view, ".", 1), "OcuDocket_BI_Tableau", view _ " is in the schema of the Tableau views")
++        Do $$$AssertEquals(..Holds(view, "s"), 1, "SELECT on " _ view)
++        Do $$$AssertEquals(..Holds(view, "i"), 0, "no INSERT on " _ view)
++        Do $$$AssertEquals(..Holds(view, "u"), 0, "no UPDATE on " _ view)
++        Do $$$AssertEquals(..Holds(view, "d"), 0, "no DELETE on " _ view)
++        Do $$$AssertEquals(..Holds(view, "a"), 0, "no ALTER on " _ view)
++    }
++    Do $$$AssertEquals(..Holds("SC_Data.SupplyShipment", "s", 1), 0, "no SELECT on SC_Data.SupplyShipment")
++    Do $$$AssertEquals(..Holds("SC_Data.PurchaseOrder", "s", 1), 0, "no SELECT on SC_Data.PurchaseOrder")
++    Do $$$AssertEquals(..Holds("SC_Data.Supplier", "s", 1), 0, "no SELECT on SC_Data.Supplier")
++    Do $$$AssertEquals(..Holds("SC_Data.SalesOrder", "s", 1), 0, "no SELECT on SC_Data.SalesOrder")
++}
++
++Method TestASecondApplyChangesNothing()
++{
++    If '..Made Quit
++    Do $$$AssertStatusOK(##class(OcuDocket.Ops.TableauReaderRole).Ensure(##class(OcuDocket.Ops.ServiceAccount).NewPassword()), "the account is made")
++    Set before = ..Snapshot()
++    Do $$$AssertStatusOK(##class(OcuDocket.Ops.TableauReaderRole).Apply(), "Apply runs again")
++    Do $$$AssertEquals(..Snapshot(), before, "the role's resources and the account are as they were")
++    Do $$$AssertStatusOK(##class(OcuDocket.Ops.TableauReaderRole).Ensure(##class(OcuDocket.Ops.ServiceAccount).NewPassword()), "Ensure runs again on the account that exists")
++    Do $$$AssertEquals(..Snapshot(), before, "the existing account still holds only the role, as it did")
++    Do $$$AssertEquals(##class(OcuDocket.Ops.ServiceAccount).RolesHeld(..Account()), "OcuDocket_TableauReader", "and no other role was added")
++    Do $$$AssertEquals(..Holds("OcuDocket_BI_Tableau.LateShipments", "s"), 1, "the grant stands")
++    Do $$$AssertEquals(..Holds("SC_Data.SupplyShipment", "s", 1), 0, "and no base table was granted")
++}
++
++Method TestNoPasswordMakesNoAccount()
++{
++    If '..Made Quit
++    Do $$$AssertStatusOK(##class(OcuDocket.Ops.TableauReaderRole).Ensure(""), "an empty password is not an error")
++    Do $$$AssertEquals(##class(OcuDocket.Ops.ServiceAccount).RolesHeld(..Account()), "", "no account is made")
++    Do $$$AssertEquals(##class(OcuDocket.Core.Config).Env($Parameter(..#Role, "PasswordVariable"), ""), "", "the instance's environment holds no password for it")
++}
++
++Method TestAnAccountOfThatNameWithAnotherRoleIsRefused()
++{
++    If '..Made Quit
++    Set password = ##class(OcuDocket.Ops.ServiceAccount).NewPassword()
++    Do $$$AssertStatusOK(##class(OcuDocket.Ops.Installer).EnsureAccount(..Account(), password, "OcuDocket_User", "Other", "OcuDocket_User", ""), "an account of the name that holds another role is made")
++    Do $$$AssertStatusNotOK(##class(OcuDocket.Ops.TableauReaderRole).Ensure(password), "the Tableau account is not made over it")
++    Do $$$AssertEquals(##class(OcuDocket.Ops.ServiceAccount).RolesHeld(..Account()), "OcuDocket_User", "its role is unchanged")
++    Do ##class(OcuDocket.Ops.ServiceAccount).DeleteAccount(..Account())
++}
++
++Method TestTheSupersetReaderAndItsRoleAreUntouched()
++{
++    Do $$$AssertEquals($Parameter(..#Role, "RoleName") '= $Parameter("OcuDocket.Ops.BiReaderRole", "RoleName"), 1, "the role is not the Superset reader's")
++    Do $$$AssertEquals(..Account() '= $Parameter("OcuDocket.Ops.BiReaderRole", "AccountName"), 1, "the account is not the Superset reader's")
++    Do $$$AssertEquals($Parameter(..#Role, "PasswordVariable") '= $Parameter("OcuDocket.Ops.BiReaderRole", "PasswordVariable"), 1, "the password variable is not the Superset reader's")
++    Do $$$AssertEquals($Parameter("OcuDocket.Ops.BiReaderRole", "Tables"), "SC_Data.SupplyShipment,SC_Data.Supplier,SC_Data.SupplyShipmentLine", "the Superset reader's tables are as they were")
++}
++
++}

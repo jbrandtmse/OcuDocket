@@ -1,0 +1,37 @@
+<div class="when">
+  <span class="at type-body-strong">{{ when() }}</span>
+  <span class="as-of type-label">{{ 'shell.header.as-of' | ocuText: { date: entry().asOfText } }}</span>
+</div>
+<div class="what">
+  <p class="head">
+    @if (entry().result === 'done') {
+      <ocu-status-pill tone="success">{{ 'log.result.done' | ocuText }}</ocu-status-pill>
+    } @else {
+      <ocu-status-pill tone="warning">{{ 'log.result.not-done' | ocuText }}</ocu-status-pill>
+    }
+    <span class="title type-body-strong">{{ entry().title }}</span>
+  </p>
+  <p class="choice type-body">{{ entry().choice }}</p>
+  <p class="effect type-body">{{ entry().effect }}</p>
+  @if (decision() && entry().figures.length > 0) {
+    <div class="figures">
+      @for (line of entry().figures; track $index) {
+        <p class="figure type-body">
+          <span class="shown" aria-hidden="true">{{ 'decision-detail.effect.shown' | ocuText: { name: line.name, before: line.before.text, after: line.after.text } }}</span>
+          <span class="spoken">{{ 'decision-detail.effect.spoken' | ocuText: { name: line.name, before: line.before.text, after: line.after.text } }}</span>
+        </p>
+      }
+    </div>
+  }
+  <p class="by type-body">{{ entry().byLine }}</p>
+  <div class="links">
+    @if (decision(); as uid) {
+      <a class="link link-standalone type-body-strong" [routerLink]="['/log/decisions', uid]" [state]="{ title: entry().title }">{{ 'log.entry.decision' | ocuText }}</a>
+    }
+    <div class="pack-list" data-slot="pack-list">
+      @if (packList()) {
+        <ocu-pack-list [load]="loadPackList" [openOnArrival]="packListOpen()" />
+      }
+    </div>
+  </div>
+</div>

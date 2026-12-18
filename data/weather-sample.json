@@ -1,0 +1,17 @@
+{
+  "source": "National Weather Service (api.weather.gov)",
+  "license": "public domain",
+  "gridpoint": "CTP/109,38",
+  "coordinates": "40.2641,-76.7954",
+  "station": "KCXY",
+  "recordedAt": "2026-12-05T18:31:22Z",
+  "forecastUpdateTime": "2026-12-05T18:21:05+00:00",
+  "userAgent": "OcuDocket (weather sample)",
+  "requests": [
+    "https://api.weather.gov/points/40.2641,-76.7954",
+    "https://api.weather.gov/gridpoints/CTP/109,38",
+    "https://api.weather.gov/gridpoints/CTP/109,38/stations",
+    "https://api.weather.gov/stations/KCXY/observations/latest"
+  ],
+  "line": "National Weather Service (api.weather.gov), public domain. Gridpoint CTP/109,38, station KCXY. Fetched 2026-12-05T18:31:22Z."
+}

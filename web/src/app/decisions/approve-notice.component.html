@@ -1,0 +1,27 @@
+@if (applied(); as done) {
+  <ocu-result-notice>
+    <span lead>{{ lead() | ocuText }}</span>
+    <span class="sentence">{{ done.sentence }}</span>&ngsp;
+    @for (line of done.effect; track $index) {
+      <span class="shown" aria-hidden="true">{{ 'press.notice.effect' | ocuText: { name: line.name, before: line.before.text, after: line.after.text } }}</span>
+      <span class="spoken">{{ 'press.notice.effect-spoken' | ocuText: { name: line.name, before: line.before.text, after: line.after.text } }}</span>&ngsp;
+    }
+    @if (done.remaining) {
+      <span class="sentence">{{ done.remaining }}</span>&ngsp;
+    }
+    @if (logPath(); as path) {
+      <a class="link" [routerLink]="path">{{ 'press.notice.log' | ocuText }}</a>
+      @if (done.packList; as entry) {
+        &ngsp;<a class="link" [routerLink]="path" [state]="{ packList: entry }">{{ 'pack-list.link.open' | ocuText }}</a>
+      }
+    }
+  </ocu-result-notice>
+} @else if (refusal()) {
+  <ocu-result-notice tone="warning">
+    @if (notReady()) {
+      <span class="sentence">{{ 'common.error.not-ready' | ocuText }}</span>
+    } @else {
+      <span class="sentence">{{ 'common.error.not-open' | ocuText }}</span>
+    }
+  </ocu-result-notice>
+}

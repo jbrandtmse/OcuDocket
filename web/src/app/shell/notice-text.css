@@ -1,0 +1,10 @@
+/* The text block the result notice and the banner share: an optional lead word, a word space, then the sentences. The tone's
+   colors come from each component's own sheet. */
+.text {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+.lead:empty {
+  display: none;
+}

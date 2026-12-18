@@ -1,0 +1,28 @@
+{
+  "figures": {
+    "move-suppliers.unreliable": "SUP-0002 SUP-0005",
+    "move-suppliers.deadline": "2026-12-15",
+    "move-suppliers.money-at-risk": "131166.50",
+    "move-suppliers.past.lines": 24,
+    "move-suppliers.recommended": 1,
+    "move-suppliers.move-short.lines": 12,
+    "move-suppliers.move-short.units": 2302,
+    "move-suppliers.move-short.value": "8233.00",
+    "move-suppliers.move-short.late": 26,
+    "move-suppliers.move-short.after": "122933.50",
+    "move-suppliers.move-all.lines": 80,
+    "move-suppliers.move-all.units": 20668,
+    "move-suppliers.move-all.value": "131166.50",
+    "move-suppliers.move-all.late": 2,
+    "move-suppliers.move-all.after": "0.00",
+    "move-suppliers.move-short.part001.lines": 4,
+    "move-suppliers.move-short.part001.units": 1063,
+    "move-suppliers.move-short.part001.value": "2657.50",
+    "move-suppliers.move-short.part004.lines": 8,
+    "move-suppliers.move-short.part004.units": 1239,
+    "move-suppliers.move-short.part004.value": "5575.50",
+    "move-suppliers.keep.late": 30,
+    "move-suppliers.lateness.days": 6,
+    "move-suppliers.lateness.new-short": 0
+  }
+}

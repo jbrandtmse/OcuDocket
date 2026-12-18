@@ -1,0 +1,26 @@
+/* The look both buttons share: a rectangle with a border, never a pill, at least the touch size. The tone's colors come from
+   each component's own sheet. */
+:host {
+  display: block;
+}
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  vertical-align: top;
+  gap: var(--spacing-8);
+  box-sizing: border-box;
+  max-width: 100%;
+  min-width: var(--spacing-touch-min);
+  min-height: var(--spacing-touch-min);
+  padding: 0 var(--spacing-20);
+  border: var(--spacing-control-border) solid transparent;
+  border-radius: var(--rounded-md);
+  text-align: center;
+}
+
+.button.large {
+  min-height: var(--spacing-control-lg);
+  padding: 0 var(--spacing-28);
+}

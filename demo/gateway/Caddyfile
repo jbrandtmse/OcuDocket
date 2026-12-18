@@ -1,0 +1,40 @@
+# The instance's only way out. DEMO_WEATHER_SERVICE selects the rule.
+#   Empty or absent: it passes GET requests whose path starts with the weather source's forecast path (the forecast call, with its
+#   query), and refuses everything else. DEMO_WEATHER_UPSTREAM is an address (scheme and host) and DEMO_WEATHER_PATH the start of
+#   the path that is passed.
+#   nws: it passes only GET /gridpoints/CTP/109,38, GET /gridpoints/CTP/109,38/stations and GET /stations/<3 to 5 letters or digits>/
+#   observations/latest, each with no query, to DEMO_WEATHER_UPSTREAM, with the User-Agent "OcuDocket (weather feed)", the request's
+#   Accept header and the upstream's own Host.
+#   Any other value: it refuses everything.
+# A refusal is 403 with X-OcuDocket-Proxy: refused. Every request is logged in JSON on stdout with its status, host and path.
+{
+	admin off
+	auto_https off
+}
+
+:8090 {
+	log {
+		output stdout
+		format json
+	}
+
+	@forecast expression `'{$DEMO_WEATHER_SERVICE}' == '' && {http.request.method} == 'GET' && size('{$DEMO_WEATHER_PATH}') > 1 && {http.request.uri.path}.startsWith('{$DEMO_WEATHER_PATH}') && !{http.request.uri.path}.contains('..')`
+	handle @forecast {
+		reverse_proxy {$DEMO_WEATHER_UPSTREAM} {
+			header_up Host {upstream_hostport}
+		}
+	}
+
+	@nws expression `'{$DEMO_WEATHER_SERVICE}' == 'nws' && {http.request.method} == 'GET' && {http.request.uri.query} == '' && {http.request.uri.path}.matches('^/(gridpoints/CTP/109,38(/stations)?|stations/[A-Za-z0-9][A-Za-z0-9][A-Za-z0-9][A-Za-z0-9]?[A-Za-z0-9]?/observations/latest)$')`
+	handle @nws {
+		reverse_proxy {$DEMO_WEATHER_UPSTREAM} {
+			header_up Host {upstream_hostport}
+			header_up User-Agent "OcuDocket (weather feed)"
+		}
+	}
+
+	handle {
+		header X-OcuDocket-Proxy refused
+		respond "Refused" 403
+	}
+}

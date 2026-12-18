@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OcuDocket look directions, round 1</title>
+<style>
+  :root { --bg:#f4f5f7; --card:#ffffff; --ink:#102840; --muted:#4a5868; --line:#d5dbe2; --link:#1a6f6d; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#0d1b2a; --card:#14273b; --ink:#f1f4f8; --muted:#b4c0cc; --line:#2b4058; --link:#4dc9cb; }
+  }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font:18px/1.5 -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+  main { max-width: 980px; margin: 0 auto; padding: 40px 16px 64px; }
+  h1 { font-size: 30px; line-height:1.2; margin: 0 0 8px; }
+  h2 { font-size: 21px; margin: 40px 0 12px; }
+  p { margin: 0 0 14px; }
+  .lede { color: var(--muted); max-width: 70ch; }
+  .grid { display:grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap:16px; margin-top: 24px; }
+  .dir { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:20px; display:flex; flex-direction:column; }
+  .dir h3 { margin:0 0 6px; font-size:22px; }
+  .dir p { color: var(--muted); }
+  .dir dl { margin: 0 0 16px; }
+  .dir dt { font-weight:600; font-size:15px; text-transform:uppercase; letter-spacing:.04em; color:var(--muted); margin-top:10px; }
+  .dir dd { margin:2px 0 0; }
+  .dir a { margin-top:auto; display:inline-block; font-weight:600; color:var(--link); padding:12px 0; }
+  ul { padding-left: 22px; margin: 0 0 14px; }
+  li { margin-bottom: 6px; }
+  code { font-size: .9em; }
+</style>
+</head>
+<body>
+<main>
+  <h1>OcuDocket look directions, round 1</h1>
+  <p class="lede">Four directions on the same screen, with the same words and figures. The brand colors are constant: navy, teal and orange-red, taken from the logo. What differs is the character: type, density, shape, depth, and whether the screen is light or dark first.</p>
+
+  <div class="grid">
+    <section class="dir">
+      <h3>Ocu family</h3>
+      <p>A sibling of OcuTalon, loosened for a tablet. Flat surfaces divided by thin lines, sans-serif type, light first.</p>
+      <dl>
+        <dt>Teal means</dt><dd>Action: what can be pressed and what is being done.</dd>
+        <dt>Orange-red means</dt><dd>The deadline is today.</dd>
+        <dt>"To do and watch"</dt><dd>Below the decision list.</dd>
+      </dl>
+      <a href="direction-ocu-family.html">Open Ocu family</a>
+    </section>
+
+    <section class="dir">
+      <h3>Quiet Paper</h3>
+      <p>Light, near-monochrome and editorial. Serif titles, generous white space, large figures, very little color.</p>
+      <dl>
+        <dt>Teal means</dt><dd>Do this next: the current guide step and the recommended option.</dd>
+        <dt>Orange-red means</dt><dd>Due today.</dd>
+        <dt>"To do and watch"</dt><dd>Below the decision list.</dd>
+      </dl>
+      <a href="direction-quiet-paper.html">Open Quiet Paper</a>
+    </section>
+
+    <section class="dir">
+      <h3>Control Room</h3>
+      <p>Dark first, on the logo's navy. Crisp one-pixel edges and readout-style figures. Its other mode is light.</p>
+      <dl>
+        <dt>Teal means</dt><dd>Action: the recommended option and the buttons that carry it out.</dd>
+        <dt>Orange-red means</dt><dd>Attention now: a deadline of today, and warnings.</dd>
+        <dt>"To do and watch"</dt><dd>Below the decision list.</dd>
+      </dl>
+      <a href="direction-control-room.html">Open Control Room</a>
+    </section>
+
+    <section class="dir">
+      <h3>Warm Tactile</h3>
+      <p>Warm neutral surfaces, rounded shapes and soft depth. Friendly for someone who is not technical; light first.</p>
+      <dl>
+        <dt>Teal means</dt><dd>The action to take.</dd>
+        <dt>Orange-red means</dt><dd>The recommended option.</dd>
+        <dt>"To do and watch"</dt><dd>Below the decision list.</dd>
+      </dl>
+      <a href="direction-warm-tactile.html">Open Warm Tactile</a>
+    </section>
+  </div>
+
+  <h2>What each page shows</h2>
+  <ul>
+    <li><strong>First view:</strong> Sam's screen at exactly 1024 by 768, cut at the fold, with the guide strip on.</li>
+    <li><strong>Below the fold:</strong> the other decisions, "To do and watch", the warehouse KPIs and the ways into the four tasks.</li>
+    <li><strong>An opened decision:</strong> "Stop buying parts that are already covered", with its options, assumption notes and the large-amount step.</li>
+    <li><strong>After Approve:</strong> the progress line, then what changed, in numbers.</li>
+    <li><strong>Other mode:</strong> the top of the first view in the other color mode.</li>
+  </ul>
+
+  <h2>What is a placeholder</h2>
+  <ul>
+    <li>The wording of the guide, the "decides everything" line, the decision titles and the button labels. These are stand-ins for comparing looks, not decisions.</li>
+    <li>The "Humidity now" figure. The documents give none, so each page shows a dash or a stand-in value.</li>
+    <li>How a decision opens and where things sit. Each direction made its own layout choices; you can take the look of one and the layout of another.</li>
+  </ul>
+</main>
+</body>
+</html>

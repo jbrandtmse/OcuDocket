@@ -1,0 +1,35 @@
+<ocu-view [back]="back">
+  <span ocu-title>{{ title() }}</span>
+  <ocu-status>
+    @if (!gone()) {
+      @if (phase() === 'failed') {
+        <ocu-failure-notice [read]="reload" />
+      } @else if (phase() !== 'ready') {
+        <ocu-progress-line text="decision-detail.view.loading" />
+      }
+    }
+  </ocu-status>
+  @if (!gone() && phase() === 'ready') {
+    @if (decision(); as answer) {
+      <ocu-decision-detail
+        [decision]="answer"
+        [press]="carriedPress()"
+        [busy]="press.busy()"
+        [retry]="retry"
+        (approve)="press.approve(answer, $event)"
+      />
+    }
+  }
+  @if (stepAsking(); as asking) {
+    <ocu-large-amount-step
+      [open]="true"
+      [name]="asking.option.name"
+      [amount]="asking.option.amount?.text ?? ''"
+      [agree]="asking.option.agreeLabel"
+      (agreed)="press.agree()"
+      (wentBack)="press.back()"
+    >
+      <ocu-option-pills pills [option]="asking.option" />
+    </ocu-large-amount-step>
+  }
+</ocu-view>

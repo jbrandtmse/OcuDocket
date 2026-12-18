@@ -1,0 +1,54 @@
+# The names of the deploy config that `bash demo/deploy.sh --config <file> ...` reads. Copy this file to a place outside the
+# repository, fill it in and keep it private. A line is NAME=value (blank lines and lines that start with # are skipped); the file
+# is read line by line and never sourced. A name that is not listed here, any DEMO_GATE* name, OCUDOCKET_PASSWORD, any SUPERSET_*
+# name and OCUDOCKET_BI_PASSWORD are refused: the config never opens the gate and never holds a secret (the host generates its
+# secrets, Superset's among them, and keeps them in mode-600 files).
+# A value holds no $, backtick, quote, backslash or #. Nothing here is committed with a value.
+
+# The deploy host, as user@address. The deploy user is in the docker group; the deploy never uses sudo.
+DEMO_DEPLOY_HOST=
+# The ssh key file to use, optional. Without it ssh uses its own defaults.
+DEMO_DEPLOY_SSH_KEY=
+# The folder under the host's home folder that holds the demo. OcuDocket when empty. Its name gives the Compose project's name.
+DEMO_DEPLOY_DIR=
+# The absolute folder of the Compose project that the demo replaces, optional. It is stopped, never removed, and is the rollback.
+DEMO_DEPLOY_OLD=
+# The address the exposure check and watch use. https://<DEMO_SITE>/ when empty.
+DEMO_DEPLOY_BASE=
+# 1 only when the certificate comes from a local authority; the exposure check and watch then accept it.
+DEMO_DEPLOY_INSECURE=
+
+# The values of demo/.env that the config owns (see demo/.env.example).
+# The proxy's site address. Required; it must resolve to an address of the deploy host.
+DEMO_SITE=
+# The other names, separated by spaces, that redirect to the site. Required; each must resolve to an address of the deploy host.
+DEMO_ALIASES=
+# The weather source's address that the gateway passes, scheme and host. Required.
+DEMO_WEATHER_UPSTREAM=
+# The start of the forecast path that the gateway passes, beginning with /. Required when DEMO_WEATHER_SERVICE is empty.
+DEMO_WEATHER_PATH=
+# The gateway's rule: empty keeps the forecast-path rule above; nws passes only the National Weather Service feed's three GET paths
+# (see demo/.env.example). The deploy takes no other value, and sends this name on every up and update, empty when this line is absent.
+DEMO_WEATHER_SERVICE=
+# The UTC hour of the daily install, 0 to 23. Empty turns the daily install off.
+DEMO_INSTALL_HOUR=
+# The free space in megabytes below which the host check raises its space alert. Empty means the default, 4096.
+DEMO_MIN_FREE_MB=
+
+# The values of the root .env that the config owns.
+# The host address the proxy's ports are published on. 0.0.0.0 when empty.
+DEMO_BIND=
+# The proxy's HTTP port on the host. 80 when empty.
+DEMO_HTTP_PORT=
+# The proxy's HTTPS port on the host. 443 when empty.
+DEMO_HTTPS_PORT=
+# The dataset's name. supplied when empty. second is refused: the demo fetches its dataset from the source its manifest names, and the second dataset's manifest names none.
+OCUDOCKET_DATASET=
+# The weather source the instance calls, through the gateway. Under DEMO_WEATHER_SERVICE=nws it is empty or exactly the gateway's address,
+# http://gateway:8090, with no path (the feed adds its own paths). With the forecast-path rule it is that address with the forecast path
+# and its query. Empty means the instance makes no fetch. The deploy sends it on every up and update, empty when this line is absent.
+OCUDOCKET_WEATHER_SOURCE=
+# The steps switched on in the instance (the root .env's OCUDOCKET_STEPS): step names separated by commas, from 0, 1, 2a, health-view,
+# second-dataset, 3, soft-goods and back-test. The demo runs 1,2a (the dashboards, the decisions and the task checks). The deploy sends
+# it on every up and update, empty when this line is absent.
+OCUDOCKET_STEPS=

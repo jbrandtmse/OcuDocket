@@ -1,0 +1,24 @@
+<ocu-view>
+  <span ocu-title>{{ 'log.view.title' | ocuText }}</span>
+  @if (zone; as name) {
+    <p class="zone type-body">{{ 'log.view.zone' | ocuText: { zone: name } }}</p>
+  }
+  <ocu-status>
+    @if (state() === 'failed') {
+      <ocu-failure-notice [read]="reload" />
+    } @else if (!entries() && state() === 'loading') {
+      <ocu-progress-line text="log.view.loading" />
+    }
+  </ocu-status>
+  @if (entries(); as list) {
+    <div class="box">
+      @if (list.length === 0) {
+        <ocu-empty-state>{{ 'log.view.empty' | ocuText }}</ocu-empty-state>
+      } @else {
+        @for (entry of list; track entry.id) {
+          <ocu-log-entry [entry]="entry" [packListOpen]="entry.id === carried" [attr.data-entry]="entry.id" />
+        }
+      }
+    </div>
+  }
+</ocu-view>

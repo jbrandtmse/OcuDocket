@@ -1,0 +1,18 @@
+# Test only: a stand-in weather source that sits on the egress network only, so the instance cannot reach it except through
+# the gateway. Use it with demo/compose.yml.
+services:
+  weather-stub:
+    image: caddy:2.11.9
+    restart: "no"
+    volumes:
+      - ./demo/tests/stub:/etc/stub:ro
+    command: ["caddy", "run", "--config", "/etc/stub/weather.Caddyfile", "--adapter", "caddyfile"]
+    networks:
+      - egress
+  # The gateway is also known as gateway.invalid on the network inside: ci/stack.sh takes a weather source only when its host is
+  # local or ends in .invalid, and the install records the source, so a stack's instance is given http://gateway.invalid:8090.
+  gateway:
+    networks:
+      inside:
+        aliases:
+          - gateway.invalid

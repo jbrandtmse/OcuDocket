@@ -1,0 +1,16 @@
+<div class="heading">
+  <h2 class="name type-body-strong">
+    @if (clock()) {
+      <ocu-icon class="clock" [class.clock-empty]="clockEmpty()" name="clock" size="md" />
+    }
+    {{ group().name }}
+  </h2>
+  <span class="column type-label">{{ 'decision-list.column.deadline' | ocuText }}</span>
+  <span class="column money type-label">{{ 'decision-list.column.money' | ocuText }}</span>
+</div>
+@if (group().empty; as line) {
+  <ocu-empty-state class="empty">{{ line }}</ocu-empty-state>
+}
+@for (row of group().decisions; track row.uid) {
+  <ocu-decision-row [row]="row" />
+}

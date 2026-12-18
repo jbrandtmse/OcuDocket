@@ -1,0 +1,118 @@
+:host {
+  --cell-gap: var(--spacing-8);
+  --cell-edge: var(--spacing-20);
+  display: block;
+  min-width: 0;
+}
+
+/* A narrow window gives up padding, not text: the cells keep wrapping, and the table keeps to its container. */
+@media (max-width: 30rem) {
+  :host {
+    --cell-gap: var(--spacing-4);
+    --cell-edge: var(--spacing-8);
+  }
+}
+
+.as-of {
+  margin: 0 0 var(--spacing-8);
+  color: var(--color-ink-muted);
+}
+
+/* A bare block stands on the caller's surface: its as-of line is padded to the table's edge. */
+.as-of.bare {
+  margin: 0;
+  padding: var(--spacing-12) var(--cell-edge) var(--spacing-8);
+}
+
+/* The table stands in a container on the surface with a line border; the page scrolls as one, so nothing here scrolls. */
+.box {
+  border: var(--spacing-hairline) solid var(--color-line);
+  border-radius: var(--rounded-lg);
+  background-color: var(--color-surface);
+  overflow: hidden;
+}
+
+.box.bare {
+  border: 0;
+  border-radius: 0;
+  background-color: transparent;
+}
+
+.table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+}
+
+th,
+td {
+  padding: var(--spacing-8) var(--cell-gap);
+  text-align: left;
+  vertical-align: middle;
+  overflow-wrap: anywhere;
+}
+
+th:first-child,
+td:first-child {
+  padding-left: var(--cell-edge);
+}
+
+th:last-child,
+td:last-child {
+  padding-right: var(--cell-edge);
+}
+
+.head {
+  background-color: var(--color-canvas);
+  color: var(--color-ink-muted);
+}
+
+/* Money and counts stand at the right, in the head as well. */
+.num {
+  text-align: right;
+}
+
+.num .cell {
+  justify-content: flex-end;
+}
+
+/* A cell keeps the row height; its words, its pills and its time wrap together. */
+.cell {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--spacing-4) var(--spacing-8);
+  min-height: calc(var(--spacing-row-height) - 2 * var(--spacing-8));
+}
+
+.words {
+  min-width: 0;
+}
+
+tbody th,
+tbody td {
+  border-top: var(--spacing-hairline) solid var(--color-line);
+  color: var(--color-ink);
+}
+
+tbody tr:first-child th,
+tbody tr:first-child td {
+  border-top: 0;
+}
+
+/* The total row stands first under a line-strong rule. */
+tbody tr.total th,
+tbody tr.total td {
+  border-top: var(--spacing-hairline) solid var(--color-line-strong);
+}
+
+/* A row's note takes a row of its own directly under it, with no line between the two. */
+tr.note-row td {
+  padding-top: 0;
+  padding-bottom: var(--spacing-12);
+  border-top: 0;
+}
+
+tr.note-row ocu-assumption-note {
+  margin-left: auto;
+}

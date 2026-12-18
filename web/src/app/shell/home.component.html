@@ -1,0 +1,4 @@
+<p class="narrow type-body">{{ 'shell.frame.narrow' | ocuText }}</p>
+@for (entry of entries(); track entry.folder) {
+  <ng-container *ngComponentOutlet="entry.type" />
+}

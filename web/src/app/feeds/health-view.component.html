@@ -1,0 +1,43 @@
+<ocu-view>
+  <span ocu-title>{{ 'feeds.view.title' | ocuText }}</span>
+  <ocu-status>
+    @if (state() === 'failed') {
+      <ocu-failure-notice [read]="reload" />
+    }
+    @if (!feed() && state() === 'loading') {
+      <ocu-progress-line text="feeds.view.loading" />
+    }
+  </ocu-status>
+  @if (feed(); as data) {
+    <div class="box">
+      <div class="row">
+        <p class="name type-body-strong">{{ data.name }}</p>
+        <div class="readings">
+          <div class="reading">
+            <span class="label type-label">{{ 'feeds.view.counting-since' | ocuText }}</span>
+            <span class="value type-body">{{ since() }}</span>
+          </div>
+          <div class="reading">
+            <span class="label type-label">{{ 'feeds.view.attempts' | ocuText }}</span>
+            <span class="value type-body">{{ data.attempts.text }}</span>
+          </div>
+          <div class="reading">
+            <span class="label type-label">{{ 'feeds.view.errors' | ocuText }}</span>
+            <span class="value type-body">{{ data.errors.text }}</span>
+          </div>
+          @if (data.emptyLine === null) {
+            @for (type of data.types; track type.type) {
+              <div class="reading">
+                <span class="label type-label">{{ type.name }}</span>
+                <span class="value type-body">{{ type.count.text }}</span>
+              </div>
+            }
+          }
+        </div>
+        @if (data.emptyLine !== null) {
+          <ocu-empty-state>{{ data.emptyLine }}</ocu-empty-state>
+        }
+      </div>
+    </div>
+  }
+</ocu-view>

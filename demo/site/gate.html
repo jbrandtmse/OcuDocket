@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>OcuDocket demo</title>
+<link rel="stylesheet" href="/_demo/demo.css">
+<script src="/_demo/gate.js" defer></script>
+</head>
+<body>
+<main class="panel">
+<div class="brand">
+<picture>
+<source media="(prefers-color-scheme: dark)" srcset="/_demo/OcuDocket-Mark-dark.png">
+<img class="mark" src="/_demo/OcuDocket-Mark-light.png" alt="">
+</picture>
+<span class="wordmark"><span class="ocu">Ocu</span><span class="docket">Docket</span></span>
+</div>
+<h1>The demo opens at its release</h1>
+<p>Until then it needs a password.</p>
+<form id="gate-form" novalidate>
+<div class="field">
+<label for="gate-password">Password</label>
+<input id="gate-password" type="password" autocomplete="current-password" autocapitalize="none" spellcheck="false" autofocus>
+</div>
+<div class="notice" id="gate-notice" role="status" aria-live="polite" data-wrong="That password is not the demo's password."></div>
+<button type="submit">Open the demo</button>
+</form>
+</main>
+</body>
+</html>

@@ -1,0 +1,892 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OcuDocket design direction: Quiet Paper</title>
+<style>
+/* ==========================================================================
+   OcuDocket · design direction "quiet-paper"
+   Every hex value used in this file, grouped by role. Colors are declared
+   once, as custom properties, in the three blocks that follow this comment.
+   The palette is taken from the OcuDocket logo: navy, teal, orange-red and
+   off-white (sampled at about #102840, #379496, #E04B2D and #F8F8F8).
+
+   MAIN MODE (light)
+     Paper             #FAFAF8   canvas, a shade lighter than the logo's off-white
+     Band              #F0F1EF   surface of the guide strip
+     Ink               #102840   the logo's navy: text, filled buttons, 2px rules, switch when on
+     Ink 2             #4A5868   secondary text, labels, boundaries of quiet controls
+     Rule              #D8DBDD   1px hairlines (dividers only, never a control edge)
+     Teal              #1A6F6D   "do this next": current guide step, "Recommended", focus ring
+                                 (the logo teal #379496 deepened to carry text)
+     Orange-red        #C23A1E   "due today": the Today group label, a deadline that is today
+                                 (the logo orange-red deepened to carry 18px text)
+     Orange-red, logo  #E04B2D   "Docket" in the wordmark only (large bold text)
+     On ink            #FAFAF8   text on a filled ink button
+     On teal           #FFFFFF   numeral on the current step marker
+
+   OTHER MODE (dark)
+     Paper             #102840   the logo's navy
+     Band              #183452
+     Ink               #F8F8F8   the logo's off-white
+     Ink 2             #B4C0CC
+     Rule              #2A4763
+     Teal              #45B9B3
+     Orange-red        #F0785C
+     Orange-red, logo  #E04B2D
+     On ink            #102840
+     On teal           #102840
+
+   PAGE CHROME (neutral, not part of the direction)
+     Page background  #E4E5E7
+     Page text        #1D1E20
+     Page text 2      #4B4D51
+     Page line        #BFC1C5
+
+   Contrast (WCAG 2.1). Light: ink on paper 14.4, ink 2 on paper 7.0 and on
+   band 6.4, teal on paper 5.7 and on band 5.2, white on teal 5.9, orange-red
+   on paper 5.1, logo orange-red on paper 3.9 (wordmark, 26px bold, needs 3).
+   Dark: ink on paper 14.1, ink 2 on paper 8.1 and on band 6.9, teal on paper
+   6.3 and on band 5.4, navy on teal 6.3, orange-red on paper 5.4, logo
+   orange-red on paper 3.7 (wordmark, needs 3).
+   ========================================================================== */
+
+:root {
+  --pg-bg: #E4E5E7;
+  --pg-ink: #1D1E20;
+  --pg-ink-2: #4B4D51;
+  --pg-line: #BFC1C5;
+  --pg-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --pg-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+
+.qp-light {
+  --paper: #FAFAF8;
+  --band: #F0F1EF;
+  --ink: #102840;
+  --ink-2: #4A5868;
+  --rule: #D8DBDD;
+  --teal: #1A6F6D;
+  --red: #C23A1E;
+  --brand-red: #E04B2D;
+  --on-ink: #FAFAF8;
+  --on-teal: #FFFFFF;
+}
+
+.qp-dark {
+  --paper: #102840;
+  --band: #183452;
+  --ink: #F8F8F8;
+  --ink-2: #B4C0CC;
+  --rule: #2A4763;
+  --teal: #45B9B3;
+  --red: #F0785C;
+  --brand-red: #E04B2D;
+  --on-ink: #102840;
+  --on-teal: #102840;
+}
+
+/* ---------- Page chrome (neutral) ---------- */
+
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  min-width: 1088px;
+  padding: 0 32px;
+  background: var(--pg-bg);
+  color: var(--pg-ink);
+  font: 17px/1.55 var(--pg-sans);
+}
+.pg { width: 1024px; margin: 0 auto; padding: 56px 0 120px; }
+.pg-slug { margin: 0 0 16px; font: 500 15px/1.4 var(--pg-mono); color: var(--pg-ink-2); }
+.pg-name { margin: 4px 0 2px; font-size: 40px; line-height: 1.15; font-weight: 650; letter-spacing: -0.02em; }
+.pg-lead { margin: 0 0 12px; max-width: 820px; }
+.pg-sec { margin-top: 72px; }
+.pg-sec--first { margin-top: 0; }
+.pg-sec > h2 { margin: 0 0 6px; font-size: 15px; line-height: 1.4; font-weight: 650; letter-spacing: 0.08em; text-transform: uppercase; color: var(--pg-ink-2); }
+.pg-cap { margin: 0 0 16px; max-width: 820px; color: var(--pg-ink-2); font-size: 16px; }
+.pg-cap--gap { margin-top: 28px; }
+.frame-wrap { padding: 1px; }
+.frame { position: relative; width: 1024px; overflow: hidden; outline: 1px solid var(--pg-line); }
+.frame--first { height: 768px; }
+.frame--other { height: 420px; }
+.frame--crop { height: 732px; }
+
+/* Tokens (documentation, set in the page's system face, colored by the mode's tokens) */
+.tokgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.tokpanel { padding: 20px 24px 22px; outline: 1px solid var(--pg-line); background: var(--paper); color: var(--ink); font: 400 15px/1.35 var(--pg-sans); }
+.tokpanel--wide { margin-top: 16px; }
+.tok-h { margin: 0 0 10px; font-size: 14px; font-weight: 650; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-2); }
+.tok-list { margin: 0; padding: 0; list-style: none; }
+.tok { display: grid; grid-template-columns: 48px 104px 70px 1fr; column-gap: 12px; align-items: center; padding: 7px 0; }
+.tok + .tok { border-top: 1px solid var(--rule); }
+.tok__sw { width: 48px; height: 32px; border: 1px solid var(--ink-2); }
+.tok__role { font-weight: 650; }
+.tok__hex { font: 500 14px/1.35 var(--pg-mono); }
+.tok__use { color: var(--ink-2); }
+.sw-paper { background: var(--paper); }
+.sw-band { background: var(--band); }
+.sw-ink { background: var(--ink); }
+.sw-ink-2 { background: var(--ink-2); }
+.sw-rule { background: var(--rule); }
+.sw-teal { background: var(--teal); }
+.sw-red { background: var(--red); }
+.sw-brand-red { background: var(--brand-red); }
+.sw-on-ink { background: var(--on-ink); }
+.sw-on-teal { background: var(--on-teal); }
+.spec { display: grid; grid-template-columns: minmax(0, 1fr) 290px; column-gap: 24px; align-items: center; padding: 12px 0; }
+.spec + .spec { border-top: 1px solid var(--rule); }
+.spec .qp { background: transparent; }
+.spec .qp .section__title, .spec .qp .note { padding: 0; border: 0; }
+.spec .qp .open__title { margin-top: 0; }
+.spec__meta { margin: 0; color: var(--ink-2); }
+.spec__meta b { color: var(--ink); font-weight: 650; }
+.tok-row { display: flex; align-items: center; flex-wrap: wrap; gap: 14px 28px; }
+.tok-item { display: flex; align-items: center; gap: 10px; color: var(--ink-2); }
+.tok-item b { color: var(--ink); font-weight: 650; }
+.shape { display: block; width: 72px; height: 40px; border: 1px solid var(--ink); }
+.shape--r2 { border-radius: 2px; }
+.shape--pill { width: 56px; height: 32px; border-radius: 999px; background: var(--ink); }
+.shape--rule1 { height: 0; border: 0; border-top: 1px solid var(--rule); }
+.shape--rule2 { height: 0; border: 0; border-top: 2px solid var(--ink); }
+.sp { display: block; height: 16px; background: var(--ink); }
+.sp--4 { width: 4px; } .sp--8 { width: 8px; } .sp--16 { width: 16px; } .sp--24 { width: 24px; } .sp--40 { width: 40px; } .sp--56 { width: 56px; }
+.tok-sub { margin-top: 18px; }
+
+/* ---------- The direction: Quiet Paper ---------- */
+
+.qp {
+  --serif: "Source Serif 4", ui-serif, Charter, "Bitstream Charter", "Iowan Old Style", "Palatino Linotype", Cambria, Georgia, serif;
+  --sans: "Source Sans 3", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--sans);
+  font-size: 18px;
+  line-height: 26px;
+  font-weight: 400;
+  font-variant-numeric: tabular-nums lining-nums;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+.qp :where(h1, h2, h3, h4, h5, h6, p, ol, ul, li, dl, dt, dd) { margin: 0; padding: 0; font-size: inherit; line-height: inherit; font-weight: inherit; }
+.qp :where(ol, ul) { list-style: none; }
+.qp :where(b, strong) { font-weight: 600; }
+.qp :where(button) { margin: 0; padding: 0; border: 0; border-radius: 0; background: none; color: inherit; font: inherit; text-align: inherit; cursor: pointer; }
+.qp :where(button):focus-visible { outline: 2px solid var(--teal); outline-offset: 2px; }
+.qp .vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* Shared pieces */
+.qp .k { color: var(--ink-2); }
+.qp .kicker { font: 600 18px/24px var(--sans); letter-spacing: 0.07em; text-transform: uppercase; }
+.qp .rec-label { color: var(--teal); font-weight: 600; }
+.qp .today { color: var(--red); }
+.qp .btn { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 0 24px; border: 1px solid var(--ink); border-radius: 2px; background: transparent; color: var(--ink); font: 600 18px/24px var(--sans); white-space: nowrap; }
+.qp .btn--primary { background: var(--ink); color: var(--on-ink); }
+.qp .btn--compact { min-height: 44px; padding: 0 20px; }
+.qp .btn--large { min-height: 56px; padding: 0 36px; font-size: 20px; }
+.qp .textbtn { display: inline-flex; align-items: center; min-height: 44px; font: 400 18px/24px var(--sans); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 5px; white-space: nowrap; }
+.qp .textbtn--quiet { color: var(--ink-2); }
+.qp .chev { display: block; flex: none; width: 12px; height: 12px; border-top: 2px solid var(--ink-2); border-right: 2px solid var(--ink-2); transform: rotate(45deg); }
+.qp .chev--left { transform: rotate(-135deg); }
+.qp .note { border-left: 2px solid var(--ink); padding: 0 0 2px 14px; font: italic 400 18px/26px var(--serif); }
+.qp .note__label { display: block; font: 600 18px/26px var(--sans); color: var(--ink-2); }
+.qp .anchor { text-decoration: underline dotted; text-decoration-thickness: 2px; text-underline-offset: 6px; }
+
+/* 1 Header */
+.qp .mast { display: flex; align-items: center; column-gap: 24px; height: 72px; padding: 0 40px; border-bottom: 1px solid var(--rule); }
+.qp .wordmark { display: flex; align-items: center; column-gap: 10px; }
+.qp .wordmark__mark { display: block; flex: none; width: 38px; height: 38px; border-radius: 2px; }
+.qp .wordmark__name { font: 700 26px/36px Montserrat, "Avenir Next", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; letter-spacing: -0.01em; white-space: nowrap; }
+.qp .wordmark__docket { color: var(--brand-red); }
+.qp .dateline { padding-left: 24px; border-left: 1px solid var(--rule); line-height: 24px; }
+.qp .dateline__reset { color: var(--ink-2); }
+.qp .switch { display: flex; align-items: center; column-gap: 10px; min-height: 44px; margin-left: auto; font-weight: 600; }
+.qp .switch__track { display: block; position: relative; width: 52px; height: 30px; border-radius: 999px; background: var(--ink); }
+.qp .switch__thumb { position: absolute; top: 3px; right: 3px; width: 24px; height: 24px; border-radius: 999px; background: var(--paper); }
+.qp .switch__state { min-width: 24px; font-weight: 400; }
+
+/* 2 Guide strip */
+.qp .guide { padding: 0 40px; background: var(--band); border-bottom: 1px solid var(--rule); }
+.qp .guide__top { display: flex; align-items: center; justify-content: space-between; height: 44px; }
+.qp .guide__id b { font-weight: 700; }
+.qp .guide__route { display: flex; justify-content: space-between; column-gap: 32px; padding-bottom: 12px; }
+.qp .part__name { color: var(--ink-2); }
+.qp .part__name b { color: var(--ink); }
+.qp .steps { display: grid; grid-template-columns: auto auto; justify-content: start; column-gap: 24px; row-gap: 4px; margin-top: 2px; }
+.qp .step { display: flex; align-items: center; column-gap: 8px; height: 28px; color: var(--ink-2); white-space: nowrap; }
+.qp .step__n { display: grid; place-items: center; flex: none; width: 26px; height: 26px; border: 1px solid var(--ink-2); border-radius: 2px; font-size: 18px; line-height: 1; font-weight: 600; }
+.qp .step--current { color: var(--ink); font-weight: 600; }
+.qp .step--current .step__n { background: var(--teal); border-color: var(--teal); color: var(--on-teal); }
+.qp .guide__next { display: flex; align-items: center; column-gap: 20px; height: 56px; border-top: 1px solid var(--rule); }
+
+/* 3 Count */
+.qp .count { display: flex; align-items: baseline; column-gap: 32px; padding: 26px 40px 22px; }
+.qp .count__n { font: 700 52px/56px var(--serif); letter-spacing: -0.02em; white-space: nowrap; }
+.qp .count__line { color: var(--ink-2); }
+
+/* 4 Decision list */
+.qp .group { margin: 0 40px; }
+.qp .group + .group { margin-top: 28px; }
+.qp .group__label { padding: 8px 0 6px; border-top: 2px solid var(--ink); }
+.qp .decision { display: grid; grid-template-columns: minmax(0, 1fr) auto 32px; column-gap: 24px; align-items: baseline; padding: 18px 0 20px; border-top: 1px solid var(--rule); }
+.qp .decision__title { grid-column: 1; grid-row: 1; font: 700 28px/34px var(--serif); letter-spacing: -0.01em; }
+.qp .decision__deadline { grid-column: 1; grid-row: 2; margin-top: 2px; }
+.qp .decision__money { grid-column: 2; grid-row: 1 / span 2; display: flex; flex-direction: column; align-items: flex-end; }
+.qp .decision__fig { font: 600 34px/34px var(--sans); letter-spacing: -0.015em; }
+.qp .decision__rec { grid-column: 1 / span 2; grid-row: 3; margin-top: 8px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.qp .decision__rec .rec-label { margin-right: 8px; }
+.qp .decision__go { grid-column: 3; grid-row: 1 / span 3; align-self: center; justify-self: end; margin-right: 4px; }
+
+/* Section heads below the list */
+.qp .section { margin: 56px 40px 0; }
+.qp .section__title { padding: 12px 0 14px; border-top: 2px solid var(--ink); font: 700 34px/40px var(--serif); letter-spacing: -0.015em; }
+
+/* 5 To do and watch */
+.qp .watch__row { display: grid; grid-template-columns: 104px minmax(0, 1fr) auto; column-gap: 24px; align-items: center; padding: 16px 0 18px; border-top: 1px solid var(--rule); }
+.qp .watch__row--warning { align-items: start; }
+.qp .kind { color: var(--ink-2); }
+.qp .kind--warning { color: var(--ink); }
+.qp .watch__row--warning .kind { padding-top: 3px; }
+.qp .watch__title { font: 700 24px/30px var(--serif); letter-spacing: -0.005em; }
+.qp .figs { margin-top: 2px; font-size: 20px; line-height: 28px; }
+.qp .watch__body { grid-column: 2 / span 2; }
+.qp .watch__split { display: grid; grid-template-columns: minmax(0, 1fr) 340px; column-gap: 40px; align-items: start; margin-top: 6px; }
+.qp .watch__source { margin-top: 4px; color: var(--ink-2); }
+
+/* 6 Warehouse KPIs */
+.qp .kpis { display: grid; grid-template-columns: 1fr 1fr; column-gap: 48px; }
+.qp .kpi { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 16px; align-content: start; padding: 4px 0 20px; border-top: 1px solid var(--rule); }
+.qp .kpi__name { align-self: center; }
+.qp .kpi__val { grid-column: 1 / -1; }
+.qp .fig { font: 600 34px/40px var(--sans); letter-spacing: -0.015em; }
+.qp .fig--m { font-size: 28px; line-height: 36px; }
+.qp .kpi__val--table { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; column-gap: 16px; align-items: baseline; }
+.qp .kpi__val--table .of { color: var(--ink-2); }
+.qp .ways { margin-top: 28px; }
+.qp .ways__label { padding: 8px 0 6px; border-top: 2px solid var(--ink); }
+.qp .ways__grid { display: grid; grid-template-columns: 1fr 1fr; column-gap: 48px; }
+.qp .way { display: flex; align-items: center; justify-content: space-between; width: 100%; min-height: 60px; padding-right: 6px; border-top: 1px solid var(--rule); font: 600 20px/28px var(--sans); }
+
+/* 7 Decision log and settings */
+.qp .exits { display: grid; grid-template-columns: 1fr 1fr; column-gap: 48px; margin: 56px 40px 0; padding-bottom: 56px; }
+.qp .exit { display: flex; align-items: center; justify-content: space-between; width: 100%; min-height: 76px; padding-right: 6px; border-top: 2px solid var(--ink); border-bottom: 1px solid var(--rule); font: 700 26px/32px var(--serif); letter-spacing: -0.01em; }
+
+/* An opened decision */
+.qp .open { padding: 0 40px 56px; }
+.qp .open__bar { display: flex; align-items: center; justify-content: space-between; height: 60px; margin: 0 -40px; padding: 0 40px; border-bottom: 1px solid var(--rule); }
+.qp .back { display: inline-flex; align-items: center; column-gap: 12px; min-height: 44px; font-weight: 600; }
+.qp .open__group { margin-top: 36px; color: var(--ink-2); }
+.qp .open__title { margin-top: 6px; font: 700 42px/48px var(--serif); letter-spacing: -0.02em; }
+.qp .facts { display: flex; align-items: flex-end; column-gap: 72px; margin-top: 28px; padding-top: 16px; border-top: 2px solid var(--ink); }
+.qp .fact dt { color: var(--ink-2); }
+.qp .fact__fig { font: 600 56px/60px var(--sans); letter-spacing: -0.015em; }
+.qp .fact__txt { font: 600 30px/60px var(--sans); }
+.qp .sub { margin-top: 40px; padding: 8px 0 6px; border-top: 2px solid var(--ink); }
+.qp .row { display: grid; grid-template-columns: minmax(0, 1fr) 300px; column-gap: 44px; align-items: start; }
+.qp .row--pad { padding-top: 16px; }
+.qp .row--wide { grid-template-columns: minmax(0, 1fr); }
+.qp .lede { font-size: 22px; line-height: 32px; }
+.qp .option { position: relative; padding: 22px 0 28px; border-top: 1px solid var(--rule); }
+.qp .option--rec::before { content: ""; position: absolute; left: -20px; top: 22px; bottom: 28px; width: 3px; background: var(--teal); }
+.qp .option__label { font-weight: 600; color: var(--ink-2); }
+.qp .option__label.rec-label { color: var(--teal); }
+.qp .option__name { margin-top: 2px; font: 700 28px/34px var(--serif); letter-spacing: -0.01em; }
+.qp .option__effect { margin-top: 10px; font-size: 20px; line-height: 30px; }
+.qp .option__reason { margin-top: 10px; font: 400 20px/30px var(--serif); }
+.qp .option__reason .k { font: 400 20px/30px var(--sans); }
+.qp .option__actions { display: flex; align-items: center; column-gap: 16px; margin-top: 20px; }
+.qp .option .note { margin-top: 30px; }
+
+/* The large-amount step and the progress line */
+.qp .slice { padding: 32px 40px 36px; }
+.qp .confirm { width: 600px; padding-top: 14px; border-top: 2px solid var(--ink); }
+.qp .confirm__name { font: 700 28px/34px var(--serif); letter-spacing: -0.01em; }
+.qp .confirm__amount { margin-top: 2px; font: 600 44px/52px var(--sans); letter-spacing: -0.01em; }
+.qp .confirm__actions { display: flex; column-gap: 16px; margin-top: 18px; }
+.qp .progress { width: 600px; }
+.qp .progress__text { font-size: 22px; line-height: 32px; font-weight: 600; }
+.qp .progress__bar { position: relative; height: 2px; margin-top: 14px; overflow: hidden; background: var(--rule); }
+.qp .progress__run { position: absolute; top: 0; bottom: 0; left: 0; width: 30%; background: var(--ink); animation: qp-run 1.6s ease-in-out infinite alternate; }
+@keyframes qp-run { from { transform: translateX(0); } to { transform: translateX(233.4%); } }
+@media (prefers-reduced-motion: reduce) { .qp .progress__run { animation: none; width: 45%; } }
+
+/* After Approve: what changed, in numbers */
+.qp .result { margin: 32px 40px 0; padding: 14px 0 20px; border-top: 2px solid var(--ink); border-bottom: 1px solid var(--rule); }
+.qp .result__done { font: 700 34px/40px var(--serif); letter-spacing: -0.015em; }
+.qp .result__what { margin-top: 8px; color: var(--ink-2); }
+.qp .result__figs { display: flex; align-items: baseline; column-gap: 18px; font: 600 44px/52px var(--sans); letter-spacing: -0.01em; }
+.qp .result__from { font-weight: 400; color: var(--ink-2); }
+.qp .result__arrow { font-weight: 400; color: var(--ink-2); }
+.qp .result__left { margin-top: 8px; font-weight: 600; }
+</style>
+</head>
+<body>
+<main class="pg">
+
+  <!-- 1. Name and rationale -->
+  <section class="pg-sec pg-sec--first" aria-labelledby="sec-name">
+    <h2 id="sec-name">1. Name and rationale</h2>
+    <h1 class="pg-name">Quiet Paper</h1>
+    <p class="pg-slug">quiet-paper</p>
+    <p class="pg-lead">A printed docket, not a control panel: the logo's navy as ink on off-white paper, serif titles, hairline rules and the money set large in tabular figures. For Sam it reads as a short, well-set list in which each decision has one title, one deadline, one figure and one recommended option, so nothing competes with the decision. For a judge the absence of chrome makes the route plain: the little color on the screen marks the next step, the recommended option and what is due today.</p>
+    <p class="pg-lead">The logo's two bright hues carry one meaning each. Teal means "do this next": the current guide step and the recommended option. Orange-red means "due today": the Today group and a deadline that falls today. Apart from the logo in the header, nothing else is colored.</p>
+    <p class="pg-lead">At 1024 by 768 the "To do and watch" strip sits below the decision list, so each decision keeps the full width and its recommended option stays on one line.</p>
+  </section>
+
+  <!-- 2. Tokens -->
+  <section class="pg-sec" aria-labelledby="sec-tokens">
+    <h2 id="sec-tokens">2. Tokens</h2>
+    <p class="pg-cap">The palette comes from the logo: its navy is the ink, its off-white the paper. Teal and orange-red are deepened or lightened to carry 18-pixel text, and each has one meaning. No shadows and no fills other than the guide band.</p>
+
+    <div class="tokgrid">
+      <div class="tokpanel qp-light">
+        <p class="tok-h">Main mode: light</p>
+        <ul class="tok-list">
+          <li class="tok"><span class="tok__sw sw-paper"></span><span class="tok__role">Paper</span><span class="tok__hex">#FAFAF8</span><span class="tok__use">Canvas, a shade lighter than the logo's off-white</span></li>
+          <li class="tok"><span class="tok__sw sw-band"></span><span class="tok__role">Band</span><span class="tok__hex">#F0F1EF</span><span class="tok__use">Guide strip surface</span></li>
+          <li class="tok"><span class="tok__sw sw-ink"></span><span class="tok__role">Ink</span><span class="tok__hex">#102840</span><span class="tok__use">The logo's navy: text, filled buttons, 2px rules</span></li>
+          <li class="tok"><span class="tok__sw sw-ink-2"></span><span class="tok__role">Ink 2</span><span class="tok__hex">#4A5868</span><span class="tok__use">Secondary text, quiet control edges</span></li>
+          <li class="tok"><span class="tok__sw sw-rule"></span><span class="tok__role">Rule</span><span class="tok__hex">#D8DBDD</span><span class="tok__use">1px hairlines</span></li>
+          <li class="tok"><span class="tok__sw sw-teal"></span><span class="tok__role">Teal</span><span class="tok__hex">#1A6F6D</span><span class="tok__use">Do this next: current step, "Recommended"; focus ring</span></li>
+          <li class="tok"><span class="tok__sw sw-red"></span><span class="tok__role">Orange-red</span><span class="tok__hex">#C23A1E</span><span class="tok__use">Due today: the Today group, a deadline that is today</span></li>
+          <li class="tok"><span class="tok__sw sw-brand-red"></span><span class="tok__role">Orange-red, logo</span><span class="tok__hex">#E04B2D</span><span class="tok__use">"Docket" in the wordmark only</span></li>
+          <li class="tok"><span class="tok__sw sw-on-ink"></span><span class="tok__role">On ink</span><span class="tok__hex">#FAFAF8</span><span class="tok__use">Text on a filled button</span></li>
+          <li class="tok"><span class="tok__sw sw-on-teal"></span><span class="tok__role">On teal</span><span class="tok__hex">#FFFFFF</span><span class="tok__use">Numeral on the current step</span></li>
+        </ul>
+      </div>
+      <div class="tokpanel qp-dark">
+        <p class="tok-h">Other mode: dark</p>
+        <ul class="tok-list">
+          <li class="tok"><span class="tok__sw sw-paper"></span><span class="tok__role">Paper</span><span class="tok__hex">#102840</span><span class="tok__use">Canvas: the logo's navy</span></li>
+          <li class="tok"><span class="tok__sw sw-band"></span><span class="tok__role">Band</span><span class="tok__hex">#183452</span><span class="tok__use">Guide strip surface</span></li>
+          <li class="tok"><span class="tok__sw sw-ink"></span><span class="tok__role">Ink</span><span class="tok__hex">#F8F8F8</span><span class="tok__use">The logo's off-white: text, filled buttons, 2px rules</span></li>
+          <li class="tok"><span class="tok__sw sw-ink-2"></span><span class="tok__role">Ink 2</span><span class="tok__hex">#B4C0CC</span><span class="tok__use">Secondary text, quiet control edges</span></li>
+          <li class="tok"><span class="tok__sw sw-rule"></span><span class="tok__role">Rule</span><span class="tok__hex">#2A4763</span><span class="tok__use">1px hairlines</span></li>
+          <li class="tok"><span class="tok__sw sw-teal"></span><span class="tok__role">Teal</span><span class="tok__hex">#45B9B3</span><span class="tok__use">Do this next: current step, "Recommended"; focus ring</span></li>
+          <li class="tok"><span class="tok__sw sw-red"></span><span class="tok__role">Orange-red</span><span class="tok__hex">#F0785C</span><span class="tok__use">Due today: the Today group, a deadline that is today</span></li>
+          <li class="tok"><span class="tok__sw sw-brand-red"></span><span class="tok__role">Orange-red, logo</span><span class="tok__hex">#E04B2D</span><span class="tok__use">"Docket" in the wordmark only</span></li>
+          <li class="tok"><span class="tok__sw sw-on-ink"></span><span class="tok__role">On ink</span><span class="tok__hex">#102840</span><span class="tok__use">Text on a filled button</span></li>
+          <li class="tok"><span class="tok__sw sw-on-teal"></span><span class="tok__role">On teal</span><span class="tok__hex">#102840</span><span class="tok__use">Numeral on the current step</span></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="tokpanel tokpanel--wide qp-light">
+      <p class="tok-h">Type scale</p>
+      <div class="spec"><div class="qp"><p class="wordmark"><img class="wordmark__mark" src="../../../../../logo/web/icon-192.png" alt="" width="38" height="38"><span class="wordmark__name">Ocu<span class="wordmark__docket">Docket</span></span></p></div><p class="spec__meta"><b>Wordmark</b><br>Geometric sans 700 · 26/36 · beside the logo mark at 38px</p></div>
+      <div class="spec"><div class="qp"><p class="fact__fig">$343,457.50</p></div><p class="spec__meta"><b>Display figure</b><br>Sans 600 · 56/60 · tabular figures</p></div>
+      <div class="spec"><div class="qp"><p class="count__n">5 decisions</p></div><p class="spec__meta"><b>Headline</b><br>Serif 700 · 52/56</p></div>
+      <div class="spec"><div class="qp"><p class="open__title">Stop buying parts</p></div><p class="spec__meta"><b>Opened decision title</b><br>Serif 700 · 42/48</p></div>
+      <div class="spec"><div class="qp"><p class="section__title">To do and watch</p></div><p class="spec__meta"><b>Section title</b><br>Serif 700 · 34/40</p></div>
+      <div class="spec"><div class="qp"><p class="fig">$499.90</p></div><p class="spec__meta"><b>Figure</b><br>Sans 600 · 34/40 · tabular figures</p></div>
+      <div class="spec"><div class="qp"><p class="decision__title">Candy canes are short today</p></div><p class="spec__meta"><b>Decision title</b><br>Serif 700 · 28/34</p></div>
+      <div class="spec"><div class="qp"><p class="lede">172 purchase order lines can still be stopped.</p></div><p class="spec__meta"><b>Lead text</b><br>Sans 400 · 22/32</p></div>
+      <div class="spec"><div class="qp"><p>Cancel 172 purchase order lines</p></div><p class="spec__meta"><b>Body, the smallest size</b><br>Sans 400 · 18/26</p></div>
+      <div class="spec"><div class="qp"><p><b>Money at risk</b> &nbsp; <span class="kicker">This week</span></p></div><p class="spec__meta"><b>Label and group label</b><br>Sans 600 · 18/24 · group label in capitals, tracked 0.07em</p></div>
+      <div class="spec"><div class="qp"><p class="note">This rests on the demand forecast.</p></div><p class="spec__meta"><b>Assumption note</b><br>Serif italic 400 · 18/26</p></div>
+      <p class="spec__meta tok-sub"><b>Faces.</b> Serif for names and titles: Source Serif 4, then ui-serif, Charter, Iowan Old Style, Palatino Linotype, Cambria, Georgia. Sans for figures, labels and running text: Source Sans 3, then the system sans (San Francisco, Segoe UI, Roboto), Helvetica Neue, Arial. The wordmark alone is set in a bold geometric sans, as in the logo: Montserrat, then Avenir Next, then the system sans. Figures are always lining and tabular. Nothing on Sam's screen is set below 18 pixels.</p>
+    </div>
+
+    <div class="tokpanel tokpanel--wide qp-light">
+      <p class="tok-h">Radii, rules and spacing</p>
+      <div class="tok-row">
+        <span class="tok-item"><span class="shape shape--r2"></span><span><b>2px</b> buttons and step markers</span></span>
+        <span class="tok-item"><span class="shape"></span><span><b>0</b> every surface</span></span>
+        <span class="tok-item"><span class="shape shape--pill"></span><span><b>999px</b> the switch only</span></span>
+      </div>
+      <div class="tok-row tok-sub">
+        <span class="tok-item"><span class="shape shape--rule2"></span><span><b>2px ink rule</b> opens a group or section</span></span>
+        <span class="tok-item"><span class="shape shape--rule1"></span><span><b>1px hairline</b> between rows</span></span>
+        <span class="tok-item"><span><b>No shadows.</b> Depth is not used.</span></span>
+      </div>
+      <div class="tok-row tok-sub">
+        <span class="tok-item"><span><b>Spacing base 8px.</b></span></span>
+        <span class="tok-item"><span class="sp sp--4"></span>4</span>
+        <span class="tok-item"><span class="sp sp--8"></span>8</span>
+        <span class="tok-item"><span class="sp sp--16"></span>16</span>
+        <span class="tok-item"><span class="sp sp--24"></span>24</span>
+        <span class="tok-item"><span class="sp sp--40"></span>40 side gutter</span>
+        <span class="tok-item"><span class="sp sp--56"></span>56 between sections</span>
+      </div>
+      <div class="tok-row tok-sub">
+        <span class="tok-item"><span><b>Touch targets</b> 44px at least. Buttons 48px, the main action 56px, a decision row 138px.</span></span>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. First view -->
+  <section class="pg-sec" aria-labelledby="sec-first">
+    <h2 id="sec-first">3. First view</h2>
+    <p class="pg-cap">Sam's screen in a frame of exactly 1024 by 768 pixels, cut at the fold. Guide on, step 1 current, online demo.</p>
+    <div class="frame-wrap">
+      <div class="qp qp-light frame frame--first" id="first-view">
+
+        <header class="mast">
+          <p class="wordmark"><img class="wordmark__mark" src="../../../../../logo/web/icon-192.png" alt="" width="38" height="38"><span class="wordmark__name">Ocu<span class="wordmark__docket">Docket</span></span></p>
+          <div class="dateline">
+            <p class="dateline__asof">Data as of <b>Friday, December 11, 2026</b></p>
+            <p class="dateline__reset">Next reset 10:30 AM · in 12 min</p>
+          </div>
+          <button class="switch" type="button" role="switch" aria-checked="true">
+            <span>Guide</span>
+            <span class="switch__track" aria-hidden="true"><span class="switch__thumb"></span></span>
+            <span class="switch__state">On</span>
+          </button>
+        </header>
+
+        <section class="guide" aria-label="Guide">
+          <div class="guide__top">
+            <p class="guide__id"><b>Guide</b> <span class="k">· About 5 minutes</span></p>
+            <button class="textbtn" type="button">Hide the guide</button>
+          </div>
+          <div class="guide__route">
+            <div class="part">
+              <p class="part__name">Part 1 · <b>Try a decision</b></p>
+              <ol class="steps">
+                <li class="step step--current" aria-current="step"><span class="step__n">1</span><span><span class="vh">Current step: </span>Open the first decision</span></li>
+                <li class="step"><span class="step__n">2</span><span>Read the recommended option</span></li>
+                <li class="step"><span class="step__n">3</span><span>Approve it</span></li>
+                <li class="step"><span class="step__n">4</span><span>Open the decision log</span></li>
+              </ol>
+            </div>
+            <div class="part">
+              <p class="part__name">Part 2 · <b>Check the four tasks</b></p>
+              <ol class="steps" start="5">
+                <li class="step"><span class="step__n">5</span><span>Supplier on-time</span></li>
+                <li class="step"><span class="step__n">6</span><span>Next-expiring lot</span></li>
+                <li class="step"><span class="step__n">7</span><span>Storm warning</span></li>
+                <li class="step"><span class="step__n">8</span><span>Warehouse KPIs</span></li>
+              </ol>
+            </div>
+          </div>
+          <div class="guide__next">
+            <p><span class="k">Next:</span> <b>Open the first decision.</b></p>
+            <button class="btn btn--primary btn--compact" type="button">Show me</button>
+          </div>
+        </section>
+
+        <div class="count">
+          <h3 class="count__n">5 decisions</h3>
+          <p class="count__line">You decide everything. Nothing changes until you approve an option.</p>
+        </div>
+
+        <section class="group" aria-label="Today">
+          <h3 class="kicker group__label today">Today</h3>
+          <article class="decision">
+            <h4 class="decision__title">Candy canes are short today</h4>
+            <p class="decision__deadline"><span class="k">Deadline</span> <b class="today">Today, Friday, December 11</b></p>
+            <p class="decision__money"><span class="decision__fig">$499.90</span><span class="k">Money at risk</span></p>
+            <p class="decision__rec"><span class="rec-label">Recommended</span> Pack first the orders that earn the most per candy cane: 131 lines ship, 8 wait</p>
+            <span class="chev decision__go" aria-hidden="true"></span>
+          </article>
+        </section>
+
+        <section class="group" aria-label="This week">
+          <h3 class="kicker group__label">This week</h3>
+          <article class="decision">
+            <h4 class="decision__title">Stop buying parts that are already covered</h4>
+            <p class="decision__deadline"><span class="k">Deadline</span> <b>Sunday, December 13</b></p>
+            <p class="decision__money"><span class="decision__fig">$343,457.50</span><span class="k">Money at risk</span></p>
+            <p class="decision__rec"><span class="rec-label">Recommended</span> Cancel 172 purchase order lines</p>
+            <span class="chev decision__go" aria-hidden="true"></span>
+          </article>
+          <article class="decision">
+            <h4 class="decision__title">Order the parts that will run short</h4>
+            <p class="decision__deadline"><span class="k">Deadline</span> <b>Monday, December 14</b></p>
+            <p class="decision__money"><span class="decision__fig">$145,315.20</span><span class="k">Money at risk</span></p>
+            <p class="decision__rec"><span class="rec-label">Recommended</span> Order the full shortfall: $55,322.50</p>
+            <span class="chev decision__go" aria-hidden="true"></span>
+          </article>
+          <article class="decision">
+            <h4 class="decision__title">Move orders away from unreliable suppliers</h4>
+            <p class="decision__deadline"><span class="k">Deadline</span> <b>Saturday, December 12</b></p>
+            <p class="decision__money"><span class="decision__fig">$131,166.50</span><span class="k">Money at risk</span></p>
+            <p class="decision__rec"><span class="rec-label">Recommended</span> Move 12 lines: $8,233</p>
+            <span class="chev decision__go" aria-hidden="true"></span>
+          </article>
+          <article class="decision">
+            <h4 class="decision__title">Keep or relax the 3-week shipping rule</h4>
+            <p class="decision__deadline"><span class="k">Deadline</span> <b>Saturday, December 12</b></p>
+            <p class="decision__money"><span class="decision__fig">$96,135</span><span class="k">Money at risk</span></p>
+            <p class="decision__rec"><span class="rec-label">Recommended</span> Keep the 3-week rule</p>
+            <span class="chev decision__go" aria-hidden="true"></span>
+          </article>
+        </section>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. Below the fold -->
+  <section class="pg-sec" aria-labelledby="sec-below">
+    <h2 id="sec-below">4. Below the fold</h2>
+    <p class="pg-cap">The same screen, scrolled on: the last three decisions under "This week", then "To do and watch", the warehouse KPIs with the four ways into the tasks, and the decision log and settings. The brief gives no humidity figure, so 58% is a placeholder.</p>
+    <div class="frame-wrap">
+      <div class="qp qp-light frame" id="below-fold">
+
+        <section class="group" aria-label="This week, continued">
+          <article class="decision">
+            <h4 class="decision__title">Order the parts that will run short</h4>
+            <p class="decision__deadline"><span class="k">Deadline</span> <b>Monday, December 14</b></p>
+            <p class="decision__money"><span class="decision__fig">$145,315.20</span><span class="k">Money at risk</span></p>
+            <p class="decision__rec"><span class="rec-label">Recommended</span> Order the full shortfall: $55,322.50</p>
+            <span class="chev decision__go" aria-hidden="true"></span>
+          </article>
+          <article class="decision">
+            <h4 class="decision__title">Move orders away from unreliable suppliers</h4>
+            <p class="decision__deadline"><span class="k">Deadline</span> <b>Saturday, December 12</b></p>
+            <p class="decision__money"><span class="decision__fig">$131,166.50</span><span class="k">Money at risk</span></p>
+            <p class="decision__rec"><span class="rec-label">Recommended</span> Move 12 lines: $8,233</p>
+            <span class="chev decision__go" aria-hidden="true"></span>
+          </article>
+          <article class="decision">
+            <h4 class="decision__title">Keep or relax the 3-week shipping rule</h4>
+            <p class="decision__deadline"><span class="k">Deadline</span> <b>Saturday, December 12</b></p>
+            <p class="decision__money"><span class="decision__fig">$96,135</span><span class="k">Money at risk</span></p>
+            <p class="decision__rec"><span class="rec-label">Recommended</span> Keep the 3-week rule</p>
+            <span class="chev decision__go" aria-hidden="true"></span>
+          </article>
+        </section>
+
+        <section class="section" aria-labelledby="watch-title">
+          <h3 class="section__title" id="watch-title">To do and watch</h3>
+          <ul>
+            <li class="watch__row">
+              <p class="kicker kind">Job</p>
+              <div>
+                <h4 class="watch__title">Remove expired stock</h4>
+                <p class="figs"><b>8</b> lots · <b>5,091</b> units · <b>$24,600.50</b></p>
+              </div>
+              <button class="btn" type="button">Confirm</button>
+            </li>
+            <li class="watch__row">
+              <p class="kicker kind">Job</p>
+              <div>
+                <h4 class="watch__title">Pack these lots first this week</h4>
+                <p class="figs"><b>5</b> lots · <b>4,457</b> units</p>
+              </div>
+              <button class="btn" type="button">Confirm</button>
+            </li>
+            <li class="watch__row">
+              <p class="kicker kind">Job</p>
+              <div>
+                <h4 class="watch__title">Chase overdue shipments</h4>
+                <p class="figs"><b>18</b> shipments · <b>9,507</b> units · <b>$50,882.50</b></p>
+              </div>
+              <button class="btn" type="button">Confirm</button>
+            </li>
+            <li class="watch__row watch__row--warning">
+              <p class="kicker kind kind--warning">Warning</p>
+              <div class="watch__body">
+                <h4 class="watch__title">Storm warning: humid period starts tomorrow morning</h4>
+                <div class="watch__split">
+                  <div>
+                    <p class="figs"><b>16,823</b> units of Cookies and Candy worth <b>$91,446</b> are exposed</p>
+                    <p class="watch__source">Recorded sample · Friday, December 11, 6:00 AM</p>
+                  </div>
+                  <p class="note"><span class="note__label">Assumption note</span>The forecast is for outdoor air. The data has no reading from inside the warehouse.</p>
+                </div>
+              </div>
+            </li>
+          </ul>
+        </section>
+
+        <section class="section" aria-labelledby="kpi-title">
+          <h3 class="section__title" id="kpi-title">Warehouse KPIs</h3>
+          <dl class="kpis">
+            <div class="kpi">
+              <dt class="kpi__name">Stock expiring within 3 weeks</dt>
+              <dd><button class="textbtn textbtn--quiet" type="button">Definition</button></dd>
+              <dd class="kpi__val"><span class="fig">52.6%</span> of stock on hand</dd>
+            </div>
+            <div class="kpi">
+              <dt class="kpi__name">Expired stock</dt>
+              <dd><button class="textbtn textbtn--quiet" type="button">Definition</button></dd>
+              <dd class="kpi__val"><span class="fig">8</span> lots · <span class="fig">5,091</span> units</dd>
+            </div>
+            <div class="kpi">
+              <dt class="kpi__name">Late sales orders</dt>
+              <dd><button class="textbtn textbtn--quiet" type="button">Definition</button></dd>
+              <dd class="kpi__val"><span class="fig">94</span></dd>
+            </div>
+            <div class="kpi">
+              <dt class="kpi__name">Overdue shipments</dt>
+              <dd><button class="textbtn textbtn--quiet" type="button">Definition</button></dd>
+              <dd class="kpi__val"><span class="fig">18</span></dd>
+            </div>
+            <div class="kpi">
+              <dt class="kpi__name">On-time share by supplier</dt>
+              <dd><button class="textbtn textbtn--quiet" type="button">Definition</button></dd>
+              <dd class="kpi__val kpi__val--table">
+                <span>Golden Oven Bakery</span><span class="fig fig--m">63.7%</span><span class="of">(186 of 292)</span>
+                <span>Prairie Crunch Snacks</span><span class="fig fig--m">59.6%</span><span class="of">(159 of 267)</span>
+              </dd>
+            </div>
+            <div class="kpi">
+              <dt class="kpi__name">Value on order for covered parts</dt>
+              <dd><button class="textbtn textbtn--quiet" type="button">Definition</button></dd>
+              <dd class="kpi__val"><span class="fig">$415,894.50</span></dd>
+            </div>
+            <div class="kpi">
+              <dt class="kpi__name">Revenue by basket</dt>
+              <dd><button class="textbtn textbtn--quiet" type="button">Definition</button></dd>
+              <dd class="kpi__val"><span class="fig">$361,968.39</span> in all</dd>
+            </div>
+            <div class="kpi">
+              <dt class="kpi__name">Humidity now</dt>
+              <dd><button class="textbtn textbtn--quiet" type="button">Definition</button></dd>
+              <dd class="kpi__val"><span class="fig">58%</span> <span class="k">Recorded sample · 6:00 AM</span></dd>
+            </div>
+          </dl>
+
+          <div class="ways">
+            <p class="kicker ways__label">Check the four tasks</p>
+            <div class="ways__grid">
+              <button class="way" type="button">Supplier on-time<span class="chev" aria-hidden="true"></span></button>
+              <button class="way" type="button">Next-expiring lot<span class="chev" aria-hidden="true"></span></button>
+              <button class="way" type="button">Storm warning<span class="chev" aria-hidden="true"></span></button>
+              <button class="way" type="button">Warehouse KPIs and dashboards<span class="chev" aria-hidden="true"></span></button>
+            </div>
+          </div>
+        </section>
+
+        <nav class="exits" aria-label="Decision log and settings">
+          <button class="exit" type="button">Decision log<span class="chev" aria-hidden="true"></span></button>
+          <button class="exit" type="button">Settings<span class="chev" aria-hidden="true"></span></button>
+        </nav>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- 5. An opened decision -->
+  <section class="pg-sec" aria-labelledby="sec-open">
+    <h2 id="sec-open">5. An opened decision</h2>
+    <p class="pg-cap">"Stop buying parts that are already covered" at 1024 wide. Each assumption note sits in the margin beside the words it affects, which carry a dotted underline.</p>
+    <div class="frame-wrap">
+      <div class="qp qp-light frame" id="opened">
+        <div class="open">
+
+          <div class="open__bar">
+            <button class="back" type="button"><span class="chev chev--left" aria-hidden="true"></span>Decision list</button>
+            <p>Data as of <b>Friday, December 11, 2026</b></p>
+          </div>
+
+          <p class="kicker open__group">This week</p>
+          <h3 class="open__title">Stop buying parts that are already covered</h3>
+
+          <dl class="facts">
+            <div class="fact"><dt>Money at risk</dt><dd class="fact__fig">$343,457.50</dd></div>
+            <div class="fact"><dt>Deadline</dt><dd class="fact__txt">Sunday, December 13</dd></div>
+          </dl>
+
+          <h4 class="kicker sub">At risk</h4>
+          <div class="row row--pad">
+            <p class="lede"><b>$415,894.50</b> is on order for ten parts that are <span class="anchor">already covered</span> through January 31, 2027.</p>
+            <p class="note"><span class="note__label">Assumption note</span>This rests on the demand forecast.</p>
+          </div>
+          <div class="row row--pad">
+            <div>
+              <p class="lede"><b>172</b> purchase order lines (<b>48,640</b> units, <b>$343,457.50</b>) can still be stopped.</p>
+              <button class="textbtn" type="button">See the lines</button>
+            </div>
+          </div>
+
+          <h4 class="kicker sub">Options</h4>
+
+          <div class="row option option--rec">
+            <div>
+              <p class="option__label rec-label">Recommended option</p>
+              <h5 class="option__name"><span class="anchor">Cancel</span> the 172 lines</h5>
+              <p class="option__effect"><span class="k">Effect</span> Value on order for covered parts falls from <b>$415,894.50</b> to <b>$72,437.00</b>.</p>
+              <p class="option__reason"><span class="k">Reason</span> These ten parts are covered through January 31 by stock on hand and what is already on the way. Canceling the 172 lines that have not shipped keeps $343,457.50 from being spent on stock that would expire.</p>
+              <div class="option__actions">
+                <button class="btn btn--primary btn--large" type="button">Approve</button>
+              </div>
+            </div>
+            <p class="note"><span class="note__label">Assumption note</span>Nothing in the data says an order can be canceled, or at what cost.</p>
+          </div>
+
+          <div class="row row--wide option">
+            <div>
+              <p class="option__label">Cautious option</p>
+              <h5 class="option__name">Defer the 172 lines until after January 31, 2027</h5>
+              <p class="option__effect"><span class="k">Effect</span> Nothing is canceled; the orders arrive later.</p>
+              <div class="option__actions">
+                <button class="btn" type="button">Approve</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="row row--wide option">
+            <div>
+              <p class="option__label">Leave as is</p>
+              <h5 class="option__name">Keep everything</h5>
+              <p class="option__effect"><span class="k">Effect</span> <b>$343,457.50</b> more stock arrives for parts that are already covered.</p>
+              <div class="option__actions">
+                <button class="btn" type="button">Approve</button>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+
+    <p class="pg-cap pg-cap--gap">The step that follows Approve, because the amount is large. It takes the place of the Approve button under the recommended option.</p>
+    <div class="frame-wrap">
+      <div class="qp qp-light frame" id="large-amount">
+        <div class="slice">
+          <div class="confirm">
+            <p class="confirm__name">Cancel the 172 lines</p>
+            <p class="confirm__amount">$343,457.50</p>
+            <div class="confirm__actions">
+              <button class="btn btn--primary btn--large" type="button">Agree to cancel $343,457.50</button>
+              <button class="btn btn--large" type="button">Go back</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 6. After Approve -->
+  <section class="pg-sec" aria-labelledby="sec-after">
+    <h2 id="sec-after">6. After Approve</h2>
+    <p class="pg-cap">First, for a few seconds, the progress line in the same place.</p>
+    <div class="frame-wrap">
+      <div class="qp qp-light frame" id="after-progress">
+        <div class="slice">
+          <div class="progress" role="status">
+            <p class="progress__text">Canceling 172 purchase order lines…</p>
+            <div class="progress__bar" aria-hidden="true"><span class="progress__run"></span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <p class="pg-cap pg-cap--gap">Then what changed, in numbers, at the head of the decision list. The decision has left the list.</p>
+    <div class="frame-wrap">
+      <div class="qp qp-light frame frame--crop" id="after-result">
+
+        <div class="result" role="status">
+          <p class="result__done">Done.</p>
+          <p class="result__what">Value on order for covered parts:</p>
+          <p class="result__figs"><span class="result__from">$415,894.50</span><span class="result__arrow">→</span><span>$72,437.00.</span></p>
+          <p class="result__left">4 decisions left.</p>
+        </div>
+
+        <div class="count">
+          <h3 class="count__n">4 decisions</h3>
+          <p class="count__line">You decide everything. Nothing changes until you approve an option.</p>
+        </div>
+
+        <section class="group" aria-label="Today">
+          <h3 class="kicker group__label today">Today</h3>
+          <article class="decision">
+            <h4 class="decision__title">Candy canes are short today</h4>
+            <p class="decision__deadline"><span class="k">Deadline</span> <b class="today">Today, Friday, December 11</b></p>
+            <p class="decision__money"><span class="decision__fig">$499.90</span><span class="k">Money at risk</span></p>
+            <p class="decision__rec"><span class="rec-label">Recommended</span> Pack first the orders that earn the most per candy cane: 131 lines ship, 8 wait</p>
+            <span class="chev decision__go" aria-hidden="true"></span>
+          </article>
+        </section>
+
+        <section class="group" aria-label="This week">
+          <h3 class="kicker group__label">This week</h3>
+          <article class="decision">
+            <h4 class="decision__title">Order the parts that will run short</h4>
+            <p class="decision__deadline"><span class="k">Deadline</span> <b>Monday, December 14</b></p>
+            <p class="decision__money"><span class="decision__fig">$145,315.20</span><span class="k">Money at risk</span></p>
+            <p class="decision__rec"><span class="rec-label">Recommended</span> Order the full shortfall: $55,322.50</p>
+            <span class="chev decision__go" aria-hidden="true"></span>
+          </article>
+          <article class="decision">
+            <h4 class="decision__title">Move orders away from unreliable suppliers</h4>
+            <p class="decision__deadline"><span class="k">Deadline</span> <b>Saturday, December 12</b></p>
+            <p class="decision__money"><span class="decision__fig">$131,166.50</span><span class="k">Money at risk</span></p>
+            <p class="decision__rec"><span class="rec-label">Recommended</span> Move 12 lines: $8,233</p>
+            <span class="chev decision__go" aria-hidden="true"></span>
+          </article>
+        </section>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- 7. Other mode -->
+  <section class="pg-sec" aria-labelledby="sec-other">
+    <h2 id="sec-other">7. Other mode</h2>
+    <p class="pg-cap">The top 420 pixels of the first view in the dark mode, on the logo's navy.</p>
+    <div class="frame-wrap">
+      <div class="qp qp-dark frame frame--other" id="other-mode">
+
+        <header class="mast">
+          <p class="wordmark"><img class="wordmark__mark" src="../../../../../logo/web/icon-192.png" alt="" width="38" height="38"><span class="wordmark__name">Ocu<span class="wordmark__docket">Docket</span></span></p>
+          <div class="dateline">
+            <p class="dateline__asof">Data as of <b>Friday, December 11, 2026</b></p>
+            <p class="dateline__reset">Next reset 10:30 AM · in 12 min</p>
+          </div>
+          <button class="switch" type="button" role="switch" aria-checked="true">
+            <span>Guide</span>
+            <span class="switch__track" aria-hidden="true"><span class="switch__thumb"></span></span>
+            <span class="switch__state">On</span>
+          </button>
+        </header>
+
+        <section class="guide" aria-label="Guide">
+          <div class="guide__top">
+            <p class="guide__id"><b>Guide</b> <span class="k">· About 5 minutes</span></p>
+            <button class="textbtn" type="button">Hide the guide</button>
+          </div>
+          <div class="guide__route">
+            <div class="part">
+              <p class="part__name">Part 1 · <b>Try a decision</b></p>
+              <ol class="steps">
+                <li class="step step--current" aria-current="step"><span class="step__n">1</span><span><span class="vh">Current step: </span>Open the first decision</span></li>
+                <li class="step"><span class="step__n">2</span><span>Read the recommended option</span></li>
+                <li class="step"><span class="step__n">3</span><span>Approve it</span></li>
+                <li class="step"><span class="step__n">4</span><span>Open the decision log</span></li>
+              </ol>
+            </div>
+            <div class="part">
+              <p class="part__name">Part 2 · <b>Check the four tasks</b></p>
+              <ol class="steps" start="5">
+                <li class="step"><span class="step__n">5</span><span>Supplier on-time</span></li>
+                <li class="step"><span class="step__n">6</span><span>Next-expiring lot</span></li>
+                <li class="step"><span class="step__n">7</span><span>Storm warning</span></li>
+                <li class="step"><span class="step__n">8</span><span>Warehouse KPIs</span></li>
+              </ol>
+            </div>
+          </div>
+          <div class="guide__next">
+            <p><span class="k">Next:</span> <b>Open the first decision.</b></p>
+            <button class="btn btn--primary btn--compact" type="button">Show me</button>
+          </div>
+        </section>
+
+        <div class="count">
+          <h3 class="count__n">5 decisions</h3>
+          <p class="count__line">You decide everything. Nothing changes until you approve an option.</p>
+        </div>
+
+        <section class="group" aria-label="Today">
+          <h3 class="kicker group__label today">Today</h3>
+          <article class="decision">
+            <h4 class="decision__title">Candy canes are short today</h4>
+            <p class="decision__deadline"><span class="k">Deadline</span> <b class="today">Today, Friday, December 11</b></p>
+            <p class="decision__money"><span class="decision__fig">$499.90</span><span class="k">Money at risk</span></p>
+            <p class="decision__rec"><span class="rec-label">Recommended</span> Pack first the orders that earn the most per candy cane: 131 lines ship, 8 wait</p>
+            <span class="chev decision__go" aria-hidden="true"></span>
+          </article>
+        </section>
+
+      </div>
+    </div>
+  </section>
+
+</main>
+</body>
+</html>

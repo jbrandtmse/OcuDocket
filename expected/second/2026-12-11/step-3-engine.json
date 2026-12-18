@@ -1,0 +1,15 @@
+{
+  "figures": {
+    "order-lead-time.days": 12,
+    "supplier-choice.supplier": "SUP-0004",
+    "short-today.lines": 89,
+    "short-today.parts": "PART011",
+    "short-today.part011.shippable": 3,
+    "short-today.part011.needed": 52,
+    "order-by.part009.date": "2026-12-22",
+    "order-by.part009.worked-from": "2027-01-03",
+    "order-by.part011.date": "2026-12-11",
+    "order-by.part011.worked-from": "2026-12-23",
+    "order-by.part011.too-soon": "2026-12-11 2026-12-12 2026-12-13 2026-12-14 2026-12-15 2026-12-16 2026-12-17 2026-12-18 2026-12-19 2026-12-20 2026-12-21 2026-12-22"
+  }
+}

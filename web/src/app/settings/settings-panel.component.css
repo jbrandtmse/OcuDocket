@@ -1,0 +1,174 @@
+:host {
+  display: block;
+  min-width: 0;
+}
+
+/* One container on the surface with a line border; the page scrolls as one, so nothing here scrolls or hides. */
+.box {
+  min-width: 0;
+  border: var(--spacing-hairline) solid var(--color-line);
+  border-radius: var(--rounded-lg);
+  background-color: var(--color-surface);
+}
+
+.row {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-12);
+  min-height: var(--spacing-row-min-height);
+  padding: var(--spacing-12) var(--spacing-20);
+}
+
+.row + .row {
+  border-top: var(--spacing-hairline) solid var(--color-line);
+}
+
+/* The name over what it affects at the left, the value at the right; a narrow page stacks them. */
+.line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--spacing-4) var(--spacing-16);
+}
+
+.text {
+  flex: 1 1 var(--spacing-note-column);
+  min-width: 0;
+}
+
+.side {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  min-width: 0;
+  text-align: end;
+}
+
+p {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.affects,
+.fixed {
+  color: var(--color-ink-muted);
+}
+
+.value {
+  font-variant-numeric: tabular-nums;
+}
+
+/* The choices: one native radio group of equal segments, in one box with a line-strong border around and between them. */
+.group {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.legend {
+  position: absolute;
+  inline-size: var(--spacing-hairline);
+  block-size: var(--spacing-hairline);
+  margin: calc(var(--spacing-hairline) * -1);
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.choices {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  align-items: start;
+}
+
+.choice {
+  min-width: 0;
+}
+
+.segment {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--spacing-8);
+  box-sizing: border-box;
+  min-height: var(--spacing-control-lg);
+  padding: 0 var(--spacing-8);
+  border: solid var(--color-line-strong);
+  border-width: var(--spacing-control-border) 0 var(--spacing-control-border) var(--spacing-control-border);
+  background-color: var(--color-surface);
+  color: var(--color-ink);
+  text-align: center;
+  cursor: pointer;
+}
+
+.choice:first-child .segment {
+  border-top-left-radius: var(--rounded-md);
+  border-bottom-left-radius: var(--rounded-md);
+}
+
+.choice:last-child .segment {
+  border-right-width: var(--spacing-control-border);
+  border-top-right-radius: var(--rounded-md);
+  border-bottom-right-radius: var(--rounded-md);
+}
+
+.segment.chosen {
+  background-color: var(--color-action);
+  color: var(--color-on-action);
+}
+
+.segment.chosen .text-label {
+  font-weight: var(--type-body-strong-font-weight);
+}
+
+/* The native radio covers its segment, so that a click anywhere on the segment reaches it and the one global focus ring draws around it. */
+.radio {
+  position: absolute;
+  inset: 0;
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  appearance: none;
+  border-radius: inherit;
+  background: transparent;
+  cursor: pointer;
+}
+
+.text-label,
+.segment ocu-icon {
+  position: relative;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  pointer-events: none;
+}
+
+.under {
+  display: grid;
+  gap: var(--spacing-2);
+  margin: 0;
+  padding: var(--spacing-8) var(--spacing-8) 0;
+}
+
+.under dt {
+  margin: var(--spacing-4) 0 0;
+  color: var(--color-ink-muted);
+}
+
+.under dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums;
+}
+
+.action {
+  display: flex;
+}
+
+/* The sentences of the no-outcome notice stand one under another with no margin of their own. */
+.sentence {
+  margin: 0;
+}

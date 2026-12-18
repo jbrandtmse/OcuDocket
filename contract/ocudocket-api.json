@@ -1,0 +1,4909 @@
+{
+  "components": {
+    "parameters": {
+      "Channel": {
+        "description": "The channel a press came through. Without it the press is recorded as API.",
+        "in": "header",
+        "name": "X-OcuDocket-Channel",
+        "required": false,
+        "schema": {
+          "enum": [
+            "screen",
+            "mcp"
+          ],
+          "type": "string"
+        }
+      }
+    },
+    "responses": {
+      "Error": {
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        },
+        "description": "The error shape."
+      },
+      "Unauthorized": {
+        "description": "A refused sign-in or a missing token. The platform's bare 401: the body is empty."
+      }
+    },
+    "schemas": {
+      "ApproveRequest": {
+        "additionalProperties": false,
+        "description": "What an Approve rests on: the option and the amount the reader was shown.",
+        "properties": {
+          "amountShown": {
+            "description": "The amount the reader was shown, as a decimal string with two places; null states that the option has none.",
+            "oneOf": [
+              {
+                "pattern": "^[0-9]+\\.[0-9]{2}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "optionId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "optionId",
+          "amountShown"
+        ],
+        "type": "object"
+      },
+      "ConfirmRequest": {
+        "additionalProperties": false,
+        "description": "What a Confirm rests on: the amount the reader was shown.",
+        "properties": {
+          "amountShown": {
+            "description": "The amount the reader was shown, as a decimal string with two places; null states that the job has none.",
+            "oneOf": [
+              {
+                "pattern": "^[0-9]+\\.[0-9]{2}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "amountShown"
+        ],
+        "type": "object"
+      },
+      "DeadlineGroup": {
+        "additionalProperties": false,
+        "description": "One group of the list: today always first, the others only when they hold a decision.",
+        "properties": {
+          "decisions": {
+            "items": {
+              "$ref": "#/components/schemas/DecisionRow"
+            },
+            "type": "array"
+          },
+          "empty": {
+            "description": "The line that says nothing is due today; only on an empty today group.",
+            "type": "string"
+          },
+          "id": {
+            "enum": [
+              "today",
+              "this-week",
+              "later"
+            ],
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "decisions"
+        ],
+        "type": "object"
+      },
+      "Decision": {
+        "description": "A decision as it stands: open, settled or failed. Each state has its own shape.",
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/OpenDecision"
+          },
+          {
+            "$ref": "#/components/schemas/SettledDecision"
+          },
+          {
+            "$ref": "#/components/schemas/FailedDecision"
+          }
+        ]
+      },
+      "DecisionList": {
+        "additionalProperties": false,
+        "description": "The decision list: the count of open decisions, the sentence that says none is left, and the deadline groups.",
+        "properties": {
+          "count": {
+            "$ref": "#/components/schemas/Figure"
+          },
+          "groups": {
+            "items": {
+              "$ref": "#/components/schemas/DeadlineGroup"
+            },
+            "type": "array"
+          },
+          "noneLeft": {
+            "description": "The message that says no decision is left; null while an open decision is left.",
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "count",
+          "noneLeft",
+          "groups"
+        ],
+        "type": "object"
+      },
+      "DecisionRow": {
+        "additionalProperties": false,
+        "description": "One row of the list: the decision's title, deadline, money at risk and recommended option.",
+        "properties": {
+          "deadline": {
+            "format": "date",
+            "type": "string"
+          },
+          "deadlineText": {
+            "type": "string"
+          },
+          "dueToday": {
+            "type": "boolean"
+          },
+          "moneyAtRisk": {
+            "$ref": "#/components/schemas/Figure"
+          },
+          "recommended": {
+            "description": "The short form of the recommended option.",
+            "type": "string"
+          },
+          "state": {
+            "enum": [
+              "open",
+              "failed"
+            ],
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "uid": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "uid",
+          "state",
+          "title",
+          "deadline",
+          "deadlineText",
+          "dueToday",
+          "moneyAtRisk",
+          "recommended"
+        ],
+        "type": "object"
+      },
+      "EffectLine": {
+        "additionalProperties": false,
+        "description": "One figure an option or a press changes, as stated before and after.",
+        "properties": {
+          "after": {
+            "$ref": "#/components/schemas/Figure"
+          },
+          "before": {
+            "$ref": "#/components/schemas/Figure"
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "before",
+          "after"
+        ],
+        "type": "object"
+      },
+      "Envelope": {
+        "additionalProperties": false,
+        "description": "Every answer that carries figures: the as-of date raw and as display text, the dataset, the state version and the payload.",
+        "properties": {
+          "asOf": {
+            "format": "date",
+            "type": "string"
+          },
+          "asOfText": {
+            "type": "string"
+          },
+          "data": {},
+          "dataset": {
+            "type": "string"
+          },
+          "stateVersion": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "asOf",
+          "asOfText",
+          "dataset",
+          "stateVersion",
+          "data"
+        ],
+        "type": "object"
+      },
+      "Error": {
+        "additionalProperties": false,
+        "description": "The one error shape: a code from the code list and a message in plain words.",
+        "properties": {
+          "code": {
+            "$ref": "#/components/schemas/ErrorCode"
+          },
+          "message": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "message"
+        ],
+        "type": "object"
+      },
+      "ErrorCode": {
+        "description": "Every code an error answer can carry. A later story adds its code here with a common.error.<code> entry in the text catalog.",
+        "oneOf": [
+          {
+            "const": "not-found",
+            "description": "No call at that path and method, or an item that is unknown or withdrawn.",
+            "x-http-status": 404
+          },
+          {
+            "const": "not-open",
+            "description": "A press that is no longer as the reader saw it: a decision or job that is not open, an amount shown that no longer holds, or a setting changed elsewhere first. The screen shows the refusal message.",
+            "x-http-status": 409
+          },
+          {
+            "const": "changes-stopped",
+            "description": "A press while changes are stopped. The screen shows the changes-stopped banner.",
+            "x-http-status": 409
+          },
+          {
+            "const": "not-ready",
+            "description": "A press while OcuDocket is not ready (OcuDocket.Core.SavedCopy, IsReady): on an IPM install, before the step after the install has passed; on Docker, before the ready marker of a start. The press is refused before its record is written and changes nothing. The screen shows the not-ready message.",
+            "x-http-status": 409
+          },
+          {
+            "const": "unknown-part",
+            "description": "A part that is absent, empty or not in the dataset.",
+            "x-http-status": 404
+          },
+          {
+            "const": "invalid-date",
+            "description": "A date that is not written YYYY-MM-DD or is not a real date.",
+            "x-http-status": 400
+          },
+          {
+            "const": "invalid-minimum-days",
+            "description": "A minimum days that is not a whole number of 0 or more, or, for the minimum days setting, one other than 21, 14, 7 and 0.",
+            "x-http-status": 400
+          },
+          {
+            "const": "not-built",
+            "description": "A call the contract lists that no task has filled yet.",
+            "x-http-status": 501
+          },
+          {
+            "const": "internal",
+            "description": "Anything else. The screen shows the failure notice.",
+            "x-http-status": 500
+          },
+          {
+            "const": "no-outcome",
+            "description": "A press whose command was not sent, or had not finished when the press deadline of 50 seconds passed (OcuDocket.Flow.Press, Deadline), which is at least 10 seconds under the web gateway's 60 seconds. The press may still be applied: the decision log shows whether it was. The message and the screen say that the outcome is not known yet.",
+            "x-http-status": 503
+          },
+          {
+            "const": "invalid-request",
+            "description": "A request body that is not the contract's shape, or an option id the decision does not have.",
+            "x-http-status": 400
+          }
+        ],
+        "title": "ErrorCode"
+      },
+      "Fact": {
+        "additionalProperties": false,
+        "description": "One fact of a warning: a name, its figure or its time, and notes.",
+        "properties": {
+          "at": {
+            "$ref": "#/components/schemas/Instant"
+          },
+          "figure": {
+            "$ref": "#/components/schemas/Figure"
+          },
+          "name": {
+            "type": "string"
+          },
+          "notes": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "name",
+          "notes"
+        ],
+        "type": "object"
+      },
+      "FailedDecision": {
+        "additionalProperties": false,
+        "description": "A failed decision, without its rows, and the sentence that says which of the two ways it failed.",
+        "properties": {
+          "cause": {
+            "enum": [
+              "action",
+              "product"
+            ],
+            "type": "string"
+          },
+          "deadline": {
+            "format": "date",
+            "type": "string"
+          },
+          "deadlineText": {
+            "type": "string"
+          },
+          "dueToday": {
+            "type": "boolean"
+          },
+          "facts": {
+            "items": {
+              "$ref": "#/components/schemas/ItemFact"
+            },
+            "type": "array"
+          },
+          "failure": {
+            "type": "string"
+          },
+          "issueUid": {
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "kind": {
+            "type": "string"
+          },
+          "listedAt": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/Instant"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "moneyAtRisk": {
+            "$ref": "#/components/schemas/Figure"
+          },
+          "options": {
+            "items": {
+              "$ref": "#/components/schemas/Option"
+            },
+            "type": "array"
+          },
+          "state": {
+            "const": "failed"
+          },
+          "subject": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "uid": {
+            "type": "string"
+          },
+          "weeks": {
+            "$ref": "#/components/schemas/WeekTable"
+          }
+        },
+        "required": [
+          "uid",
+          "kind",
+          "subject",
+          "state",
+          "issueUid",
+          "listedAt",
+          "title",
+          "deadline",
+          "deadlineText",
+          "dueToday",
+          "moneyAtRisk",
+          "facts",
+          "options",
+          "cause",
+          "failure"
+        ],
+        "type": "object"
+      },
+      "FeedErrorType": {
+        "additionalProperties": false,
+        "description": "A type of error of the weather feed and the number of attempts that failed that way.",
+        "properties": {
+          "count": {
+            "$ref": "#/components/schemas/Figure"
+          },
+          "name": {
+            "description": "The plain name of the type: \"No answer\", \"Connection refused\" or \"Answer that could not be read\".",
+            "type": "string"
+          },
+          "type": {
+            "enum": [
+              "no-answer",
+              "refused-connection",
+              "unreadable-answer"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "name",
+          "count"
+        ],
+        "type": "object"
+      },
+      "FeedHealth": {
+        "additionalProperties": false,
+        "description": "The health of the weather feed: its plain name, since when it counts, its attempts and errors as counts (never a share), and the errors by type.",
+        "properties": {
+          "attempts": {
+            "$ref": "#/components/schemas/Figure"
+          },
+          "countingSince": {
+            "$ref": "#/components/schemas/Instant",
+            "description": "The instant the counts start from: the latest restore, or the install when there has been none, and never later than the oldest attempt the counts hold."
+          },
+          "emptyLine": {
+            "description": "The one line that takes the place of the types: \"No attempt has been made yet.\" when there is no attempt, \"The live weather feed is switched off.\" in its place when there is no attempt and the weather source is set empty,\"No attempt has failed.\" when there are attempts and no error, else null.",
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "errors": {
+            "$ref": "#/components/schemas/Figure"
+          },
+          "name": {
+            "description": "The plain name of the feed: \"Weather feed\".",
+            "type": "string"
+          },
+          "types": {
+            "description": "One entry for each type of error that has any, in the order of the feed command's outcomes. Empty whenever emptyLine is a sentence.",
+            "items": {
+              "$ref": "#/components/schemas/FeedErrorType"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "name",
+          "countingSince",
+          "attempts",
+          "errors",
+          "types",
+          "emptyLine"
+        ],
+        "type": "object"
+      },
+      "Figure": {
+        "additionalProperties": false,
+        "description": "A figure that stands out: its display text and its raw value.",
+        "properties": {
+          "text": {
+            "type": "string"
+          },
+          "value": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "text",
+          "value"
+        ],
+        "type": "object"
+      },
+      "Humidity": {
+        "additionalProperties": false,
+        "description": "The latest reading, the highest one, whether the latest is stale, the recorded one, the warnings and, when the answer says so, whether the live feed is switched off and whether the weather source holds a storm warning.",
+        "properties": {
+          "live": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/Reading"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "liveOff": {
+            "description": "True when the install recorded an empty weather source: the live feed is switched off and makes no call. False when a source is set. An answer without it reads as false.",
+            "type": "boolean"
+          },
+          "liveWarning": {
+            "description": "True when a storm warning of the weather source is open or confirmed, whether or not it is listed yet, or failed. False when there is none, or when each one is withdrawn or settled. An answer without it reads as false.",
+            "type": "boolean"
+          },
+          "peak": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/Reading"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "recorded": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/Reading"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "stale": {
+            "type": "boolean"
+          },
+          "warnings": {
+            "items": {
+              "$ref": "#/components/schemas/Warning"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "live",
+          "peak",
+          "stale",
+          "recorded",
+          "warnings"
+        ],
+        "type": "object"
+      },
+      "HumidityRule": {
+        "additionalProperties": false,
+        "description": "The rule that raises a humidity warning: a level held for a number of hours, in a period that is under way or starts within the look-ahead of the forecast. The look-ahead is the install's storm look-ahead setting, in hours.",
+        "properties": {
+          "hours": {
+            "$ref": "#/components/schemas/Figure"
+          },
+          "lookAhead": {
+            "$ref": "#/components/schemas/Figure"
+          },
+          "threshold": {
+            "$ref": "#/components/schemas/Figure"
+          }
+        },
+        "required": [
+          "threshold",
+          "hours",
+          "lookAhead"
+        ],
+        "type": "object"
+      },
+      "HumidityTaskCheck": {
+        "additionalProperties": false,
+        "description": "The check of the humidity task with the latest live reading and the rule that raises a warning.",
+        "properties": {
+          "check": {
+            "$ref": "#/components/schemas/TaskCheck"
+          },
+          "live": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/Reading"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "rule": {
+            "$ref": "#/components/schemas/HumidityRule"
+          }
+        },
+        "required": [
+          "check",
+          "live",
+          "rule"
+        ],
+        "type": "object"
+      },
+      "Instant": {
+        "description": "A moment in time, ISO 8601 in UTC with a trailing Z.",
+        "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$",
+        "type": "string"
+      },
+      "ItemFact": {
+        "additionalProperties": false,
+        "description": "One fact behind a decision or a job: a sentence, its figure or its two counts, and its assumption notes.",
+        "properties": {
+          "counts": {
+            "$ref": "#/components/schemas/TwoCounts"
+          },
+          "figure": {
+            "$ref": "#/components/schemas/Figure"
+          },
+          "notes": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "sentence": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "sentence",
+          "notes"
+        ],
+        "type": "object"
+      },
+      "Job": {
+        "additionalProperties": false,
+        "description": "A job or the pack-first list: its head, its figures, what it leaves out, and what Confirm rests on.",
+        "properties": {
+          "agreeLabel": {
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "amount": {
+            "description": "The money Confirm acts on; null when the job has none.",
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/Figure"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "asksFirst": {
+            "type": "boolean"
+          },
+          "cause": {
+            "oneOf": [
+              {
+                "enum": [
+                  "action",
+                  "product"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "confirm": {
+            "description": "True only for an open job with a plan.",
+            "type": "boolean"
+          },
+          "facts": {
+            "items": {
+              "$ref": "#/components/schemas/ItemFact"
+            },
+            "type": "array"
+          },
+          "failure": {
+            "description": "The sentence that says which of the two ways the job failed; null unless it failed.",
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "figures": {
+            "description": "The job's figures as one line.",
+            "type": "string"
+          },
+          "issueUid": {
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "kind": {
+            "type": "string"
+          },
+          "list": {
+            "description": "True for the pack-first list, which has no Confirm.",
+            "type": "boolean"
+          },
+          "listedAt": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/Instant"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "progressText": {
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "rows": {
+            "description": "The link to the job's rows; null when the job failed.",
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/RowsLink"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "sentence": {
+            "description": "The sentence on what a job leaves out, or on this week's need for the list.",
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "state": {
+            "enum": [
+              "open",
+              "confirmed",
+              "failed"
+            ],
+            "type": "string"
+          },
+          "subject": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "uid": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "uid",
+          "kind",
+          "subject",
+          "state",
+          "issueUid",
+          "listedAt",
+          "cause",
+          "title",
+          "list",
+          "figures",
+          "sentence",
+          "facts",
+          "rows",
+          "amount",
+          "asksFirst",
+          "confirm",
+          "agreeLabel",
+          "progressText",
+          "failure"
+        ],
+        "type": "object"
+      },
+      "Kpi": {
+        "additionalProperties": false,
+        "description": "One KPI: its figure, the rows behind it when it has some, and the three terms of its definition.",
+        "properties": {
+          "definition": {
+            "$ref": "#/components/schemas/KpiDefinition"
+          },
+          "figure": {
+            "$ref": "#/components/schemas/Figure"
+          },
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "rows": {
+            "items": {
+              "$ref": "#/components/schemas/KpiRow"
+            },
+            "type": "array"
+          },
+          "setting": {
+            "type": "string"
+          },
+          "units": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "figure",
+          "units",
+          "definition"
+        ],
+        "type": "object"
+      },
+      "KpiDefinition": {
+        "additionalProperties": false,
+        "description": "What a KPI counts, what it is counted against and what it leaves out.",
+        "properties": {
+          "against": {
+            "type": "string"
+          },
+          "counted": {
+            "type": "string"
+          },
+          "leftOut": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "counted",
+          "against",
+          "leftOut"
+        ],
+        "type": "object"
+      },
+      "KpiRow": {
+        "additionalProperties": false,
+        "description": "One row of a KPI: a name, its value, and the share with its two counts when the row has them.",
+        "properties": {
+          "counts": {
+            "$ref": "#/components/schemas/TwoCounts"
+          },
+          "name": {
+            "type": "string"
+          },
+          "value": {
+            "$ref": "#/components/schemas/Figure"
+          }
+        },
+        "required": [
+          "name",
+          "value"
+        ],
+        "type": "object"
+      },
+      "LogEntry": {
+        "additionalProperties": false,
+        "description": "One entry of the decision log: when it was made, the result, what was chosen, its effect as stated at the time, and who decided.",
+        "properties": {
+          "asOf": {
+            "format": "date",
+            "type": "string"
+          },
+          "asOfText": {
+            "type": "string"
+          },
+          "at": {
+            "$ref": "#/components/schemas/Instant"
+          },
+          "byLine": {
+            "type": "string"
+          },
+          "choice": {
+            "type": "string"
+          },
+          "decision": {
+            "description": "The uid of the settled decision the entry opens; null for an entry that has none.",
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "effect": {
+            "type": "string"
+          },
+          "figures": {
+            "items": {
+              "$ref": "#/components/schemas/EffectLine"
+            },
+            "type": "array"
+          },
+          "id": {
+            "type": "string"
+          },
+          "record": {
+            "$ref": "#/components/schemas/LogRecord"
+          },
+          "result": {
+            "enum": [
+              "done",
+              "not-done"
+            ],
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "at",
+          "asOf",
+          "asOfText",
+          "result",
+          "title",
+          "choice",
+          "effect",
+          "figures",
+          "byLine",
+          "decision"
+        ],
+        "type": "object"
+      },
+      "LogRecord": {
+        "additionalProperties": true,
+        "description": "The record a plan attaches to a log entry, kept and served as it was written. It holds a pack list under packList when the plan has one, and may hold any other plain data.",
+        "properties": {
+          "packList": {
+            "$ref": "#/components/schemas/PackList"
+          }
+        },
+        "type": "object"
+      },
+      "Lot": {
+        "additionalProperties": false,
+        "description": "A lot: its uid, its units and its expiry date.",
+        "properties": {
+          "expiry": {
+            "format": "date",
+            "type": "string"
+          },
+          "uid": {
+            "type": "string"
+          },
+          "units": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "uid",
+          "units",
+          "expiry"
+        ],
+        "type": "object"
+      },
+      "MinimumDaysChange": {
+        "additionalProperties": false,
+        "description": "What a change of the minimum days rests on: the value the reader saw and the value to change to.",
+        "properties": {
+          "newValue": {
+            "type": "integer"
+          },
+          "oldValue": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "oldValue",
+          "newValue"
+        ],
+        "type": "object"
+      },
+      "MinimumDaysChoice": {
+        "additionalProperties": false,
+        "description": "One value of the minimum days: what it saves and the shelf life it leaves for stores.",
+        "properties": {
+          "current": {
+            "type": "boolean"
+          },
+          "days": {
+            "type": "integer"
+          },
+          "saves": {
+            "type": "string"
+          },
+          "shelfLifeLeft": {
+            "type": "string"
+          },
+          "text": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "days",
+          "text",
+          "saves",
+          "shelfLifeLeft",
+          "current"
+        ],
+        "type": "object"
+      },
+      "MovedFigure": {
+        "additionalProperties": false,
+        "description": "A KPI figure that a press moved.",
+        "properties": {
+          "figure": {
+            "$ref": "#/components/schemas/Figure"
+          },
+          "id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "figure"
+        ],
+        "type": "object"
+      },
+      "NextExpiringLot": {
+        "additionalProperties": false,
+        "description": "The part's next lot to expire that can ship, or none, with the lots left out and the sentence that says so.",
+        "properties": {
+          "asOf": {
+            "format": "date",
+            "type": "string"
+          },
+          "currentSetting": {
+            "type": "integer"
+          },
+          "cutoff": {
+            "format": "date",
+            "type": "string"
+          },
+          "lot": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/Lot"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "minimumDays": {
+            "type": "integer"
+          },
+          "part": {
+            "type": "string"
+          },
+          "sentence": {
+            "type": "string"
+          },
+          "skipped": {
+            "$ref": "#/components/schemas/SkippedCounts"
+          },
+          "skippedLots": {
+            "items": {
+              "$ref": "#/components/schemas/SkippedLot"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "part",
+          "lot",
+          "asOf",
+          "minimumDays",
+          "cutoff",
+          "skipped",
+          "skippedLots",
+          "sentence"
+        ],
+        "type": "object"
+      },
+      "OpenDecision": {
+        "additionalProperties": false,
+        "description": "An open decision, with the link to the rows behind its main number.",
+        "properties": {
+          "deadline": {
+            "format": "date",
+            "type": "string"
+          },
+          "deadlineText": {
+            "type": "string"
+          },
+          "dueToday": {
+            "type": "boolean"
+          },
+          "facts": {
+            "items": {
+              "$ref": "#/components/schemas/ItemFact"
+            },
+            "type": "array"
+          },
+          "issueUid": {
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "kind": {
+            "type": "string"
+          },
+          "listedAt": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/Instant"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "moneyAtRisk": {
+            "$ref": "#/components/schemas/Figure"
+          },
+          "options": {
+            "items": {
+              "$ref": "#/components/schemas/Option"
+            },
+            "type": "array"
+          },
+          "rows": {
+            "$ref": "#/components/schemas/RowsLink"
+          },
+          "state": {
+            "const": "open"
+          },
+          "subject": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "uid": {
+            "type": "string"
+          },
+          "weeks": {
+            "$ref": "#/components/schemas/WeekTable"
+          }
+        },
+        "required": [
+          "uid",
+          "kind",
+          "subject",
+          "state",
+          "issueUid",
+          "listedAt",
+          "title",
+          "deadline",
+          "deadlineText",
+          "dueToday",
+          "moneyAtRisk",
+          "facts",
+          "options",
+          "rows"
+        ],
+        "type": "object"
+      },
+      "Option": {
+        "additionalProperties": false,
+        "description": "One option of a decision: its labels, its stated effect, its amount and the words the screen shows for it.",
+        "properties": {
+          "agreeLabel": {
+            "type": "string"
+          },
+          "amount": {
+            "description": "The money the option moves; null for an option that has none.",
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/Figure"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "asksFirst": {
+            "description": "Whether Approve asks first: true for an amount at or above the large amount setting, false for a leave-as-is option and for a null amount.",
+            "type": "boolean"
+          },
+          "effect": {
+            "items": {
+              "$ref": "#/components/schemas/EffectLine"
+            },
+            "type": "array"
+          },
+          "id": {
+            "type": "string"
+          },
+          "labels": {
+            "items": {
+              "enum": [
+                "recommended",
+                "cautious",
+                "leave-as-is"
+              ],
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "name": {
+            "type": "string"
+          },
+          "notes": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "productNumber": {
+            "description": "The number of the option in the product's own option list.",
+            "type": "integer"
+          },
+          "progressText": {
+            "type": "string"
+          },
+          "reason": {
+            "description": "Why the option is recommended; present exactly when the labels hold recommended.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "productNumber",
+          "labels",
+          "name",
+          "effect",
+          "amount",
+          "asksFirst",
+          "agreeLabel",
+          "progressText",
+          "notes"
+        ],
+        "type": "object"
+      },
+      "PackColumns": {
+        "additionalProperties": false,
+        "description": "The seven headings, named as the fields of a line. The headings of units and revenuePerUnit name the part.",
+        "properties": {
+          "basket": {
+            "type": "string"
+          },
+          "quantity": {
+            "type": "string"
+          },
+          "requestedShipDate": {
+            "type": "string"
+          },
+          "revenue": {
+            "type": "string"
+          },
+          "revenuePerUnit": {
+            "type": "string"
+          },
+          "store": {
+            "type": "string"
+          },
+          "units": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "store",
+          "basket",
+          "quantity",
+          "requestedShipDate",
+          "units",
+          "revenue",
+          "revenuePerUnit"
+        ],
+        "type": "object"
+      },
+      "PackCount": {
+        "additionalProperties": false,
+        "description": "A count: the display text and the whole number.",
+        "properties": {
+          "text": {
+            "type": "string"
+          },
+          "value": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "text",
+          "value"
+        ],
+        "type": "object"
+      },
+      "PackDate": {
+        "additionalProperties": false,
+        "description": "A date: the display text with its year and the date YYYY-MM-DD.",
+        "properties": {
+          "text": {
+            "type": "string"
+          },
+          "value": {
+            "format": "date",
+            "type": "string"
+          }
+        },
+        "required": [
+          "text",
+          "value"
+        ],
+        "type": "object"
+      },
+      "PackGroup": {
+        "additionalProperties": false,
+        "description": "One group: its name, its number of lines and the revenue of those lines.",
+        "properties": {
+          "count": {
+            "$ref": "#/components/schemas/PackCount"
+          },
+          "name": {
+            "type": "string"
+          },
+          "revenue": {
+            "$ref": "#/components/schemas/PackMoney"
+          }
+        },
+        "required": [
+          "name",
+          "count",
+          "revenue"
+        ],
+        "type": "object"
+      },
+      "PackGroups": {
+        "additionalProperties": false,
+        "description": "The two groups of the list: the lines to ship and the lines to wait.",
+        "properties": {
+          "ship": {
+            "$ref": "#/components/schemas/PackGroup"
+          },
+          "wait": {
+            "$ref": "#/components/schemas/PackGroup"
+          }
+        },
+        "required": [
+          "ship",
+          "wait"
+        ],
+        "type": "object"
+      },
+      "PackLine": {
+        "additionalProperties": false,
+        "description": "One line of the list: the group it is in, the store and basket, the quantity, the requested ship date, the units and the revenue and its price for each unit.",
+        "properties": {
+          "basket": {
+            "type": "string"
+          },
+          "group": {
+            "enum": [
+              "ship",
+              "wait"
+            ],
+            "type": "string"
+          },
+          "quantity": {
+            "$ref": "#/components/schemas/PackCount"
+          },
+          "requestedShipDate": {
+            "$ref": "#/components/schemas/PackDate"
+          },
+          "revenue": {
+            "$ref": "#/components/schemas/PackMoney"
+          },
+          "revenuePerUnit": {
+            "$ref": "#/components/schemas/PackMoney"
+          },
+          "store": {
+            "type": "string"
+          },
+          "units": {
+            "$ref": "#/components/schemas/PackCount"
+          }
+        },
+        "required": [
+          "group",
+          "store",
+          "basket",
+          "quantity",
+          "requestedShipDate",
+          "units",
+          "revenue",
+          "revenuePerUnit"
+        ],
+        "type": "object"
+      },
+      "PackList": {
+        "additionalProperties": false,
+        "description": "A pack list with its display text, rendered once when the entry was built: the seven headings, the two groups with their counts and revenue, and the lines in the order to show. Every figure is a {text, value}; the server adds nothing up, the plan supplies each count and revenue.",
+        "properties": {
+          "columns": {
+            "$ref": "#/components/schemas/PackColumns"
+          },
+          "groups": {
+            "$ref": "#/components/schemas/PackGroups"
+          },
+          "lines": {
+            "items": {
+              "$ref": "#/components/schemas/PackLine"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "columns",
+          "groups",
+          "lines"
+        ],
+        "type": "object"
+      },
+      "PackMoney": {
+        "additionalProperties": false,
+        "description": "A money figure: the display text with its cents and the decimal string.",
+        "properties": {
+          "text": {
+            "type": "string"
+          },
+          "value": {
+            "pattern": "^[0-9]+\\.[0-9]{2}$",
+            "type": "string"
+          }
+        },
+        "required": [
+          "text",
+          "value"
+        ],
+        "type": "object"
+      },
+      "PressAnswer": {
+        "additionalProperties": false,
+        "description": "The answer to a press that was applied or failed: the sentence, the stated effect, the figures it moved and the state version it moved to.",
+        "properties": {
+          "effect": {
+            "items": {
+              "$ref": "#/components/schemas/EffectLine"
+            },
+            "type": "array"
+          },
+          "logEntry": {
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "moved": {
+            "items": {
+              "$ref": "#/components/schemas/MovedFigure"
+            },
+            "type": "array"
+          },
+          "outcome": {
+            "enum": [
+              "applied",
+              "failed"
+            ],
+            "type": "string"
+          },
+          "remaining": {
+            "description": "The sentence on the decisions left; empty for a press that is not a decision.",
+            "type": "string"
+          },
+          "sentence": {
+            "type": "string"
+          },
+          "stateVersion": {
+            "description": "The state version the press moved the instance to.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "outcome",
+          "sentence",
+          "effect",
+          "moved",
+          "remaining",
+          "logEntry",
+          "stateVersion"
+        ],
+        "type": "object"
+      },
+      "Reading": {
+        "additionalProperties": false,
+        "description": "A humidity reading with the time it holds for, its source and the time of its data.",
+        "properties": {
+          "at": {
+            "$ref": "#/components/schemas/Instant"
+          },
+          "dataTime": {
+            "$ref": "#/components/schemas/Instant"
+          },
+          "humidity": {
+            "$ref": "#/components/schemas/Figure"
+          },
+          "source": {
+            "enum": [
+              "weather-source",
+              "recorded-sample"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "humidity",
+          "at",
+          "source",
+          "dataTime"
+        ],
+        "type": "object"
+      },
+      "Row": {
+        "additionalProperties": false,
+        "description": "One row: its kind, one cell for each column, the options that change it, the note of a left-out row and, on a chased shipment's row, when it was chased. A shipment on the way carries its estimated arrival as a date cell (the long date as text, YYYY-MM-DD as value), an overdue one the fixed text cell \"At least as long as the longest delivery on record\" (text and value the same), and a chased one chasedAt, an instant that is its own field and never inside a sentence.",
+        "properties": {
+          "cells": {
+            "items": {
+              "$ref": "#/components/schemas/Figure"
+            },
+            "type": "array"
+          },
+          "changedBy": {
+            "description": "The ids of the options that change the row; empty for none.",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "chasedAt": {
+            "$ref": "#/components/schemas/Instant"
+          },
+          "kind": {
+            "enum": [
+              "total",
+              "row",
+              "left-out"
+            ],
+            "type": "string"
+          },
+          "note": {
+            "description": "Only on a left-out row.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "cells",
+          "changedBy"
+        ],
+        "type": "object"
+      },
+      "Rows": {
+        "additionalProperties": false,
+        "description": "The rows behind a decision's or a job's main number, with the total row first.",
+        "properties": {
+          "asOf": {
+            "format": "date",
+            "type": "string"
+          },
+          "asOfText": {
+            "type": "string"
+          },
+          "columns": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "rows": {
+            "items": {
+              "$ref": "#/components/schemas/Row"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "asOf",
+          "asOfText",
+          "columns",
+          "rows"
+        ],
+        "type": "object"
+      },
+      "RowsLink": {
+        "additionalProperties": false,
+        "description": "The link to the rows behind a main number: its text and the full path of the rows call.",
+        "properties": {
+          "hideLabel": {
+            "description": "The link's words while its block is open; when absent, the link keeps its label.",
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          },
+          "path": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "label",
+          "path"
+        ],
+        "type": "object"
+      },
+      "Setting": {
+        "additionalProperties": false,
+        "description": "One setting: its name, its value as shown, the line on what it affects, and whether it can be changed.",
+        "properties": {
+          "affects": {
+            "type": "string"
+          },
+          "changeable": {
+            "type": "boolean"
+          },
+          "choices": {
+            "description": "The values the minimum days offers; on the minimum days setting only.",
+            "items": {
+              "$ref": "#/components/schemas/MinimumDaysChoice"
+            },
+            "type": "array"
+          },
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "value": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "value",
+          "affects",
+          "changeable"
+        ],
+        "type": "object"
+      },
+      "SettledDecision": {
+        "additionalProperties": false,
+        "description": "A settled decision as it stood when it was approved, without its rows.",
+        "properties": {
+          "approvedAt": {
+            "$ref": "#/components/schemas/Instant"
+          },
+          "approvedBy": {
+            "type": "string"
+          },
+          "channel": {
+            "enum": [
+              "screen",
+              "mcp",
+              "API"
+            ],
+            "type": "string"
+          },
+          "chosenOption": {
+            "description": "The id of the option that was approved.",
+            "type": "string"
+          },
+          "deadline": {
+            "format": "date",
+            "type": "string"
+          },
+          "deadlineText": {
+            "type": "string"
+          },
+          "dueToday": {
+            "type": "boolean"
+          },
+          "facts": {
+            "items": {
+              "$ref": "#/components/schemas/ItemFact"
+            },
+            "type": "array"
+          },
+          "issueUid": {
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "kind": {
+            "type": "string"
+          },
+          "listedAt": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/Instant"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "logEntry": {
+            "description": "The id of the decision log entry of the approval.",
+            "type": "string"
+          },
+          "moneyAtRisk": {
+            "$ref": "#/components/schemas/Figure"
+          },
+          "options": {
+            "items": {
+              "$ref": "#/components/schemas/Option"
+            },
+            "type": "array"
+          },
+          "record": {
+            "$ref": "#/components/schemas/LogRecord"
+          },
+          "state": {
+            "const": "settled"
+          },
+          "subject": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "uid": {
+            "type": "string"
+          },
+          "weeks": {
+            "$ref": "#/components/schemas/WeekTable"
+          }
+        },
+        "required": [
+          "uid",
+          "kind",
+          "subject",
+          "state",
+          "issueUid",
+          "listedAt",
+          "title",
+          "deadline",
+          "deadlineText",
+          "dueToday",
+          "moneyAtRisk",
+          "facts",
+          "options",
+          "chosenOption",
+          "approvedBy",
+          "channel",
+          "approvedAt",
+          "logEntry"
+        ],
+        "type": "object"
+      },
+      "SkippedCounts": {
+        "additionalProperties": false,
+        "description": "How many lots were left out for each reason.",
+        "properties": {
+          "empty": {
+            "type": "integer"
+          },
+          "expired": {
+            "type": "integer"
+          },
+          "tooSoon": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "expired",
+          "tooSoon",
+          "empty"
+        ],
+        "type": "object"
+      },
+      "SkippedLot": {
+        "additionalProperties": false,
+        "description": "A lot left out, and why.",
+        "properties": {
+          "expiry": {
+            "format": "date",
+            "type": "string"
+          },
+          "reason": {
+            "enum": [
+              "expired",
+              "too-soon",
+              "empty"
+            ],
+            "type": "string"
+          },
+          "uid": {
+            "type": "string"
+          },
+          "units": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "uid",
+          "units",
+          "expiry",
+          "reason"
+        ],
+        "type": "object"
+      },
+      "SoftGoods": {
+        "additionalProperties": false,
+        "description": "The soft goods block of a warning: a sentence, the units and value, and the groups.",
+        "properties": {
+          "groups": {
+            "items": {
+              "$ref": "#/components/schemas/SoftGoodsGroup"
+            },
+            "type": "array"
+          },
+          "sentence": {
+            "type": "string"
+          },
+          "units": {
+            "$ref": "#/components/schemas/Figure"
+          },
+          "value": {
+            "$ref": "#/components/schemas/Figure"
+          }
+        },
+        "required": [
+          "sentence",
+          "units",
+          "value",
+          "groups"
+        ],
+        "type": "object"
+      },
+      "SoftGoodsGroup": {
+        "additionalProperties": false,
+        "description": "One group of the soft goods block.",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "units": {
+            "$ref": "#/components/schemas/Figure"
+          },
+          "value": {
+            "$ref": "#/components/schemas/Figure"
+          }
+        },
+        "required": [
+          "name",
+          "units",
+          "value"
+        ],
+        "type": "object"
+      },
+      "StatusPayload": {
+        "additionalProperties": false,
+        "properties": {
+          "capturedAt": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/Instant"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "changesStopped": {
+            "type": "boolean"
+          },
+          "features": {
+            "description": "The features present: area prefixes, and later kind, job and warning ids and soft-goods.",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "resetNumber": {
+            "type": "integer"
+          },
+          "restoredAt": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/Instant"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "serverTime": {
+            "$ref": "#/components/schemas/Instant"
+          },
+          "startsFreshAt": {
+            "description": "The instant the list next starts fresh, or null when nothing is due.",
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/Instant"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "stateVersion": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "stateVersion",
+          "capturedAt",
+          "resetNumber",
+          "restoredAt",
+          "startsFreshAt",
+          "changesStopped",
+          "serverTime",
+          "features"
+        ],
+        "type": "object"
+      },
+      "Strip": {
+        "additionalProperties": false,
+        "description": "The to-do and watch strip: the jobs and the pack-first list in the server's fixed order, then the warnings, a live one before a recorded one.",
+        "properties": {
+          "jobs": {
+            "items": {
+              "$ref": "#/components/schemas/Job"
+            },
+            "type": "array"
+          },
+          "warnings": {
+            "items": {
+              "$ref": "#/components/schemas/Warning"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "jobs",
+          "warnings"
+        ],
+        "type": "object"
+      },
+      "TaskCheck": {
+        "additionalProperties": false,
+        "description": "The check of one task: what was checked, and, only when the check compared, the expected value and the mark of each row. notCompared is present only when compared is false.",
+        "properties": {
+          "compared": {
+            "type": "boolean"
+          },
+          "notCompared": {
+            "type": "string"
+          },
+          "rows": {
+            "items": {
+              "$ref": "#/components/schemas/TaskCheckRow"
+            },
+            "type": "array"
+          },
+          "task": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "task",
+          "compared",
+          "rows"
+        ],
+        "type": "object"
+      },
+      "TaskCheckRow": {
+        "additionalProperties": false,
+        "description": "One checked value. expected and mark are present only when the check compared.",
+        "properties": {
+          "checked": {
+            "type": "string"
+          },
+          "expected": {
+            "$ref": "#/components/schemas/TaskValue"
+          },
+          "mark": {
+            "enum": [
+              "matches",
+              "changed",
+              "differs"
+            ],
+            "type": "string"
+          },
+          "now": {
+            "$ref": "#/components/schemas/TaskValue"
+          }
+        },
+        "required": [
+          "checked",
+          "now"
+        ],
+        "type": "object"
+      },
+      "TaskValue": {
+        "description": "A figure, or a clock time as an instant.",
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/Figure"
+          },
+          {
+            "$ref": "#/components/schemas/Instant"
+          }
+        ]
+      },
+      "TokenPair": {
+        "properties": {
+          "access_token": {
+            "type": "string"
+          },
+          "exp": {
+            "type": "integer"
+          },
+          "iat": {
+            "type": "integer"
+          },
+          "refresh_token": {
+            "type": "string"
+          },
+          "sub": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "access_token",
+          "refresh_token",
+          "sub",
+          "iat",
+          "exp"
+        ],
+        "type": "object",
+        "x-platform": true
+      },
+      "TwoCounts": {
+        "additionalProperties": false,
+        "description": "A share with the two counts it is worked from: share is count over total.",
+        "properties": {
+          "count": {
+            "$ref": "#/components/schemas/Figure"
+          },
+          "share": {
+            "$ref": "#/components/schemas/Figure"
+          },
+          "total": {
+            "$ref": "#/components/schemas/Figure"
+          }
+        },
+        "required": [
+          "share",
+          "count",
+          "total"
+        ],
+        "type": "object"
+      },
+      "Warning": {
+        "additionalProperties": false,
+        "description": "A warning: its head, its facts, its source and assumption, and the soft goods block when it has one.",
+        "properties": {
+          "assumption": {
+            "type": "string"
+          },
+          "cause": {
+            "oneOf": [
+              {
+                "enum": [
+                  "action",
+                  "product"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "dataTime": {
+            "$ref": "#/components/schemas/Instant"
+          },
+          "facts": {
+            "items": {
+              "$ref": "#/components/schemas/Fact"
+            },
+            "type": "array"
+          },
+          "issueUid": {
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "kind": {
+            "type": "string"
+          },
+          "listedAt": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/Instant"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "softGoods": {
+            "$ref": "#/components/schemas/SoftGoods"
+          },
+          "source": {
+            "enum": [
+              "weather-source",
+              "recorded-sample"
+            ],
+            "type": "string"
+          },
+          "state": {
+            "enum": [
+              "open",
+              "settled",
+              "confirmed",
+              "withdrawn",
+              "failed"
+            ],
+            "type": "string"
+          },
+          "subject": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "uid": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "uid",
+          "kind",
+          "subject",
+          "state",
+          "issueUid",
+          "listedAt",
+          "title",
+          "facts",
+          "source",
+          "dataTime",
+          "assumption"
+        ],
+        "type": "object"
+      },
+      "WeekTable": {
+        "additionalProperties": false,
+        "description": "The week-by-week table of supply against need that the order-short-parts decision carries.",
+        "properties": {
+          "columns": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "hideLabel": {
+            "description": "The link's words while its block is open; when absent, the link keeps its label.",
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          },
+          "weeks": {
+            "items": {
+              "additionalProperties": false,
+              "description": "One week of the table.",
+              "properties": {
+                "cells": {
+                  "items": {
+                    "$ref": "#/components/schemas/Figure"
+                  },
+                  "type": "array"
+                },
+                "week": {
+                  "format": "date",
+                  "type": "string"
+                },
+                "weekText": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "week",
+                "weekText",
+                "cells"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "label",
+          "columns",
+          "weeks"
+        ],
+        "type": "object"
+      }
+    },
+    "securitySchemes": {
+      "basic": {
+        "scheme": "basic",
+        "type": "http"
+      },
+      "token": {
+        "bearerFormat": "JWT",
+        "scheme": "bearer",
+        "type": "http"
+      }
+    }
+  },
+  "info": {
+    "description": "The calls every area shares: the platform's three sign-in calls, the envelope, the error shape and the channel header.",
+    "title": "OcuDocket API",
+    "version": "1.0.0"
+  },
+  "openapi": "3.1.0",
+  "paths": {
+    "/login": {
+      "post": {
+        "operationId": "login",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "password": {
+                    "type": "string"
+                  },
+                  "user": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "user",
+                  "password"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TokenPair"
+                }
+              }
+            },
+            "description": "The access token and the refresh token."
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          }
+        },
+        "security": [],
+        "summary": "Sign in with a name and a password and receive a token pair."
+      },
+      "x-platform": true
+    },
+    "/logout": {
+      "post": {
+        "operationId": "logout",
+        "responses": {
+          "200": {
+            "description": "Signed out. The body is empty."
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          }
+        },
+        "security": [
+          {
+            "token": []
+          }
+        ],
+        "summary": "End the sign-in: the access token, sent as a Bearer token, stops working."
+      },
+      "x-platform": true
+    },
+    "/refresh": {
+      "post": {
+        "operationId": "refresh",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "grant_type": {
+                    "enum": [
+                      "refresh_token"
+                    ],
+                    "type": "string"
+                  },
+                  "refresh_token": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "grant_type",
+                  "refresh_token"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TokenPair"
+                }
+              }
+            },
+            "description": "A new access token and refresh token."
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          }
+        },
+        "security": [],
+        "summary": "Exchange a refresh token for a new token pair."
+      },
+      "x-platform": true
+    },
+    "/v1/decisions": {
+      "get": {
+        "operationId": "listDecisions",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "fresh-must-ship": {
+                    "summary": "The fresh must-ship list: nothing is due today and two decisions are due this week.",
+                    "value": {
+                      "asOf": "2026-12-11",
+                      "asOfText": "Friday, December 11, 2026",
+                      "data": {
+                        "count": {
+                          "text": "2 decisions",
+                          "value": "2"
+                        },
+                        "groups": [
+                          {
+                            "decisions": [],
+                            "empty": "Nothing is due today. 2 decisions are due this week.",
+                            "id": "today",
+                            "name": "Today"
+                          },
+                          {
+                            "decisions": [
+                              {
+                                "deadline": "2026-12-13",
+                                "deadlineText": "Sunday, December 13",
+                                "dueToday": false,
+                                "moneyAtRisk": {
+                                  "text": "$343,457.50",
+                                  "value": "343457.50"
+                                },
+                                "recommended": "Cancel 172 purchase order lines",
+                                "state": "open",
+                                "title": "Stop buying parts that are already covered",
+                                "uid": "stop-buying__all"
+                              },
+                              {
+                                "deadline": "2026-12-12",
+                                "deadlineText": "Saturday, December 12",
+                                "dueToday": false,
+                                "moneyAtRisk": {
+                                  "text": "$96,135.00",
+                                  "value": "96135.00"
+                                },
+                                "recommended": "Keep the 3-week rule",
+                                "state": "open",
+                                "title": "Keep or relax the 3-week shipping rule",
+                                "uid": "shipping-rule__all"
+                              }
+                            ],
+                            "id": "this-week",
+                            "name": "This week"
+                          }
+                        ],
+                        "noneLeft": null
+                      },
+                      "dataset": "supplied",
+                      "stateVersion": "1-0"
+                    }
+                  },
+                  "none-left": {
+                    "summary": "No decision left on a local install.",
+                    "value": {
+                      "asOf": "2026-12-11",
+                      "asOfText": "Friday, December 11, 2026",
+                      "data": {
+                        "count": {
+                          "text": "No decisions",
+                          "value": "0"
+                        },
+                        "groups": [
+                          {
+                            "decisions": [],
+                            "empty": "Nothing is due today.",
+                            "id": "today",
+                            "name": "Today"
+                          }
+                        ],
+                        "noneLeft": "No decision is left. Everything on the list has been decided. The README says how to reset."
+                      },
+                      "dataset": "supplied",
+                      "stateVersion": "1-4"
+                    }
+                  }
+                },
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Envelope"
+                    },
+                    {
+                      "properties": {
+                        "data": {
+                          "$ref": "#/components/schemas/DecisionList"
+                        }
+                      },
+                      "required": [
+                        "data"
+                      ],
+                      "type": "object"
+                    }
+                  ]
+                }
+              }
+            },
+            "description": "The envelope around the payload."
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "summary": "The decision list: the count of open decisions and the deadline groups.",
+        "x-codeSamples": [
+          {
+            "label": "HTTP Basic",
+            "lang": "Shell",
+            "source": "curl -s -u sam:ocudocket http://localhost:52773/ocudocket/api/v1/decisions"
+          }
+        ]
+      }
+    },
+    "/v1/decisions/{uid}": {
+      "get": {
+        "operationId": "getDecision",
+        "parameters": [
+          {
+            "description": "The uid of the decision.",
+            "in": "path",
+            "name": "uid",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "failed": {
+                    "summary": "A failed decision: the action failed after Approve.",
+                    "value": {
+                      "asOf": "2026-12-11",
+                      "asOfText": "Friday, December 11, 2026",
+                      "data": {
+                        "cause": "action",
+                        "deadline": "2026-12-13",
+                        "deadlineText": "Sunday, December 13",
+                        "dueToday": false,
+                        "facts": [
+                          {
+                            "figure": {
+                              "text": "$415,894.50",
+                              "value": "415894.50"
+                            },
+                            "notes": [],
+                            "sentence": "Value on order for 10 parts that are already covered through Sunday, January 31, 2027: 212 purchase order lines for 57,611 units."
+                          },
+                          {
+                            "notes": [],
+                            "sentence": "If everything arrives, these parts end January at 4,906 to 10,460 units each."
+                          }
+                        ],
+                        "failure": "This decision failed when it was approved. It cannot be approved again before the next reset.",
+                        "issueUid": "issue-0001",
+                        "kind": "stop-buying",
+                        "listedAt": "2026-12-11T13:00:00Z",
+                        "moneyAtRisk": {
+                          "text": "$343,457.50",
+                          "value": "343457.50"
+                        },
+                        "options": [
+                          {
+                            "agreeLabel": "Agree to cancel 172 lines worth $343,457.50",
+                            "amount": {
+                              "text": "$343,457.50",
+                              "value": "343457.50"
+                            },
+                            "asksFirst": true,
+                            "effect": [
+                              {
+                                "after": {
+                                  "text": "$72,437.00",
+                                  "value": "72437.00"
+                                },
+                                "before": {
+                                  "text": "$415,894.50",
+                                  "value": "415894.50"
+                                },
+                                "name": "Value on order for covered parts"
+                              }
+                            ],
+                            "id": "cancel",
+                            "labels": [
+                              "recommended"
+                            ],
+                            "name": "Cancel the lines that can still be stopped",
+                            "notes": [],
+                            "productNumber": 1,
+                            "progressText": "Canceling 172 purchase order lines\u2026",
+                            "reason": "These parts stay covered even if the demand forecast is too high, because cover is measured against the forecast."
+                          },
+                          {
+                            "agreeLabel": "Agree to defer 172 lines worth $343,457.50",
+                            "amount": {
+                              "text": "$343,457.50",
+                              "value": "343457.50"
+                            },
+                            "asksFirst": true,
+                            "effect": [
+                              {
+                                "after": {
+                                  "text": "$72,437.00",
+                                  "value": "72437.00"
+                                },
+                                "before": {
+                                  "text": "$415,894.50",
+                                  "value": "415894.50"
+                                },
+                                "name": "Value on order for covered parts"
+                              }
+                            ],
+                            "id": "defer",
+                            "labels": [
+                              "cautious"
+                            ],
+                            "name": "Defer the lines to after the horizon, so that they arrive in February",
+                            "notes": [],
+                            "productNumber": 2,
+                            "progressText": "Deferring 172 purchase order lines\u2026"
+                          },
+                          {
+                            "agreeLabel": "Approve",
+                            "amount": null,
+                            "asksFirst": false,
+                            "effect": [],
+                            "id": "keep",
+                            "labels": [
+                              "leave-as-is"
+                            ],
+                            "name": "Keep everything on order",
+                            "notes": [
+                              "$415,894.50 arrives for parts that are already losing stock to expiry."
+                            ],
+                            "productNumber": 3,
+                            "progressText": "Recording your choice\u2026"
+                          }
+                        ],
+                        "state": "failed",
+                        "subject": "all",
+                        "title": "Stop buying parts that are already covered",
+                        "uid": "stop-buying__all"
+                      },
+                      "dataset": "supplied",
+                      "stateVersion": "1-2"
+                    }
+                  },
+                  "open": {
+                    "summary": "An open decision: stop buying parts that are already covered.",
+                    "value": {
+                      "asOf": "2026-12-11",
+                      "asOfText": "Friday, December 11, 2026",
+                      "data": {
+                        "deadline": "2026-12-13",
+                        "deadlineText": "Sunday, December 13",
+                        "dueToday": false,
+                        "facts": [
+                          {
+                            "figure": {
+                              "text": "$415,894.50",
+                              "value": "415894.50"
+                            },
+                            "notes": [],
+                            "sentence": "Value on order for 10 parts that are already covered through Sunday, January 31, 2027: 212 purchase order lines for 57,611 units."
+                          },
+                          {
+                            "notes": [],
+                            "sentence": "If everything arrives, these parts end January at 4,906 to 10,460 units each."
+                          }
+                        ],
+                        "issueUid": "issue-0001",
+                        "kind": "stop-buying",
+                        "listedAt": "2026-12-11T13:00:00Z",
+                        "moneyAtRisk": {
+                          "text": "$343,457.50",
+                          "value": "343457.50"
+                        },
+                        "options": [
+                          {
+                            "agreeLabel": "Agree to cancel 172 lines worth $343,457.50",
+                            "amount": {
+                              "text": "$343,457.50",
+                              "value": "343457.50"
+                            },
+                            "asksFirst": true,
+                            "effect": [
+                              {
+                                "after": {
+                                  "text": "$72,437.00",
+                                  "value": "72437.00"
+                                },
+                                "before": {
+                                  "text": "$415,894.50",
+                                  "value": "415894.50"
+                                },
+                                "name": "Value on order for covered parts"
+                              }
+                            ],
+                            "id": "cancel",
+                            "labels": [
+                              "recommended"
+                            ],
+                            "name": "Cancel the lines that can still be stopped",
+                            "notes": [],
+                            "productNumber": 1,
+                            "progressText": "Canceling 172 purchase order lines\u2026",
+                            "reason": "These parts stay covered even if the demand forecast is too high, because cover is measured against the forecast."
+                          },
+                          {
+                            "agreeLabel": "Agree to defer 172 lines worth $343,457.50",
+                            "amount": {
+                              "text": "$343,457.50",
+                              "value": "343457.50"
+                            },
+                            "asksFirst": true,
+                            "effect": [
+                              {
+                                "after": {
+                                  "text": "$72,437.00",
+                                  "value": "72437.00"
+                                },
+                                "before": {
+                                  "text": "$415,894.50",
+                                  "value": "415894.50"
+                                },
+                                "name": "Value on order for covered parts"
+                              }
+                            ],
+                            "id": "defer",
+                            "labels": [
+                              "cautious"
+                            ],
+                            "name": "Defer the lines to after the horizon, so that they arrive in February",
+                            "notes": [],
+                            "productNumber": 2,
+                            "progressText": "Deferring 172 purchase order lines\u2026"
+                          },
+                          {
+                            "agreeLabel": "Approve",
+                            "amount": null,
+                            "asksFirst": false,
+                            "effect": [],
+                            "id": "keep",
+                            "labels": [
+                              "leave-as-is"
+                            ],
+                            "name": "Keep everything on order",
+                            "notes": [
+                              "$415,894.50 arrives for parts that are already losing stock to expiry."
+                            ],
+                            "productNumber": 3,
+                            "progressText": "Recording your choice\u2026"
+                          }
+                        ],
+                        "rows": {
+                          "hideLabel": "Hide the lines",
+                          "label": "See the lines",
+                          "path": "/ocudocket/api/v1/decisions/stop-buying__all/rows"
+                        },
+                        "state": "open",
+                        "subject": "all",
+                        "title": "Stop buying parts that are already covered",
+                        "uid": "stop-buying__all"
+                      },
+                      "dataset": "supplied",
+                      "stateVersion": "1-0"
+                    }
+                  },
+                  "settled": {
+                    "summary": "A settled decision: the shipping rule, kept at 21 days.",
+                    "value": {
+                      "asOf": "2026-12-11",
+                      "asOfText": "Friday, December 11, 2026",
+                      "data": {
+                        "approvedAt": "2026-12-11T15:20:00Z",
+                        "approvedBy": "Demo visitor",
+                        "channel": "screen",
+                        "chosenOption": "keep-21",
+                        "deadline": "2026-12-12",
+                        "deadlineText": "Saturday, December 12",
+                        "dueToday": false,
+                        "facts": [
+                          {
+                            "notes": [],
+                            "sentence": "The longest delivery to a store took 4 days, so 14 days leaves stores at least 10 days, 7 days leaves 3, and packing until expiry leaves none."
+                          }
+                        ],
+                        "issueUid": "issue-0002",
+                        "kind": "shipping-rule",
+                        "listedAt": "2026-12-11T13:00:00Z",
+                        "logEntry": "log-0003",
+                        "moneyAtRisk": {
+                          "text": "$96,135.00",
+                          "value": "96135.00"
+                        },
+                        "options": [
+                          {
+                            "agreeLabel": "Approve",
+                            "amount": null,
+                            "asksFirst": false,
+                            "effect": [],
+                            "id": "keep-21",
+                            "labels": [
+                              "recommended",
+                              "cautious",
+                              "leave-as-is"
+                            ],
+                            "name": "Keep the 3-week rule",
+                            "notes": [
+                              "Saves nothing. Shelf life left for stores: 17 days."
+                            ],
+                            "productNumber": 1,
+                            "progressText": "Recording your choice\u2026",
+                            "reason": "OcuDocket recommends keeping 21 days."
+                          },
+                          {
+                            "agreeLabel": "Agree to 14 days: saves $31,661.00",
+                            "amount": {
+                              "text": "$31,661.00",
+                              "value": "31661.00"
+                            },
+                            "asksFirst": true,
+                            "effect": [
+                              {
+                                "after": {
+                                  "text": "14 days",
+                                  "value": "14"
+                                },
+                                "before": {
+                                  "text": "21 days",
+                                  "value": "21"
+                                },
+                                "name": "Minimum days"
+                              }
+                            ],
+                            "id": "relax-14",
+                            "labels": [],
+                            "name": "Relax to 14 days",
+                            "notes": [
+                              "Saves 5,906 units, $31,661.00. Shelf life left for stores: 10 days."
+                            ],
+                            "productNumber": 2,
+                            "progressText": "Changing the minimum days to 14\u2026"
+                          },
+                          {
+                            "agreeLabel": "Agree to 7 days: saves $61,855.00",
+                            "amount": {
+                              "text": "$61,855.00",
+                              "value": "61855.00"
+                            },
+                            "asksFirst": true,
+                            "effect": [
+                              {
+                                "after": {
+                                  "text": "7 days",
+                                  "value": "7"
+                                },
+                                "before": {
+                                  "text": "21 days",
+                                  "value": "21"
+                                },
+                                "name": "Minimum days"
+                              }
+                            ],
+                            "id": "relax-7",
+                            "labels": [],
+                            "name": "Relax to 7 days",
+                            "notes": [
+                              "Saves 11,689 units, $61,855.00. Shelf life left for stores: 3 days."
+                            ],
+                            "productNumber": 3,
+                            "progressText": "Changing the minimum days to 7\u2026"
+                          },
+                          {
+                            "agreeLabel": "Agree to 0 days: saves $96,135.00",
+                            "amount": {
+                              "text": "$96,135.00",
+                              "value": "96135.00"
+                            },
+                            "asksFirst": true,
+                            "effect": [
+                              {
+                                "after": {
+                                  "text": "0 days",
+                                  "value": "0"
+                                },
+                                "before": {
+                                  "text": "21 days",
+                                  "value": "21"
+                                },
+                                "name": "Minimum days"
+                              }
+                            ],
+                            "id": "relax-0",
+                            "labels": [],
+                            "name": "Pack until expiry",
+                            "notes": [
+                              "Saves 18,129 units, $96,135.00. Shelf life left for stores: none."
+                            ],
+                            "productNumber": 4,
+                            "progressText": "Changing the minimum days to 0\u2026"
+                          }
+                        ],
+                        "state": "settled",
+                        "subject": "all",
+                        "title": "Keep or relax the 3-week shipping rule",
+                        "uid": "shipping-rule__all"
+                      },
+                      "dataset": "supplied",
+                      "stateVersion": "1-3"
+                    }
+                  }
+                },
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Envelope"
+                    },
+                    {
+                      "properties": {
+                        "data": {
+                          "$ref": "#/components/schemas/Decision"
+                        }
+                      },
+                      "required": [
+                        "data"
+                      ],
+                      "type": "object"
+                    }
+                  ]
+                }
+              }
+            },
+            "description": "The envelope around the payload."
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "summary": "One decision as it stands, open, settled or failed.",
+        "x-codeSamples": [
+          {
+            "label": "HTTP Basic",
+            "lang": "Shell",
+            "source": "curl -s -u sam:ocudocket http://localhost:52773/ocudocket/api/v1/decisions/stop-buying__all"
+          }
+        ]
+      }
+    },
+    "/v1/decisions/{uid}/approve": {
+      "post": {
+        "operationId": "approveDecision",
+        "parameters": [
+          {
+            "description": "The uid of the decision.",
+            "in": "path",
+            "name": "uid",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "examples": {
+                "cancel": {
+                  "summary": "Approve the cancel option with the amount shown.",
+                  "value": {
+                    "amountShown": "343457.50",
+                    "optionId": "cancel"
+                  }
+                }
+              },
+              "schema": {
+                "$ref": "#/components/schemas/ApproveRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "applied": {
+                    "summary": "The applied answer of canceling the lines.",
+                    "value": {
+                      "asOf": "2026-12-11",
+                      "asOfText": "Friday, December 11, 2026",
+                      "data": {
+                        "effect": [
+                          {
+                            "after": {
+                              "text": "$72,437.00",
+                              "value": "72437.00"
+                            },
+                            "before": {
+                              "text": "$415,894.50",
+                              "value": "415894.50"
+                            },
+                            "name": "Value on order for covered parts"
+                          }
+                        ],
+                        "logEntry": "log-0004",
+                        "moved": [],
+                        "outcome": "applied",
+                        "remaining": "1 decision left.",
+                        "sentence": "You canceled 172 purchase order lines.",
+                        "stateVersion": "1-4"
+                      },
+                      "dataset": "supplied",
+                      "stateVersion": "1-4"
+                    }
+                  }
+                },
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Envelope"
+                    },
+                    {
+                      "properties": {
+                        "data": {
+                          "$ref": "#/components/schemas/PressAnswer"
+                        }
+                      },
+                      "required": [
+                        "data"
+                      ],
+                      "type": "object"
+                    }
+                  ]
+                }
+              }
+            },
+            "description": "The envelope around the payload."
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "summary": "Approve an option of an open decision, resting on the option and the amount shown.",
+        "x-codeSamples": [
+          {
+            "label": "HTTP Basic",
+            "lang": "Shell",
+            "source": "curl -s -u sam:ocudocket -X POST -H \"Content-Type: application/json\" -d '{\"optionId\":\"cancel\",\"amountShown\":\"343457.50\"}' http://localhost:52773/ocudocket/api/v1/decisions/stop-buying__all/approve"
+          }
+        ]
+      }
+    },
+    "/v1/decisions/{uid}/rows": {
+      "get": {
+        "operationId": "getDecisionRows",
+        "parameters": [
+          {
+            "description": "The uid of the decision.",
+            "in": "path",
+            "name": "uid",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "shipments-on-the-way": {
+                    "summary": "The shipments on the way: a date cell for an estimated arrival, the fixed text cell of an overdue one, and chasedAt on a chased one (the figures are illustrative).",
+                    "value": {
+                      "asOf": "2026-12-11",
+                      "asOfText": "Friday, December 11, 2026",
+                      "data": {
+                        "asOf": "2026-12-11",
+                        "asOfText": "Friday, December 11, 2026",
+                        "columns": [
+                          "Shipment",
+                          "Supplier",
+                          "Estimated arrival"
+                        ],
+                        "rows": [
+                          {
+                            "cells": [
+                              {
+                                "text": "3 shipments",
+                                "value": "3"
+                              },
+                              {
+                                "text": "2 suppliers",
+                                "value": "2"
+                              },
+                              {
+                                "text": "1 overdue",
+                                "value": "1"
+                              }
+                            ],
+                            "changedBy": [],
+                            "kind": "total"
+                          },
+                          {
+                            "cells": [
+                              {
+                                "text": "SHP-A1",
+                                "value": "SHP-A1"
+                              },
+                              {
+                                "text": "Riverbend Supply",
+                                "value": "Riverbend Supply"
+                              },
+                              {
+                                "text": "Monday, December 14, 2026",
+                                "value": "2026-12-14"
+                              }
+                            ],
+                            "changedBy": [],
+                            "kind": "row"
+                          },
+                          {
+                            "cells": [
+                              {
+                                "text": "SHP-A2",
+                                "value": "SHP-A2"
+                              },
+                              {
+                                "text": "Northgate Foods",
+                                "value": "Northgate Foods"
+                              },
+                              {
+                                "text": "At least as long as the longest delivery on record",
+                                "value": "At least as long as the longest delivery on record"
+                              }
+                            ],
+                            "changedBy": [],
+                            "kind": "row"
+                          },
+                          {
+                            "cells": [
+                              {
+                                "text": "SHP-A3",
+                                "value": "SHP-A3"
+                              },
+                              {
+                                "text": "Riverbend Supply",
+                                "value": "Riverbend Supply"
+                              },
+                              {
+                                "text": "Tuesday, December 15, 2026",
+                                "value": "2026-12-15"
+                              }
+                            ],
+                            "changedBy": [],
+                            "chasedAt": "2026-12-10T15:20:00Z",
+                            "kind": "row"
+                          }
+                        ]
+                      },
+                      "dataset": "supplied",
+                      "stateVersion": "1-0"
+                    }
+                  },
+                  "stop-buying": {
+                    "summary": "The rows behind stop buying: the total row and two lines (abbreviated; the line figures are illustrative).",
+                    "value": {
+                      "asOf": "2026-12-11",
+                      "asOfText": "Friday, December 11, 2026",
+                      "data": {
+                        "asOf": "2026-12-11",
+                        "asOfText": "Friday, December 11, 2026",
+                        "columns": [
+                          "Part",
+                          "Units",
+                          "Value"
+                        ],
+                        "rows": [
+                          {
+                            "cells": [
+                              {
+                                "text": "172 lines",
+                                "value": "172"
+                              },
+                              {
+                                "text": "48,640 units",
+                                "value": "48640"
+                              },
+                              {
+                                "text": "$343,457.50",
+                                "value": "343457.50"
+                              }
+                            ],
+                            "changedBy": [],
+                            "kind": "total"
+                          },
+                          {
+                            "cells": [
+                              {
+                                "text": "Peppermint Bark",
+                                "value": "Peppermint Bark"
+                              },
+                              {
+                                "text": "100 units",
+                                "value": "100"
+                              },
+                              {
+                                "text": "$450.00",
+                                "value": "450.00"
+                              }
+                            ],
+                            "changedBy": [
+                              "cancel",
+                              "defer"
+                            ],
+                            "kind": "row"
+                          },
+                          {
+                            "cells": [
+                              {
+                                "text": "Hot Cocoa Mix",
+                                "value": "Hot Cocoa Mix"
+                              },
+                              {
+                                "text": "200 units",
+                                "value": "200"
+                              },
+                              {
+                                "text": "$700.00",
+                                "value": "700.00"
+                              }
+                            ],
+                            "changedBy": [
+                              "cancel",
+                              "defer"
+                            ],
+                            "kind": "row"
+                          }
+                        ]
+                      },
+                      "dataset": "supplied",
+                      "stateVersion": "1-0"
+                    }
+                  }
+                },
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Envelope"
+                    },
+                    {
+                      "properties": {
+                        "data": {
+                          "$ref": "#/components/schemas/Rows"
+                        }
+                      },
+                      "required": [
+                        "data"
+                      ],
+                      "type": "object"
+                    }
+                  ]
+                }
+              }
+            },
+            "description": "The envelope around the payload."
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "summary": "The rows behind an open decision's main number, with the total row first.",
+        "x-codeSamples": [
+          {
+            "label": "HTTP Basic",
+            "lang": "Shell",
+            "source": "curl -s -u sam:ocudocket http://localhost:52773/ocudocket/api/v1/decisions/stop-buying__all/rows"
+          }
+        ]
+      }
+    },
+    "/v1/feeds": {
+      "get": {
+        "operationId": "getFeeds",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "no-attempt": {
+                    "summary": "No attempt has been made yet.",
+                    "value": {
+                      "asOf": "2026-12-11",
+                      "asOfText": "Friday, December 11, 2026",
+                      "data": {
+                        "attempts": {
+                          "text": "0",
+                          "value": "0"
+                        },
+                        "countingSince": "2026-12-11T08:00:00Z",
+                        "emptyLine": "No attempt has been made yet.",
+                        "errors": {
+                          "text": "0",
+                          "value": "0"
+                        },
+                        "name": "Weather feed",
+                        "types": []
+                      },
+                      "dataset": "supplied",
+                      "stateVersion": "1-0"
+                    }
+                  },
+                  "no-error": {
+                    "summary": "Attempts have been made and none has failed.",
+                    "value": {
+                      "asOf": "2026-12-11",
+                      "asOfText": "Friday, December 11, 2026",
+                      "data": {
+                        "attempts": {
+                          "text": "1,234",
+                          "value": "1234"
+                        },
+                        "countingSince": "2026-12-11T08:00:00Z",
+                        "emptyLine": "No attempt has failed.",
+                        "errors": {
+                          "text": "0",
+                          "value": "0"
+                        },
+                        "name": "Weather feed",
+                        "types": []
+                      },
+                      "dataset": "supplied",
+                      "stateVersion": "1-3"
+                    }
+                  },
+                  "with-errors": {
+                    "summary": "Some attempts failed: the types that have any, in the order of the feed command's outcomes.",
+                    "value": {
+                      "asOf": "2026-12-11",
+                      "asOfText": "Friday, December 11, 2026",
+                      "data": {
+                        "attempts": {
+                          "text": "1,234",
+                          "value": "1234"
+                        },
+                        "countingSince": "2026-12-11T08:00:00Z",
+                        "emptyLine": null,
+                        "errors": {
+                          "text": "3",
+                          "value": "3"
+                        },
+                        "name": "Weather feed",
+                        "types": [
+                          {
+                            "count": {
+                              "text": "2",
+                              "value": "2"
+                            },
+                            "name": "No answer",
+                            "type": "no-answer"
+                          },
+                          {
+                            "count": {
+                              "text": "1",
+                              "value": "1"
+                            },
+                            "name": "Answer that could not be read",
+                            "type": "unreadable-answer"
+                          }
+                        ]
+                      },
+                      "dataset": "supplied",
+                      "stateVersion": "1-5"
+                    }
+                  }
+                },
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Envelope"
+                    },
+                    {
+                      "properties": {
+                        "data": {
+                          "$ref": "#/components/schemas/FeedHealth"
+                        }
+                      },
+                      "required": [
+                        "data"
+                      ],
+                      "type": "object"
+                    }
+                  ]
+                }
+              }
+            },
+            "description": "The envelope around the payload."
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "summary": "The weather feed's attempts and errors since the latest restore, or since the install where there has been none.",
+        "x-codeSamples": [
+          {
+            "label": "HTTP Basic",
+            "lang": "Shell",
+            "source": "curl -s -u sam:ocudocket http://localhost:52773/ocudocket/api/v1/feeds"
+          }
+        ]
+      }
+    },
+    "/v1/humidity": {
+      "get": {
+        "operationId": "getHumidity",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Envelope"
+                    },
+                    {
+                      "properties": {
+                        "data": {
+                          "$ref": "#/components/schemas/Humidity"
+                        }
+                      },
+                      "required": [
+                        "data"
+                      ],
+                      "type": "object"
+                    }
+                  ]
+                }
+              }
+            },
+            "description": "The envelope around the payload."
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "summary": "The humidity readings and the warnings.",
+        "x-codeSamples": [
+          {
+            "label": "HTTP Basic",
+            "lang": "Shell",
+            "source": "curl -s -u sam:ocudocket http://localhost:52773/ocudocket/api/v1/humidity"
+          }
+        ]
+      }
+    },
+    "/v1/humidity/task-check": {
+      "get": {
+        "operationId": "getHumidityTaskCheck",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Envelope"
+                    },
+                    {
+                      "properties": {
+                        "data": {
+                          "$ref": "#/components/schemas/HumidityTaskCheck"
+                        }
+                      },
+                      "required": [
+                        "data"
+                      ],
+                      "type": "object"
+                    }
+                  ]
+                }
+              }
+            },
+            "description": "The envelope around the payload."
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "summary": "The check of the humidity task.",
+        "x-codeSamples": [
+          {
+            "label": "HTTP Basic",
+            "lang": "Shell",
+            "source": "curl -s -u sam:ocudocket http://localhost:52773/ocudocket/api/v1/humidity/task-check"
+          }
+        ]
+      }
+    },
+    "/v1/kpis": {
+      "get": {
+        "operationId": "listKpis",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Envelope"
+                    },
+                    {
+                      "properties": {
+                        "data": {
+                          "items": {
+                            "$ref": "#/components/schemas/Kpi"
+                          },
+                          "type": "array"
+                        }
+                      },
+                      "required": [
+                        "data"
+                      ],
+                      "type": "object"
+                    }
+                  ]
+                }
+              }
+            },
+            "description": "The envelope around the payload."
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "summary": "The KPIs at the install's as-of date, each with its figure, rows and definition.",
+        "x-codeSamples": [
+          {
+            "label": "HTTP Basic",
+            "lang": "Shell",
+            "source": "curl -s -u sam:ocudocket http://localhost:52773/ocudocket/api/v1/kpis"
+          }
+        ]
+      }
+    },
+    "/v1/kpis/task-checks": {
+      "get": {
+        "operationId": "listKpiTaskChecks",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Envelope"
+                    },
+                    {
+                      "properties": {
+                        "data": {
+                          "items": {
+                            "$ref": "#/components/schemas/TaskCheck"
+                          },
+                          "type": "array"
+                        }
+                      },
+                      "required": [
+                        "data"
+                      ],
+                      "type": "object"
+                    }
+                  ]
+                }
+              }
+            },
+            "description": "The envelope around the payload."
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "summary": "The task checks of the KPIs, one for each task.",
+        "x-codeSamples": [
+          {
+            "label": "HTTP Basic",
+            "lang": "Shell",
+            "source": "curl -s -u sam:ocudocket http://localhost:52773/ocudocket/api/v1/kpis/task-checks"
+          }
+        ]
+      }
+    },
+    "/v1/log": {
+      "get": {
+        "operationId": "listLogEntries",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "newest-first": {
+                    "summary": "A change of the minimum days, a confirmed job, an approved decision and a failed action.",
+                    "value": {
+                      "asOf": "2026-12-11",
+                      "asOfText": "Friday, December 11, 2026",
+                      "data": [
+                        {
+                          "asOf": "2026-12-11",
+                          "asOfText": "Friday, December 11, 2026",
+                          "at": "2026-12-11T16:10:00Z",
+                          "byLine": "By Demo visitor. Channel: Sam's screen.",
+                          "choice": "Change to 14 days",
+                          "decision": null,
+                          "effect": "Minimum days: 21 \u2192 14.",
+                          "figures": [
+                            {
+                              "after": {
+                                "text": "14 days",
+                                "value": "14"
+                              },
+                              "before": {
+                                "text": "21 days",
+                                "value": "21"
+                              },
+                              "name": "Minimum days"
+                            }
+                          ],
+                          "id": "log-0006",
+                          "result": "done",
+                          "title": "Minimum days"
+                        },
+                        {
+                          "asOf": "2026-12-11",
+                          "asOfText": "Friday, December 11, 2026",
+                          "at": "2026-12-11T15:40:00Z",
+                          "byLine": "By Demo visitor. Channel: Sam's screen.",
+                          "choice": "Confirmed: 7 lots",
+                          "decision": null,
+                          "effect": "Expired stock: 8 lots \u2192 1 lot.",
+                          "figures": [
+                            {
+                              "after": {
+                                "text": "1 lot",
+                                "value": "1"
+                              },
+                              "before": {
+                                "text": "8 lots",
+                                "value": "8"
+                              },
+                              "name": "Expired stock"
+                            }
+                          ],
+                          "id": "log-0005",
+                          "result": "done",
+                          "title": "Remove expired stock"
+                        },
+                        {
+                          "asOf": "2026-12-11",
+                          "asOfText": "Friday, December 11, 2026",
+                          "at": "2026-12-11T15:20:00Z",
+                          "byLine": "By Demo visitor. Channel: Sam's screen.",
+                          "choice": "Keep the 3-week rule",
+                          "decision": "shipping-rule__all",
+                          "effect": "Nothing was changed.",
+                          "figures": [],
+                          "id": "log-0003",
+                          "result": "done",
+                          "title": "Keep or relax the 3-week shipping rule"
+                        },
+                        {
+                          "asOf": "2026-12-11",
+                          "asOfText": "Friday, December 11, 2026",
+                          "at": "2026-12-11T15:00:00Z",
+                          "byLine": "By Demo visitor. Channel: Sam's screen.",
+                          "choice": "Cancel the lines that can still be stopped",
+                          "decision": null,
+                          "effect": "The action failed. Nothing was changed.",
+                          "figures": [],
+                          "id": "log-0002",
+                          "result": "not-done",
+                          "title": "Stop buying parts that are already covered"
+                        }
+                      ],
+                      "dataset": "supplied",
+                      "stateVersion": "1-6"
+                    }
+                  },
+                  "with-pack-list": {
+                    "summary": "A done entry whose record holds a pack list: the headings, the ship and wait groups and three lines (the figures are illustrative).",
+                    "value": {
+                      "asOf": "2026-12-11",
+                      "asOfText": "Friday, December 11, 2026",
+                      "data": [
+                        {
+                          "asOf": "2026-12-11",
+                          "asOfText": "Friday, December 11, 2026",
+                          "at": "2026-12-11T16:40:00Z",
+                          "byLine": "By Demo visitor. Channel: Sam's screen.",
+                          "choice": "Ship what is in stock",
+                          "decision": null,
+                          "effect": "Two lines ship and one waits.",
+                          "figures": [],
+                          "id": "log-0007",
+                          "record": {
+                            "other": 1,
+                            "packList": {
+                              "columns": {
+                                "basket": "Basket",
+                                "quantity": "Quantity",
+                                "requestedShipDate": "Requested ship date",
+                                "revenue": "Revenue",
+                                "revenuePerUnit": "Value",
+                                "store": "Store",
+                                "units": "Units"
+                              },
+                              "groups": {
+                                "ship": {
+                                  "count": {
+                                    "text": "2 lines",
+                                    "value": 2
+                                  },
+                                  "name": "Ship",
+                                  "revenue": {
+                                    "text": "$30.00",
+                                    "value": "30.00"
+                                  }
+                                },
+                                "wait": {
+                                  "count": {
+                                    "text": "1 line",
+                                    "value": 1
+                                  },
+                                  "name": "Wait",
+                                  "revenue": {
+                                    "text": "$5.50",
+                                    "value": "5.50"
+                                  }
+                                }
+                              },
+                              "lines": [
+                                {
+                                  "basket": "B-2001",
+                                  "group": "ship",
+                                  "quantity": {
+                                    "text": "4",
+                                    "value": 4
+                                  },
+                                  "requestedShipDate": {
+                                    "text": "Monday, December 14, 2026",
+                                    "value": "2026-12-14"
+                                  },
+                                  "revenue": {
+                                    "text": "$18.00",
+                                    "value": "18.00"
+                                  },
+                                  "revenuePerUnit": {
+                                    "text": "$1.50",
+                                    "value": "1.50"
+                                  },
+                                  "store": "Harbor Market",
+                                  "units": {
+                                    "text": "12",
+                                    "value": 12
+                                  }
+                                },
+                                {
+                                  "basket": "B-2002",
+                                  "group": "wait",
+                                  "quantity": {
+                                    "text": "2",
+                                    "value": 2
+                                  },
+                                  "requestedShipDate": {
+                                    "text": "Tuesday, December 15, 2026",
+                                    "value": "2026-12-15"
+                                  },
+                                  "revenue": {
+                                    "text": "$5.50",
+                                    "value": "5.50"
+                                  },
+                                  "revenuePerUnit": {
+                                    "text": "$1.10",
+                                    "value": "1.10"
+                                  },
+                                  "store": "Hilltop Grocer",
+                                  "units": {
+                                    "text": "5",
+                                    "value": 5
+                                  }
+                                },
+                                {
+                                  "basket": "B-2003",
+                                  "group": "ship",
+                                  "quantity": {
+                                    "text": "1",
+                                    "value": 1
+                                  },
+                                  "requestedShipDate": {
+                                    "text": "Monday, December 14, 2026",
+                                    "value": "2026-12-14"
+                                  },
+                                  "revenue": {
+                                    "text": "$12.00",
+                                    "value": "12.00"
+                                  },
+                                  "revenuePerUnit": {
+                                    "text": "$1.50",
+                                    "value": "1.50"
+                                  },
+                                  "store": "Harbor Market",
+                                  "units": {
+                                    "text": "8",
+                                    "value": 8
+                                  }
+                                }
+                              ]
+                            }
+                          },
+                          "result": "done",
+                          "title": "Pack the short shipments"
+                        }
+                      ],
+                      "dataset": "supplied",
+                      "stateVersion": "1-7"
+                    }
+                  }
+                },
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Envelope"
+                    },
+                    {
+                      "properties": {
+                        "data": {
+                          "items": {
+                            "$ref": "#/components/schemas/LogEntry"
+                          },
+                          "type": "array"
+                        }
+                      },
+                      "required": [
+                        "data"
+                      ],
+                      "type": "object"
+                    }
+                  ]
+                }
+              }
+            },
+            "description": "The envelope around the payload."
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "summary": "Every entry of the decision log, newest first.",
+        "x-codeSamples": [
+          {
+            "label": "HTTP Basic",
+            "lang": "Shell",
+            "source": "curl -s -u sam:ocudocket http://localhost:52773/ocudocket/api/v1/log"
+          }
+        ]
+      }
+    },
+    "/v1/lots/next-expiring": {
+      "get": {
+        "operationId": "getNextExpiringLot",
+        "parameters": [
+          {
+            "description": "The part to look up.",
+            "in": "query",
+            "name": "part",
+            "required": true,
+            "schema": {
+              "examples": [
+                "PART003"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "description": "The date to work from; the install's as-of date when it is left out.",
+            "in": "query",
+            "name": "asOf",
+            "required": false,
+            "schema": {
+              "format": "date",
+              "type": "string"
+            }
+          },
+          {
+            "description": "The days a lot must still last; 21 when it is left out.",
+            "in": "query",
+            "name": "minimumDays",
+            "required": false,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Envelope"
+                    },
+                    {
+                      "properties": {
+                        "data": {
+                          "$ref": "#/components/schemas/NextExpiringLot"
+                        }
+                      },
+                      "required": [
+                        "data"
+                      ],
+                      "type": "object"
+                    }
+                  ]
+                }
+              }
+            },
+            "description": "The envelope around the payload."
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "summary": "The part's next lot to expire that can ship, with the lots left out.",
+        "x-codeSamples": [
+          {
+            "label": "HTTP Basic",
+            "lang": "Shell",
+            "source": "curl -s -u sam:ocudocket \"http://localhost:52773/ocudocket/api/v1/lots/next-expiring?part=PART003\""
+          }
+        ]
+      }
+    },
+    "/v1/lots/next-expiring/task-check": {
+      "get": {
+        "operationId": "getNextExpiringTaskCheck",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Envelope"
+                    },
+                    {
+                      "properties": {
+                        "data": {
+                          "$ref": "#/components/schemas/TaskCheck"
+                        }
+                      },
+                      "required": [
+                        "data"
+                      ],
+                      "type": "object"
+                    }
+                  ]
+                }
+              }
+            },
+            "description": "The envelope around the payload."
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "summary": "The check of the next-expiring-lot task.",
+        "x-codeSamples": [
+          {
+            "label": "HTTP Basic",
+            "lang": "Shell",
+            "source": "curl -s -u sam:ocudocket http://localhost:52773/ocudocket/api/v1/lots/next-expiring/task-check"
+          }
+        ]
+      }
+    },
+    "/v1/settings": {
+      "get": {
+        "operationId": "listSettings",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "seven": {
+                    "summary": "The seven settings of the full plan, with the four values of the minimum days.",
+                    "value": {
+                      "asOf": "2026-12-11",
+                      "asOfText": "Friday, December 11, 2026",
+                      "data": [
+                        {
+                          "affects": "Shippable stock, the pack-first list, and every decision that depends on the minimum days",
+                          "changeable": true,
+                          "choices": [
+                            {
+                              "current": true,
+                              "days": 21,
+                              "saves": "Nothing",
+                              "shelfLifeLeft": "17 days",
+                              "text": "21 days"
+                            },
+                            {
+                              "current": false,
+                              "days": 14,
+                              "saves": "5,906 units, $31,661.00",
+                              "shelfLifeLeft": "10 days",
+                              "text": "14 days"
+                            },
+                            {
+                              "current": false,
+                              "days": 7,
+                              "saves": "11,689 units, $61,855.00",
+                              "shelfLifeLeft": "3 days",
+                              "text": "7 days"
+                            },
+                            {
+                              "current": false,
+                              "days": 0,
+                              "saves": "18,129 units, $96,135.00",
+                              "shelfLifeLeft": "None",
+                              "text": "0 days (pack until expiry)"
+                            }
+                          ],
+                          "id": "minimum-days",
+                          "name": "Minimum days",
+                          "value": "21 days"
+                        },
+                        {
+                          "affects": "The soft goods a storm warning counts",
+                          "changeable": false,
+                          "id": "soft-goods-categories",
+                          "name": "Soft goods categories",
+                          "value": "Cookies and Candy"
+                        },
+                        {
+                          "affects": "The hours that count as humid",
+                          "changeable": false,
+                          "id": "humidity-threshold",
+                          "name": "Humidity threshold",
+                          "value": "90% relative humidity"
+                        },
+                        {
+                          "affects": "How long a humid period must last",
+                          "changeable": false,
+                          "id": "shortest-humid-period",
+                          "name": "Shortest humid period",
+                          "value": "12 hours in a row"
+                        },
+                        {
+                          "affects": "How soon a humid period must start to raise a storm warning",
+                          "changeable": false,
+                          "id": "storm-look-ahead",
+                          "name": "How far ahead a storm warning looks",
+                          "value": "48 hours"
+                        },
+                        {
+                          "affects": "The amounts that ask first",
+                          "changeable": false,
+                          "id": "large-amount",
+                          "name": "Large amount",
+                          "value": "$10,000.00"
+                        },
+                        {
+                          "affects": "The suppliers that count as unreliable",
+                          "changeable": false,
+                          "id": "unreliable-share",
+                          "name": "On-time share below which a supplier is unreliable",
+                          "value": "75%"
+                        }
+                      ],
+                      "dataset": "supplied",
+                      "stateVersion": "1-0"
+                    }
+                  }
+                },
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Envelope"
+                    },
+                    {
+                      "properties": {
+                        "data": {
+                          "items": {
+                            "$ref": "#/components/schemas/Setting"
+                          },
+                          "type": "array"
+                        }
+                      },
+                      "required": [
+                        "data"
+                      ],
+                      "type": "object"
+                    }
+                  ]
+                }
+              }
+            },
+            "description": "The envelope around the payload."
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "summary": "The settings of the loaded steps, each with its value and the line on what it affects.",
+        "x-codeSamples": [
+          {
+            "label": "HTTP Basic",
+            "lang": "Shell",
+            "source": "curl -s -u sam:ocudocket http://localhost:52773/ocudocket/api/v1/settings"
+          }
+        ]
+      }
+    },
+    "/v1/settings/minimum-days": {
+      "put": {
+        "operationId": "changeMinimumDays",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "examples": {
+                "to-14": {
+                  "summary": "Change the minimum days from 21 to 14.",
+                  "value": {
+                    "newValue": 14,
+                    "oldValue": 21
+                  }
+                }
+              },
+              "schema": {
+                "$ref": "#/components/schemas/MinimumDaysChange"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "applied": {
+                    "summary": "The applied answer of changing the minimum days to 14.",
+                    "value": {
+                      "asOf": "2026-12-11",
+                      "asOfText": "Friday, December 11, 2026",
+                      "data": {
+                        "effect": [
+                          {
+                            "after": {
+                              "text": "14 days",
+                              "value": "14"
+                            },
+                            "before": {
+                              "text": "21 days",
+                              "value": "21"
+                            },
+                            "name": "Minimum days"
+                          }
+                        ],
+                        "logEntry": "log-0006",
+                        "moved": [],
+                        "outcome": "applied",
+                        "remaining": "",
+                        "sentence": "",
+                        "stateVersion": "1-6"
+                      },
+                      "dataset": "supplied",
+                      "stateVersion": "1-6"
+                    }
+                  }
+                },
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Envelope"
+                    },
+                    {
+                      "properties": {
+                        "data": {
+                          "$ref": "#/components/schemas/PressAnswer"
+                        }
+                      },
+                      "required": [
+                        "data"
+                      ],
+                      "type": "object"
+                    }
+                  ]
+                }
+              }
+            },
+            "description": "The envelope around the payload."
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "summary": "Change the minimum days, resting on the value the reader saw.",
+        "x-codeSamples": [
+          {
+            "label": "HTTP Basic",
+            "lang": "Shell",
+            "source": "curl -s -u sam:ocudocket -X PUT -H \"Content-Type: application/json\" -d '{\"oldValue\":21,\"newValue\":14}' http://localhost:52773/ocudocket/api/v1/settings/minimum-days"
+          }
+        ]
+      }
+    },
+    "/v1/status": {
+      "get": {
+        "operationId": "getStatus",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Envelope"
+                    },
+                    {
+                      "properties": {
+                        "data": {
+                          "$ref": "#/components/schemas/StatusPayload"
+                        }
+                      },
+                      "required": [
+                        "data"
+                      ],
+                      "type": "object"
+                    }
+                  ]
+                }
+              }
+            },
+            "description": "The envelope around the status payload."
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "summary": "The state version, the saved copy's times, the next fresh start, whether changes are stopped, the server time and the features present.",
+        "x-codeSamples": [
+          {
+            "label": "HTTP Basic",
+            "lang": "Shell",
+            "source": "curl -s -u sam:ocudocket http://localhost:52773/ocudocket/api/v1/status"
+          }
+        ]
+      }
+    },
+    "/v1/strip": {
+      "get": {
+        "operationId": "getStrip",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "fresh-must-ship": {
+                    "summary": "The fresh must-ship strip: the job, the pack-first list and the storm warning from the recorded sample (its times are illustrative).",
+                    "value": {
+                      "asOf": "2026-12-11",
+                      "asOfText": "Friday, December 11, 2026",
+                      "data": {
+                        "jobs": [
+                          {
+                            "agreeLabel": "Agree to remove $19,302.50",
+                            "amount": {
+                              "text": "$19,302.50",
+                              "value": "19302.50"
+                            },
+                            "asksFirst": true,
+                            "cause": null,
+                            "confirm": true,
+                            "facts": [],
+                            "failure": null,
+                            "figures": "7 lots \u00b7 3,325 units \u00b7 $19,302.50",
+                            "issueUid": "issue-0003",
+                            "kind": "remove-expired-stock",
+                            "list": false,
+                            "listedAt": "2026-12-11T13:00:00Z",
+                            "progressText": "Removing 7 lots\u2026",
+                            "rows": {
+                              "label": "See the lots",
+                              "path": "/ocudocket/api/v1/strip/remove-expired-stock__all/rows"
+                            },
+                            "sentence": "1 packaging lot is left out.",
+                            "state": "open",
+                            "subject": "all",
+                            "title": "Remove expired stock",
+                            "uid": "remove-expired-stock__all"
+                          },
+                          {
+                            "agreeLabel": null,
+                            "amount": null,
+                            "asksFirst": false,
+                            "cause": null,
+                            "confirm": false,
+                            "facts": [],
+                            "failure": null,
+                            "figures": "5 lots \u00b7 4,457 units \u00b7 $28,178.00",
+                            "issueUid": "issue-0005",
+                            "kind": "pack-first-list",
+                            "list": true,
+                            "listedAt": "2026-12-11T13:00:00Z",
+                            "progressText": null,
+                            "rows": {
+                              "label": "See the lots",
+                              "path": "/ocudocket/api/v1/strip/pack-first-list__all/rows"
+                            },
+                            "sentence": "This week's need is expected to use 308 of these units.",
+                            "state": "open",
+                            "subject": "all",
+                            "title": "Pack these lots first this week",
+                            "uid": "pack-first-list__all"
+                          }
+                        ],
+                        "warnings": [
+                          {
+                            "assumption": "The forecast is for outdoor air. The data has no reading from inside the warehouse.",
+                            "dataTime": "2025-12-07T18:00:00Z",
+                            "facts": [
+                              {
+                                "at": "2025-12-08T06:00:00Z",
+                                "name": "Humid period starts",
+                                "notes": []
+                              },
+                              {
+                                "figure": {
+                                  "text": "14 hours",
+                                  "value": "14"
+                                },
+                                "name": "Humid period lasts",
+                                "notes": []
+                              },
+                              {
+                                "figure": {
+                                  "text": "93%",
+                                  "value": "93"
+                                },
+                                "name": "Highest forecast humidity",
+                                "notes": []
+                              }
+                            ],
+                            "issueUid": "issue-0004",
+                            "kind": "storm-warning",
+                            "listedAt": "2026-12-11T13:00:00Z",
+                            "source": "recorded-sample",
+                            "state": "open",
+                            "subject": "recorded-sample_20251208T0600Z",
+                            "title": "Storm warning: high humidity for 14 hours, up to 93%.",
+                            "uid": "storm-warning__recorded-sample_20251208T0600Z"
+                          }
+                        ]
+                      },
+                      "dataset": "supplied",
+                      "stateVersion": "1-0"
+                    }
+                  }
+                },
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Envelope"
+                    },
+                    {
+                      "properties": {
+                        "data": {
+                          "$ref": "#/components/schemas/Strip"
+                        }
+                      },
+                      "required": [
+                        "data"
+                      ],
+                      "type": "object"
+                    }
+                  ]
+                }
+              }
+            },
+            "description": "The envelope around the payload."
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "summary": "The to-do and watch strip: the jobs, the pack-first list and the warnings.",
+        "x-codeSamples": [
+          {
+            "label": "HTTP Basic",
+            "lang": "Shell",
+            "source": "curl -s -u sam:ocudocket http://localhost:52773/ocudocket/api/v1/strip"
+          }
+        ]
+      }
+    },
+    "/v1/strip/{uid}/confirm": {
+      "post": {
+        "operationId": "confirmJob",
+        "parameters": [
+          {
+            "description": "The uid of the job.",
+            "in": "path",
+            "name": "uid",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "examples": {
+                "expired-stock": {
+                  "summary": "Confirm the job with the amount shown.",
+                  "value": {
+                    "amountShown": "19302.50"
+                  }
+                }
+              },
+              "schema": {
+                "$ref": "#/components/schemas/ConfirmRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "applied": {
+                    "summary": "The applied answer of confirming the job.",
+                    "value": {
+                      "asOf": "2026-12-11",
+                      "asOfText": "Friday, December 11, 2026",
+                      "data": {
+                        "effect": [
+                          {
+                            "after": {
+                              "text": "1 lot",
+                              "value": "1"
+                            },
+                            "before": {
+                              "text": "8 lots",
+                              "value": "8"
+                            },
+                            "name": "Expired stock"
+                          }
+                        ],
+                        "logEntry": "log-0005",
+                        "moved": [],
+                        "outcome": "applied",
+                        "remaining": "",
+                        "sentence": "You confirmed \"Remove expired stock\".",
+                        "stateVersion": "1-5"
+                      },
+                      "dataset": "supplied",
+                      "stateVersion": "1-5"
+                    }
+                  }
+                },
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Envelope"
+                    },
+                    {
+                      "properties": {
+                        "data": {
+                          "$ref": "#/components/schemas/PressAnswer"
+                        }
+                      },
+                      "required": [
+                        "data"
+                      ],
+                      "type": "object"
+                    }
+                  ]
+                }
+              }
+            },
+            "description": "The envelope around the payload."
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "summary": "Confirm a job on its whole list, resting on the amount shown.",
+        "x-codeSamples": [
+          {
+            "label": "HTTP Basic",
+            "lang": "Shell",
+            "source": "curl -s -u sam:ocudocket -X POST -H \"Content-Type: application/json\" -d '{\"amountShown\":\"19302.50\"}' http://localhost:52773/ocudocket/api/v1/strip/remove-expired-stock__all/confirm"
+          }
+        ]
+      }
+    },
+    "/v1/strip/{uid}/rows": {
+      "get": {
+        "operationId": "getJobRows",
+        "parameters": [
+          {
+            "description": "The uid of the job.",
+            "in": "path",
+            "name": "uid",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "expired-stock": {
+                    "summary": "The complete rows of the job: seven lots, then the packaging lot, left out.",
+                    "value": {
+                      "asOf": "2026-12-11",
+                      "asOfText": "Friday, December 11, 2026",
+                      "data": {
+                        "asOf": "2026-12-11",
+                        "asOfText": "Friday, December 11, 2026",
+                        "columns": [
+                          "Part",
+                          "Expired on",
+                          "Units",
+                          "Value"
+                        ],
+                        "rows": [
+                          {
+                            "cells": [
+                              {
+                                "text": "7 lots",
+                                "value": "7"
+                              },
+                              {
+                                "text": "",
+                                "value": ""
+                              },
+                              {
+                                "text": "3,325 units",
+                                "value": "3325"
+                              },
+                              {
+                                "text": "$19,302.50",
+                                "value": "19302.50"
+                              }
+                            ],
+                            "changedBy": [],
+                            "kind": "total"
+                          },
+                          {
+                            "cells": [
+                              {
+                                "text": "Chocolate Pretzels",
+                                "value": "Chocolate Pretzels"
+                              },
+                              {
+                                "text": "Saturday, November 21, 2026",
+                                "value": "2026-11-21"
+                              },
+                              {
+                                "text": "230 units",
+                                "value": "230"
+                              },
+                              {
+                                "text": "$1,092.50",
+                                "value": "1092.50"
+                              }
+                            ],
+                            "changedBy": [],
+                            "kind": "row"
+                          },
+                          {
+                            "cells": [
+                              {
+                                "text": "Milk Chocolate Truffles",
+                                "value": "Milk Chocolate Truffles"
+                              },
+                              {
+                                "text": "Tuesday, November 24, 2026",
+                                "value": "2026-11-24"
+                              },
+                              {
+                                "text": "340 units",
+                                "value": "340"
+                              },
+                              {
+                                "text": "$2,890.00",
+                                "value": "2890.00"
+                              }
+                            ],
+                            "changedBy": [],
+                            "kind": "row"
+                          },
+                          {
+                            "cells": [
+                              {
+                                "text": "Gingerbread Cookies",
+                                "value": "Gingerbread Cookies"
+                              },
+                              {
+                                "text": "Monday, November 30, 2026",
+                                "value": "2026-11-30"
+                              },
+                              {
+                                "text": "320 units",
+                                "value": "320"
+                              },
+                              {
+                                "text": "$1,440.00",
+                                "value": "1440.00"
+                              }
+                            ],
+                            "changedBy": [],
+                            "kind": "row"
+                          },
+                          {
+                            "cells": [
+                              {
+                                "text": "Caramel Popcorn Tin",
+                                "value": "Caramel Popcorn Tin"
+                              },
+                              {
+                                "text": "Wednesday, December 2, 2026",
+                                "value": "2026-12-02"
+                              },
+                              {
+                                "text": "1,725 units",
+                                "value": "1725"
+                              },
+                              {
+                                "text": "$11,212.50",
+                                "value": "11212.50"
+                              }
+                            ],
+                            "changedBy": [],
+                            "kind": "row"
+                          },
+                          {
+                            "cells": [
+                              {
+                                "text": "Caramel Popcorn Tin",
+                                "value": "Caramel Popcorn Tin"
+                              },
+                              {
+                                "text": "Wednesday, December 2, 2026",
+                                "value": "2026-12-02"
+                              },
+                              {
+                                "text": "90 units",
+                                "value": "90"
+                              },
+                              {
+                                "text": "$585.00",
+                                "value": "585.00"
+                              }
+                            ],
+                            "changedBy": [],
+                            "kind": "row"
+                          },
+                          {
+                            "cells": [
+                              {
+                                "text": "Dark Chocolate Santas",
+                                "value": "Dark Chocolate Santas"
+                              },
+                              {
+                                "text": "Wednesday, December 9, 2026",
+                                "value": "2026-12-09"
+                              },
+                              {
+                                "text": "350 units",
+                                "value": "350"
+                              },
+                              {
+                                "text": "$1,137.50",
+                                "value": "1137.50"
+                              }
+                            ],
+                            "changedBy": [],
+                            "kind": "row"
+                          },
+                          {
+                            "cells": [
+                              {
+                                "text": "Granola Bars",
+                                "value": "Granola Bars"
+                              },
+                              {
+                                "text": "Wednesday, December 9, 2026",
+                                "value": "2026-12-09"
+                              },
+                              {
+                                "text": "270 units",
+                                "value": "270"
+                              },
+                              {
+                                "text": "$945.00",
+                                "value": "945.00"
+                              }
+                            ],
+                            "changedBy": [],
+                            "kind": "row"
+                          },
+                          {
+                            "cells": [
+                              {
+                                "text": "Gift Basket & Wrap Set",
+                                "value": "Gift Basket & Wrap Set"
+                              },
+                              {
+                                "text": "Monday, November 30, 2026",
+                                "value": "2026-11-30"
+                              },
+                              {
+                                "text": "1,766 units",
+                                "value": "1766"
+                              },
+                              {
+                                "text": "$5,298.00",
+                                "value": "5298.00"
+                              }
+                            ],
+                            "changedBy": [],
+                            "kind": "left-out",
+                            "note": "Packaging with an expiry date may be a data error."
+                          }
+                        ]
+                      },
+                      "dataset": "supplied",
+                      "stateVersion": "1-0"
+                    }
+                  }
+                },
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Envelope"
+                    },
+                    {
+                      "properties": {
+                        "data": {
+                          "$ref": "#/components/schemas/Rows"
+                        }
+                      },
+                      "required": [
+                        "data"
+                      ],
+                      "type": "object"
+                    }
+                  ]
+                }
+              }
+            },
+            "description": "The envelope around the payload."
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "summary": "The rows a job or the pack-first list lists, with the total row first and any left-out row last.",
+        "x-codeSamples": [
+          {
+            "label": "HTTP Basic",
+            "lang": "Shell",
+            "source": "curl -s -u sam:ocudocket http://localhost:52773/ocudocket/api/v1/strip/remove-expired-stock__all/rows"
+          }
+        ]
+      }
+    }
+  },
+  "security": [
+    {
+      "token": []
+    },
+    {
+      "basic": []
+    }
+  ],
+  "servers": [
+    {
+      "url": "/ocudocket/api"
+    }
+  ]
+}

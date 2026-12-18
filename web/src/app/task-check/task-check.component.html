@@ -1,0 +1,18 @@
+<ocu-view>
+  <span ocu-title>{{ title() | ocuText }}</span>
+  <p class="type-body">{{ asks() | ocuText }}</p>
+  <ng-content select="[ocu-task-above]" />
+  <ocu-status>
+    @if (state() === 'failed') {
+      <ocu-failure-notice [read]="reload" />
+    } @else if (state() !== 'ready') {
+      <ocu-progress-line text="checks.view.loading" />
+    }
+  </ocu-status>
+  @if (state() === 'ready') {
+    @if (check(); as answer) {
+      <ocu-task-check-table [check]="answer" [heading]="heading()" [figureHeading]="figureHeading()" [ownNoData]="ownNoData()" [under]="under()" />
+    }
+  }
+  <ng-content />
+</ocu-view>

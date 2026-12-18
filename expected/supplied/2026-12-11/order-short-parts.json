@@ -1,0 +1,31 @@
+{
+  "figures": {
+    "order-short-parts.deadline": "2026-12-14",
+    "order-short-parts.money-at-risk": "145311.08",
+    "order-short-parts.recommended": 1,
+    "order-short-parts.full.cost": "55322.50",
+    "order-short-parts.full.units": 15230,
+    "order-short-parts.cautious.cost": "6545.50",
+    "order-short-parts.cautious.units": 2014,
+    "order-short-parts.cautious.through": "2026-12-31",
+    "order-short-parts.not-built": 2643,
+    "order-short-parts.full.at-risk-after": "0.00",
+    "order-short-parts.cautious.at-risk-after": "117623.61",
+    "order-short-parts.cautious.remaining": 13216,
+    "order-short-parts.part004.full": 4660,
+    "order-short-parts.part004.full-cost": "20970.00",
+    "order-short-parts.part004.cautious": 0,
+    "order-short-parts.part004.cautious-cost": "0.00",
+    "order-short-parts.part004.delivery": "2027-01-03",
+    "order-short-parts.part008.full": 10570,
+    "order-short-parts.part008.full-cost": "34352.50",
+    "order-short-parts.part008.cautious": 2014,
+    "order-short-parts.part008.cautious-cost": "6545.50",
+    "order-short-parts.part008.delivery": "2026-12-21",
+    "order-short-parts.part008.too-soon.short": 212,
+    "order-short-parts.part008.too-soon.days": 1,
+    "order-short-parts.part008.too-soon.closed-by": "2026-12-15",
+    "order-short-parts.prod008.not-built": 2643,
+    "order-short-parts.prod008.revenue": "145311.08"
+  }
+}

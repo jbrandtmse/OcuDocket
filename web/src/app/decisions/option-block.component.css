@@ -1,0 +1,161 @@
+:host {
+  display: block;
+}
+
+/* The block: radio, main column and note column. A read-only block has no radio column. */
+.block {
+  display: grid;
+  grid-template-columns: [radio] var(--spacing-28) [main] minmax(0, 1fr) [note] var(--spacing-note-column) [end];
+  column-gap: var(--spacing-16);
+  row-gap: var(--spacing-12);
+  align-items: start;
+  box-sizing: border-box;
+  min-height: var(--spacing-touch-min);
+  padding: var(--spacing-20) var(--spacing-24) var(--spacing-20) var(--spacing-20);
+  border: var(--spacing-hairline) solid var(--color-line-strong);
+  border-radius: var(--rounded-lg);
+  background-color: var(--color-surface);
+  color: var(--color-ink);
+  cursor: pointer;
+}
+
+/* The emphasis border takes the width of the hairline out of the padding, so the content does not move. */
+:host(.selected) .block,
+:host(.chosen) .block {
+  padding: calc(var(--spacing-20) - var(--spacing-hairline)) calc(var(--spacing-24) - var(--spacing-hairline)) calc(var(--spacing-20) - var(--spacing-hairline))
+    calc(var(--spacing-20) - var(--spacing-hairline));
+  border-width: var(--spacing-emphasis-border);
+}
+
+:host(.selected) .block {
+  border-color: var(--color-action);
+}
+
+:host(.read-only) .block {
+  grid-template-columns: [main] minmax(0, 1fr) [note] var(--spacing-note-column) [end];
+  border-color: var(--color-line);
+  cursor: default;
+}
+
+:host(.chosen) .block {
+  border-color: var(--color-success-ink);
+}
+
+/* A native radio drawn as the design's ring: line-strong on surface, action and dotted when checked. */
+.radio {
+  grid-column: radio;
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  width: var(--spacing-24);
+  height: var(--spacing-24);
+  margin: var(--spacing-2) 0 0;
+  padding: 0;
+  appearance: none;
+  border: var(--spacing-emphasis-border) solid var(--color-line-strong);
+  border-radius: 50%;
+  background-color: var(--color-surface);
+  cursor: pointer;
+}
+
+.radio:checked {
+  border-color: var(--color-action);
+}
+
+.radio:checked::after {
+  content: '';
+  width: var(--spacing-12);
+  height: var(--spacing-12);
+  border-radius: 50%;
+  background-color: var(--color-action);
+}
+
+.main {
+  grid-column: main;
+  min-width: 0;
+}
+
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--spacing-8) var(--spacing-12);
+}
+
+.name {
+  min-width: 0;
+}
+
+ocu-assumption-note {
+  grid-column: note;
+  grid-row: 1;
+}
+
+ocu-assumption-note ~ ocu-assumption-note {
+  grid-row: auto;
+}
+
+.terms {
+  display: grid;
+  grid-template-columns: 4.5rem minmax(0, 1fr);
+  column-gap: var(--spacing-12);
+  row-gap: var(--spacing-8);
+  align-items: baseline;
+  margin: 0;
+}
+
+.main > .terms {
+  margin-top: var(--spacing-12);
+}
+
+.block > .terms {
+  grid-column: main / end;
+}
+
+dt {
+  grid-column: 1;
+  color: var(--color-ink-muted);
+}
+
+dd {
+  grid-column: 2;
+  margin: 0;
+  min-width: 0;
+}
+
+.actions {
+  grid-column: main / end;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--spacing-8);
+}
+
+/* The progress line and the failure notice take the width of the action row. */
+.actions > ocu-button-primary,
+.actions > ocu-failure-notice,
+.actions > ocu-result-notice {
+  align-self: stretch;
+}
+
+/* A narrower page drops the note column: the notes stand under the main column, in their order. */
+@media (width < 48rem) {
+  .block {
+    grid-template-columns: [radio] var(--spacing-28) [main] minmax(0, 1fr) [end];
+  }
+
+  :host(.read-only) .block {
+    grid-template-columns: [main] minmax(0, 1fr) [end];
+  }
+
+  ocu-assumption-note,
+  ocu-assumption-note ~ ocu-assumption-note {
+    grid-column: main / end;
+    grid-row: auto;
+  }
+}
+
+/* The sentences of the no-outcome notice stand one under another with no margin of their own. */
+.sentence {
+  margin: 0;
+}

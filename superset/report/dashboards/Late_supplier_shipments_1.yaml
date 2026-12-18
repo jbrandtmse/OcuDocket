@@ -1,0 +1,155 @@
+dashboard_title: Late supplier shipments
+description: null
+css: null
+slug: late-shipments
+certified_by: null
+certification_details: null
+published: true
+uuid: f2b26010-2bc5-48dc-a5a7-c85b103d90b7
+position:
+  DASHBOARD_VERSION_KEY: v2
+  ROOT_ID:
+    type: ROOT
+    id: ROOT_ID
+    children:
+    - GRID_ID
+  GRID_ID:
+    type: GRID
+    id: GRID_ID
+    children:
+    - ROW-text
+    - ROW-charts
+    - ROW-table
+    parents:
+    - ROOT_ID
+  HEADER_ID:
+    id: HEADER_ID
+    type: HEADER
+    meta:
+      text: Late supplier shipments
+  ROW-text:
+    type: ROW
+    id: ROW-text
+    children:
+    - MARKDOWN-intro
+    parents:
+    - ROOT_ID
+    - GRID_ID
+    meta:
+      background: BACKGROUND_TRANSPARENT
+  MARKDOWN-intro:
+    type: MARKDOWN
+    id: MARKDOWN-intro
+    children: []
+    parents:
+    - ROOT_ID
+    - GRID_ID
+    - ROW-text
+    meta:
+      width: 12
+      height: 12
+      code: Pick a supplier to see its late shipments and decide whom to call. A shipment
+        is late when it was delivered after its requested delivery date, the rule
+        of OcuDocket's on-time share.
+  ROW-charts:
+    type: ROW
+    id: ROW-charts
+    children:
+    - CHART-ranked
+    - CHART-weekly
+    parents:
+    - ROOT_ID
+    - GRID_ID
+    meta:
+      background: BACKGROUND_TRANSPARENT
+  CHART-ranked:
+    type: CHART
+    id: CHART-ranked
+    children: []
+    parents:
+    - ROOT_ID
+    - GRID_ID
+    - ROW-charts
+    meta:
+      width: 6
+      height: 50
+      chartId: 1
+      sliceName: Late shipments by supplier
+      uuid: cc6ac019-50d1-4ac8-a08c-ef08c4201715
+  CHART-weekly:
+    type: CHART
+    id: CHART-weekly
+    children: []
+    parents:
+    - ROOT_ID
+    - GRID_ID
+    - ROW-charts
+    meta:
+      width: 6
+      height: 50
+      chartId: 2
+      sliceName: Late shipments by week of delivery
+      uuid: f8fe6148-8d53-4319-af22-112bc09c2c53
+  ROW-table:
+    type: ROW
+    id: ROW-table
+    children:
+    - CHART-table
+    parents:
+    - ROOT_ID
+    - GRID_ID
+    meta:
+      background: BACKGROUND_TRANSPARENT
+  CHART-table:
+    type: CHART
+    id: CHART-table
+    children: []
+    parents:
+    - ROOT_ID
+    - GRID_ID
+    - ROW-table
+    meta:
+      width: 12
+      height: 60
+      chartId: 3
+      sliceName: Late shipments
+      uuid: 3774ce43-9eb6-4dc8-b59a-86a784091a19
+metadata:
+  native_filter_configuration:
+  - id: NATIVE_FILTER-supplier
+    controlValues:
+      enableEmptyFilter: false
+      defaultToFirstItem: false
+      multiSelect: true
+      searchAllOptions: false
+      inverseSelection: false
+    name: Supplier
+    filterType: filter_select
+    targets:
+    - column:
+        name: supplier
+      datasetUuid: ab33d121-ba47-4953-ab2f-0154a259dd66
+    defaultDataMask:
+      extraFormData: {}
+      filterState: {}
+      ownState: {}
+    cascadeParentIds: []
+    scope:
+      rootPath:
+      - ROOT_ID
+      excluded:
+      - 1
+    type: NATIVE_FILTER
+    description: ''
+  color_scheme: ''
+  label_colors: {}
+  shared_label_colors: []
+  map_label_colors: {}
+  color_scheme_domain: []
+  refresh_frequency: 0
+  expanded_slices: {}
+  timed_refresh_immune_slices: []
+  chart_configuration: {}
+  cross_filters_enabled: false
+theme_uuid: null
+version: 1.0.0

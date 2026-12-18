@@ -1,0 +1,47 @@
+:host {
+  display: block;
+  min-width: 0;
+}
+
+/* One container on the surface with a line border; the page scrolls as one, so nothing here scrolls or hides. */
+.box {
+  min-width: 0;
+  border: var(--spacing-hairline) solid var(--color-line);
+  border-radius: var(--rounded-lg);
+  background-color: var(--color-surface);
+}
+
+.row {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-8);
+  min-height: var(--spacing-row-min-height);
+  padding: var(--spacing-12) var(--spacing-20);
+}
+
+p {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+/* The readings stand side by side and wrap onto more lines where the row is too narrow. */
+.readings {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--spacing-8) var(--spacing-24);
+}
+
+.reading {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.label {
+  color: var(--color-ink-muted);
+}
+
+.value {
+  font-variant-numeric: tabular-nums;
+}

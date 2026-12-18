@@ -1,0 +1,500 @@
+name: ci
+
+on:
+  push:
+    # ci-check/** : branches the maintainers push to read a full run on the hosted runners before anything lands on main. Main is
+    # the release tree that the same scripts assemble from the head such a run checked (it tracks web/dist/, the contract bundle and the release's steps list,
+    # which the build branch's static checks refuse), so no workflow runs on a push or a pull request to main.
+    branches: ["ci-check/**"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  static:
+    runs-on: ubuntu-24.04
+    # 45 minutes (Planner ruling), with ci/tests/static-checks.test.sh moved out to the static-checks job below (DW-717): on hosted run
+    # 49128825016 the static job was cancelled at the limit, 45.2 min, 627 s into web.test.sh (DW-708), and that one test took 924 s
+    # (15.4 min; 724 s on run 49071062353). Basis of 45 now: the hosted minutes of the job without the moved test, 45.2 - 15.4 = 29.8 min
+    # used at the cancellation, plus the tail that the run never reached (the rest of web.test.sh, the MCP tests and the YAML parse: 1.3
+    # to 1.8 min, the Planner's estimate; inference), so 31.1 to 31.6 min. The basis written is 31.6 min, 29.8 percent under 45 and
+    # under the 40.5 minutes that leave a tenth of margin; with Story 3.5's 8.25 min for a slow Chromium mirror the slow case is 39.85
+    # min, still under 45 (the rule itself would give 57: 45 is the Planner's figure, not the rule's). Check (inference): the other files before web.test.sh took 1,107 s hosted, 1.6
+    # times their 690 s locally, and the local 1,058 s of the 51 files left in the list, times 1.7, is 30 min. The files include the
+    # gallery's browser specs of Epics 7 and 11, among them Story 11.1's 52 gallery tests (DW-313). Story 35.1 (DW-708) owns making the
+    # gallery fit; the limit is not raised.
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 26.13.1
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - name: Static checks
+        run: bash ci/static-checks.sh
+      - name: Install the screen's packages and Chromium for the shared components' gallery check
+        working-directory: web
+        run: |
+          npm ci --ignore-scripts --no-audit --no-fund
+          npx playwright install --with-deps chromium
+      - name: Tier 1 shell tests, every ci/tests/*.test.sh file except the demo ones and static-checks.test.sh (the demo-tier1 and static-checks jobs run those)
+        run: |
+          status=0
+          files=$(bash ci/tier1-files.sh static) && [ -n "$files" ] || exit 1
+          for test in $files; do
+            echo "== $test"
+            bash "$test" || status=1
+          done
+          exit "$status"
+      - name: MCP server tests, every mcp/**/*.test.mjs
+        run: bash ci/mcp-tests.sh
+      - name: Workflow and compose file parse
+        run: ruby -ryaml -e 'YAML.load_file(".github/workflows/ci.yml"); YAML.load_file("docker-compose.yml")'
+
+  demo-tier1:
+    runs-on: ubuntu-24.04
+    # 49 minutes: Story 3.5's rule on the hosted 1,553 s (25.9 min) that the demo tier 1 files took inside the static job on run
+    # 49051474980: slow = 25.9 + 8.25 = 34.1; the greater of 34.1 x 35/24.5 = 48.8 and 34.1 + 10.5 = 44.6, rounded up = 49.
+    timeout-minutes: 49
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 26.13.1
+      - name: Tier 1 shell tests, every ci/tests/demo-*.test.sh file
+        run: |
+          status=0
+          files=$(bash ci/tier1-files.sh demo) && [ -n "$files" ] || exit 1
+          for test in $files; do
+            echo "== $test"
+            bash "$test" || status=1
+          done
+          exit "$status"
+
+  static-checks:
+    runs-on: ubuntu-24.04
+    # 35 minutes: Story 3.5's rule on the hosted 924 s (15.4 min) that ci/tests/static-checks.test.sh took inside the static job on run
+    # 49128825016 (DW-717): slow = 15.4 + 8.25 = 23.65; the greater of 23.65 x 35/24.5 = 33.79 and 23.65 + 10.5 = 34.15, rounded up = 35.
+    # The test copies the tree and runs ci/static-checks.sh on each copy: it needs bash, git, tar, awk, seq and python3, which the
+    # runner has, so the job checks out and sets up nothing else. It took 924 s on that hosted run (measured) and runs 1,009 s locally.
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Tier 1 shell tests, ci/tests/static-checks.test.sh
+        run: |
+          status=0
+          files=$(bash ci/tier1-files.sh checks) && [ -n "$files" ] || exit 1
+          for test in $files; do
+            echo "== $test"
+            bash "$test" || status=1
+          done
+          exit "$status"
+
+  tier2:
+    runs-on: ubuntu-24.04
+    # Two parts (DW-635): ci/tier.sh 2 --part 1|2 runs the classes, and separately the scripts, at the odd (part 1) or the even (part 2)
+    # sorted positions, each part on its own stack, side by side. The limit is Story 3.5's rule on the larger part's derived hosted
+    # minutes: slow = E + 8.25; limit = ceil(max(slow x 35/24.5, slow + 10.5)).
+    # Basis: hosted run 49128825016, the whole tier on one runner: job 3838 s, the tier step 3759 s (the stack up in 109 s, 120 classes), so
+    # 79 s of the job lie outside the step. P1 and P2 are the parts' tier_seconds on the development Mac at 0.6 CPU, U the smaller of
+    # their "stack is up" times: the whole tier is P1 + P2 - U (run as one, the tier installs its stack once; in CI each part installs its own). A part's hosted time is taken as its
+    # share of the whole's hosted step (inference): E = (3838 - 3759)/60 + (3759/60) x max(P1, P2) / (P1 + P2 - U).
+    # Inputs, measured locally at 0.6 CPU on the final tree: P1 = 1079 s (61 classes, 555 methods, 10 scripts), P2 = 1887 s (60 classes,
+    # 566 methods, 9 scripts), U = 67 s (the stack up: 69 s for part 1, 67 s for part 2), so the whole tier is 1079 + 1887 - 67 = 2899 s
+    # (the whole tier took 3246 to 3406 s on that Mac before the split, with Story 33.2 and DW-508 since taking waits out). The parts are
+    # unequal (inference: the even positions hold the slower classes). Then E = 1.32 + 62.65 x 1887/2899 = 42.10 min, slow = 50.35,
+    # ceil(max(71.92, 60.85)) = 72. The whole tier on one runner took 63.97 min on that run, itself under 72, so a later shift of
+    # classes between the parts stays inside the limit, the slow-download allowance aside (DW-635).
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [1, 2]
+    timeout-minutes: 72
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Decide whether instance code changed
+        id: decide
+        env:
+          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+          HEAD: ${{ github.sha }}
+        run: |
+          rc=0
+          out=$(bash ci/instance-changed.sh "$BASE" "$HEAD") || rc=$?
+          if [ "$rc" -eq 1 ]; then
+            echo "run=false" >> "$GITHUB_OUTPUT"
+            echo "$out"
+          else
+            echo "run=true" >> "$GITHUB_OUTPUT"
+            echo "tier 2 runs: $out"
+          fi
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        if: steps.decide.outputs.run == 'true'
+        with:
+          node-version: 26.13.1
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - name: Install the screen's packages
+        if: steps.decide.outputs.run == 'true'
+        working-directory: web
+        run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Pull the image, outside the timed part
+        if: steps.decide.outputs.run == 'true'
+        run: docker pull containers.intersystems.com/intersystems/supplychainorchestrator-community:2026.1-1.7.3
+      - name: Tier 2, part ${{ matrix.part }} of 2, the unit tests and the HTTP tests found by folder, on a stack
+        if: steps.decide.outputs.run == 'true'
+        shell: bash
+        run: bash ci/tier.sh 2 --part ${{ matrix.part }} 2>&1 | tee "$RUNNER_TEMP/tier2.log"
+      - name: Upload the tier 2 log
+        if: (failure() || cancelled()) && steps.decide.outputs.run == 'true'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: tier2-log-${{ matrix.part }}
+          path: ${{ runner.temp }}/tier2.log
+          if-no-files-found: warn
+          retention-days: 7
+
+  tier3:
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-24.04
+    # 157 minutes: Story 3.5's rule on the largest hosted tier 3 job, then the terms of what merged after it (DW-562). Basis: hosted run
+    # 49071062353 (ci-check/epic18-run-2), the job 5864 s = 97.73 min (run 49128825016 took 5659 s). slow = 97.73 + 8.25 = 105.98;
+    # ceil(max(105.98 x 35/24.5, 105.98 + 10.5)) = ceil(max(151.40, 116.48)) = 152. The run holds every script and class merged before
+    # it, each a term of its 5864 s. It ran 12 classes, 76
+    # methods and 13 scripts (the stack up in 141 s, the classes in about 42 min, the scripts in about 51 min); the scripts, with the
+    # seconds each took on that hosted run (from the log's timestamps), and, where this file recorded it, the seconds locally:
+    # approve 295 (Story 10.5: 104 locally), confirm 37 (Story 10.6: about 60), listed-install 237 (it starts a second stack),
+    # mcp-approve 303 (183 to 238 locally), mcp-reads 175 (DW-562: 125 to 130 locally), minimum-days 109 (Story 16.2: 37), move-suppliers
+    # 242 (about 155 locally), order-short-parts 239, remove-expired-stock 202 (Story 14.1: 2.4 min locally), settled-reset 268 (Story
+    # 10.9: 3.1 min locally), shipping-rule 251 (Story 13.2: 141 to 205 locally), short-today 270 and stop-buying 421 (Story 12.2: 129 to
+    # 169 locally; that script exited non-zero in that run). order-short-parts, short-today and listed-install have no local time here.
+    # Story 32.1's two methods (ApproveFlowTest's and ReconcileTest's re-raise tests, which wait on analyses) came after it and ran in
+    # run 49128825016, which took 5659 s, under the basis. Stories 33.2 and 33.6 add no time (inference: they change waits and checks
+    # inside tests that ran in that run, and 33.2's one new method, ApproveFlowTest's Events test, saves and reads six log rows).
+    # The one term after the basis: ci/tier3/web-jobs.test.sh (Story 33.7) stages the tier's stack once and sends 24 reads before the
+    # stage, 27 after it and 27 after the unstage: web_jobs_seconds 57 to 141 over nine local runs (fresh stacks 57 to 112, reloaded
+    # stacks 111 to 141); twice the largest, 282 s, rounded up to 5 min: 152 + 5 = 157. A script merged later brings its own term.
+    timeout-minutes: 157
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Count the tier 3 tests
+        id: count
+        run: |
+          bash ci/tier.sh 3 --list
+          echo "count=$(bash ci/tier.sh 3 --list | sed -n 's/^count=//p')" >> "$GITHUB_OUTPUT"
+      - name: No tier 3 test yet
+        if: steps.count.outputs.count == '0'
+        run: bash ci/tier.sh 3
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        if: steps.count.outputs.count != '0'
+        with:
+          node-version: 26.13.1
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - name: Install the screen's packages
+        if: steps.count.outputs.count != '0'
+        working-directory: web
+        run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Pull the image, outside the timed part
+        if: steps.count.outputs.count != '0'
+        run: docker pull containers.intersystems.com/intersystems/supplychainorchestrator-community:2026.1-1.7.3
+      - name: Tier 3, the issue flow, on a stack
+        if: steps.count.outputs.count != '0'
+        shell: bash
+        run: bash ci/tier.sh 3 2>&1 | tee "$RUNNER_TEMP/tier3.log"
+      - name: Upload the tier 3 log
+        if: (failure() || cancelled()) && steps.count.outputs.count != '0'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: tier3-log
+          path: ${{ runner.temp }}/tier3.log
+          if-no-files-found: warn
+          retention-days: 7
+
+  release-tree:
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 26.13.1
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - name: Assemble the release tree (builds the screen, runs the release check)
+        run: |
+          bash ci/release-tree.sh "$RUNNER_TEMP/release-tree"
+          tar -C "$RUNNER_TEMP/release-tree" -cf "$RUNNER_TEMP/release-tree.tar" .
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: release-tree
+          path: ${{ runner.temp }}/release-tree.tar
+          if-no-files-found: error
+          retention-days: 7
+
+  install:
+    needs: release-tree
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-24.04
+    # 35 minutes, from run 2's step times on a hosted runner: setup 9.4 min (8.3 of them the Chromium system packages, fetched at
+    # 46 kB/s from a slow mirror; the same step took 0.7 and 0.9 min in install-probes and install-refusals), --down 8.1 min,
+    # --stack about 7 min (inference: run 2 timed its first 2.7 min, and the rows left take about 4 more). So about 24.5 min with
+    # the slow mirror and 17 without it; 35 leaves about 40 percent over the slow case. Story 8.5 (DW-121): the README's install now
+    # also builds and starts Superset beside the instance (the Superset image is pulled outside the timed part; about 2 to 3 more
+    # minutes on a hosted runner, inference, run in parallel with the instance's install), so 40.
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 26.13.1
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: release-tree
+          path: ${{ runner.temp }}/artifact
+      - name: Install the screen's packages for the browser check
+        working-directory: web
+        run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Install Chromium for the browser check
+        working-directory: web
+        run: npx playwright install --with-deps chromium
+      - name: Pull the image, outside the timed part
+        run: docker pull containers.intersystems.com/intersystems/supplychainorchestrator-community:2026.1-1.7.3
+      - name: Pull the Superset image, outside the timed part
+        run: docker pull apache/superset:6.1.0@sha256:16b50bbef6648912a79e3293d418fefa743ce555d36c5af6b85d859119ed7f88
+      - name: Unpack the release tree
+        run: |
+          tree="$RUNNER_TEMP/ocd-it-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
+          mkdir -p "$tree"
+          tar -C "$tree" -xf "$RUNNER_TEMP/artifact/release-tree.tar"
+          echo "TREE=$tree" >> "$GITHUB_ENV"
+      - name: Install, status call and reset, from the README
+        run: bash ci/install-tier.sh --tree "$TREE" --down
+      - name: Stacks, reload and restore, through ci/stack.sh
+        run: bash ci/install-tier.sh --tree "$TREE" --stack
+
+  install-readme:
+    needs: release-tree
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [ubuntu-24.04, ubuntu-24.04-arm]
+    runs-on: ${{ matrix.runner }}
+    # 27 minutes: Story 3.5's rule on the slower leg of hosted run 49778391326, where this install (the README's commands, run
+    # word for word on the release tree with the steps below) took 7.1 min on the x64 runner and 7.5 min on the arm64 runner. slow =
+    # 7.5 + 8.25 = 15.75; ceil(max(15.75 x 35/24.5, 15.75 + 10.5)) = ceil(max(22.5, 26.25)) = 27. The job pulls its own images inside the
+    # timed part, as the README's install does, so it has no pull step before it.
+    timeout-minutes: 27
+    env:
+      # The build steps the release switches on, written into the unpacked release tree's own release/steps by the case, never into
+      # the repository's file: the list the demo runs, with the baseline 0 first. second-dataset is left out because only the generator
+      # reads it. It is the value of rehearsal.yml.
+      OCD_REHEARSAL_STEPS: "0 1 2a health-view 3 soft-goods back-test"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 26.13.1
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: release-tree
+          path: ${{ runner.temp }}/artifact
+      - name: Install the screen's packages for the browser check
+        working-directory: web
+        run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Install Chromium for the browser check
+        working-directory: web
+        run: npx playwright install --with-deps chromium
+      - name: Unpack the release tree
+        run: |
+          tree="$RUNNER_TEMP/ocd-rh-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
+          mkdir -p "$tree" "$RUNNER_TEMP/rehearsal"
+          tar -C "$tree" -xf "$RUNNER_TEMP/artifact/release-tree.tar"
+          echo "TREE=$tree" >> "$GITHUB_ENV"
+      - name: Install from the README with the release's steps, from a clean runner
+        env:
+          OCD_REHEARSAL_RECORD: ${{ runner.temp }}/rehearsal/docker-${{ matrix.runner }}.json
+        run: bash ci/install-tier.sh --tree "$TREE" --rehearsal docker --down
+      - name: Upload the record
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: rehearsal-docker-${{ matrix.runner }}
+          path: ${{ runner.temp }}/rehearsal/
+          if-no-files-found: warn
+          retention-days: 30
+
+  install-probes:
+    needs: release-tree
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-24.04
+    # 154 minutes: Story 3.5's rule on the largest hosted install-probes job, then the terms of what merged after it (DW-490, DW-663,
+    # DW-313). Basis: hosted run 49128825016, the job 5140 s = 85.67 min. slow = 85.67 + 8.25 = 93.92; ceil(max(93.92 x 35/24.5, 93.92 +
+    # 10.5)) = ceil(max(134.17, 104.42)) = 135. The run holds every case, and what each took on that
+    # hosted run is a term of its 5140 s. The cases, with the seconds each logged on it: --rules
+    # 389, --adapter 271, --marker 175, --changes 160, --screen 352, --offline 393, --on-time 439, --dashboards 396, --bi 302, --repeat
+    # 202, --decisions 195, --log 417 and --settings 1245. --log (DW-490) is the decision log and the printed list, with 118 s of staging.
+    # --screen carries Story 11.1's decision-list.spec.ts, with the other gallery specs (DW-313). --settings carries Epic 19's four
+    # specs on the guide's routes and a demo stack (DW-663) and, in that run, DW-707's three failing specs: it took 1245 s on the hosted
+    # runner against 725 to 759 s locally (1.6 times at least; inference: that is the bound for the case, whatever the failing specs
+    # added). Story 33.5's two-width check and Story 33.3's notes add no time (inference: they read what a case already holds).
+    # The three terms after the basis, each twice its local time (hosted installs ran 1.5 to 2.1 times their local time), the first two
+    # rounded up to 5 min and the third to whole minutes, as its ruling says: DW-588's soft goods install in --settings, soft_goods_seconds 104 locally (208 s): 5; Epic 21's --second case (the
+    # second dataset installed by one setting, on a bare container), 145 s locally on Story 21.3 (290 s; its hosted time is inference):
+    # 5, a step that lands with Epic 21, which the limit counts; and Epic 26's addition to --log, a full-plan stack start of 117 s and
+    # a new browser spec of 131 s, 248 s locally (the step takes 593 s locally now; its recent hosted --log step took 6.1 to 7.4 min),
+    # 496 s doubled (inference): 9, counted as the --second case is, in step with Epic 26, which is not merged. 135 + 5 + 5 + 9 = 154.
+    # The --tableau case (the README's Tableau path) is not in this job: its Linux --network host branch has never run on a hosted
+    # runner, and a red there would end the one release run (DW-851). ci/install-tier.sh --tableau still runs locally.
+    timeout-minutes: 154
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 26.13.1
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: release-tree
+          path: ${{ runner.temp }}/artifact
+      - name: Install the screen's packages for the browser check
+        working-directory: web
+        run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Install Chromium for the browser check
+        working-directory: web
+        run: npx playwright install --with-deps chromium
+      - name: Pull the image, outside the timed part
+        run: docker pull containers.intersystems.com/intersystems/supplychainorchestrator-community:2026.1-1.7.3
+      - name: Pull the Superset image, outside the timed part
+        run: docker pull apache/superset:6.1.0@sha256:16b50bbef6648912a79e3293d418fefa743ce555d36c5af6b85d859119ed7f88
+      - name: Unpack the release tree
+        run: |
+          tree="$RUNNER_TEMP/ocd-ip-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
+          mkdir -p "$tree"
+          tar -C "$tree" -xf "$RUNNER_TEMP/artifact/release-tree.tar"
+          echo "TREE=$tree" >> "$GITHUB_ENV"
+      - name: Python packages, the bridge and plug-ins, on a stack with probe plug-ins
+        run: bash ci/install-tier.sh --tree "$TREE" --rules
+      - name: The product adapter, on a stack with probe declarations
+        run: bash ci/install-tier.sh --tree "$TREE" --adapter
+      - name: install.sh's reading of the failed file, on a stack with a stale and a fresh marker
+        run: bash ci/install-tier.sh --tree "$TREE" --marker
+      - name: The change item, press records and the step after the install, on a stack with probe commands
+        run: bash ci/install-tier.sh --tree "$TREE" --changes
+      - name: The screen served by the instance, on a stack with a stale file
+        run: bash ci/install-tier.sh --tree "$TREE" --screen
+      - name: The humidity tile, on a stack whose outbound network is cut
+        run: bash ci/install-tier.sh --tree "$TREE" --offline
+      - name: The on-time tile on two fresh step 1 installs, at the default and the Monday as-of date
+        run: bash ci/install-tier.sh --tree "$TREE" --on-time
+      - name: The IRIS BI dashboards on a fresh step 1 install, in Chromium, and after a reset
+        run: bash ci/install-tier.sh --tree "$TREE" --dashboards
+      - name: Superset, connected read-only to the SCO data, with the supplier report, on a step 1 stack started with --bi
+        run: bash ci/install-tier.sh --tree "$TREE" --bi
+      - name: A repeat install over a lot that an applied action changed, on a step 1 stack
+        run: bash ci/install-tier.sh --tree "$TREE" --repeat
+      - name: The decision rows and Epic 11's screens reading the real decisions API, on a stack with test plug-ins
+        run: bash ci/install-tier.sh --tree "$TREE" --decisions
+      - name: The decision log and the printed decision list, and Approve's progress line, on a stack with test plug-ins
+        run: bash ci/install-tier.sh --tree "$TREE" --log
+      - name: Settings, the shippable stock tile and the soft goods figure in Chromium, on fresh step 1 and 2a installs, the second with soft goods on
+        run: bash ci/install-tier.sh --tree "$TREE" --settings
+      - name: The second dataset installed by one setting, with its decisions, task checks, generator and reset, on a bare container
+        run: bash ci/install-tier.sh --tree "$TREE" --second
+
+  install-refusals:
+    needs: release-tree
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-24.04
+    # 38 minutes: 33 for the cases before Story 8.4 and 5 for its test of the demo's command. The 33: the hosted runs took 14.0
+    # (run 2), 12.8 and 10.1 min (largest: run 2, 14.0). With the 8.25 min of the slow
+    # Chromium step in run 2's install job the slow case is 22.25 min; 33 keeps the install job's headroom over it (the greater
+    # of 35/24.5 times it and 10.5 min more, rounded up).
+    # Story 8.4's test of the demo's command in --demo runs twice (the screen and the reload), each with four stack sessions that
+    # switch step 1 on and put the list back: about 10 s each locally (inference: the case took 191 s), 20 s in all, taken at twice
+    # that (40 s) and rounded up to 5 minutes: 38.
+    timeout-minutes: 38
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 26.13.1
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: release-tree
+          path: ${{ runner.temp }}/artifact
+      - name: Install the screen's packages for the browser check
+        working-directory: web
+        run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Install Chromium for the browser check
+        working-directory: web
+        run: npx playwright install --with-deps chromium
+      - name: Pull the image, outside the timed part
+        run: docker pull containers.intersystems.com/intersystems/supplychainorchestrator-community:2026.1-1.7.3
+      - name: Unpack the release tree
+        run: |
+          tree="$RUNNER_TEMP/ocd-ir-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
+          mkdir -p "$tree"
+          tar -C "$tree" -xf "$RUNNER_TEMP/artifact/release-tree.tar"
+          echo "TREE=$tree" >> "$GITHUB_ENV"
+      - name: The demo setting, on a stack with the demo setting on, and a first demo install that fails
+        run: bash ci/install-tier.sh --tree "$TREE" --demo
+      - name: Refused installs, on a copy of the install with a test-only plug-in and a failing command
+        run: bash ci/install-tier.sh --tree "$TREE" --stops
+      - name: Start with no bash and no .env
+        run: bash ci/install-tier.sh --tree "$TREE" --no-bash
+
+  ipm-install:
+    needs: release-tree
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-24.04
+    # Story 7.9 adds the upgrade run to --ipm clean (ipm_upgrade_seconds=9 locally): one more minute, 45 to 46.
+    timeout-minutes: 46
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: release-tree
+          path: ${{ runner.temp }}/artifact
+      - name: Pull the image, outside the timed part
+        run: docker pull containers.intersystems.com/intersystems/supplychainorchestrator-community:2026.1-1.7.3
+      - name: Unpack the release tree
+        run: |
+          tree="$RUNNER_TEMP/ocd-ipm-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
+          mkdir -p "$tree"
+          tar -C "$tree" -xf "$RUNNER_TEMP/artifact/release-tree.tar"
+          echo "TREE=$tree" >> "$GITHUB_ENV"
+      - name: The IPM install, its nine cases, on bare stacks
+        run: bash ci/install-tier.sh --tree "$TREE" --ipm

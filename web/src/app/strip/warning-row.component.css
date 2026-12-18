@@ -1,0 +1,63 @@
+/* The kind column spans the title and the body; the title takes the rest of the first row, so the start stands directly under it. */
+:host {
+  display: grid;
+  grid-template-columns: var(--spacing-kind-column) minmax(0, 1fr) var(--spacing-note-column);
+  align-items: start;
+  gap: var(--spacing-8) var(--spacing-16);
+  padding: var(--spacing-20) var(--spacing-16) var(--spacing-20) var(--spacing-20);
+}
+
+.kind {
+  grid-row: 1 / span 2;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--spacing-6);
+}
+
+.title {
+  grid-column: 2 / -1;
+  grid-row: 1;
+  margin: 0;
+}
+
+.body {
+  grid-column: 2;
+  grid-row: 2;
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-8);
+  min-width: 0;
+}
+
+.body p {
+  margin: 0;
+}
+
+.source {
+  color: var(--color-ink-muted);
+}
+
+.note {
+  grid-column: 3;
+  grid-row: 2;
+}
+
+@media (width < 48rem) {
+  :host {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .kind {
+    grid-row: auto;
+    flex-direction: row;
+    flex-wrap: wrap;
+  }
+
+  .title,
+  .body,
+  .note {
+    grid-column: 1;
+    grid-row: auto;
+  }
+}

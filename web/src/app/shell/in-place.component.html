@@ -1,0 +1,17 @@
+@if (ownControl()) {
+  <ocu-figure-link [closed]="closed()" [open]="open()" [closedText]="closedText()" [openText]="openText()" [icon]="icon()" [type]="linkType()" [controls]="regionId()" [(expanded)]="expanded" />
+}
+@if (expanded()) {
+  <div class="region" [id]="regionId()">
+    <ocu-status>
+      @if (answer().kind === 'failed') {
+        <ocu-failure-notice [read]="reload" />
+      } @else if (answer().kind === 'loading') {
+        <ocu-progress-line text="shell.in-place.loading" />
+      }
+    </ocu-status>
+    @if (answer().kind === 'loaded') {
+      <ng-container *ngTemplateOutlet="content(); context: { $implicit: loadedValue() }" />
+    }
+  </div>
+}

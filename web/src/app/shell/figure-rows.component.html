@@ -1,0 +1,58 @@
+<ocu-in-place [closedText]="label()" [openText]="hideLabel() || label()" [reloadOnVersion]="reloadOnVersion()" [reloadKey]="reloadKey()" [load]="load()" [ownControl]="link()" [region]="region()" [(expanded)]="open">
+  <ng-template let-rows>
+    @let shown = view(rows);
+    <p class="as-of type-body" [class.bare]="bare()">{{ 'shell.header.as-of' | ocuText: { date: rows.asOfText } }}</p>
+    <div class="box" [class.bare]="bare()">
+      <table class="table">
+        <thead>
+          <tr>
+            @for (column of shown.columns; track $index) {
+              @if (column.heading === '') {
+                <td class="head"><div class="cell"></div></td>
+              } @else {
+                <th scope="col" class="head type-label" [class.num]="column.numeric"><div class="cell">{{ column.heading }}</div></th>
+              }
+            }
+          </tr>
+        </thead>
+        <tbody>
+          @for (line of shown.lines; track $index) {
+            <tr [class.total]="line.row.kind === 'total'">
+              @for (cell of line.row.cells; track $index) {
+                @if ($first) {
+                  <th scope="row" [class.type-body-strong]="line.row.kind === 'total'" [class.type-body]="line.row.kind !== 'total'">
+                    <div class="cell">
+                      <span class="words">{{ cell.text }}</span>
+                      @if (line.row.kind === 'left-out') {
+                        <ocu-status-pill tone="neutral">{{ 'figure-rows.row.left-out' | ocuText }}</ocu-status-pill>
+                      }
+                      @if (line.chased; as chased) {
+                        <ocu-status-pill tone="success" [check]="true">{{ 'figure-rows.row.chased' | ocuText }}</ocu-status-pill>
+                        @if (chased.time; as time) {
+                          <span class="words">{{ time }}</span>
+                        }
+                      }
+                    </div>
+                  </th>
+                } @else {
+                  <td [class.type-body-strong]="line.row.kind === 'total'" [class.type-body]="line.row.kind !== 'total'" [class.num]="shown.columns[$index]?.numeric">
+                    <div class="cell">
+                      <span class="words">{{ cell.text }}</span>
+                    </div>
+                  </td>
+                }
+              }
+            </tr>
+            @if (line.row.note; as note) {
+              <tr class="note-row">
+                <td [attr.colspan]="shown.columns.length">
+                  <ocu-assumption-note [text]="note" />
+                </td>
+              </tr>
+            }
+          }
+        </tbody>
+      </table>
+    </div>
+  </ng-template>
+</ocu-in-place>

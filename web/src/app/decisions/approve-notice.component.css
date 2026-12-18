@@ -1,0 +1,12 @@
+:host {
+  display: block;
+}
+
+ocu-result-notice {
+  margin-bottom: var(--spacing-20);
+}
+
+/* A notice the caller gives stands where the caller puts it, with no room of the home view's under it. */
+:host(.own) ocu-result-notice {
+  margin-bottom: 0;
+}

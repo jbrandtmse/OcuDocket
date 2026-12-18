@@ -1,0 +1,47 @@
+:host {
+  display: block;
+}
+
+p {
+  margin: 0;
+}
+
+.muted {
+  color: var(--color-ink-muted);
+}
+
+/* The recorded sample's pill, its name and the time it was recorded, on one line that wraps when the width is short. */
+.source {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--spacing-8) var(--spacing-12);
+}
+
+/* Everything under the rows, one block under another. */
+.under {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-12);
+}
+
+.fields {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--spacing-8) var(--spacing-24);
+}
+
+/* The link to "To do and watch": a line at least 44 px tall. */
+.strip-link {
+  display: inline-flex;
+  align-items: center;
+  box-sizing: border-box;
+  min-height: 2.75rem;
+  color: var(--color-action-ink);
+}
+
+.live {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-8);
+}

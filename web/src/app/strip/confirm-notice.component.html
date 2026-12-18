@@ -1,0 +1,37 @@
+@if (mode() === 'spoken') {
+  @if (spoken(); as text) {
+    <span class="spoken">{{ text }}</span>
+  }
+} @else {
+  <ocu-status [quiet]="mode() === 'alone'">
+    @switch (view().kind) {
+      @case ('progress') {
+        <ocu-progress-line [served]="served()" later="press.progress.later" />
+      }
+      @case ('applied') {
+        <ocu-approve-notice [notice]="applied()" />
+      }
+      @case ('refused') {
+        <ocu-approve-notice [notice]="refused()" />
+      }
+      @case ('failed') {
+        <ocu-failure-notice [read]="retry()" />
+      }
+      @case ('no-answer') {
+        <ocu-failure-notice [read]="retry()" [decisionLog]="logPath()" />
+      }
+      @case ('no-answer-yet') {
+        <ocu-result-notice tone="warning">{{ 'press.notice.no-answer-yet' | ocuText }}</ocu-result-notice>
+      }
+      @case ('no-outcome') {
+        <ocu-result-notice tone="warning">
+          <p class="sentence">{{ 'press.notice.no-outcome' | ocuText }}</p>
+          @if (logPath(); as path) {
+            <p class="sentence">{{ 'shell.failure.no-answer' | ocuText }}</p>
+            <a class="link link-standalone" [routerLink]="path">{{ 'shell.failure.open-log' | ocuText }}</a>
+          }
+        </ocu-result-notice>
+      }
+    }
+  </ocu-status>
+}

@@ -1,0 +1,19 @@
+@if (state() !== 'ready' || kpis().length > 0) {
+  <section class="kpis">
+    <h2 class="heading type-display">{{ 'kpis.grid.heading' | ocuText }}</h2>
+    <ocu-status>
+      @if (state() === 'failed') {
+        <ocu-failure-notice [read]="reload" />
+      } @else if (state() !== 'ready') {
+        <ocu-progress-line text="shell.in-place.loading" />
+      }
+    </ocu-status>
+    @if (state() === 'ready') {
+      <div class="grid">
+        @for (kpi of kpis(); track kpi.id; let index = $index) {
+          <ocu-kpi-tile [kpi]="kpi" [span]="spans()[index]" [changed]="changed().has(kpi.id)" [part]="parts.get(kpi.id)" [body]="bodies.get(kpi.id)?.component" />
+        }
+      </div>
+    }
+  </section>
+}

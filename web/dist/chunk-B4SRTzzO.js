@@ -1,0 +1,1 @@
+async function a(i,e){let t=(await i.listKpiTaskChecks()).data.find(r=>r.task===e);if(t===void 0)throw new Error(`the KPI task checks hold none for task ${e}`);return t}export{a as t};

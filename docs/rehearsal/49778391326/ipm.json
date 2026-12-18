@@ -1,0 +1,117 @@
+{
+  "mode": "ipm",
+  "runner": {
+    "ImageOS": "ubuntu24",
+    "ImageVersion": "20261129.29.1",
+    "RUNNER_ARCH": "X64",
+    "uname_m": "x86_64",
+    "cpu_model": "AMD EPYC 7763 64-Core Processor",
+    "vcpus": 2,
+    "memory_bytes": 8317911040
+  },
+  "steps": "0 1 2a health-view 3 soft-goods back-test",
+  "steps_from": "OCD_REHEARSAL_STEPS, written into the tree's release/steps",
+  "rows": [
+    {
+      "status": "PASS",
+      "text": "pull: containers.intersystems.com/intersystems/supplychainorchestrator-community:2026.1-1.7.3 pulled in 54 s"
+    },
+    {
+      "status": "PASS",
+      "text": "rehearsal: bare stack ocd-ocudocket-ipm-rehearsal is up on port 24243"
+    },
+    {
+      "status": "PASS",
+      "text": "ipm: the README's blocks ran, 104 s until the session returned"
+    },
+    {
+      "status": "PASS",
+      "text": "ipm: IsReady() printed 1 after 150 s"
+    },
+    {
+      "status": "PASS",
+      "text": "ipm: the screen's index is served at http://127.0.0.1:24243/ocudocket/"
+    },
+    {
+      "status": "PASS",
+      "text": "decision list: complete 0.4 s after IsReady() printed 1 (got 5, want 5)"
+    },
+    {
+      "status": "PASS",
+      "text": "jordan: a token sign-in as sam"
+    },
+    {
+      "status": "PASS",
+      "text": "jordan: the status call answers 200 with the features chase-overdue-shipments decisions feeds humidity kpis log lots/next-expiring move-suppliers order-short-parts pack-first-list remove-expired-stock settings shipping-rule short-today soft-goods status stop-buying storm-warning strip"
+    },
+    {
+      "status": "PASS",
+      "text": "task 1 check: 6 rows, compared, every row matches"
+    },
+    {
+      "status": "PASS",
+      "text": "task 4 check: 5 rows, compared, every row matches"
+    },
+    {
+      "status": "PASS",
+      "text": "task 2 check: 1 rows, compared, every row matches"
+    },
+    {
+      "status": "PASS",
+      "text": "task 3 check: 4 rows, compared, every row matches"
+    },
+    {
+      "status": "PASS",
+      "text": "jordan: task checks: tasks 1, 2, 3, 4 seen"
+    },
+    {
+      "status": "PASS",
+      "text": "rehearsal: the stack is removed"
+    }
+  ],
+  "images": [
+    {
+      "image": "containers.intersystems.com/intersystems/supplychainorchestrator-community:2026.1-1.7.3",
+      "platform": "linux/amd64",
+      "pull_seconds": 54,
+      "download_bytes": 1616887393,
+      "disk_bytes": 3943090102,
+      "present_before": false
+    }
+  ],
+  "ipm_install_seconds": 104,
+  "ipm_ready_seconds": 150,
+  "ipm_ready_reached": true,
+  "decision_list_seconds": 0.4,
+  "decision_list_from": "IsReady() printed 1",
+  "decision_list_got": 5,
+  "decision_list_want": 5,
+  "decision_list_complete": true,
+  "features": [
+    "chase-overdue-shipments",
+    "decisions",
+    "feeds",
+    "humidity",
+    "kpis",
+    "log",
+    "lots/next-expiring",
+    "move-suppliers",
+    "order-short-parts",
+    "pack-first-list",
+    "remove-expired-stock",
+    "settings",
+    "shipping-rule",
+    "short-today",
+    "soft-goods",
+    "status",
+    "stop-buying",
+    "storm-warning",
+    "strip"
+  ],
+  "guide": "not run: the route spec starts and ends with reset.sh, and the IPM install has no reset",
+  "minus219_count": "0",
+  "language_server_running": "1",
+  "language_step": "STEP language-server answered after 1 s (try 1, budget 150 s)",
+  "fails": 0,
+  "result": "pass"
+}

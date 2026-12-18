@@ -1,0 +1,10 @@
+{
+  "figures": {
+    "stop-buying.covered.parts": 10,
+    "stop-buying.stoppable.lines": 166,
+    "stop-buying.stoppable.units": 46640,
+    "stop-buying.stoppable.value": "329175.00",
+    "stop-buying.deadline": "2026-12-15",
+    "stop-buying.after.value": "86719.50"
+  }
+}

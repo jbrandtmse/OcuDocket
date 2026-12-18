@@ -1,0 +1,31 @@
+@if (!check().compared && check().notCompared; as line) {
+  <p class="other type-body">{{ line }}</p>
+}
+@if (noData()) {
+  <p class="other no-data type-body">{{ 'checks.task.no-data' | ocuText }}</p>
+}
+<div class="table" role="table">
+  <div class="head type-label" role="row">
+    <span role="columnheader">{{ heading() | ocuText }}</span>
+    <span role="columnheader">{{ 'checks.table.readme' | ocuText }}</span>
+    <span role="columnheader">{{ figureHeading() | ocuText }}</span>
+  </div>
+  @for (row of check().rows; track $index) {
+    <div class="check" role="row">
+      <span class="checked type-body" role="cell">{{ row.checked }}</span>
+      <span class="answer type-body-strong" role="cell">{{ expected(row) }}</span>
+      <span class="answer type-body-strong" role="cell">{{ shown(row.now) }}</span>
+      @if (look(row); as mark) {
+        <div class="mark" role="cell">
+          <ocu-status-pill [tone]="mark.tone" [check]="mark.check">{{ mark.words | ocuText }}</ocu-status-pill>
+          <p class="sentence type-body">{{ mark.line | ocuText }}</p>
+        </div>
+      }
+      @if (under(); as slot) {
+        <div class="under" role="cell">
+          <ng-container *ngTemplateOutlet="slot; context: { $implicit: row, index: $index }" />
+        </div>
+      }
+    </div>
+  }
+</div>

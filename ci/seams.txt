@@ -1,0 +1,565 @@
+declaration	src/OcuDocket/Core/Declaration.cls	Class OcuDocket.Core.Declaration Extends %RegisteredObject [ Abstract ]
+declaration	src/OcuDocket/Core/Declaration.cls	Parameter Step;
+declaration	src/OcuDocket/Core/Declaration.cls	Parameter Rank;
+declaration	src/OcuDocket/Core/Declaration.cls	Parameter TypeName;
+declaration	src/OcuDocket/Core/Declaration.cls	ClassMethod Apply() As %Status [ Abstract ]
+declaration	src/OcuDocket/Core/Declaration.cls	ClassMethod Ordered(first As %Integer, last As %Integer) As %DynamicArray
+declaration	src/OcuDocket/Core/Declaration.cls	ClassMethod Run(first As %Integer, last As %Integer) As %Status
+declaration-types	src/OcuDocket/Ops/RoleDeclaration.cls	Class OcuDocket.Ops.RoleDeclaration Extends OcuDocket.Core.Declaration [ Abstract ]
+declaration-types	src/OcuDocket/Ops/RoleDeclaration.cls	Parameter Rank = 1;
+declaration-types	src/OcuDocket/Ops/RoleDeclaration.cls	Parameter TypeName = "role";
+declaration-types	src/OcuDocket/Ops/RoleDeclaration.cls	ClassMethod Apply() As %Status
+declaration-types	src/OcuDocket/Ops/CustomObjectDeclaration.cls	Class OcuDocket.Ops.CustomObjectDeclaration Extends OcuDocket.Core.Declaration [ Abstract ]
+declaration-types	src/OcuDocket/Ops/CustomObjectDeclaration.cls	Parameter Rank = 2;
+declaration-types	src/OcuDocket/Ops/CustomObjectDeclaration.cls	Parameter TypeName = "custom object";
+declaration-types	src/OcuDocket/Ops/CustomObjectDeclaration.cls	ClassMethod Apply() As %Status
+declaration-types	src/OcuDocket/Ops/CustomObjectDeclaration.cls	Parameter CarriesHead As BOOLEAN = 0;
+declaration-types	src/OcuDocket/Ops/SeedDeclaration.cls	Class OcuDocket.Ops.SeedDeclaration Extends OcuDocket.Core.Declaration [ Abstract ]
+declaration-types	src/OcuDocket/Ops/SeedDeclaration.cls	Parameter Rank = 3;
+declaration-types	src/OcuDocket/Ops/SeedDeclaration.cls	Parameter TypeName = "seed";
+declaration-types	src/OcuDocket/Ops/SeedDeclaration.cls	ClassMethod Apply() As %Status
+declaration-types	src/OcuDocket/Ops/ProductionItemDeclaration.cls	Class OcuDocket.Ops.ProductionItemDeclaration Extends OcuDocket.Core.Declaration [ Abstract ]
+declaration-types	src/OcuDocket/Ops/ProductionItemDeclaration.cls	Parameter Rank = 4;
+declaration-types	src/OcuDocket/Ops/ProductionItemDeclaration.cls	Parameter TypeName = "production item";
+declaration-types	src/OcuDocket/Ops/ProductionItemDeclaration.cls	ClassMethod Apply() As %Status
+declaration-types	src/OcuDocket/Ops/CubeDeclaration.cls	Class OcuDocket.Ops.CubeDeclaration Extends OcuDocket.Core.Declaration [ Abstract ]
+declaration-types	src/OcuDocket/Ops/CubeDeclaration.cls	Parameter Rank = 5;
+declaration-types	src/OcuDocket/Ops/CubeDeclaration.cls	Parameter TypeName = "cube";
+declaration-types	src/OcuDocket/Ops/CubeDeclaration.cls	ClassMethod Apply() As %Status
+declaration-types	src/OcuDocket/Ops/KpiDeclaration.cls	Class OcuDocket.Ops.KpiDeclaration Extends OcuDocket.Core.Declaration [ Abstract ]
+declaration-types	src/OcuDocket/Ops/KpiDeclaration.cls	Parameter Rank = 6;
+declaration-types	src/OcuDocket/Ops/KpiDeclaration.cls	Parameter TypeName = "KPI";
+declaration-types	src/OcuDocket/Ops/KpiDeclaration.cls	ClassMethod Apply() As %Status
+declaration-types	src/OcuDocket/Ops/SettingDeclaration.cls	Class OcuDocket.Ops.SettingDeclaration Extends OcuDocket.Core.Declaration [ Abstract ]
+declaration-types	src/OcuDocket/Ops/SettingDeclaration.cls	Parameter Rank = 7;
+declaration-types	src/OcuDocket/Ops/SettingDeclaration.cls	Parameter TypeName = "setting";
+declaration-types	src/OcuDocket/Ops/SettingDeclaration.cls	ClassMethod Apply() As %Status
+command	src/OcuDocket/Flow/Command.cls	Class OcuDocket.Flow.Command Extends Ens.Request [ Abstract ]
+command	src/OcuDocket/Flow/Command.cls	Parameter RESPONSECLASSNAME = "OcuDocket.Flow.Outcome";
+command	src/OcuDocket/Flow/Command.cls	Parameter Step As STRING;
+command	src/OcuDocket/Flow/Command.cls	Parameter InstallOrder As INTEGER = 0;
+command	src/OcuDocket/Flow/Command.cls	Parameter Action As BOOLEAN = 0;
+command	src/OcuDocket/Flow/Command.cls	Property PressId As %String;
+command	src/OcuDocket/Flow/Command.cls	Method Run(context As OcuDocket.Core.Context, Output changed As %Boolean) As %Status [ Abstract ]
+command	src/OcuDocket/Flow/Outcome.cls	Class OcuDocket.Flow.Outcome Extends Ens.Response
+command	src/OcuDocket/Flow/Outcome.cls	Property Outcome As %String(VALUELIST = ",applied,failed,refused");
+command	src/OcuDocket/Flow/Outcome.cls	Property Code As %String;
+command	src/OcuDocket/Flow/Outcome.cls	Property Changed As %Boolean [ InitialExpression = 0 ];
+press	src/OcuDocket/Flow/Press.cls	ClassMethod Run(command As OcuDocket.Flow.Command, restsOn As %DynamicAbstractObject, statedEffect As %String, Output press As OcuDocket.Store.Press) As %Status
+press	src/OcuDocket/Flow/Press.cls	Parameter Deadline = 50;
+press	src/OcuDocket/Flow/Gate.cls	ClassMethod Send(command As OcuDocket.Flow.Command, Output outcome As OcuDocket.Flow.Outcome, timeout As %Numeric = {..#DefaultTimeout}) As %Status
+press	src/OcuDocket/Flow/Gate.cls	ClassMethod Queue(command As OcuDocket.Flow.Command) As %Status
+area	src/OcuDocket/Api/Area.cls	Class OcuDocket.Api.Area Extends %CSP.REST [ Abstract ]
+area	src/OcuDocket/Api/Area.cls	Parameter Prefix As STRING;
+area	src/OcuDocket/Api/Area.cls	Parameter Step As STRING;
+area	src/OcuDocket/Api/Area.cls	ClassMethod Context() As OcuDocket.Core.Context
+area	src/OcuDocket/Api/Area.cls	ClassMethod Reply(data As %DynamicAbstractObject) As %Status
+area	src/OcuDocket/Api/Area.cls	ClassMethod Prefixes() As %DynamicArray
+area	src/OcuDocket/Api/Area.cls	ClassMethod Resolve(path As %String, Output remainder As %String) As %String
+area	src/OcuDocket/Api/Area.cls	Parameter UseSession = 0;
+area	src/OcuDocket/Api/Router.cls	Parameter UseSession = 0;
+envelope	src/OcuDocket/Api/Envelope.cls	ClassMethod Wrap(data As %DynamicAbstractObject, context As OcuDocket.Core.Context) As %DynamicObject
+envelope	src/OcuDocket/Api/Envelope.cls	key asOf
+envelope	src/OcuDocket/Api/Envelope.cls	key asOfText
+envelope	src/OcuDocket/Api/Envelope.cls	key dataset
+envelope	src/OcuDocket/Api/Envelope.cls	key stateVersion
+envelope	src/OcuDocket/Api/Envelope.cls	key data
+envelope	contract/common.json	required asOf
+envelope	contract/common.json	required asOfText
+envelope	contract/common.json	required dataset
+envelope	contract/common.json	required stateVersion
+envelope	contract/common.json	required data
+error	src/OcuDocket/Api/ErrorWriter.cls	ClassMethod Write(code As %String = "internal") As %Status
+error	src/OcuDocket/Api/ErrorWriter.cls	key code
+error	src/OcuDocket/Api/ErrorWriter.cls	key message
+error	src/OcuDocket/Api/CodedError.cls	Method %OnNew(pCode As %String = "internal") As %Status [ Private ]
+error	src/OcuDocket/Api/CodedError.cls	ClassMethod CodeOf(status As %Status) As %String
+error	contract/common.json	required code
+error	contract/common.json	required message
+status	src/OcuDocket/Api/Status.cls	ClassMethod Get() As %DynamicObject
+status	src/OcuDocket/Api/Status.cls	key stateVersion
+status	src/OcuDocket/Api/Status.cls	key capturedAt
+status	src/OcuDocket/Api/Status.cls	key resetNumber
+status	src/OcuDocket/Api/Status.cls	key restoredAt
+status	src/OcuDocket/Api/Status.cls	key startsFreshAt
+status	src/OcuDocket/Api/Status.cls	key changesStopped
+status	src/OcuDocket/Api/Status.cls	key serverTime
+status	src/OcuDocket/Api/Status.cls	key features
+status	contract/status.json	required stateVersion
+status	contract/status.json	required capturedAt
+status	contract/status.json	required resetNumber
+status	contract/status.json	required restoredAt
+status	contract/status.json	required startsFreshAt
+status	contract/status.json	required changesStopped
+status	contract/status.json	required serverTime
+status	contract/status.json	required features
+catalog	src/OcuDocket/Text/Catalog.cls	Class OcuDocket.Text.Catalog Extends %RegisteredObject [ Abstract ]
+catalog	src/OcuDocket/Text/Catalog.cls	Parameter Prefix As STRING;
+catalog	src/OcuDocket/Text/Catalog.cls	Parameter Step As STRING;
+catalog	src/OcuDocket/Text/Catalog.cls	ClassMethod Entries() As %DynamicObject
+catalog	src/OcuDocket/Text/Renderer.cls	ClassMethod Render(key As %String, params As %DynamicObject = "") As %String
+catalog	src/OcuDocket/Text/Renderer.cls	ClassMethod RenderForRecord(key As %String, params As %DynamicObject = "", size As %Integer) As %String
+catalog	src/OcuDocket/Text/Renderer.cls	ClassMethod Names(key As %String) As %DynamicArray
+catalog	src/OcuDocket/Text/Formatter.cls	ClassMethod Money(text As %String) As %String
+catalog	src/OcuDocket/Text/Formatter.cls	ClassMethod MoneyFigure(text As %String) As %DynamicObject
+catalog	src/OcuDocket/Text/Formatter.cls	ClassMethod Number(count As %String) As %String
+catalog	src/OcuDocket/Text/Formatter.cls	ClassMethod Count(count As %String, singular As %String, plural As %String) As %String
+catalog	src/OcuDocket/Text/Formatter.cls	ClassMethod Share(part As %String, whole As %String) As %String
+catalog	src/OcuDocket/Text/Formatter.cls	ClassMethod ShareFigure(part As %String, whole As %String) As %DynamicObject
+catalog	src/OcuDocket/Text/Formatter.cls	ClassMethod Percent(value As %String) As %String
+catalog	src/OcuDocket/Text/Formatter.cls	ClassMethod Humidity(text As %String) As %String
+catalog	src/OcuDocket/Text/Formatter.cls	ClassMethod HumidityDown(text As %String) As %String
+catalog	src/OcuDocket/Text/Formatter.cls	ClassMethod Date(date As %String) As %String
+catalog	src/OcuDocket/Text/Formatter.cls	ClassMethod Deadline(date As %String, asOf As %String) As %String
+catalog	src/OcuDocket/Text/Formatter.cls	ClassMethod Change(before As %String, after As %String) As %String
+catalog	src/OcuDocket/Text/Formatter.cls	ClassMethod Figure(text As %String, value As %String) As %DynamicObject
+bridge	src/OcuDocket/Rules/Bridge.cls	ClassMethod Call(target As %String, args As %DynamicArray = "", Output result As %DynamicAbstractObject) As %Status
+bridge	src/OcuDocket/Rules/Bridge.cls	ClassMethod Tool(name As %String, args As %DynamicArray = "", Output result As %DynamicAbstractObject) As %Status
+bridge	src/OcuDocket/Rules/Bridge.cls	ClassMethod Plugins(Output list As %DynamicAbstractObject) As %Status
+bridge	src/OcuDocket/Rules/Bridge.cls	ClassMethod Features() As %DynamicArray
+plugin	python/ocudocket/plugins.py	def scan(steps, groups=GROUPS)
+plugin	python/ocudocket/plugins.py	def figures(listed, tables, context, groups=GROUPS)
+plugin	python/ocudocket/plugins.py	GROUPS = ('ocudocket.kinds', 'ocudocket.jobs', 'ocudocket.warnings')
+plugin	python/ocudocket/plugins.py	FIGURE_NAME = re.compile('^[a-z0-9]+([.-][a-z0-9]+)*$')
+plugin	python/ocudocket/plugins.py	class PluginError(Exception)
+plugin	python/ocudocket/plugins.py	def detect(listed, tables, context, readings, groups=GROUPS)
+plugin	python/ocudocket/plugins.py	def plan(item, tables, context, candidate, option=None, groups=GROUPS)
+plugin	python/ocudocket/plugins.py	_step_of reads STEP
+plugin	python/ocudocket/plugins.py	_check reads KIND
+plugin	python/ocudocket/plugins.py	_check reads detect
+plugin	python/ocudocket/plugins.py	_check reads plan
+plugin	python/ocudocket/plugins.py	_check reads figures
+plugin	python/ocudocket_io/expected.py	def read(folder, dataset, as_of, owners)
+plugin	python/ocudocket_io/expected.py	def compare(folder, dataset_folder, dataset, as_of, listed, context, query=None, groups=plugins.GROUPS)
+plugin	python/ocudocket_io/expected.py	def same(expected, worked)
+plugin	python/ocudocket_io/expected.py	def check(found, worked)
+plugin	python/ocudocket_io/expected.py	def owners(listed, steps)
+plugin	python/ocudocket_io/expected.py	def compare_steps(folder, dataset_folder, dataset, as_of, listed, steps, context, query=None, groups=plugins.GROUPS)
+plugin	python/ocudocket_io/agreement.py	def differences(dataset_folder, files_folder, expected_folder, dataset, query=None)
+engine	python/ocudocket/engine/stock.py	def inventory_lots(tables)
+engine	python/ocudocket/engine/stock.py	def unit_prices(tables)
+engine	python/ocudocket/engine/stock.py	def cutoff(day, minimum_days)
+engine	python/ocudocket/engine/stock.py	def can_ship(expiry, day, minimum_days)
+engine	python/ocudocket/engine/stock.py	def stock_on_hand(lots, prices)
+engine	python/ocudocket/engine/stock.py	def expired_stock(lots, prices, as_of)
+engine	python/ocudocket/engine/stock.py	def expiring_within(lots, prices, as_of, days)
+engine	python/ocudocket/engine/stock.py	def shippable_stock(lots, prices, as_of, minimum_days=None)
+engine	python/ocudocket/engine/stock.py	def share(part, whole)
+engine	python/ocudocket/engine/stock.py	def next_expiring_lot(lots, part, as_of, minimum_days=None)
+engine	python/ocudocket/engine/stock.py	return {"lot": found, "asOf": as_of, "minimumDays": minimum, "cutoff": limit, "skipped": skipped, "skippedLots": skipped_lots}
+engine	python/ocudocket/engine/deliveries.py	def supply_shipments(tables)
+engine	python/ocudocket/engine/deliveries.py	def suppliers(tables)
+engine	python/ocudocket/engine/deliveries.py	def on_time_share(shipments, supplier_uids)
+engine	python/ocudocket/engine/deliveries.py	def longest_delivery_days(shipments)
+engine	python/ocudocket/engine/deliveries.py	def on_the_way(shipments)
+engine	python/ocudocket/engine/deliveries.py	def overdue_shipments(shipments, as_of, longest_days)
+engine	python/ocudocket/engine/deliveries.py	def shipment_totals(shipments, prices)
+engine	python/ocudocket/engine/weather.py	def humid_periods(readings, now, threshold, shortest_hours, look_ahead_hours)
+engine	python/ocudocket/engine/figures.py	def figures(tables, context)
+engine	python/ocudocket/engine/figures.py	def worked(tables, context, given)
+engine	python/ocudocket/engine/figures.py	OWNER = 'step-1-engine'
+engine	python/ocudocket/engine/figures.py	STEP = '1'
+step-3-engine	python/ocudocket/engine/ordering.py	def order_lead_time(shipments, orders_placed, order_lines)
+step-3-engine	python/ocudocket/engine/ordering.py	def supplier_choice(shares)
+step-3-engine	python/ocudocket/engine/ordering.py	def order_by_date(short_days, as_of, lead_days)
+step-3-engine	python/ocudocket/engine/today.py	def parts_short_today(tables, as_of, minimum_days=None)
+step-3-engine	python/ocudocket/engine/figures_3.py	def worked(tables, context, expected)
+step-3-engine	python/ocudocket/engine/figures_3.py	OWNER = 'step-3-engine'
+step-3-engine	python/ocudocket/engine/figures_3.py	STEP = '3'
+step-3-engine	python/ocudocket/engine/deliveries.py	def placed_dates(tables)
+step-3-engine	python/ocudocket/engine/deliveries.py	def is_overdue(shipment, as_of, longest_days)
+step-3-engine	python/ocudocket/engine/deliveries.py	def estimated_arrival(shipment, as_of, longest_days)
+step-1-calls	src/OcuDocket/Api/Kpi.cls	Class OcuDocket.Api.Kpi Extends OcuDocket.Api.Area
+step-1-calls	src/OcuDocket/Api/Kpi.cls	Parameter Prefix = "kpis";
+step-1-calls	src/OcuDocket/Api/Kpi.cls	Parameter Step = "1";
+step-1-calls	src/OcuDocket/Api/Lots.cls	Class OcuDocket.Api.Lots Extends OcuDocket.Api.Area
+step-1-calls	src/OcuDocket/Api/Lots.cls	Parameter Prefix = "lots/next-expiring";
+step-1-calls	src/OcuDocket/Api/Lots.cls	Parameter Step = "1";
+step-1-calls	src/OcuDocket/Api/Humidity.cls	Class OcuDocket.Api.Humidity Extends OcuDocket.Api.Area
+step-1-calls	src/OcuDocket/Api/Humidity.cls	Parameter Prefix = "humidity";
+step-1-calls	src/OcuDocket/Api/Humidity.cls	Parameter Step = "1";
+step-1-calls	src/OcuDocket/Api/Area.cls	ClassMethod NotBuilt() As %Status
+step-1-calls	src/OcuDocket/Text/Calls.cls	key calls.next-expiring.path
+step-1-calls	src/OcuDocket/Text/Calls.cls	key calls.next-expiring.part
+step-1-calls	src/OcuDocket/Text/Calls.cls	key calls.next-expiring.as-of
+step-1-calls	src/OcuDocket/Text/Calls.cls	key calls.next-expiring.minimum-days
+step-1-calls	src/OcuDocket/Text/Calls.cls	key calls.next-expiring.lot
+step-1-calls	src/OcuDocket/Text/Calls.cls	key calls.next-expiring.uid
+step-1-calls	src/OcuDocket/Text/Calls.cls	key calls.next-expiring.units
+step-1-calls	src/OcuDocket/Text/Calls.cls	key calls.next-expiring.expiry
+step-1-calls	src/OcuDocket/Text/Calls.cls	key calls.next-expiring.cutoff
+step-1-calls	src/OcuDocket/Text/Calls.cls	key calls.next-expiring.skipped
+step-1-calls	src/OcuDocket/Text/Calls.cls	key calls.next-expiring.skipped-lots
+step-1-calls	src/OcuDocket/Text/Calls.cls	key calls.next-expiring.reason
+step-1-calls	src/OcuDocket/Text/Calls.cls	key calls.next-expiring.expired
+step-1-calls	src/OcuDocket/Text/Calls.cls	key calls.next-expiring.too-soon
+step-1-calls	src/OcuDocket/Text/Calls.cls	key calls.next-expiring.empty
+step-1-calls	src/OcuDocket/Text/Calls.cls	key calls.next-expiring.current-setting
+step-1-calls	src/OcuDocket/Text/Calls.cls	key calls.next-expiring.sentence
+step-1-calls	src/OcuDocket/Text/Calls.cls	key calls.dashboard.name
+step-1-calls	contract/kpis.json	required id
+step-1-calls	contract/kpis.json	required name
+step-1-calls	contract/kpis.json	required figure
+step-1-calls	contract/kpis.json	required units
+step-1-calls	contract/kpis.json	required definition
+step-1-calls	contract/kpis.json	required task
+step-1-calls	contract/kpis.json	required compared
+step-1-calls	contract/kpis.json	required rows
+step-1-calls	contract/kpis.json	required checked
+step-1-calls	contract/kpis.json	required now
+step-1-calls	contract/lots.json	required part
+step-1-calls	contract/lots.json	required lot
+step-1-calls	contract/lots.json	required asOf
+step-1-calls	contract/lots.json	required minimumDays
+step-1-calls	contract/lots.json	required cutoff
+step-1-calls	contract/lots.json	required skipped
+step-1-calls	contract/lots.json	required skippedLots
+step-1-calls	contract/lots.json	required sentence
+step-1-calls	contract/lots.json	required uid
+step-1-calls	contract/lots.json	required units
+step-1-calls	contract/lots.json	required expiry
+step-1-calls	contract/lots.json	required reason
+step-1-calls	contract/humidity.json	required live
+step-1-calls	contract/humidity.json	required peak
+step-1-calls	contract/humidity.json	required stale
+step-1-calls	contract/humidity.json	required recorded
+step-1-calls	contract/humidity.json	required warnings
+step-1-calls	contract/humidity.json	required uid
+step-1-calls	contract/humidity.json	required kind
+step-1-calls	contract/humidity.json	required subject
+step-1-calls	contract/humidity.json	required state
+step-1-calls	contract/humidity.json	required issueUid
+step-1-calls	contract/humidity.json	required listedAt
+step-1-calls	contract/humidity.json	required title
+step-1-calls	contract/humidity.json	required facts
+step-1-calls	contract/humidity.json	required source
+step-1-calls	contract/humidity.json	required dataTime
+step-1-calls	contract/humidity.json	required assumption
+step-1-calls	contract/humidity.json	required share
+step-1-calls	contract/humidity.json	required count
+step-1-calls	contract/humidity.json	required total
+step-2a-calls	contract/decisions.json	required count
+step-2a-calls	contract/decisions.json	required noneLeft
+step-2a-calls	contract/decisions.json	required groups
+step-2a-calls	contract/decisions.json	required id
+step-2a-calls	contract/decisions.json	required name
+step-2a-calls	contract/decisions.json	required decisions
+step-2a-calls	contract/decisions.json	required uid
+step-2a-calls	contract/decisions.json	required state
+step-2a-calls	contract/decisions.json	required title
+step-2a-calls	contract/decisions.json	required deadline
+step-2a-calls	contract/decisions.json	required deadlineText
+step-2a-calls	contract/decisions.json	required dueToday
+step-2a-calls	contract/decisions.json	required moneyAtRisk
+step-2a-calls	contract/decisions.json	required recommended
+step-2a-calls	contract/decisions.json	required uid
+step-2a-calls	contract/decisions.json	required kind
+step-2a-calls	contract/decisions.json	required subject
+step-2a-calls	contract/decisions.json	required state
+step-2a-calls	contract/decisions.json	required issueUid
+step-2a-calls	contract/decisions.json	required listedAt
+step-2a-calls	contract/decisions.json	required title
+step-2a-calls	contract/decisions.json	required deadline
+step-2a-calls	contract/decisions.json	required deadlineText
+step-2a-calls	contract/decisions.json	required dueToday
+step-2a-calls	contract/decisions.json	required moneyAtRisk
+step-2a-calls	contract/decisions.json	required facts
+step-2a-calls	contract/decisions.json	required options
+step-2a-calls	contract/decisions.json	required rows
+step-2a-calls	contract/decisions.json	required uid
+step-2a-calls	contract/decisions.json	required kind
+step-2a-calls	contract/decisions.json	required subject
+step-2a-calls	contract/decisions.json	required state
+step-2a-calls	contract/decisions.json	required issueUid
+step-2a-calls	contract/decisions.json	required listedAt
+step-2a-calls	contract/decisions.json	required title
+step-2a-calls	contract/decisions.json	required deadline
+step-2a-calls	contract/decisions.json	required deadlineText
+step-2a-calls	contract/decisions.json	required dueToday
+step-2a-calls	contract/decisions.json	required moneyAtRisk
+step-2a-calls	contract/decisions.json	required facts
+step-2a-calls	contract/decisions.json	required options
+step-2a-calls	contract/decisions.json	required chosenOption
+step-2a-calls	contract/decisions.json	required approvedBy
+step-2a-calls	contract/decisions.json	required channel
+step-2a-calls	contract/decisions.json	required approvedAt
+step-2a-calls	contract/decisions.json	required logEntry
+step-2a-calls	contract/decisions.json	required uid
+step-2a-calls	contract/decisions.json	required kind
+step-2a-calls	contract/decisions.json	required subject
+step-2a-calls	contract/decisions.json	required state
+step-2a-calls	contract/decisions.json	required issueUid
+step-2a-calls	contract/decisions.json	required listedAt
+step-2a-calls	contract/decisions.json	required title
+step-2a-calls	contract/decisions.json	required deadline
+step-2a-calls	contract/decisions.json	required deadlineText
+step-2a-calls	contract/decisions.json	required dueToday
+step-2a-calls	contract/decisions.json	required moneyAtRisk
+step-2a-calls	contract/decisions.json	required facts
+step-2a-calls	contract/decisions.json	required options
+step-2a-calls	contract/decisions.json	required cause
+step-2a-calls	contract/decisions.json	required failure
+step-2a-calls	contract/decisions.json	required sentence
+step-2a-calls	contract/decisions.json	required notes
+step-2a-calls	contract/decisions.json	required id
+step-2a-calls	contract/decisions.json	required productNumber
+step-2a-calls	contract/decisions.json	required labels
+step-2a-calls	contract/decisions.json	required name
+step-2a-calls	contract/decisions.json	required effect
+step-2a-calls	contract/decisions.json	required amount
+step-2a-calls	contract/decisions.json	required asksFirst
+step-2a-calls	contract/decisions.json	required agreeLabel
+step-2a-calls	contract/decisions.json	required progressText
+step-2a-calls	contract/decisions.json	required notes
+step-2a-calls	contract/decisions.json	required name
+step-2a-calls	contract/decisions.json	required before
+step-2a-calls	contract/decisions.json	required after
+step-2a-calls	contract/decisions.json	required label
+step-2a-calls	contract/decisions.json	required path
+step-2a-calls	contract/decisions.json	required asOf
+step-2a-calls	contract/decisions.json	required asOfText
+step-2a-calls	contract/decisions.json	required columns
+step-2a-calls	contract/decisions.json	required rows
+step-2a-calls	contract/decisions.json	required kind
+step-2a-calls	contract/decisions.json	required cells
+step-2a-calls	contract/decisions.json	required changedBy
+step-2a-calls	contract/decisions.json	required label
+step-2a-calls	contract/decisions.json	required columns
+step-2a-calls	contract/decisions.json	required weeks
+step-2a-calls	contract/decisions.json	required optionId
+step-2a-calls	contract/decisions.json	required amountShown
+step-2a-calls	contract/decisions.json	required outcome
+step-2a-calls	contract/decisions.json	required sentence
+step-2a-calls	contract/decisions.json	required effect
+step-2a-calls	contract/decisions.json	required moved
+step-2a-calls	contract/decisions.json	required remaining
+step-2a-calls	contract/decisions.json	required logEntry
+step-2a-calls	contract/decisions.json	required stateVersion
+step-2a-calls	contract/decisions.json	required id
+step-2a-calls	contract/decisions.json	required figure
+step-2a-calls	contract/strip.json	required jobs
+step-2a-calls	contract/strip.json	required warnings
+step-2a-calls	contract/strip.json	required uid
+step-2a-calls	contract/strip.json	required kind
+step-2a-calls	contract/strip.json	required subject
+step-2a-calls	contract/strip.json	required state
+step-2a-calls	contract/strip.json	required issueUid
+step-2a-calls	contract/strip.json	required listedAt
+step-2a-calls	contract/strip.json	required cause
+step-2a-calls	contract/strip.json	required title
+step-2a-calls	contract/strip.json	required list
+step-2a-calls	contract/strip.json	required figures
+step-2a-calls	contract/strip.json	required sentence
+step-2a-calls	contract/strip.json	required facts
+step-2a-calls	contract/strip.json	required rows
+step-2a-calls	contract/strip.json	required amount
+step-2a-calls	contract/strip.json	required asksFirst
+step-2a-calls	contract/strip.json	required confirm
+step-2a-calls	contract/strip.json	required agreeLabel
+step-2a-calls	contract/strip.json	required progressText
+step-2a-calls	contract/strip.json	required failure
+step-2a-calls	contract/strip.json	required amountShown
+step-2a-calls	contract/log.json	required id
+step-2a-calls	contract/log.json	required at
+step-2a-calls	contract/log.json	required asOf
+step-2a-calls	contract/log.json	required asOfText
+step-2a-calls	contract/log.json	required result
+step-2a-calls	contract/log.json	required title
+step-2a-calls	contract/log.json	required choice
+step-2a-calls	contract/log.json	required effect
+step-2a-calls	contract/log.json	required figures
+step-2a-calls	contract/log.json	required byLine
+step-2a-calls	contract/log.json	required decision
+step-2a-calls	contract/settings.json	required id
+step-2a-calls	contract/settings.json	required name
+step-2a-calls	contract/settings.json	required value
+step-2a-calls	contract/settings.json	required affects
+step-2a-calls	contract/settings.json	required changeable
+step-2a-calls	contract/settings.json	required days
+step-2a-calls	contract/settings.json	required text
+step-2a-calls	contract/settings.json	required saves
+step-2a-calls	contract/settings.json	required shelfLifeLeft
+step-2a-calls	contract/settings.json	required current
+step-2a-calls	contract/settings.json	required oldValue
+step-2a-calls	contract/settings.json	required newValue
+shape	src/OcuDocket/Flow/Shape.cls	ClassMethod Warning(objectName As %String, uid As %String, context As OcuDocket.Core.Context = "", Output warning As %DynamicObject) As %Status
+shape	src/OcuDocket/Flow/Shape.cls	ClassMethod WarningOf(objectName As %String, row As %DynamicObject, context As OcuDocket.Core.Context = "") As %DynamicObject
+shape	src/OcuDocket/Flow/Shape.cls	ClassMethod Item(uid As %String, context As OcuDocket.Core.Context = "", settled As %DynamicObject = "", Output item As %DynamicObject) As %Status
+shape	src/OcuDocket/Flow/Shape.cls	ClassMethod ItemOf(row As %DynamicObject, context As OcuDocket.Core.Context = "", settled As %DynamicObject = "") As %DynamicObject
+shape	src/OcuDocket/Flow/Shape.cls	ClassMethod DecisionRowOf(row As %DynamicObject, context As OcuDocket.Core.Context = "") As %DynamicObject
+shape	src/OcuDocket/Flow/Shape.cls	ClassMethod RowsOf(kind As %String, rows As %DynamicObject, context As OcuDocket.Core.Context = "") As %DynamicObject
+shape	src/OcuDocket/Flow/Shape.cls	ClassMethod RecordTexts(row As %DynamicObject) As %DynamicObject
+shape	src/OcuDocket/Flow/SoftGoods.cls	Class OcuDocket.Flow.SoftGoods Extends %RegisteredObject [ Abstract ]
+shape	src/OcuDocket/Flow/SoftGoods.cls	Parameter Step As STRING;
+shape	src/OcuDocket/Flow/SoftGoods.cls	ClassMethod Block(objectName As %String, row As %DynamicObject, context As OcuDocket.Core.Context) As %DynamicObject
+step-2a-items	python/ocudocket/items.py	GROUPS = ('kinds', 'jobs')
+step-2a-items	python/ocudocket/items.py	DETAIL_LENGTH = 32000
+step-2a-items	python/ocudocket/items.py	def money(value)
+step-2a-items	python/ocudocket/items.py	def number(value)
+step-2a-items	python/ocudocket/items.py	def count(value, unit)
+step-2a-items	python/ocudocket/items.py	def date(value)
+step-2a-items	python/ocudocket/items.py	def text(value)
+step-2a-items	python/ocudocket/items.py	def keyed(key)
+step-2a-items	python/ocudocket/items.py	def at(value)
+step-2a-items	python/ocudocket/items.py	def fields(kind, group, candidate, acts=False)
+step-2a-items	python/ocudocket/items.py	def rows(kind, group, candidate)
+step-2a-items	python/ocudocket/items.py	def created_uid(uid, place)
+step-2a-items	python/ocudocket/items.py	def check_plan(uid, plan)
+step-2a-items	python/ocudocket/engine/deadlines.py	def group(deadline, as_of)
+step-2a-items	python/ocudocket/engine/deadlines.py	def groups(decisions, as_of)
+step-2a-items	python/ocudocket/engine/need.py	def demand_forecast(tables)
+step-2a-items	python/ocudocket/engine/need.py	def bill_of_materials(tables)
+step-2a-items	python/ocudocket/engine/need.py	def days(as_of, horizon)
+step-2a-items	python/ocudocket/engine/need.py	def forecast_by_day(forecast, as_of, horizon)
+step-2a-items	python/ocudocket/engine/need.py	def orders_by_day(orders, unshipped, as_of, horizon)
+step-2a-items	python/ocudocket/engine/need.py	def basket_need(forecast_days, order_days, as_of, horizon)
+step-2a-items	python/ocudocket/engine/need.py	def part_need(baskets, bom)
+step-2a-items	python/ocudocket/engine/need.py	def need(tables, as_of, horizon)
+step-2a-items	python/ocudocket/engine/supply.py	def arrivals(shipments, on_order, as_of, horizon)
+step-2a-items	python/ocudocket/engine/supply.py	def simulate(lots, need_parts, arriving, as_of, horizon, minimum_days)
+step-2a-items	python/ocudocket/engine/supply.py	def supply(tables, as_of, horizon, minimum_days=None)
+step-2a-items	python/ocudocket/engine/supply.py	def savings(expiring, current)
+step-2a-items	python/ocudocket/engine/supply.py	def shelf_life_left(minimum_days, longest_days)
+step-2a-items	python/ocudocket/engine/deliveries.py	def purchase_orders(tables)
+step-2a-items	python/ocudocket/engine/deliveries.py	def purchase_order_lines(tables)
+step-2a-items	python/ocudocket/engine/deliveries.py	def on_order(orders, lines, shipments)
+step-2a-items	python/ocudocket/engine/sales.py	def sales_shipments(tables)
+step-2a-items	src/OcuDocket/Ops/CandidateKpiDeclaration.cls	Class OcuDocket.Ops.CandidateKpiDeclaration Extends OcuDocket.Ops.IssueKpiDeclaration [ Abstract ]
+step-2a-items	src/OcuDocket/Ops/CandidateKpiDeclaration.cls	Parameter HeadObject = "OcuDocket.Ops.OcuCandidateObject";
+ready	src/OcuDocket/Core/SavedCopy.cls	ClassMethod IsReady() As %Boolean
+clock	src/OcuDocket/Core/Clock.cls	ClassMethod Now() As %String
+context	src/OcuDocket/Core/Context.cls	ClassMethod Load(Output context As OcuDocket.Core.Context) As %Status
+context	src/OcuDocket/Core/Context.cls	Method Reload() As %Status
+context	src/OcuDocket/Core/Context.cls	Method Plain() As %DynamicObject
+data-api	src/OcuDocket/Product/DataApi.cls	ClassMethod Get(path As %String, uid As %String, Output record As %DynamicAbstractObject) As %Status
+data-api	src/OcuDocket/Product/DataApi.cls	ClassMethod Create(path As %String, record As %DynamicObject, Output reply As %DynamicAbstractObject) As %Status
+data-api	src/OcuDocket/Product/DataApi.cls	ClassMethod Update(path As %String, uid As %String, changes As %DynamicObject) As %Status
+data-api	src/OcuDocket/Product/DataApi.cls	ClassMethod Delete(path As %String, uid As %String) As %Status
+data-api	src/OcuDocket/Product/DataApi.cls	ClassMethod PathOf(objectName As %String) As %String
+data-api	src/OcuDocket/Product/Client.cls	ClassMethod Send(method As %String, path As %String, body As %DynamicAbstractObject = "", Output reply As %DynamicAbstractObject, Output httpCode As %Integer) As %Status
+cube-build	src/OcuDocket/Product/Cubes.cls	ClassMethod Build(cubeName As %String) As %Status
+warehouse-cubes	src/OcuDocket/Ops/InventoryCube.cls	Class OcuDocket.Ops.InventoryCube Extends OcuDocket.Ops.CubeDeclaration
+warehouse-cubes	src/OcuDocket/Ops/InventoryCube.cls	Parameter Step = "1";
+warehouse-cubes	src/OcuDocket/Ops/InventoryCube.cls	Parameter CubeClass = "OcuDocket.BI.Inventory";
+warehouse-cubes	src/OcuDocket/Ops/InventoryCube.cls	Parameter OverCandidates As BOOLEAN = 0;
+warehouse-cubes	src/OcuDocket/Ops/SalesOrdersCube.cls	Class OcuDocket.Ops.SalesOrdersCube Extends OcuDocket.Ops.CubeDeclaration
+warehouse-cubes	src/OcuDocket/Ops/SalesOrdersCube.cls	Parameter Step = "1";
+warehouse-cubes	src/OcuDocket/Ops/SalesOrdersCube.cls	Parameter CubeClass = "OcuDocket.BI.SalesOrders";
+warehouse-cubes	src/OcuDocket/Ops/SalesOrdersCube.cls	Parameter OverCandidates As BOOLEAN = 0;
+warehouse-cubes	src/OcuDocket/Ops/SalesLinesCube.cls	Class OcuDocket.Ops.SalesLinesCube Extends OcuDocket.Ops.CubeDeclaration
+warehouse-cubes	src/OcuDocket/Ops/SalesLinesCube.cls	Parameter Step = "1";
+warehouse-cubes	src/OcuDocket/Ops/SalesLinesCube.cls	Parameter CubeClass = "OcuDocket.BI.SalesLines";
+warehouse-cubes	src/OcuDocket/Ops/SalesLinesCube.cls	Parameter OverCandidates As BOOLEAN = 0;
+warehouse-cubes	src/OcuDocket/Ops/SupplyShipmentsCube.cls	Class OcuDocket.Ops.SupplyShipmentsCube Extends OcuDocket.Ops.CubeDeclaration
+warehouse-cubes	src/OcuDocket/Ops/SupplyShipmentsCube.cls	Parameter Step = "1";
+warehouse-cubes	src/OcuDocket/Ops/SupplyShipmentsCube.cls	Parameter CubeClass = "OcuDocket.BI.SupplyShipments";
+warehouse-cubes	src/OcuDocket/Ops/SupplyShipmentsCube.cls	Parameter OverCandidates As BOOLEAN = 0;
+sign-in	src/OcuDocket/Ops/Installer.cls	ClassMethod WriteSignIn(folder As %String, name As %String = "", password As %String = "") As %Status
+sign-in	src/OcuDocket/Ops/Installer.cls	key demo
+sign-in	src/OcuDocket/Ops/Installer.cls	key name
+sign-in	src/OcuDocket/Ops/Installer.cls	key password
+area-folders	web/tools/gen-areas.mjs	const SHELL = 'shell';
+area-folders	web/tools/gen-areas.mjs	.filter((entry) => entry.isDirectory() && entry.name !== SHELL)
+area-folders	web/tools/gen-areas.mjs	if (!has('area')) {
+area-folders	web/tools/gen-areas.mjs	if (has('routes') || has('guide')) {
+area-folders	web/tools/gen-areas.mjs	areas.push({ folder, routes: has('routes'), guide: has('guide') });
+area-folders	web/tools/gen-areas.mjs	const base = path.join(webDir, 'src', 'app');
+area-folders	web/tools/gen-areas.mjs	const has = (name) => fs.existsSync(path.join(base, folder, `${name}.ts`));
+area-folders	web/tools/gen-areas.mjs	imports.push(`import { area as area${index} } from '../app/${area.folder}/area';`);
+area-folders	web/tools/gen-areas.mjs	imports.push(`import { routes as routes${index} } from '../app/${area.folder}/routes';`);
+area-folders	web/tools/gen-areas.mjs	imports.push(`import { guide as guide${index} } from '../app/${area.folder}/guide';`);
+area-folders	web/src/app/shell/area.ts	export const HOME_SLOT_ORDER = {
+area-folders	web/src/app/shell/area.ts	decisionCount: 10,
+area-folders	web/src/app/shell/area.ts	decisionList: 20,
+area-folders	web/src/app/shell/area.ts	todo: 30,
+area-folders	web/src/app/shell/area.ts	kpis: 40,
+area-folders	web/src/app/shell/area.ts	taskWays: 50,
+area-folders	web/src/app/shell/area.ts	otherViews: 60,
+area-folders	web/src/app/shell/area.ts	} as const;
+area-folders	web/src/app/shell/view.component.ts	selector: 'ocu-view',
+shell-hooks	web/src/app/shell/frame.ts	export class Frame {
+shell-hooks	web/src/app/shell/frame.ts	readonly version = this.applied.asReadonly();
+shell-hooks	web/src/app/shell/frame.ts	readonly changesStopped = computed(() => this.session.status()?.data?.changesStopped ?? false);
+shell-hooks	web/src/app/shell/frame.ts	pause(): () => void {
+shell-hooks	web/src/app/shell/frame.ts	pressStarted(): void {
+subclasses	src/OcuDocket/Core/Subclasses.cls	ClassMethod ByPrefix(base As %String) As %DynamicObject
+subclasses	src/OcuDocket/Core/Subclasses.cls	ClassMethod Loaded(base As %String) As %DynamicArray
+steps	src/OcuDocket/Core/Config.cls	ClassMethod Steps() As %String
+steps	src/OcuDocket/Core/Config.cls	ClassMethod IsOn(step As %String, steps As %String = "") As %Boolean
+steps	src/OcuDocket/Core/Config.cls	Parameter StepNames = "0 1 2a health-view second-dataset 3 soft-goods back-test";
+state-version	src/OcuDocket/Core/StateVersion.cls	ClassMethod Current() As %String
+state	src/OcuDocket/Store/State.cls	ClassMethod ChangeNumber() As %Integer
+state	src/OcuDocket/Store/State.cls	ClassMethod Moved() As %Integer
+state	src/OcuDocket/Store/State.cls	ClassMethod StopChanges()
+state	src/OcuDocket/Store/State.cls	ClassMethod ChangesStopped() As %Boolean
+state	src/OcuDocket/Store/State.cls	ClassMethod Counted(at As %String)
+state	src/OcuDocket/Store/State.cls	ClassMethod FirstPressAt() As %String
+state	src/OcuDocket/Store/State.cls	ClassMethod LatestPressAt() As %String
+state	src/OcuDocket/Store/State.cls	ClassMethod RecordActionApplied()
+state	src/OcuDocket/Store/State.cls	ClassMethod ActionApplied() As %Boolean
+state	src/OcuDocket/Store/State.cls	ClassMethod StartsFreshAt(demo As %Boolean, freshAfter As %Integer, freshCap As %Integer) As %String
+state	src/OcuDocket/Store/State.cls	ClassMethod AddMinutes(instant As %String, minutes As %Integer) As %String
+press-records	src/OcuDocket/Store/Press.cls	ClassMethod Begin(who As %String, channel As %String, command As %String, restsOn As %String, statedEffect As %String, Output id As %String) As %Status
+press-records	src/OcuDocket/Store/Press.cls	ClassMethod SetWho(id As %String, who As %String) As %Status
+press-records	src/OcuDocket/Store/Press.cls	ClassMethod End(id As %String, outcome As %String, code As %String, Output pressedAt As %String) As %Status
+service-account	src/OcuDocket/Ops/ServiceAccount.cls	Parameter Name = "ocudocket_service";
+service-account	src/OcuDocket/Ops/ServiceAccount.cls	ClassMethod Raise() As %Status
+service-account	src/OcuDocket/Ops/ServiceAccount.cls	ClassMethod Lower() As %Status
+service-account	src/OcuDocket/Ops/ServiceAccount.cls	ClassMethod Remove()
+demo-setting	src/OcuDocket/Ops/DemoSetting.cls	ClassMethod LiftRule(Output wasOn As %Boolean) As %Status
+demo-setting	src/OcuDocket/Ops/DemoSetting.cls	ClassMethod EnsureShared(Output name As %String, Output password As %String) As %Status
+demo-setting	src/OcuDocket/Ops/DemoSetting.cls	ClassMethod Secure() As %Status
+demo-setting	src/OcuDocket/Ops/DemoSetting.cls	ClassMethod Listed() As %List
+demo-setting	src/OcuDocket/Ops/DemoSetting.cls	ClassMethod Covered(accounts As %List, local As %String, Output randomize As %List, Output listed As %List)
+demo-setting	src/OcuDocket/Ops/DemoSetting.cls	ClassMethod SetRule(names As %List) As %Status
+demo-setting	src/OcuDocket/Ops/DemoSetting.cls	ClassMethod Remove()
+after-install	src/OcuDocket/Ops/Installer.cls	ClassMethod AfterInstall() As %Status
+after-install	src/OcuDocket/Ops/Installer.cls	ClassMethod AfterInstallJob(installer As %Integer, limit As %Integer = {..#JobPolls})
+dataset	src/OcuDocket/Product/Dataset.cls	ClassMethod Load(id As %String) As %Status
+dataset	src/OcuDocket/Product/Dataset.cls	ClassMethod Fetch(id As %String) As %Status
+dataset	src/OcuDocket/Product/Dataset.cls	ClassMethod Check(id As %String, Output plan As %String) As %Status
+check-lines	src/OcuDocket/Product/Dataset.cls	Parameter CheckLine = "CHECK {table} holds {rows} rows, as {file} says";
+check-lines	src/OcuDocket/Ops/Figures.cls	Parameter FigureLine = "CHECK {figure} is {value}, as {file} says";
+stack	ci/stack.sh	usage() {
+stack	ci/stack.sh	cat >&2 <<'EOF'
+stack	ci/stack.sh	usage: ci/stack.sh up|reload [--name N] [--ref R | --from DIR]
+stack	ci/stack.sh	ci/stack.sh up [--bare | --bi] [--env NAME=VALUE ...] [--name N] [--ref R | --from DIR]
+stack	ci/stack.sh	ci/stack.sh restore|info [--name N]
+stack	ci/stack.sh	ci/stack.sh down|session [--name N | --dir DIR] (session: <namespace> argument, lines on stdin)
+stack	ci/stack.sh	ci/stack.sh cut [--name N | --dir DIR]
+stack	ci/stack.sh	ci/stack.sh disk [--name N | --dir DIR]
+stack	ci/stack.sh	ci/stack.sh prune
+stack	ci/stack.sh	ci/stack.sh ls
+stack	ci/stack.sh	EOF
+lists	src/OcuDocket/Flow/Lists.cls	ClassMethod DecisionList(context As OcuDocket.Core.Context) As %DynamicObject
+lists	src/OcuDocket/Flow/Lists.cls	ClassMethod Decision(uid As %String, context As OcuDocket.Core.Context, Output item As %DynamicObject) As %Status
+lists	src/OcuDocket/Flow/Lists.cls	ClassMethod Strip(context As OcuDocket.Core.Context) As %DynamicObject
+lists	src/OcuDocket/Flow/Lists.cls	ClassMethod JobOrder(jobs As %DynamicArray) As %DynamicArray
+lists	src/OcuDocket/Flow/Lists.cls	ClassMethod Rows(uid As %String, group As %String, context As OcuDocket.Core.Context, Output rows As %DynamicObject) As %Status
+lists	src/OcuDocket/Flow/Lists.cls	ClassMethod TableRows(table As %String) As %Stream.TmpCharacter
+lists	src/OcuDocket/Flow/Lists.cls	ClassMethod ResultRows(result As %SQL.StatementResult) As %DynamicArray
+lists	src/OcuDocket/Flow/CandidateWriter.cls	ClassMethod DeclarationOf(objectName As %String) As %String
+lists	src/OcuDocket/Flow/CandidateWriter.cls	ClassMethod Records(objectName As %String, kinds As %DynamicArray, Output rows As %DynamicArray) As %Status
+lists	src/OcuDocket/Flow/Recompute.cls	ClassMethod Arguments(context As OcuDocket.Core.Context) As %DynamicArray
+lists	src/OcuDocket/Flow/Shape.cls	ClassMethod Failure(code As %String, text As %String) As %Status
+lists	src/OcuDocket/Flow/Shape.cls	ClassMethod TextOf(exception As %Exception.AbstractException) As %String
+lists	src/OcuDocket/Api/Decisions.cls	Class OcuDocket.Api.Decisions Extends OcuDocket.Api.Area
+lists	src/OcuDocket/Api/Decisions.cls	Parameter Prefix = "decisions";
+lists	src/OcuDocket/Api/Decisions.cls	Parameter Step = "2a";
+lists	src/OcuDocket/Api/Decisions.cls	ClassMethod List() As %Status
+lists	src/OcuDocket/Api/Decisions.cls	ClassMethod One(uid As %String) As %Status
+lists	src/OcuDocket/Api/Decisions.cls	ClassMethod Rows(uid As %String) As %Status
+lists	src/OcuDocket/Api/Decisions.cls	ClassMethod Approve(uid As %String) As %Status
+lists	src/OcuDocket/Api/Strip.cls	Class OcuDocket.Api.Strip Extends OcuDocket.Api.Area
+lists	src/OcuDocket/Api/Strip.cls	Parameter Prefix = "strip";
+lists	src/OcuDocket/Api/Strip.cls	Parameter Step = "2a";
+lists	src/OcuDocket/Api/Strip.cls	ClassMethod Read() As %Status
+lists	src/OcuDocket/Api/Strip.cls	ClassMethod Rows(uid As %String) As %Status
+lists	src/OcuDocket/Api/Strip.cls	ClassMethod Confirm(uid As %String) As %Status
+lists	python/ocudocket/plugins.py	def candidate(item, tables, context, readings, subject, groups=GROUPS)
+lists	python/ocudocket_io/tables.py	def lists_rows(table)
+lists	python/ocudocket_io/tables.py	def read(manifest, query=None, table_rows=None)
+lists	python/ocudocket_io/recompute.py	def rows(dataset_folder, steps, context, readings, kind, subject, table_rows=None, groups=plugins.GROUPS)
+lists	python/ocudocket_io/agreement.py	def lists_differences(dataset_folder, readings=None)
+scans	ci/layers.py	sys.stderr.write("usage: ci/layers.py check [root]\n")
+scans	ci/steps.py	sys.stderr.write("usage: ci/steps.py check [root]\n")

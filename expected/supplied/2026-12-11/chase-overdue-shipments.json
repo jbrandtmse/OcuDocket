@@ -1,0 +1,11 @@
+{
+  "figures": {
+    "listed.shipments": 18,
+    "listed.units": 9507,
+    "listed.value": "50882.50",
+    "listed.order": "d9882c88-e199-4d8b-a7c6-42243814230c 311be9a4-af9e-48b9-bca2-cd1cd3b9449c c7ebaac4-8f1e-4e68-8cc9-e4adb7848259 edfb787c-8f6c-40d4-b024-dbcf19349821 b6eae122-a999-4441-90c8-19e925c10a57 a9666c60-74c4-42e7-b14b-50ac26084815 ac0411e8-9d61-4453-8329-91a0996624e9 4880f782-a093-4811-b278-ee26e376108c 7e2e1d68-6408-43f8-b2c5-f445ed7b6fb2 43e9dae9-06d5-4746-b104-cbab2fdcd4ac 49423031-534b-488d-a2ab-e76f78c02d69 8a70ac11-cae3-4083-a547-fa60f790c939 af78567f-062e-4bcc-9542-16c4edd138f4 b9260673-f4ce-4df0-bba6-f456504381cb df41b076-8b14-495c-88f9-f663f67ffe9a 3b54a2d2-bdb7-4da8-80a7-f3e90a260794 b78908ef-5515-4f50-949d-a0eedda86a21 e5e62727-1c2f-4ff0-b653-160e7d1506ea",
+    "first.shipments": 4,
+    "first.parts": "PART001 PART008 PART004 PART004",
+    "first.units": "440 110 310 400"
+  }
+}

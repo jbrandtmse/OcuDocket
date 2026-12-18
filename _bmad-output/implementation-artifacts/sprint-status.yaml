@@ -1,0 +1,2240 @@
+# STATUS DEFINITIONS:
+# ==================
+# Epic Status:
+#   - backlog: Epic not yet started
+#   - in-progress: Epic actively being worked on
+#   - done: All stories in epic completed
+
+# Story Status:
+#   - backlog: Story only exists in epic file
+#   - ready-for-dev: Story file created, ready for development
+#   - in-progress: Developer actively working on implementation
+#   - review: Implementation complete, ready for review
+#   - done: Story completed
+
+# Retrospective Status:
+#   - optional: Can be completed but not required
+#   - done: Retrospective has been completed
+
+# Action Item Status:
+#   - open: Committed during a retrospective, not yet addressed
+#   - in-progress: Actively being worked on
+#   - done: Completed
+
+# WORKFLOW NOTES:
+# ===============
+# - Epic transitions to 'in-progress' automatically when its first story starts (via build's sprint sync)
+# - Stories can be worked in parallel if team capacity allows
+# - Developer typically creates the next story after the previous one is 'done' to incorporate learnings
+# - Dev moves story to 'review', then runs code-review (fresh context, different LLM recommended)
+# - Retrospective appends its action items to action_items; the status view surfaces open ones
+generated: 11-30-2026 12:00
+last_updated: 12-17-2026 17:39
+project: OcuDocket
+project_key: NOKEY
+tracking_system: file-system
+story_location: _bmad-output/implementation-artifacts
+development_status:
+  epic-1: done
+  1-1-install-ocudocket-with-one-command-and-read-its-status-call: done
+  1-2-plain-words-and-one-error-shape-the-text-catalogs-the-contra: done
+  1-3-restores-and-stacks-that-are-safe-to-repeat-the-hardened-cap: done
+  1-4-sam-s-screen-built-by-four-generators-and-served-by-the-inst: done
+  1-5-the-screen-s-look-tokens-light-and-dark-fonts-icons-and-the: done
+  1-6-the-shared-components-the-shell-owns: done
+  1-7-sign-in-with-the-platform-s-tokens-stay-signed-in-for-one-ta: done
+  1-8-the-app-frame-a-header-with-the-as-of-date-the-banner-slot-v: done
+  1-9-the-supplied-dataset-loads-with-checked-row-counts-and-the-i: done
+  1-10-the-python-packages-the-bridge-and-plug-ins-found-by-convent: done
+  1-11-the-product-adapter-one-service-account-the-data-api-client: done
+  1-12-one-command-at-a-time-the-context-the-clock-the-change-item: done
+  1-17-one-command-at-a-time-the-change-item-the-command-base-press: done
+  1-13-the-demo-setting-inside-the-instance-and-what-a-sign-in-cost: done
+  1-16-the-install-fetches-the-supplied-dataset-from-its-pinned-ups: done
+  1-14-the-install-compares-the-reference-figures-before-it-reports: done
+  1-15-the-status-call-is-complete-every-test-tier-runs-and-the-sig: done
+  epic-1-retrospective: done
+
+  epic-2: done
+  2-0-epic-1-deferred-cleanup: done
+  2-5-epic-1-deferred-cleanup-part-2-the-status-call-stands-alone: done
+  2-6-epic-1-deferred-cleanup-part-3-the-install-tier-and-the-inst: done
+  2-1-work-stock-the-can-ship-rule-and-the-next-expiring-lot-in-th: done
+  2-7-epic-1-decision-sheet-items-us-spelling-in-the-license-tooli: done
+  2-2-work-on-time-share-longest-delivery-on-record-and-the-48-hou: done
+  2-3-declare-the-humidity-readings-humid-periods-and-feed-events: done
+  2-8-ci-runs-green-on-github-hosted-runners: done
+  2-9-a-later-install-completes-partly-written-seed-records-and-a: done
+  2-10-the-next-expiring-lot-answer-lists-its-cutoff-and-every-lot: done
+  2-4-write-the-step-1-calls-into-the-contract-with-the-warning-s: done
+  epic-2-retrospective: done
+
+  epic-3: done
+  3-0-epic-2-deferred-cleanup: done
+  3-4-epic-2-deferred-cleanup-part-2-a-stale-python-process-is-ref: done
+  3-1-recompute-every-loaded-warning-in-the-change-item-and-write: done
+  3-2-raise-a-warning-s-issue-through-the-product-s-kpi-and-list-i: done
+  3-6-queue-a-reconcile-until-every-open-warning-is-listed-and-rep: done
+  3-3-withdraw-or-fail-a-warning-s-issue-cleanly-and-serve-it-in-t: done
+  3-7-serve-a-warning-s-head-record-in-the-shared-shape: done
+  3-5-epic-2-deferred-cleanup-part-3-small-engine-fixes-the-ci-tim: done
+  epic-3-retrospective: done
+
+  epic-4: done
+  4-1-serve-kpi-tiles-and-task-check-marks-from-the-product-s-kpi: done
+  4-2-show-the-warehouse-kpis-as-tiles-with-their-definitions-one: done
+  4-3-open-a-task-check-from-the-four-ways-into-the-tasks-and-find: done
+  4-4-follow-part-2-of-the-guide-hide-it-with-one-switch-and-reach: done
+  epic-4-retrospective: done
+
+  epic-5: done
+  5-0-epic-4-deferred-cleanup: done
+  5-1-count-each-supplier-s-on-time-deliveries-in-a-kpi-over-ocudo: done
+  5-2-check-task-1-against-the-readme-from-guide-step-5: done
+  5-3-show-the-on-time-figures-on-a-fresh-install-rebuilt-by-every: done
+  epic-5-retrospective: done
+
+  epic-6: done
+  6-1-answer-the-next-expiring-lot-call-with-the-lot-or-the-reason: done
+  6-2-run-the-example-call-from-task-check-2-at-guide-step-6: done
+  epic-6-retrospective: done
+
+  epic-7: done
+  7-0-epic-3-deferred-cleanup: done
+  7-6-the-storm-warning-module-and-the-rule-for-a-humid-period-und: done
+  7-7-epic-7-gap-fill-install-tier-lanes-a-second-attempt-install: done
+  7-8-the-weather-service-reader-the-recording-tool-and-the-sample: done
+  7-1-record-the-weather-sample-and-fix-its-values-and-the-rule-fo: done
+  7-2-raise-the-recorded-storm-warning-as-the-product-s-issue: done
+  7-3-take-in-live-humidity-through-the-weather-service-without-ev: done
+  7-4-show-humidity-on-its-tile-with-its-source-and-time-live-stal: done
+  7-5-check-task-3-from-guide-step-7-and-describe-it-in-the-readme: done
+  7-9-epic-7-burn-down: done
+  7-10-the-live-weather-feed-reads-the-national-weather-service-on: done
+  7-11-the-owner-s-conditions-on-epic-7-s-weather-text-and-checks: done
+  epic-7-retrospective: done
+
+  epic-8: done
+  8-1-show-expiring-and-expired-stock-as-kpis-over-ocudocket-s-own: done
+  8-2-show-late-sales-orders-revenue-by-basket-and-overdue-shipmen: done
+  8-3-open-iris-bi-dashboards-whose-figures-agree-with-the-tiles: done
+  8-4-check-task-4-from-guide-step-8-and-describe-the-kpis-in-the: done
+  8-5-run-superset-in-the-docker-install-connected-to-the-sco-data: done
+  8-6-build-the-interactive-supplier-report-as-code-opened-on-a-fr: done
+  epic-8-retrospective: done
+
+  epic-9: done
+  9-1-add-the-step-2a-calls-and-the-rest-of-the-item-shape-to-the: done
+  9-2-declare-ocucandidate-the-plug-in-interface-for-decisions-and: done
+  9-3-work-need-day-by-day-from-the-demand-forecast-and-the-open-s: done
+  9-4-compare-supply-with-need-day-by-day-and-find-short-parts-cov: done
+  9-5-keep-reconciling-decisions-and-jobs-when-an-issue-waits-on-i: done
+  epic-9-retrospective: done
+
+  epic-10: done
+  10-0-epic-9-deferred-cleanup: done
+  10-1-apply-a-change-plan-all-or-nothing-through-the-executor-and: done
+  10-2-keep-the-decision-log-with-the-copy-of-each-settled-decision: done
+  10-3-raise-each-decision-through-the-product-s-issue-flow-ready-t: done
+  10-4-serve-the-decision-list-one-decision-its-rows-and-the-strip: done
+  10-5-approve-a-decision-applied-all-or-nothing-and-logged: done
+  10-6-confirm-a-job-through-the-change-item: done
+  10-7-keep-every-open-item-in-step-with-every-action-and-settled-i: done
+  10-8-epic-9-deferred-cleanup-part-2-the-on-time-members-and-the-r: done
+  10-9-settled-items-stay-settled-until-a-reset-the-readme-says-the: done
+  epic-10-retrospective: done
+
+  epic-11: done
+  11-1-show-the-decision-list-on-the-home-view: done
+  11-2-open-a-decision-to-read-its-facts-options-reason-and-assumpt: done
+  11-3-open-the-rows-behind-a-main-number-in-place: done
+  11-4-approve-with-a-large-amount-step-progress-and-a-plain-result: done
+  11-5-show-jobs-the-pack-first-list-and-the-storm-warning-in-to-do: done
+  11-6-confirm-a-job-in-its-row-with-progress-and-its-result: done
+  epic-11-retrospective: done
+
+  epic-12: done
+  12-0-epics-10-11-and-20-deferred-cleanup: done
+  12-1-raise-stop-buying-with-its-covered-parts-options-and-notes: done
+  12-2-cancel-or-defer-the-lines-that-can-still-be-stopped: done
+  12-4-epics-10-and-20-deferred-cleanup-part-2-the-press-record-len: done
+  12-5-fix-the-hosted-tier-2-red-the-executor-s-172-row-run-inside: done
+  12-6-fix-forward-the-integrated-tier-2-red-epic-13-s-shippingrule: done
+  12-7-keep-the-step-2a-recompute-going-when-a-part-has-two-unit-pr: done
+  12-8-epic-12-burn-down: done
+  epic-12-retrospective: done
+
+  epic-13: done
+  13-1-raise-the-shipping-rule-decision-with-what-each-minimum-days: done
+  13-2-apply-the-chosen-minimum-days-or-keep-the-3-week-rule: done
+  epic-13-retrospective: done
+
+  epic-14: done
+  14-1-list-expired-stock-leave-the-packaging-lot-out-and-remove-th: done
+  epic-14-retrospective: done
+
+  epic-15: done
+  15-1-list-the-lots-to-pack-first-this-week-by-the-next-expiring-l: done
+  15-2-show-humidity-rounded-down-on-every-screen: done
+  epic-15-retrospective: done
+
+  epic-16: done
+  16-1-add-shippable-stock-under-the-current-minimum-days-as-the-ei: done
+  16-2-serve-the-settings-and-change-the-minimum-days-with-one-comm: done
+  16-3-show-the-settings-and-change-the-minimum-days-on-sam-s-scree: done
+  16-4-refuse-any-minimum-days-other-than-21-14-7-and-0: done
+  16-5-keep-the-full-tier-2-green-on-the-tree-merged-with-epic-15: done
+  epic-16-retrospective: done
+
+  epic-17: done
+  17-0-epic-14-deferred-cleanup: done
+  17-1-read-the-decision-log: done
+  17-2-open-a-settled-decision-read-only-from-its-log-entry: done
+  17-3-constant-sql-text-for-the-seven-allow-listed-reads: done
+  17-4-fix-the-settled-view-s-carried-press-and-make-the-log-browse: done
+  17-5-epics-10-11-and-20-clean-up-ci-checks-and-the-web-spec-split: done
+  17-6-split-the-two-largest-web-specs-and-keep-the-status-region-f: done
+  17-7-epic-17-burn-down: done
+  17-8-keep-the-log-s-way-back-tests-green-on-a-loaded-runner: done
+  epic-17-retrospective: done
+
+  epic-18: done
+  18-1-put-the-proxy-in-front-with-its-allow-list-and-the-password: done
+  18-2-get-the-owner-s-approval-of-the-server-s-price-then-bring-th: done
+  18-3-serve-the-starting-fresh-pages-and-the-dashboards-busy-page: done
+  18-4-run-the-host-check-restore-when-due-start-when-stopped: done
+  18-5-install-the-demo-again-once-a-day-on-a-new-volume: done
+  18-6-tell-the-owner-from-outside-when-the-demo-is-down: done
+  18-7-prove-from-outside-that-no-account-the-image-ships-can-get-i: done
+  18-8-measure-10-visitors-and-the-dashboards-license-on-the-demo: done
+  18-9-check-the-demo-route-from-outside-and-alert-on-wrong-figures: done
+  18-10-serve-the-superset-report-read-only-on-the-demo: done
+  18-11-epic-18-burn-down: done
+  epic-18-retrospective: done
+
+  epic-19: done
+  19-1-add-part-1-s-four-steps-and-the-item-the-guide-names: done
+  19-2-go-on-to-the-four-tasks-when-nothing-is-open-and-finish-with: done
+  19-3-test-the-whole-guide-route-in-a-browser-clean-and-from-a-use: done
+  19-4-test-the-route-across-a-reset-with-a-browser-open-with-nothi: done
+  epic-19-retrospective: done
+
+  epic-20: done
+  20-0-epic-7-deferred-cleanup: done
+  20-1-count-the-weather-feed-s-attempts-and-errors-in-a-cube-and-a: done
+  20-2-serve-the-health-view-through-the-feeds-api-area: done
+  20-3-show-data-feed-health-on-sam-s-screen: done
+  20-4-epic-7-warning-fixes-two-fetch-withdrawal-and-round-down-hum: done
+  20-5-withdraw-a-live-storm-warning-only-after-two-good-fetches-in: done
+  epic-20-retrospective: done
+
+  epic-21: done
+  21-1-generate-a-whole-dataset-from-a-seed-and-a-snapshot-date: done
+  21-2-commit-one-generated-dataset-with-its-manifest: done
+  21-3-install-with-the-second-dataset-by-one-setting: done
+  21-4-epic-21-retro-fixes: done
+  21-5-restore-the-second-dataset-s-reviewed-expected-answers-and-i: done
+  21-6-epic-21-burn-down-the-second-dataset-s-expected-answers-afte: done
+  21-7-say-that-the-second-dataset-s-figures-were-checked-now-that: done
+  21-8-keep-both-approved-review-sheets-as-the-owner-approved-them: done
+  epic-21-retrospective: done
+
+  epic-22: done
+  22-1-add-the-step-3-engine-functions: done
+  22-2-add-the-pack-list-block-to-the-contract-and-declare-ocuchase: done
+  22-3-build-the-pack-list-display: done
+  epic-22-retrospective: done
+
+  epic-23: done
+  23-1-raise-short-today-with-its-two-packing-options: done
+  23-2-approve-short-today-record-the-pack-list-and-mark-the-late-s: done
+  23-3-print-the-pack-list: done
+  epic-23-retrospective: done
+
+  epic-24: done
+  24-1-raise-order-short-parts-with-its-options-facts-and-week-by-w: done
+  24-2-approve-an-order-create-the-purchase-orders-or-state-the-sho: done
+  24-3-epic-24-burn-down: done
+  epic-24-retrospective: done
+
+  epic-25: done
+  25-1-raise-move-suppliers-with-the-unreliable-supplier-setting: done
+  25-2-approve-a-move-change-the-supplier-on-the-moved-lines: done
+  25-3-epic-25-burn-down: done
+  epic-25-retrospective: done
+
+  epic-26: done
+  26-0-epic-25-deferred-cleanup: done
+  26-1-list-the-overdue-shipments-as-a-job: done
+  26-2-confirm-the-chase-mark-every-listed-shipment-as-chased: done
+  26-3-test-the-full-five-decision-list-and-the-monday-journey: done
+  26-4-test-the-step-3-decisions-across-each-other-s-approvals: done
+  epic-26-retrospective: done
+
+  epic-27: done
+  27-1-work-the-shippable-stock-of-soft-goods-by-category: done
+  27-2-show-the-soft-goods-figure-in-the-storm-warning-and-task-che: done
+  epic-27-retrospective: done
+
+  epic-28: done
+  28-1-publish-the-back-test-of-the-arrival-estimates: done
+  epic-28-retrospective: done
+
+  epic-29: done
+  29-1-read-sam-s-decisions-and-the-task-figures-through-mcp-tools: done
+  29-2-approve-a-decision-through-mcp-naming-the-option-and-its-amo: done
+  29-3-run-the-canned-request-with-one-command-and-no-model: done
+  29-4-epic-29-burn-down: done
+  epic-29-retrospective: done
+
+  epic-30: in-progress
+  30-1-write-the-readme-s-whole-entry-parts: done
+  30-2-check-that-the-assembled-readme-carries-every-required-part: done
+  30-3-rehearse-the-install-on-clean-machines-and-check-the-browser: done
+  30-4-time-newcomers-on-the-demo-script-and-the-whole-guide: done
+  30-5-release-freeze-publish-the-ipm-package-write-the-release-not: in-progress
+  30-6-make-the-wording-corrections-in-the-install-superset-mcp-and: done
+  30-7-make-the-ipm-banner-and-the-weather-tile-say-what-is-true: done
+  30-8-give-a-press-refused-before-the-install-finishes-its-own-rea: done
+  30-9-keep-the-first-chased-instant-and-leave-chased-shipments-out: done
+  30-10-make-the-remaining-ipm-reset-sentences-and-the-feed-health-v: done
+  30-11-write-the-readme-s-whole-entry-parts-that-need-neither-epic: done
+  30-12-answer-the-queued-approve-within-its-deadline-and-show-the-t: done
+  30-13-apply-the-readme-wording-rulings-and-the-short-today-sentenc: done
+  30-14-show-a-press-with-no-known-outcome-as-not-known-yet-then-its: done
+  30-15-rehearse-the-readme-install-on-a-clean-hosted-runner: done
+  30-16-apply-the-planner-s-answers-on-the-not-ready-and-no-outcome: done
+  30-17-write-the-readme-s-tested-on-part-and-the-install-time-budge: done
+  30-18-make-the-screen-s-words-true-where-the-newcomers-stumbled: done
+  30-19-make-the-readme-a-two-minute-read-with-the-detail-in-linked: done
+  30-20-give-the-install-s-waits-a-measured-basis-before-the-release: done
+  30-21-make-the-minimum-days-cleanup-wait-for-its-analysis-instead: done
+  30-22-apply-the-planner-s-last-release-rulings-the-log-s-figure-li: done
+  30-23-make-the-after-install-production-update-try-again-when-the: done
+  epic-30-retrospective: done
+
+  epic-31: done
+  31-1-name-the-three-read-only-sql-views-and-the-account-that-read: done
+  31-2-put-the-tableau-workbook-file-in-the-repository: done
+  31-3-fix-what-the-tableau-check-finds-and-write-the-bi-evidence-f: done
+  epic-31-retrospective: done
+
+  epic-32: done
+  32-1-raise-a-decision-again-when-the-product-closes-its-only-open: done
+  32-2-leave-out-an-order-short-parts-cautious-option-that-would-or: done
+  32-3-name-each-part-by-its-dataset-name-in-short-today: done
+  32-4-chase-the-shipments-the-engine-s-overdue-rule-marks: done
+  32-5-give-every-kind-s-leave-as-is-option-one-path: done
+  32-6-announce-a-confirm-result-through-the-strip-s-existing-live: done
+  epic-32-retrospective: done
+
+  epic-33: done
+  33-1-take-the-wall-clock-fragility-out-of-the-timed-tests: done
+  33-2-close-the-unfinished-analysis-and-reconcile-flakes-in-tier-2: done
+  33-3-close-the-install-and-python-unit-flakes: done
+  33-4-split-tier-2-and-re-base-the-ci-time-limits: done
+  33-5-measure-the-pack-list-in-the-real-log: done
+  33-6-find-the-queued-approve-s-late-answer-and-make-room-in-the-d: done
+  33-7-close-the-python-unit-dataset-cache-flake-and-the-web-job-s: done
+  33-8-fix-the-delivered-shipment-cube-check-that-turned-red-with-t: done
+  33-9-epic-33-burn-down: done
+  33-10-fix-the-first-attempt-install-failures-the-epic-s-hosted-run: done
+  33-11-fix-the-minimum-days-cleanup-that-left-an-analysis-on-the-ho: done
+  33-12-start-the-external-language-server-before-the-install-s-load: done
+  33-13-give-the-external-language-server-a-start-and-a-time-budget: done
+  epic-33-retrospective: done
+
+  epic-34: done
+  34-1-check-the-recompute-s-status-before-a-minimum-days-change-st: done
+  34-2-list-the-notices-inserted-with-their-text-already-in-their-l: done
+  34-3-keep-the-header-from-covering-a-phone-s-screen-and-guard-the: done
+  34-4-handle-a-failed-recompute-after-approve-and-confirm-and-guar: done
+  34-5-bound-the-re-raise-recovery-and-its-pending-press-epic-32-re: done
+  epic-34-retrospective: done
+
+  epic-35: done
+  35-1-find-why-the-guide-s-part-1-specs-time-out-in-a-linux-browse: done
+  35-2-find-why-the-guide-route-specs-miss-the-approve-notice-on-a: done
+  epic-35-retrospective: done
+action_items:
+  - id: "epic-1-retro-item-1-a-1-run-the-first-github-actions-workflo"
+    epic: 1
+    action: "A-1: Run the first GitHub Actions workflow on main (or by workflow_dispatch)
+      and record the x64 install time, the runner's restore time and each job's time
+      in the addendum (DW-1)"
+    owner: "Owner"
+    status: in-progress
+    ref: "_bmad-output/implementation-artifacts/epic-1-retro-2026-12-03.md"
+  - id: "epic-1-retro-item-2-a-2-run-the-36-hour-saved-copy-age-check"
+    epic: 1
+    action: "A-2: Run the 36-hour saved-copy age check and the oldest-copy-before-release
+      check with ci/saved-copy-age.sh (DW-11)"
+    owner: "Owner"
+    status: open
+    ref: "_bmad-output/implementation-artifacts/epic-1-retro-2026-12-03.md"
+  - id: "epic-1-retro-item-3-a-3-decide-the-epic-1-decision-sheet-dw"
+    epic: 1
+    action: "A-3: Decide the Epic 1 decision sheet: DW-27 (with R-17), DW-35, DW-36,
+      DW-40, DW-42, DW-58, DW-59 (with R-4), DW-61"
+    owner: "Owner, through the Contest Planner"
+    status: done
+    ref: "_bmad-output/implementation-artifacts/epic-1-retro-2026-12-03.md"
+  - id: "epic-1-retro-item-4-a-4-apply-item-5-of-story-1-15-s-spine-a"
+    epic: 1
+    action: "A-4: Apply item 5 of Story 1.15's spine audit (DW-63) at the start of
+      Story 2.1, before Epic 2's lanes plan against the spine"
+    owner: "Epic 2 runner (lead)"
+    status: done
+    ref: "_bmad-output/implementation-artifacts/epic-1-retro-2026-12-03.md"
+  - id: "epic-1-retro-item-5-a-5-split-ci-install-tier-sh-into-one-fi"
+    epic: 1
+    action: "A-5: Split ci/install-tier.sh into one file per case with one shared
+      helper file, and add a size tripwire for ci/ scripts to ci/static-checks.sh"
+    owner: "Lead"
+    status: done
+    ref: "_bmad-output/implementation-artifacts/epic-1-retro-2026-12-03.md"
+  - id: "epic-1-retro-item-6-a-6-move-the-figure-comparison-and-the-a"
+    epic: 1
+    action: "A-6: Move the figure comparison and the after-install command sequence
+      out of OcuDocket.Ops.Installer into their own classes, keeping the step order
+      in Install"
+    owner: "Lead"
+    status: done
+    ref: "_bmad-output/implementation-artifacts/epic-1-retro-2026-12-03.md"
+  - id: "epic-1-retro-item-7-a-7-enforce-rule-22-and-rule-18-3-mechan"
+    epic: 1
+    action: "A-7: Enforce Rule 22 and Rule 18 (3) mechanically with a hook that refuses
+      rm -rf or git clean on a computed or glob path and more than one install-tier
+      case per command"
+    owner: "Contest Planner"
+    status: open
+    ref: "_bmad-output/implementation-artifacts/epic-1-retro-2026-12-03.md"
+  - id: "epic-1-retro-item-8-a-8-add-a-plan-stage-step-that-probes-on"
+    epic: 1
+    action: "A-8: Add a plan-stage step that probes, on a throwaway stack, the platform
+      facts an AC relies on that addendum section 3 marks untested, before install
+      or account rows are written"
+    owner: "Contest Planner"
+    status: open
+    ref: "_bmad-output/implementation-artifacts/epic-1-retro-2026-12-03.md"
+  - id: "epic-1-retro-item-9-a-9-check-required-fields-when-a-cycle-l"
+    epic: 1
+    action: "A-9: Check required fields when a cycle-log entry is appended (loc fields
+      on dev_complete, a revision in baseline_revision, a list in adr_constrained_acs)"
+    owner: "Contest Planner"
+    status: open
+    ref: "_bmad-output/implementation-artifacts/epic-1-retro-2026-12-03.md"
+  - id: "epic-1-retro-item-10-a-10-fix-story-for-the-install-s-repeat"
+    epic: 1
+    action: "A-10: Fix story for the install's repeat and rerun cases: R-1, R-2, R-3,
+      R-11, R-12 of the Epic 1 retrospective"
+    owner: "Lead"
+    status: done
+    ref: "_bmad-output/implementation-artifacts/epic-1-retro-2026-12-03.md"
+  - id: "epic-1-retro-item-11-a-11-make-the-status-call-independent-of"
+    epic: 1
+    action: "A-11: Make the status call independent of the full context load and of
+      a per-call plug-in scan (R-7)"
+    owner: "Epic 2 runner (lead)"
+    status: done
+    ref: "_bmad-output/implementation-artifacts/epic-1-retro-2026-12-03.md"
+  - id: "epic-1-retro-item-12-a-12-before-epic-3-s-first-install-time"
+    epic: 1
+    action: "A-12: Before Epic 3's first install-time command, decide and pin with
+      a test when the IPM path counts as ready relative to the step after the install
+      (R-9)"
+    owner: "Epic 3 runner (lead)"
+    status: open
+    ref: "_bmad-output/implementation-artifacts/epic-1-retro-2026-12-03.md"
+  - id: "epic-1-retro-item-13-a-13-before-epic-9-s-press-contract-pin"
+    epic: 1
+    action: "A-13: Before Epic 9's press contract, pin an unsent and a timed-out press
+      with tests and give a press one deadline under the gateway timeout (R-10)"
+    owner: "Epic 9 runner (lead)"
+    status: done
+    ref: "_bmad-output/implementation-artifacts/epic-1-retro-2026-12-03.md"
+  - id: "epic-1-retro-item-14-a-14-file-the-deferred-low-review-findin"
+    epic: 1
+    action: "A-14: File the deferred low review findings R-5, R-6, R-8, R-13, R-14,
+      R-15, R-16, R-18, R-19, R-20 in the deferred-work ledger"
+    owner: "Lead"
+    status: done
+    ref: "_bmad-output/implementation-artifacts/epic-1-retro-2026-12-03.md"
+  - id: "epic-1-retro-item-15-check-with-a-screen-reader-that-a-notice"
+    epic: 1
+    action: "Check with a screen reader that a notice, failure notice or progress
+      line inserted with its text already in its role=status host is announced; if
+      not, a shell-owned live region or CDK LiveAnnouncer (DW-40)"
+    owner: "user"
+    status: in-progress
+    ref: ""
+  - id: "epic-2-retro-item-16-a-1-after-the-integrate-forward-push-the"
+    epic: 2
+    action: "A-1: After the integrate-forward, push the final head to a new ci-check/epic2-run-<n>
+      branch and get all 8 jobs green before the merge"
+    owner: "Epic 2 runner (lead)"
+    status: open
+    ref: "_bmad-output/implementation-artifacts/epic-2-retro-2026-12-04.md"
+  - id: "epic-2-retro-item-17-a-2-record-hosted-runs-2-and-3-in-the-ad"
+    epic: 2
+    action: "A-2: Record hosted runs 2 and 3 in the addendum and the spine, which
+      still say no workflow has run"
+    owner: "Lead"
+    status: open
+    ref: "_bmad-output/implementation-artifacts/epic-2-retro-2026-12-04.md"
+  - id: "epic-2-retro-item-18-a-3-raise-the-static-install-probes-and"
+    epic: 2
+    action: "A-3: Raise the static, install-probes and install-refusals time limits
+      (DW-121); install-probes used 17.7 of its 20 minutes"
+    owner: "Lead"
+    status: done
+    ref: "_bmad-output/implementation-artifacts/epic-2-retro-2026-12-04.md"
+  - id: "epic-2-retro-item-19-a-4-in-story-6-1-map-the-engine-next-exp"
+    epic: 2
+    action: "A-4: In Story 6.1, map the engine next-expiring answer to lots.json in
+      one place (tooSoon to too-soon), with a test of real engine answers against
+      the contract"
+    owner: "Epic 6 runner (lead)"
+    status: done
+    ref: "_bmad-output/implementation-artifacts/epic-2-retro-2026-12-04.md"
+  - id: "epic-2-retro-item-20-a-5-in-story-7-1-convert-the-stored-sett"
+    epic: 2
+    action: "A-5: In Story 7.1, convert the stored settings and humidity readings
+      to the inputs humid_periods takes, with a tier 2 test"
+    owner: "Epic 7 runner (lead)"
+    status: open
+    ref: "_bmad-output/implementation-artifacts/epic-2-retro-2026-12-04.md"
+  - id: "epic-2-retro-item-21-a-6-with-dw-84-in-story-3-1-close-the-st"
+    epic: 2
+    action: "A-6: With DW-84 in Story 3.1, close the stamp check gaps (a process loaded
+      before the stamp existed, a rolled-back repeat) and test a repeat install in
+      the same process"
+    owner: "Epic 3 runner (lead)"
+    status: open
+    ref: "_bmad-output/implementation-artifacts/epic-2-retro-2026-12-04.md"
+  - id: "epic-2-retro-item-22-a-7-make-waitlisted-count-only-humid-per"
+    epic: 2
+    action: "A-7: Make WaitListed count only humid periods written during this install,
+      together with Epic 1 item 12"
+    owner: "Epic 3 runner (lead)"
+    status: open
+    ref: "_bmad-output/implementation-artifacts/epic-2-retro-2026-12-04.md"
+  - id: "epic-2-retro-item-23-a-8-decide-what-a-repeat-install-compare"
+    epic: 2
+    action: "A-8: Decide what a repeat install compares once the tables have changed
+      since the install"
+    owner: "Epic 10 runner (lead)"
+    status: done
+    ref: "_bmad-output/implementation-artifacts/epic-2-retro-2026-12-04.md"
+  - id: "epic-2-retro-item-24-a-9-file-the-low-findings-f-2-and-r-5-to"
+    epic: 2
+    action: "A-9: File the low findings F-2 and R-5 to R-13 of the Epic 2 retrospective
+      in the ledger, and fix the half-cent rounding before a second dataset ships"
+    owner: "Lead"
+    status: open
+    ref: "_bmad-output/implementation-artifacts/epic-2-retro-2026-12-04.md"
+  - id: "epic-2-retro-item-25-a-10-deliver-each-owner-answer-to-a-live"
+    epic: 2
+    action: "A-10: Deliver each owner answer to a live runner by its next story boundary"
+    owner: "Contest Planner"
+    status: open
+    ref: "_bmad-output/implementation-artifacts/epic-2-retro-2026-12-04.md"
+  - id: "epic-2-retro-item-26-a-11-use-one-commit-subject-template-tha"
+    epic: 2
+    action: "A-11: Use one commit-subject template that names the story id in every
+      story commit"
+    owner: "Contest Planner"
+    status: open
+    ref: "_bmad-output/implementation-artifacts/epic-2-retro-2026-12-04.md"
+  - id: "epic-2-retro-item-27-a-12-check-whether-story-30-5-is-too-lat"
+    epic: 2
+    action: "A-12: Check whether Story 30.5 is too late an owner for DW-115 (install-tier
+      counts that turn red when step 1 is switched on)"
+    owner: "Lead"
+    status: open
+    ref: "_bmad-output/implementation-artifacts/epic-2-retro-2026-12-04.md"
+  - id: "epic-2-retro-item-28-rename-the-british-spelling-licence-in-t"
+    epic: 2
+    action: "Rename the British spelling licence in the owner-only files: the key
+      licences_allowed in _bmad/custom/unattended.yaml (the kit reader must follow),
+      and the prose in _bmad/custom/skill-rules.md, .claude/commands/epic-cycle.md
+      and .claude/IRIS-MCP-SKILLS.md; or record them as an exception (DW-103)"
+    owner: "user"
+    status: done
+    ref: ""
+  - id: "epic-4-retro-item-29-a-1-before-epic-4-merges-push-its-final"
+    epic: 4
+    action: "A-1: Before Epic 4 merges, push its final head to a new ci-check branch,
+      get every job green on that head, and record the install-probes and static minutes
+      and the --screen time"
+    owner: "Epic 4 runner (lead), with the orchestrator's merge gate"
+    status: open
+    ref: "_bmad-output/implementation-artifacts/epic-4-retro-2026-12-04.md"
+  - id: "epic-4-retro-item-30-a-2-raise-the-install-probes-and-static"
+    epic: 4
+    action: "A-2: Raise the install-probes and static caps (DW-121) before that run,
+      or move --screen into its own job; install-probes used 17m46s of 20 minutes
+      before Epic 4 added three browser specs"
+    owner: "Lead"
+    status: done
+    ref: "_bmad-output/implementation-artifacts/epic-4-retro-2026-12-04.md"
+  - id: "epic-4-retro-item-31-a-3-before-story-5-2-s-guide-file-build"
+    epic: 4
+    action: "A-3: Before Story 5.2's guide file, build the four ways from stripSteps
+      so ways, strip, switch and finish agree, and add a check that every generated
+      guide step is a well-formed strip step"
+    owner: "Lead (fix story on Epic 4's files)"
+    status: done
+    ref: "_bmad-output/implementation-artifacts/epic-4-retro-2026-12-04.md"
+  - id: "epic-4-retro-item-32-a-4-state-in-guide-events-ts-that-every"
+    epic: 4
+    action: "A-4: State in guide/events.ts that every event completing a task step
+      carries a CheckSummary, including taskTwoAnswered, before Story 6.2 is planned"
+    owner: "Lead, then Epic 6 runner (lead)"
+    status: done
+    ref: "_bmad-output/implementation-artifacts/epic-4-retro-2026-12-04.md"
+  - id: "epic-4-retro-item-33-a-5-before-a-second-kpi-lane-merges-deci"
+    epic: 4
+    action: "A-5: Before a second KPI lane merges, decide whether one failing KPI
+      declaration fails the whole kpis answer or only its own tile and rows, and pin
+      the choice with a test"
+    owner: "Contest Planner (orchestrator), routed to the lead"
+    status: open
+    ref: "_bmad-output/implementation-artifacts/epic-4-retro-2026-12-04.md"
+  - id: "epic-4-retro-item-34-a-6-in-stories-5-2-6-2-7-5-8-4-and-19-x"
+    epic: 4
+    action: "A-6: In Stories 5.2, 6.2, 7.5, 8.4 and 19.x, add a stack browser test
+      on the production build with the real task numbers and drop the guide spec's
+      stand-ins; in Epic 11, test the change item's KPI read"
+    owner: "Epic 5, 6, 7, 8, 11 and 19 runners (lead)"
+    status: in-progress
+    ref: "_bmad-output/implementation-artifacts/epic-4-retro-2026-12-04.md"
+  - id: "epic-4-retro-item-35-a-7-give-epic-19-s-plan-the-four-guide-f"
+    epic: 4
+    action: "A-7: Give Epic 19's plan the four guide-frame edges of F-8 (waiting-step
+      finish, one guide step per area folder, opens on steps 1 to 3, live hooks before
+      sign-in)"
+    owner: "Epic 19 runner (lead)"
+    status: open
+    ref: "_bmad-output/implementation-artifacts/epic-4-retro-2026-12-04.md"
+  - id: "epic-4-retro-item-36-a-8-file-f-6-f-7-f-9-f-10-f-11-and-story"
+    epic: 4
+    action: "A-8: File F-6, F-7, F-9, F-10, F-11 and Story 4.1's unledgered reopen_if
+      disposition (F-12) in the ledger, and measure one GET /v1/kpis with the real
+      KPIs in Epic 8"
+    owner: "Lead"
+    status: done
+    ref: "_bmad-output/implementation-artifacts/epic-4-retro-2026-12-04.md"
+  - id: "epic-4-retro-item-37-a-9-give-every-review-disposition-that-i"
+    epic: 4
+    action: "A-9: Give every review disposition that is wontfix-accepted with a reopen_if
+      a ledger entry when the review closes"
+    owner: "Contest Planner (orchestrator skill rules)"
+    status: open
+    ref: "_bmad-output/implementation-artifacts/epic-4-retro-2026-12-04.md"
+  - id: "epic-3-retro-item-38-a-1-before-epic-3-merges-push-its-final"
+    epic: 3
+    action: "A-1: Before Epic 3 merges, push its final head to a new ci-check/epic3-run-<n>
+      branch and record every job green, including tier3 (3 classes, 17 methods, 1
+      script) and the tier3 and ipm-install minutes against their caps (DW-193)"
+    owner: "Epic 3 runner (lead), with the orchestrator's merge gate"
+    status: open
+    ref: "_bmad-output/implementation-artifacts/epic-3-retro-2026-12-05.md"
+  - id: "epic-3-retro-item-39-a-2-fix-story-on-the-reconcile-s-edge-pa"
+    epic: 3
+    action: "A-2: Fix story on the reconcile's edge paths with red-first tests: a
+      KeepsWrites command keeps changed after a product 404 (R-1), the timer fires
+      for a listed record whose issue is spent (R-3), a record with no or a vanished
+      issue fails after ReadyWithin (R-4), a refused close backs off (R-5) and step
+      7 treats it like step 1 (R-6)"
+    owner: "Lead (fix story before Story 7.2)"
+    status: open
+    ref: "_bmad-output/implementation-artifacts/epic-3-retro-2026-12-05.md"
+  - id: "epic-3-retro-item-40-a-3-in-story-7-2-decide-whether-recordin"
+    epic: 3
+    action: "A-3: In Story 7.2, decide whether recording issueUid moves the state
+      version or issueUid leaves the served head, and pin it (R-2)"
+    owner: "Epic 7 runner (lead)"
+    status: open
+    ref: "_bmad-output/implementation-artifacts/epic-3-retro-2026-12-05.md"
+  - id: "epic-3-retro-item-41-a-4-measure-on-a-throwaway-stack-then-pi"
+    epic: 3
+    action: "A-4: Measure on a throwaway stack, then pin or ledger: an IPM upgrade
+      with changed Python files (R-14), a repeat install whose earlier-life warning
+      fails during the wait (R-13), and a 120 s failure whose analysis never ends
+      (R-8)"
+    owner: "Lead"
+    status: open
+    ref: "_bmad-output/implementation-artifacts/epic-3-retro-2026-12-05.md"
+  - id: "epic-3-retro-item-42-a-5-extend-installertest-testafterinstal"
+    epic: 3
+    action: "A-5: Extend InstallerTest.TestAfterInstallRunsItsPartsInOrder to pin
+      UpdateProduction, StartAnalysis and StartReconciler in AfterInstall.Run (R-17)"
+    owner: "Lead"
+    status: open
+    ref: "_bmad-output/implementation-artifacts/epic-3-retro-2026-12-05.md"
+  - id: "epic-3-retro-item-43-a-6-file-f-3-r-7-r-9-to-r-12-r-15-r-16-r"
+    epic: 3
+    action: "A-6: File F-3, R-7, R-9 to R-12, R-15, R-16, R-18 and R-19 of the Epic
+      3 retrospective in the ledger, routing R-7 and R-10 to Story 9.2 with DW-201"
+    owner: "Lead"
+    status: in-progress
+    ref: "_bmad-output/implementation-artifacts/epic-3-retro-2026-12-05.md"
+  - id: "epic-3-retro-item-44-a-7-after-the-merge-reconcile-epics-md-s"
+    epic: 3
+    action: "A-7: After the merge, reconcile epics.md: Story 7.2 L3040 names Story
+      3.7's shape class, drop Story 30.3's DW-121 bullet, add DW-165/DW-192 bullets
+      to 7.2 and DW-201 to 9.2, and unify BI.BuildCubes with Recompute.BuildOwnCubes"
+    owner: "Contest Planner (orchestrator)"
+    status: in-progress
+    ref: "_bmad-output/implementation-artifacts/epic-3-retro-2026-12-05.md"
+  - id: "epic-3-retro-item-45-a-8-decide-the-epic-3-decision-sheet-dw"
+    epic: 3
+    action: "A-8: Decide the Epic 3 decision sheet (DW-147, DW-149, DW-182) and confirm
+      or reverse veto rulings U-53, U-60, U-73 and U-74"
+    owner: "Owner, through the Contest Planner"
+    status: open
+    ref: "_bmad-output/implementation-artifacts/epic-3-retro-2026-12-05.md"
+  - id: "epic-3-retro-item-46-a-9-when-analyzing-the-dependency-graph"
+    epic: 3
+    action: "A-9: When analyzing the dependency graph, add story_waits for any story
+      whose acceptance criteria extend another epic's class (3.2 waited on Story 4.1
+      undetected)"
+    owner: "Contest Planner (orchestrator)"
+    status: in-progress
+    ref: "_bmad-output/implementation-artifacts/epic-3-retro-2026-12-05.md"
+  - id: "epic-3-retro-item-47-a-10-before-declaring-a-backgrounded-sta"
+    epic: 3
+    action: "A-10: Before declaring a backgrounded stage hung, check whether its own
+      subagents are still running and files are still being written"
+    owner: "Contest Planner (orchestrator skill rules)"
+    status: open
+    ref: "_bmad-output/implementation-artifacts/epic-3-retro-2026-12-05.md"
+  - id: "epic-3-retro-item-48-a-11-in-the-plan-stage-s-test-matrix-for"
+    epic: 3
+    action: "A-11: In the plan stage's test matrix for any command that writes, require
+      a row for each AD-7 partial path: an error after a write, and a stopped or repeated
+      install"
+    owner: "Contest Planner (orchestrator skill rules)"
+    status: open
+    ref: "_bmad-output/implementation-artifacts/epic-3-retro-2026-12-05.md"
+  - id: "epic-6-retro-item-38-a-3-f-3-add-one-tier-1-assertion-that-th"
+    epic: 6
+    action: "A-3 (F-3): Add one tier-1 assertion that the product name and minimum
+      days in lots.task.request and lots.task.checked equal the found case in expected/"
+    owner: "Lead"
+    status: open
+    ref: "_bmad-output/implementation-artifacts/epic-6-retro-2026-12-04.md"
+  - id: "epic-6-retro-item-39-a-4-f-4-record-the-task-view-event-conve"
+    epic: 6
+    action: "A-4 (F-4): Record the task-view event convention (a task view reports
+      the event its guide step names, with checkSummary as the detail) in the spine
+      Conventions or EXPERIENCE before the task 3 lane plans"
+    owner: "Architect (orchestrator, with the DW-161 AD-18 amendment)"
+    status: open
+    ref: "_bmad-output/implementation-artifacts/epic-6-retro-2026-12-04.md"
+  - id: "epic-6-retro-item-40-a-5-f-6-extend-the-tier-1-task-2-readme"
+    epic: 6
+    action: "A-5 (F-6): Extend the tier-1 task 2 README check to the command path,
+      port and -u, or add docs/ to ci/instance-changed.sh paths"
+    owner: "Lead / CI"
+    status: open
+    ref: "_bmad-output/implementation-artifacts/epic-6-retro-2026-12-04.md"
+  - id: "epic-6-retro-item-41-a-6-process-a-story-that-waits-on-anothe"
+    epic: 6
+    action: "A-6 (process): A story that waits on another epic merge names the seam
+      statements it needs from that epic before it plans"
+    owner: "Contest Planner (orchestrator)"
+    status: open
+    ref: "_bmad-output/implementation-artifacts/epic-6-retro-2026-12-04.md"
+  - id: "epic-5-retro-item-53-a-1-make-a-compared-task-check-with-no-r"
+    epic: 5
+    action: "A-1: Make a compared task check with no rows not read as matching (OnTimeKpi.CheckRows
+      or the summary rule), pinned by a test (finding 1)"
+    owner: "Story 8.4 lead (shares the seam), else the next X.0 lead"
+    status: done
+    ref: "_bmad-output/implementation-artifacts/epic-5-retro-2026-12-05.md"
+  - id: "epic-5-retro-item-54-a-2-measure-the-expanded-kpi-read-for-a"
+    epic: 5
+    action: "A-2: Measure the expanded KPI read for a supplier with deliveries and
+      none on time, and for two suppliers sharing a name, on a throwaway stack; then
+      take rows from the total's members keyed by member key, not name (findings 2,
+      3)"
+    owner: "Next X.0 lead"
+    status: done
+    ref: "_bmad-output/implementation-artifacts/epic-5-retro-2026-12-05.md"
+  - id: "epic-5-retro-item-55-a-3-every-stage-that-adds-or-changes-a-f"
+    epic: 5
+    action: "A-3: Every stage that adds or changes a file runs ci/tests/python-unit.test.sh
+      (AD-21 figure scan) before it returns; add to the kit's stage rules"
+    owner: "Contest Planner"
+    status: open
+    ref: "_bmad-output/implementation-artifacts/epic-5-retro-2026-12-05.md"
+  - id: "epic-5-retro-item-56-a-4-a-story-that-changes-an-exported-sea"
+    epic: 5
+    action: "A-4: A story that changes an exported seam's signature or a shared test
+      helper names it in its commit and the spine so concurrent lanes are told; the
+      integrate forward runs the full suite"
+    owner: "Orchestrator"
+    status: in-progress
+    ref: "_bmad-output/implementation-artifacts/epic-5-retro-2026-12-05.md"
+  - id: "epic-5-retro-item-57-a-5-record-kpideclaration-expectedof-fig"
+    epic: 5
+    action: "A-5: Record KpiDeclaration.ExpectedOf(figures, key) and its default in
+      the spine's seams or Conventions with the AD-23 ruling, before Story 8.4 plans"
+    owner: "Orchestrator"
+    status: open
+    ref: "_bmad-output/implementation-artifacts/epic-5-retro-2026-12-05.md"
+  - id: "epic-5-retro-item-58-a-6-run-one-ci-check-on-epic-5-s-head-be"
+    epic: 5
+    action: "A-6: Run one ci-check on Epic 5's head before merge to measure install-probes
+      (55 min cap) and tier2 (20 min cap) on hosted runners"
+    owner: "Orchestrator (run budget)"
+    status: open
+    ref: "_bmad-output/implementation-artifacts/epic-5-retro-2026-12-05.md"
+  - id: "epic-5-retro-item-59-a-7-file-retro-findings-6-7-8-11-and-12"
+    epic: 5
+    action: "A-7: File retro findings 6, 7, 8, 11 and 12 as LOW ledger entries with
+      a fix-pack or reopen probe; take finding 11's definition wording to the owner
+      with DW-171"
+    owner: "Next X.0 lead"
+    status: done
+    ref: "_bmad-output/implementation-artifacts/epic-5-retro-2026-12-05.md"
+  - id: "epic-8-retro-item-60-a-1-replace-inventorytest-testtheinstall"
+    epic: 8
+    action: "A-1: Replace InventoryTest.TestTheInstallBuildsTheCubesOnceThroughTheRecompute
+      with a tier 2 test that kills each Epic 8 cube, sends one Recompute through
+      the gate and counts its facts, and pin the four cube declarations' Step, OverCandidates
+      and CubeClass at tier 1 (finding 1)"
+    owner: "Next X.0 lead"
+    status: done
+    ref: "_bmad-output/implementation-artifacts/epic-8-retro-2026-12-05.md"
+  - id: "epic-8-retro-item-61-a-2-with-dw-243-make-recompute-buildcube"
+    epic: 8
+    action: "A-2: With DW-243, make Recompute.BuildCubes use the one lock-retry routine
+      (status-code match), point the lock test at it, and decide and pin whether a
+      cube build failure stops the recompute's candidate writes and the remaining
+      cubes (findings 2, 3)"
+    owner: "Story 7.2 lead (Flow grant), else the next story that edits Flow/Recompute.cls"
+    status: in-progress
+    ref: "_bmad-output/implementation-artifacts/epic-8-retro-2026-12-05.md"
+  - id: "epic-8-retro-item-62-a-3-probe-on-a-throwaway-bi-stack-whethe"
+    epic: 8
+    action: "A-3: Probe on a throwaway --bi stack whether a viewer with no account
+      can have an expression evaluated through any chart-data field or body the filter
+      does not inspect; make the filter an allow-list of the report dataset's names
+      and add refusal tests; keep repository text to effects only (finding 4)"
+    owner: "Story 18.10 lead (next superset/** story), else the next X.0 lead"
+    status: done
+    ref: "_bmad-output/implementation-artifacts/epic-8-retro-2026-12-05.md"
+  - id: "epic-8-retro-item-63-a-4-decide-the-supported-superset-paths"
+    epic: 8
+    action: "A-4: Decide the supported Superset paths after the first install (turn
+      on later, turn off later, lost .env with a kept volume) with DW-188 and DW-185;
+      then make bi_wait at least the healthcheck start period and unset the Superset
+      names in install.sh's shell-override line (finding 5)"
+    owner: "Owner through the Contest Planner, then the next X.0 lead"
+    status: open
+    ref: "_bmad-output/implementation-artifacts/epic-8-retro-2026-12-05.md"
+  - id: "epic-8-retro-item-64-a-5-file-epic-8-retrospective-findings-6"
+    epic: 8
+    action: "A-5: File Epic 8 retrospective findings 6, 7, 8, 9, 11 and 12 and the
+      split of ci/install-tier/bi.sh as LOW ledger entries with a fix pack or reopen
+      probe; finding 10 goes to the owner with DW-171"
+    owner: "Next X.0 lead"
+    status: done
+    ref: "_bmad-output/implementation-artifacts/epic-8-retro-2026-12-05.md"
+  - id: "epic-8-retro-item-65-a-6-give-an-integrate-forward-follow-up"
+    epic: 8
+    action: "A-6: Give an integrate-forward follow-up commit that changes product
+      or test code (like b2a710c) the same code-review stage as a story before the
+      next story plans on it"
+    owner: "Contest Planner (orchestrator skill rules)"
+    status: open
+    ref: "_bmad-output/implementation-artifacts/epic-8-retro-2026-12-05.md"
+  - id: "epic-8-retro-item-66-a-7-before-epic-8-merges-run-one-ci-chec"
+    epic: 8
+    action: "A-7: Before Epic 8 merges, run one ci-check on its head to measure install-probes
+      (85-minute cap, inferred) with the new --dashboards and --bi steps"
+    owner: "Orchestrator (run budget)"
+    status: open
+    ref: "_bmad-output/implementation-artifacts/epic-8-retro-2026-12-05.md"
+  - id: "epic-9-retro-item-67-a-1-run-the-reconciler-s-dw-201-r-7-and"
+    epic: 9
+    action: "A-1: Run the reconciler's DW-201, R-7 and R-10 pins and 9.2's KPI raising
+      on pull requests (tier 3 on PRs, or tier 2 pins of Reconcile's continue-after-error
+      and WaitsOnWorkflow paths) (F-2)"
+    owner: "Contest Planner (orchestrator), next story that edits .github/workflows/ci.yml"
+    status: open
+    ref: "_bmad-output/implementation-artifacts/epic-9-retro-2026-12-06.md"
+  - id: "epic-9-retro-item-68-a-2-in-the-stop-buying-kind-s-plan-decid"
+    epic: 9
+    action: "A-2: In the stop-buying kind's plan, decide whether cover resting on
+      overdue shipments or substitute-only parts may cancel lines, and read a line-level
+      defer from the order line's own requested delivery date (F-1, F-7, F-11)"
+    owner: "Runner of the epic that plans stop buying (Story 12.1)"
+    status: open
+    ref: "_bmad-output/implementation-artifacts/epic-9-retro-2026-12-06.md"
+  - id: "epic-9-retro-item-69-a-3-pair-each-kinds-or-jobs-plug-in-with"
+    epic: 9
+    action: "A-3: Pair each kinds or jobs plug-in with its CandidateKpiDeclaration,
+      or make Reconciler.Pending count only declared kinds (F-4)"
+    owner: "Epic 10 runner (lead), in its X.0"
+    status: done
+    ref: "_bmad-output/implementation-artifacts/epic-9-retro-2026-12-06.md"
+  - id: "epic-9-retro-item-70-a-4-bound-a-reconcile-s-time-against-the"
+    epic: 9
+    action: "A-4: Bound a reconcile's time against the press deadline and rate-limit
+      the per-kind failure warning (F-5, F-6)"
+    owner: "Next story that edits src/OcuDocket/Flow/Reconcile.cls"
+    status: done
+    ref: "_bmad-output/implementation-artifacts/epic-9-retro-2026-12-06.md"
+  - id: "epic-9-retro-item-71-a-5-widen-the-stated-figure-scan-s-part"
+    epic: 9
+    action: "A-5: Widen the stated-figure scan's part rule to the step 2a owner and
+      tie the contract examples' engine figures to expected/ (or watch decision-order.*)
+      instead of an allow-list (F-3, F-9)"
+    owner: "Next epic's X.0 lead"
+    status: done
+    ref: "_bmad-output/implementation-artifacts/epic-9-retro-2026-12-06.md"
+  - id: "epic-9-retro-item-72-a-6-make-one-public-engine-week-helper-f"
+    epic: 9
+    action: "A-6: Make one public engine week helper (from need._weeks) before the
+      order-short-parts week-by-week table is built (F-10)"
+    owner: "Runner of the epic that plans order short parts"
+    status: done
+    ref: "_bmad-output/implementation-artifacts/epic-9-retro-2026-12-06.md"
+  - id: "epic-9-retro-item-73-a-7-spec-reconciliation-amend-the-epics"
+    epic: 9
+    action: "A-7: Spec reconciliation: amend the epics.md ACs of Stories 9.2 (one
+      candidate cube filtered by kind), 9.3 (allowance only for names in ROUNDED;
+      need exact) and 9.5 (a step-1 read error stops the run) to the recorded as-built
+      (F-12, F-22, F-23)"
+    owner: "Contest Planner (orchestrator), human application"
+    status: done
+    ref: "_bmad-output/implementation-artifacts/epic-9-retro-2026-12-06.md"
+  - id: "epic-9-retro-item-74-a-8-a-rule-20-edit-to-a-spine-convention"
+    epic: 9
+    action: "A-8: A Rule 20 edit to a spine Conventions row runs ci/tests/addendum.test.sh
+      (500-character row limit) before it is committed (DW-280)"
+    owner: "Every runner (lead)"
+    status: in-progress
+    ref: "_bmad-output/implementation-artifacts/epic-9-retro-2026-12-06.md"
+  - id: "epic-9-retro-item-75-a-9-triage-the-low-cross-story-items-of"
+    epic: 9
+    action: "A-9: Triage the low cross-story items of the Epic 9 retrospective (F-13
+      to F-21, F-24, F-25) into the ledger with owners"
+    owner: "Next epic's X.0 lead"
+    status: done
+    ref: "_bmad-output/implementation-artifacts/epic-9-retro-2026-12-06.md"
+  - id: "epic-11-retro-item-76-a-1-when-story-16-3-adds-the-third-press"
+    epic: 11
+    action: "A-1: When Story 16.3 adds the third press, give PressView, the refused
+      and stopped checks and the notice type one shell home and fold the view-side
+      press handling into it (DW-357, DW-353)"
+    owner: "orchestrator, then Story 16.3"
+    status: open
+    ref: "_bmad-output/implementation-artifacts/epic-11-retro-2026-12-06.md"
+  - id: "epic-11-retro-item-77-a-2-plan-the-first-run-of-the-decision-l"
+    epic: 11
+    action: "A-2: Plan the first run of the decision list, opened decision, rows,
+      Approve, Confirm and the KPI mark against Epic 10 real server once Epic 10 merges,
+      or confirm Story 19.3 covers it"
+    owner: "orchestrator"
+    status: open
+    ref: "_bmad-output/implementation-artifacts/epic-11-retro-2026-12-06.md"
+  - id: "epic-11-retro-item-78-a-3-split-decisions-decision-detail-spec"
+    epic: 11
+    action: "A-3: Split decisions/decision-detail.spec.ts and strip/strip.spec.ts
+      by concern before Epics 16 and 17 add to them; move the ChangedFigures provider
+      factory out of the shell into app.config.ts"
+    owner: "orchestrator (next cleanup story)"
+    status: open
+    ref: "_bmad-output/implementation-artifacts/epic-11-retro-2026-12-06.md"
+  - id: "epic-11-retro-item-79-a-4-run-the-screen-reader-check-epic-1-r"
+    epic: 11
+    action: "A-4: Run the screen-reader check (epic-1-retro-item-15) over Epic 11
+      notices and progress lines too"
+    owner: "owner"
+    status: open
+    ref: "_bmad-output/implementation-artifacts/epic-11-retro-2026-12-06.md"
+  - id: "epic-11-retro-item-80-a-5-decide-whether-a-press-with-no-answe"
+    epic: 11
+    action: "A-5: Decide whether a press with no answer past the gateway limit needs
+      a client-side limit now that PressLock blocks every press while one is in flight"
+    owner: "owner"
+    status: open
+    ref: "_bmad-output/implementation-artifacts/epic-11-retro-2026-12-06.md"
+  - id: "epic-7-retro-item-67-a-1-high-before-merge-make-a-step-1-inst"
+    epic: 7
+    action: "A-1 (HIGH, before merge): make a step 1 install take in live humidity:
+      default OCUDOCKET_WEATHER_SOURCE to https://api.weather.gov, list it in .env.example,
+      point every test and CI stack at a stand-in with a check that fails on the real
+      service, and test the first attempt on a default install (or the owner waives
+      and the README is corrected)"
+    owner: "Epic 7 lead (fix story), with the orchestrator ruling"
+    status: done
+    ref: "_bmad-output/implementation-artifacts/epic-7-retro-2026-12-06.md"
+  - id: "epic-7-retro-item-68-a-2-make-the-weather-feed-station-walk-g"
+    epic: 7
+    action: "A-2: make the weather feed station walk go on past a refused, unanswered
+      or malformed station and keep the good forecast, with a test for each failure
+      at each position"
+    owner: "Epic 7 lead with A-1, else the next X.0 lead"
+    status: done
+    ref: "_bmad-output/implementation-artifacts/epic-7-retro-2026-12-06.md"
+  - id: "epic-7-retro-item-69-a-3-match-the-cube-lock-by-status-code-i"
+    epic: 7
+    action: "A-3: match the cube lock by status code in BI.BuildCubes.Build, test
+      Recompute.BuildCubes under a held lock, and make install-sh.test.sh budget RestartItem
+      two waits (raise the ceiling or bound the restart) with DW-341"
+    owner: "Next X.0 lead holding the Flow and BI grants"
+    status: done
+    ref: "_bmad-output/implementation-artifacts/epic-7-retro-2026-12-06.md"
+  - id: "epic-7-retro-item-70-a-4-measure-a-feed-command-full-cube-bui"
+    epic: 7
+    action: "A-4: measure a feed command full cube build time and its growth over
+      a day of attempts on a throwaway stack, then take it to the owner with DW-259
+      and decide whether a feed rebuilds only the humidity cube"
+    owner: "Next X.0 lead; retention to the owner through the Contest Planner"
+    status: done
+    ref: "_bmad-output/implementation-artifacts/epic-7-retro-2026-12-06.md"
+  - id: "epic-7-retro-item-71-a-5-before-epic-7-merges-run-one-ci-chec"
+    epic: 7
+    action: "A-5: before Epic 7 merges, run one ci-check on its head with tier3 and
+      install-features, and record the tier3 and install-probes minutes against their
+      caps (38 and 103, inferred)"
+    owner: "Orchestrator (run budget)"
+    status: in-progress
+    ref: "_bmad-output/implementation-artifacts/epic-7-retro-2026-12-06.md"
+  - id: "epic-7-retro-item-72-a-6-file-epic-7-retrospective-findings-2"
+    epic: 7
+    action: "A-6: file Epic 7 retrospective findings 2 and 9 to 18 as LOW ledger entries
+      with a fix pack or reopen probe, with the WeatherTest split; route finding 16
+      to the settings story and findings 12 and 18 (public text) to the owner"
+    owner: "Next X.0 lead"
+    status: done
+    ref: "_bmad-output/implementation-artifacts/epic-7-retro-2026-12-06.md"
+  - id: "epic-7-retro-item-73-a-7-an-interim-guard-written-until-story"
+    epic: 7
+    action: "A-7: an interim guard written until Story X, or a hand-off to a later
+      story, becomes a bullet on that story or a ledger entry in the same stage, and
+      a review that finds a dropped hand-off escalates it"
+    owner: "Contest Planner (orchestrator skill rules)"
+    status: open
+    ref: "_bmad-output/implementation-artifacts/epic-7-retro-2026-12-06.md"
+  - id: "epic-7-retro-item-74-b-1-run-2-guard-that-the-shipped-install"
+    epic: 7
+    action: "B-1 (run 2): guard that the shipped install leaves OCUDOCKET_WEATHER_SOURCE
+      absent: package-files.test.sh fails on an environment entry or Dockerfile ENV
+      or docker/ line naming it (placeholder or empty included), shown red by mutation"
+    owner: "Epic 7 lead before merge, else the next X.0 lead"
+    status: done
+    ref: "_bmad-output/implementation-artifacts/epic-7-retro-2026-12-06-run2.md"
+  - id: "epic-7-retro-item-75-b-2-run-2-before-step-1-ships-disclose-i"
+    epic: 7
+    action: "B-2 (run 2): before step 1 ships, disclose in docs/readme/10-install.md,
+      40-ipm.md, THIRD-PARTY-NOTICES.md and .env.example that the live feed calls
+      the National Weather Service every 10 minutes by default, that an empty OCUDOCKET_WEATHER_SOURCE
+      set before the install turns it off, read at install only, and how an IPM install
+      turns it off"
+    owner: "Orchestrator to the owner (veto window), then the Story 30.5 lead"
+    status: open
+    ref: "_bmad-output/implementation-artifacts/epic-7-retro-2026-12-06-run2.md"
+  - id: "epic-7-retro-item-76-b-3-run-2-put-to-the-owner-whether-a-403"
+    epic: 7
+    action: "B-3 (run 2): put to the owner whether a 403 or 429 at a station ends
+      the weather attempt instead of moving on to the next station, keeping the U-82
+      one-retry rule"
+    owner: "Orchestrator to the owner through the Contest Planner"
+    status: open
+    ref: "_bmad-output/implementation-artifacts/epic-7-retro-2026-12-06-run2.md"
+  - id: "epic-7-retro-item-77-b-4-run-2-give-the-weather-attempt-an-ov"
+    epic: 7
+    action: "B-4 (run 2): give the weather attempt an overall deadline or size the
+      weather item stop wait in AfterInstall.StartItem against its worst case (about
+      225 s), budgeted in install-sh.test.sh, with DW-341"
+    owner: "Next X.0 lead holding the DW-341 decision"
+    status: done
+    ref: "_bmad-output/implementation-artifacts/epic-7-retro-2026-12-06-run2.md"
+  - id: "epic-7-retro-item-78-b-5-run-2-file-the-second-run-low-findin"
+    epic: 7
+    action: "B-5 (run 2): file the second run LOW findings R2-7, R2-10, R2-11, R2-12,
+      R2-13 and the size watches (ci/install-tier/lib.sh 969 of 1000 lines, WeatherTest.cls
+      902) as ledger entries with a fix pack or reopen probe"
+    owner: "Next X.0 lead"
+    status: done
+    ref: "_bmad-output/implementation-artifacts/epic-7-retro-2026-12-06-run2.md"
+  - id: "epic-20-retro-item-93-a-1-f-1-spec-reconciliation-change-the-s"
+    epic: 20
+    action: "A-1 (F-1, spec reconciliation): change the Story 20.4 markers at ARCHITECTURE-SPINE.md:821
+      and prd.md:517 (FR-22) to Story 20.5 and say two good fetches in a row (a failed
+      attempt neither drops nor keeps it, U-120); retitle the epics.md:5654 heading
+      to round-down humidity only"
+    owner: "Orchestrator (ruling-marked amendment)"
+    status: open
+    ref: "_bmad-output/implementation-artifacts/epic-20-retro-2026-12-07.md"
+  - id: "epic-20-retro-item-94-a-2-f-3-f-7-file-f-3-in-the-ledger-and-m"
+    epic: 20
+    action: "A-2 (F-3, F-7): file F-3 in the ledger and make a feed command's event
+      count in the feed-health cube even when Recompute.Apply's bridge call fails
+      (build own cubes before the bridge result decides, or build the health cube
+      from Feed.Run), with a failing-bridge test; when DW-406 is decided, word Flow/Feed.cls
+      step 4 to cover 20.5's PruneForecasts"
+    owner: "The lead next holding a src/OcuDocket/Flow/** grant for Recompute.cls
+      or Feed.cls, else the next X.0 lead"
+    status: open
+    ref: "_bmad-output/implementation-artifacts/epic-20-retro-2026-12-07.md"
+  - id: "epic-20-retro-item-95-a-3-f-5-f-6-f-9-f-11-fix-pack-after-the"
+    epic: 20
+    action: "A-3 (F-5, F-6, F-9, F-11 fix pack): after the restore in ci/install-tier/offline.sh
+      assert /v1/feeds countingSince equals restoredAt and counts only later events;
+      make ci/readme.py compare the humid-period highest by round-down with an 89.58
+      to 89% case; refuse or pin step health-view without step 1; in ci/linux-static.sh
+      key the Chromium cache to the lock file and a complete install, and copy only
+      tracked plus unignored files"
+    owner: "Next X.0 lead"
+    status: open
+    ref: "_bmad-output/implementation-artifacts/epic-20-retro-2026-12-07.md"
+  - id: "epic-20-retro-item-96-a-4-f-8-with-dw-341-bound-the-weather-at"
+    epic: 20
+    action: "A-4 (F-8, with DW-341): bound the weather attempt's total time (a deadline
+      across requests_get's read loop) or measure a trickling answer against WeatherStopWait
+      240, and count the other items' production updates in install.sh's 3060 s ceiling"
+    owner: "Story 30.3 lead"
+    status: open
+    ref: "_bmad-output/implementation-artifacts/epic-20-retro-2026-12-07.md"
+  - id: "epic-20-retro-item-97-a-5-f-13-process-before-an-owner-answer"
+    epic: 20
+    action: "A-5 (F-13, process): before an owner answer becomes an AC or an inserted
+      story, check it against the spine's ADs and the contended paths (Flow/**, contract/**)
+      and put any conflict to the owner in the same message"
+    owner: "Contest Planner (orchestrator skill rules)"
+    status: in-progress
+    ref: "_bmad-output/implementation-artifacts/epic-20-retro-2026-12-07.md"
+  - id: "epic-20-retro-item-98-a-6-f-14-process-a-review-stage-that-pat"
+    epic: 20
+    action: "A-6 (F-14, process): a review stage that patches source runs bash ci/tests/python-unit.test.sh
+      and bash ci/static-checks.sh after its patches and before it closes"
+    owner: "Contest Planner (code-review stage rules)"
+    status: in-progress
+    ref: "_bmad-output/implementation-artifacts/epic-20-retro-2026-12-07.md"
+  - id: "epic-10-retro-item-99-a-1-f-5-f-6-put-dw-338-dw-365-dw-402-dw"
+    epic: 10
+    action: "A-1 (F-5, F-6): Put DW-338, DW-365, DW-402, DW-412, DW-417, DW-418 and
+      DW-436 to the owner on the decision sheet; add to DW-418 that Confirm already
+      queues a reconcile on failure, and add F-6 (a) and (b) to DW-412 as occurrences"
+    owner: "Contest Planner (orchestrator), decision sheet"
+    status: open
+    ref: "_bmad-output/implementation-artifacts/epic-10-retro-2026-12-07.md"
+  - id: "epic-10-retro-item-100-a-2-f-2-f-3-f-16-make-a-kind-cut-inside"
+    epic: 10
+    action: "A-2 (F-2, F-3, F-16): Make a kind cut inside StartAnalyses the next reconcile's
+      first kind; put Action.ActionWithin in the press-deadline pin and measure an
+      Approve queued behind a reconcile against the 45 s deadline (then move AwaitAction,
+      shorten ActionWithin, or amend the Reconcile bounds row); give Recompute.Apply
+      a real queued output"
+    owner: "Next story that edits src/OcuDocket/Flow/Reconcile.cls or Flow/Action.cls,
+      else the next X.0 lead"
+    status: open
+    ref: "_bmad-output/implementation-artifacts/epic-10-retro-2026-12-07.md"
+  - id: "epic-10-retro-item-101-a-3-f-4-after-a-failed-data-api-call-re"
+    epic: 10
+    action: "A-3 (F-4): After a failed data API call, re-read row k and put it back
+      when it differs from its journaled before-state; tier 2 fixture that writes
+      and then errors; amend Story 10.1's 'rows k-1 to 1' wording"
+    owner: "Next X.0 lead (Flow owner)"
+    status: open
+    ref: "_bmad-output/implementation-artifacts/epic-10-retro-2026-12-07.md"
+  - id: "epic-10-retro-item-102-a-4-f-7-measure-the-largest-served-effec"
+    epic: 10
+    action: "A-4 (F-7): Measure the largest served effect, sentence and moved list
+      of the Epics 12-15 kinds; store the press record's StatedEffect, Sentence and
+      Moved as streams or cap the served effect in items.py with a test at the limit"
+    owner: "Next X.0 lead, before the first real kind with a plan is pressed"
+    status: open
+    ref: "_bmad-output/implementation-artifacts/epic-10-retro-2026-12-07.md"
+  - id: "epic-10-retro-item-103-a-5-f-8-f-9-f-10-f-11-f-12-tests-in-both"
+    epic: 10
+    action: "A-5 (F-8, F-9, F-10, F-11, F-12): Tests in both commands for a failed
+      Log, RecordSettled/RecordConfirmed and Fill after the apply, the executor's
+      refused branch and AwaitAction's degraded branches; strip the coded-error marker
+      in Action.Failed; guard the detail parse in Lists.Listed; settle the sign of
+      option and job amounts; Try around Analysis.Report's status poll"
+    owner: "Next X.0 lead"
+    status: open
+    ref: "_bmad-output/implementation-artifacts/epic-10-retro-2026-12-07.md"
+  - id: "epic-10-retro-item-104-a-6-f-1-f-17-with-e9-a-1-run-epic-10-s-m"
+    epic: 10
+    action: "A-6 (F-1, F-17; with E9 A-1): Run Epic 10's merged head on the hosted
+      runners and record each tier's minutes against its cap; run tier 3 on pull requests
+      or add tier 2 pins of Analysis.OnResponse/Report, AwaitAction with an issue,
+      and Reconcile.Run's budget, rotation, isolation and warning rate through the
+      gate"
+    owner: "Contest Planner (orchestrator), then the next story that edits .github/workflows/ci.yml"
+    status: open
+    ref: "_bmad-output/implementation-artifacts/epic-10-retro-2026-12-07.md"
+  - id: "epic-10-retro-item-105-a-7-f-15-f-13-spec-reconciliation-mark-s"
+    epic: 10
+    action: "A-7 (F-15, F-13): Spec reconciliation: mark Story 10.5's [AMENDED U-118]
+      AC (epics.md:4167-4171) moved to Story 17.1 (U-130); add the layer arrows the
+      design uses to the spine with their reasons (or plan the moves that remove them)
+      and let ci/layers.py check the arrows"
+    owner: "Orchestrator, ruling-marked amendments (human application)"
+    status: open
+    ref: "_bmad-output/implementation-artifacts/epic-10-retro-2026-12-07.md"
+  - id: "epic-10-retro-item-106-a-8-f-15-f-18-an-owner-condition-that-ar"
+    epic: 10
+    action: "A-8 (F-15, F-18): An owner condition that arrives after a story's review
+      goes to a story of the same epic whose plan has not started (or a named later
+      story), and the original AC is marked moved in the same commit"
+    owner: "Every runner (lead)"
+    status: open
+    ref: "_bmad-output/implementation-artifacts/epic-10-retro-2026-12-07.md"
+  - id: "epic-14-retro-item-107-a-1-process-a-story-that-adds-a-real-plu"
+    epic: 14
+    action: "A-1 (process): a story that adds a real plug-in at a step names every
+      test that enumerates that step's plug-ins on its Shared surfaces line and runs
+      them before finalize (e.g. CandidateReconcileTest), scopes its tier 1 tests
+      to its own kind, and a tier 3 script with a stack of its own copies the tier
+      stack's assembled tree, never OCD_TIER_ROOT"
+    owner: "runners of Epics 12, 13, 15; orchestrator for later kind epics"
+    status: open
+    ref: "_bmad-output/implementation-artifacts/epic-14-retro-2026-12-08.md"
+  - id: "epic-14-retro-item-108-a-2-process-before-kind-epics-that-read"
+    epic: 14
+    action: "A-2 (process): before kind epics that read a product table run in parallel,
+      check that tables.COLUMNS and Flow/Lists.cls TableRows map it the same way (SC_Data.Product
+      reached Epic 14 unmapped)"
+    owner: "orchestrator"
+    status: open
+    ref: "_bmad-output/implementation-artifacts/epic-14-retro-2026-12-08.md"
+  - id: "epic-14-retro-item-109-a-3-decision-dw-449-the-remove-expired-s"
+    epic: 14
+    action: "A-3 (decision): DW-449, the remove-expired-stock job hides itself when
+      the engine refuses to value the stock; amend AD-27 or surface it (recommended:
+      surface it)"
+    owner: "owner (decision sheet)"
+    status: open
+    ref: "_bmad-output/implementation-artifacts/epic-14-retro-2026-12-08.md"
+  - id: "epic-13-retro-item-107-f-1-a-story-that-adds-a-real-kind-or-job"
+    epic: 13
+    action: "F-1: A story that adds a real kind or job on a step that CandidateKpiFixture
+      switches on runs, before its commit, every tier 2 and tier 3 class that loads
+      CandidateKpiFixture plus ci/tier3/approve.test.sh, confirm.test.sh and settled-reset.test.sh
+      on one throwaway stack, and lists them under its spec's Shared surfaces"
+    owner: "Every runner of a kind or job epic (lead), from Epics 12, 14 and 15 on"
+    status: open
+    ref: "_bmad-output/implementation-artifacts/epic-13-retro-2026-12-08.md"
+  - id: "epic-13-retro-item-108-f-2-when-the-first-of-epics-12-14-and-15"
+    epic: 13
+    action: "F-2: When the first of Epics 12, 14 and 15 merges after Epic 13, re-run
+      every CandidateKpiFixture user with both real step 2a kinds loaded; replace
+      the minimum-days hold (private to shipping_rule.detect) with one fixture-level
+      way to keep real plug-ins out; make the setup fail when it does not take hold;
+      move SetMinimum out of Test.Api.ShippingRuleCase into a Test.Product helper;
+      take CandidateReconcileTest's first failing kind from the reconciler's own order"
+    owner: "Orchestrator at the merge gate, then the merging epic's lead"
+    status: open
+    ref: "_bmad-output/implementation-artifacts/epic-13-retro-2026-12-08.md"
+  - id: "epic-13-retro-item-109-f-3-decide-what-a-part-with-two-unit-pri"
+    epic: 13
+    action: "F-3: Decide what a part with two unit prices (or a lot with no price)
+      in live data does to a step 2a recompute (today stock.unit_prices raises and
+      plugins.detect stops every kind); pin the outcome with a tier 1 test over the
+      supplied tables plus one line at a second price; tell Story 24.2 the one-price
+      invariant"
+    owner: "Orchestrator (engine is contended), then the Story 24.2 lead"
+    status: done
+    ref: "_bmad-output/implementation-artifacts/epic-13-retro-2026-12-08.md"
+  - id: "epic-13-retro-item-110-f-4-reconcile-docs-readme-55-shipping-ru"
+    epic: 13
+    action: "F-4: Reconcile docs/readme/55-shipping-rule.md:34 ('every figure that
+      rests on it') with figures_2a, which works supply.short/covered and the savings
+      at stock.DEFAULT_MINIMUM_DAYS whatever the setting: narrow the sentence to the
+      figures that follow the setting, or route an engine change; add a test pinning
+      which figures move after relax-14"
+    owner: "Orchestrator (decide), then the Story 16.2 lead"
+    status: open
+    ref: "_bmad-output/implementation-artifacts/epic-13-retro-2026-12-08.md"
+  - id: "epic-13-retro-item-111-f-6-f-8-f-10-add-to-dw-453-that-the-u-13"
+    epic: 13
+    action: "F-6/F-8/F-10: Add to DW-453 that the U-134 figures no longer add up where
+      expires-unused and saves appear together (Dec 11: 100,363-88,673=11,690 vs 11,689;
+      573,197-541,537=31,660 vs 31,661; Dec 14: 99,724-93,949=5,775 vs 5,776); align
+      contract/decisions.json:323 keep-21 labels with the served recommended, cautious,
+      leave-as-is"
+    owner: "Orchestrator (DW-453 holder, contract grant)"
+    status: in-progress
+    ref: "_bmad-output/implementation-artifacts/epic-13-retro-2026-12-08.md"
+  - id: "epic-13-retro-item-112-f-7-re-own-e9-a-1-and-e10-a-6-from-the-n"
+    epic: 13
+    action: "F-7: Re-own E9 A-1 and E10 A-6 from 'the next story that edits ci.yml'
+      to the orchestrator's hosted-CI plan; run the merged head with Epic 13 on hosted
+      runners and record tier 2 and tier 3 minutes against their 30 and 108 caps"
+    owner: "Contest Planner (orchestrator)"
+    status: open
+    ref: "_bmad-output/implementation-artifacts/epic-13-retro-2026-12-08.md"
+  - id: "epic-13-retro-item-113-f-5-at-the-next-items-py-grant-e-g-story"
+    epic: 13
+    action: "F-5: At the next items.py grant (e.g. Story 12.0), make the total-row
+      count exemption opt-in per kind (a module attribute the scan passes to items.fields)
+      and check the count against a figure the item states"
+    owner: "Orchestrator, at the next items.py grant"
+    status: open
+    ref: "_bmad-output/implementation-artifacts/epic-13-retro-2026-12-08.md"
+  - id: "epic-13-retro-item-114-f-6-refines-e10-a-8-when-an-owner-condit"
+    epic: 13
+    action: "F-6 (refines E10 A-8): When an owner condition arrives after the epic's
+      last story has planned, apply it in that story, mark the AC [AMENDED, applied
+      in Story X], and list every other-owner file under that story's footprint extensions"
+    owner: "Contest Planner (orchestrator skill rules)"
+    status: open
+    ref: "_bmad-output/implementation-artifacts/epic-13-retro-2026-12-08.md"
+  - id: "epic-16-retro-item-107-a-1-minimumdays-checks-recomputeafter-be"
+    epic: 16
+    action: "A-1: MinimumDays checks RecomputeAfter before stating cube figures; on
+      a failed rebuild answer with the minimum days alone and log it (retro finding
+      1)"
+    owner: "orchestrator"
+    status: open
+    ref: "_bmad-output/implementation-artifacts/epic-16-retro-2026-12-08.md"
+  - id: "epic-16-retro-item-108-a-2-one-value-domain-for-the-minimum-day"
+    epic: 16
+    action: "A-2: One value domain for the minimum days: the command accepts only
+      21/14/7/0, or the panel shows a stored other value as current with a way back
+      (retro finding 2; product call)"
+    owner: "orchestrator (product call)"
+    status: done
+    ref: "_bmad-output/implementation-artifacts/epic-16-retro-2026-12-08.md"
+  - id: "epic-16-retro-item-109-a-3-reopen-dw-457-a-large-valid-minimum"
+    epic: 16
+    action: "A-3: Reopen DW-457: a large valid minimum days leaves OcuShippableUnits
+      without a value and GET /v1/kpis fails for the whole grid (retro finding 3)"
+    owner: "orchestrator"
+    status: done
+    ref: "_bmad-output/implementation-artifacts/epic-16-retro-2026-12-08.md"
+  - id: "epic-16-retro-item-110-a-4-the-settings-list-survives-an-engine"
+    epic: 16
+    action: "A-4: The settings list survives an engine failure: serve the read-only
+      rows, mark only the minimum-days choices unavailable (retro finding 4)"
+    owner: "orchestrator"
+    status: open
+    ref: "_bmad-output/implementation-artifacts/epic-16-retro-2026-12-08.md"
+  - id: "epic-16-retro-item-111-a-5-after-u-134-expected-supplied-2026-1"
+    epic: 16
+    action: "A-5: After U-134, expected/supplied/2026-12-11/step-2a-engine.json states
+      31661.00 and 96135.00 and the settings tests compare exact strings (retro finding
+      5, DW-281)"
+    owner: "orchestrator (expected/ is Epic 9 engine data)"
+    status: open
+    ref: "_bmad-output/implementation-artifacts/epic-16-retro-2026-12-08.md"
+  - id: "epic-16-retro-item-112-a-6-rename-the-journey-test-title-in-web"
+    epic: 16
+    action: "A-6: Rename the journey test title in web/browser/settings.spec.ts so
+      its pack-first check reads where loaded (retro finding 11)"
+    owner: "Story 16.3 follow-up"
+    status: open
+    ref: "_bmad-output/implementation-artifacts/epic-16-retro-2026-12-08.md"
+  - id: "epic-16-retro-item-113-a-7-process-runners-also-smoke-on-the-de"
+    epic: 16
+    action: "A-7: Process: runners also smoke on the default step-0 install CI uses,
+      not only the story steps (retro process lesson 2)"
+    owner: "orchestrator (stage prompts)"
+    status: in-progress
+    ref: "_bmad-output/implementation-artifacts/epic-16-retro-2026-12-08.md"
+  - id: "epic-16-retro-item-114-a-8-process-settle-held-file-ownership-b"
+    epic: 16
+    action: "A-8: Process: settle held-file ownership before a story is planned (retro
+      process lesson 3)"
+    owner: "orchestrator (dispatch)"
+    status: open
+    ref: "_bmad-output/implementation-artifacts/epic-16-retro-2026-12-08.md"
+  - id: "epic-16-retro-item-126-b-1-process-every-stage-that-adds-or-cha"
+    epic: 16
+    action: "B-1: Process: every stage that adds or changes a test class runs that
+      class alone on a fresh default stack before it finalizes, besides any tier-order
+      run (DW-506, SettingsAreaTest order-dependence)."
+    owner: "orchestrator"
+    status: open
+    ref: "_bmad-output/implementation-artifacts/epic-16-retro-2026-12-09.md"
+  - id: "epic-16-retro-item-127-b-2-spec-reconciliation-contract-codes-j"
+    epic: 16
+    action: "B-2: Spec reconciliation: contract/codes.json:33 invalid-minimum-days
+      description also covers a minimum days other than 21, 14, 7 and 0 (needs a contract
+      grant)."
+    owner: "orchestrator"
+    status: done
+    ref: "_bmad-output/implementation-artifacts/epic-16-retro-2026-12-09.md"
+  - id: "epic-16-retro-item-128-b-3-keep-or-reword-the-shared-invalid-mi"
+    epic: 16
+    action: "B-3: Keep or reword the shared invalid-minimum-days sentence (veto U-157);
+      dropping any from the lots part makes it true at the date bound (DW-511)."
+    owner: "owner"
+    status: open
+    ref: "_bmad-output/implementation-artifacts/epic-16-retro-2026-12-09.md"
+  - id: "epic-16-retro-item-129-b-4-check-every-api-area-that-reads-a-js"
+    epic: 16
+    action: "B-4: Check every API area that reads a JSON number with %Get outside
+      a Try against 1E400 (Settings fixed in d4f3cf3f; Decisions not checked)."
+    owner: "burndown"
+    status: open
+    ref: "_bmad-output/implementation-artifacts/epic-16-retro-2026-12-09.md"
+  - id: "epic-15-retro-item-118-e15-a-1-process-a-story-that-adds-a-real"
+    epic: 15
+    action: "E15 A-1 (process): a story that adds a real kind or job plug-in runs
+      every listed shared-surface class that counts the state version or the candidate
+      set as the FIRST class on a fresh stack; a red there is a story defect, not
+      a flake (refines E13 F-1, E14 A-1; finding 1, DW-483)"
+    owner: "lead"
+    status: open
+    ref: "_bmad-output/implementation-artifacts/epic-15-retro-2026-12-08.md"
+  - id: "epic-15-retro-item-119-e15-a-2-process-tier-1-fixtures-standing"
+    epic: 15
+    action: "E15 A-2 (process): tier 1 fixtures standing in for a product table use
+      the product row shape (ID is the row id, the business key is uid); add it to
+      the plan prompt platform leads (finding 2)"
+    owner: "lead"
+    status: open
+    ref: "_bmad-output/implementation-artifacts/epic-15-retro-2026-12-08.md"
+  - id: "epic-15-retro-item-120-e15-a-3-proposed-rule-owner-only-path-ru"
+    epic: 15
+    action: "E15 A-3 (proposed rule, owner-only path): Rule 22 text in the project
+      rules names an rm inside a sh -c, bash -c or docker exec string as held for
+      a person too (finding 10)"
+    owner: "owner"
+    status: open
+    ref: "_bmad-output/implementation-artifacts/epic-15-retro-2026-12-08.md"
+  - id: "epic-15-retro-item-121-e15-a-4-process-for-a-small-story-the-le"
+    epic: 15
+    action: "E15 A-4 (process): for a small story, the lead runs the full tier 2/3
+      once before the commit (verification arrangement b) instead of the implement
+      stage running them (finding 11: 257 min for a formatter story)"
+    owner: "lead"
+    status: open
+    ref: "_bmad-output/implementation-artifacts/epic-15-retro-2026-12-08.md"
+  - id: "epic-15-retro-item-122-e15-a-5-judge-afterinstalltest-full-loca"
+    epic: 15
+    action: "E15 A-5: judge AfterInstallTest (full local tier 2 red twice on the merged
+      tree, passes alone; DW-341) on the hosted ci-check/epic15-run-1 run; on red,
+      read the failed method from the log and reproduce before any fix"
+    owner: "runner"
+    status: open
+    ref: "_bmad-output/implementation-artifacts/epic-15-retro-2026-12-08.md"
+  - id: "epic-12-retro-item-123-e12-a-1-f-1-print-the-seconds-a-real-kin"
+    epic: 12
+    action: "E12 A-1 (F-1): print the seconds a real-kind Approve spends outside its
+      wait in ci/tier3/stop-buying.test.sh and record them against the E-146 margin"
+    owner: "orchestrator"
+    status: open
+    ref: "_bmad-output/implementation-artifacts/epic-12-retro-2026-12-09.md"
+  - id: "epic-12-retro-item-124-e12-a-2-f-2-f-3-command-level-approve-co"
+    epic: 12
+    action: "E12 A-2 (F-2, F-3): command-level Approve/Confirm test for a failed reconcile
+      queue (exactly one reconcile); stop Feed double cube build on Apply writer/queue
+      errors"
+    owner: "orchestrator"
+    status: open
+    ref: "_bmad-output/implementation-artifacts/epic-12-retro-2026-12-09.md"
+  - id: "epic-12-retro-item-125-e12-a-3-f-5-action-pressof-refuses-a-pre"
+    epic: 12
+    action: "E12 A-3 (F-5): Action.PressOf refuses a press whose uid is not the command
+      uid"
+    owner: "orchestrator"
+    status: open
+    ref: "_bmad-output/implementation-artifacts/epic-12-retro-2026-12-09.md"
+  - id: "epic-12-retro-item-126-e12-a-4-f-6-with-dw-513-extend-the-step"
+    epic: 12
+    action: "E12 A-4 (F-6, with DW-513): extend the step 2a set-aside to a negative
+      unit price and an unreadable order line"
+    owner: "orchestrator"
+    status: done
+    ref: "_bmad-output/implementation-artifacts/epic-12-retro-2026-12-09.md"
+  - id: "epic-12-retro-item-127-e12-a-5-f-9-stop-buying-reasons-claim-on"
+    epic: 12
+    action: "E12 A-5 (F-9): stop-buying reasons claim only what the rule reads, or
+      the rule reads expiry and seasonality, before a second dataset ships"
+    owner: "user"
+    status: open
+    ref: "_bmad-output/implementation-artifacts/epic-12-retro-2026-12-09.md"
+  - id: "epic-12-retro-item-128-e12-a-6-p-1-at-dev_complete-check-the-sp"
+    epic: 12
+    action: "E12 A-6 (P-1): at dev_complete, check the spec still has its section
+      headings before the harvest"
+    owner: "orchestrator"
+    status: open
+    ref: "_bmad-output/implementation-artifacts/epic-12-retro-2026-12-09.md"
+  - id: "epic-12-retro-item-129-e12-a-7-p-2-dw-507-fix-production-isitem"
+    epic: 12
+    action: "E12 A-7 (P-2, DW-507): fix Production.IsItemRunning; until then new step
+      2a tier 2 classes keep the other decisions quiet"
+    owner: "orchestrator"
+    status: open
+    ref: "_bmad-output/implementation-artifacts/epic-12-retro-2026-12-09.md"
+  - id: "epic-12-merge-gate-dw-264-superset-upstream-report"
+    epic: 12
+    action: "DW-264: decide after the contest whether to report to the Apache Superset
+      project how Superset 6.1 handles SQL a caller writes into a chart-data request
+      (owner answer U-94; the Planner brings it back after Dec 27 and checks whether
+      it is already documented or known upstream)"
+    owner: "Contest Planner (for the owner)"
+    status: open
+    ref: ""
+  - id: "epic-17-retro-item-143-a-1-process-a-story-that-changes-tier-3"
+    epic: 17
+    action: "A-1 (process): a story that changes tier 3 staging, or adds or edits
+      a tier 3 class that deletes real records, runs the full ci/tier.sh 3 before
+      its code review; a tier 3 class that wipes a real candidate restores it or leaves
+      the next stage a settle (DW-553)"
+    owner: "orchestrator"
+    status: open
+    ref: "_bmad-output/implementation-artifacts/epic-17-retro-2026-12-10.md"
+  - id: "epic-17-retro-item-144-a-2-verify-read-the-tier3-job-minutes-of"
+    epic: 17
+    action: "A-2 (verify): read the tier3 job minutes of ci-check/epic17-run-1 against
+      timeout-minutes 131; under about 15% margin, route a ci.yml budget change to
+      the epic holding ci.yml (DW-571)"
+    owner: "Epic 17 runner; orchestrator"
+    status: open
+    ref: "_bmad-output/implementation-artifacts/epic-17-retro-2026-12-10.md"
+  - id: "epic-17-retro-item-145-a-3-spec-reconciliation-proposed-write-t"
+    epic: 17
+    action: "A-3 (spec reconciliation, proposed): write the AD-12/AD-10 reading that
+      a press whose product call was never made gets no log entry and is not counted
+      (Rule 20)"
+    owner: "orchestrator"
+    status: open
+    ref: "_bmad-output/implementation-artifacts/epic-17-retro-2026-12-10.md"
+  - id: "epic-17-retro-item-146-a-4-process-run-the-full-tiers-alone-on"
+    epic: 17
+    action: "A-4 (process): run the full tiers alone on the host; install-tier modes
+      before or after them, never beside them"
+    owner: "runners"
+    status: in-progress
+    ref: "_bmad-output/implementation-artifacts/epic-17-retro-2026-12-10.md"
+  - id: "epic-31-retro-item-135-add-the-tableau-install-tier-mode-to-hos"
+    epic: 31
+    action: "Add the --tableau install-tier mode to hosted CI (DW-528)"
+    owner: "Story 30.5"
+    status: open
+    ref: "_bmad-output/implementation-artifacts/epic-31-retro-2026-12-10.md"
+  - id: "epic-31-retro-item-136-decide-the-ad-17-installer-sentence-that"
+    epic: 31
+    action: "Decide the AD-17 installer sentence that names the Tableau opt-in (recommended:
+      apply as worded)"
+    owner: "owner"
+    status: in-progress
+    ref: "_bmad-output/implementation-artifacts/epic-31-retro-2026-12-10.md"
+  - id: "epic-31-retro-item-137-for-a-file-of-a-third-party-tool-nobody"
+    epic: 31
+    action: "For a file of a third-party tool nobody in the run can open, get a file
+      that tool saved before the first build and test against its form"
+    owner: "Contest Planner and orchestrator"
+    status: done
+    ref: "_bmad-output/implementation-artifacts/epic-31-retro-2026-12-10.md"
+  - id: "epic-31-retro-item-146-a-story-that-adds-a-file-under-expected"
+    epic: 31
+    action: "A story that adds a file under expected/ runs the tests that pin that
+      folder (FigureGateTest) before it commits"
+    owner: "orchestrator"
+    status: done
+    ref: "_bmad-output/implementation-artifacts/epic-31-retro-2026-12-10.md"
+  - id: "epic-28-retro-item-147-story-30-5-when-the-release-switches-ste"
+    epic: 28
+    action: "Story 30.5: when the release switches steps on in release/steps, include
+      back-test if the back-test ships, so the shipped README check compares the four
+      figures of docs/readme/70-back-test.md (today SKIPs)"
+    owner: "Story 30.5 (release runner)"
+    status: open
+    ref: "_bmad-output/implementation-artifacts/epic-28-retro-2026-12-10.md"
+  - id: "epic-28-retro-item-148-the-second-of-epics-22-and-28-to-merge-l"
+    epic: 28
+    action: "The second of Epics 22 and 28 to merge lists both backtest.json and step-3-engine.json
+      in FigureGateTest.cls pinned list and doc comment (ten files) and runs FigureGateTest
+      on the merged tree"
+    owner: "Orchestrator merge queue / integrating runner"
+    status: open
+    ref: "_bmad-output/implementation-artifacts/epic-28-retro-2026-12-10.md"
+  - id: "epic-29-retro-item-147-record-the-ad-25-reading-for-write-tools"
+    epic: 29
+    action: "Record the AD-25 reading for write tools in the spine (DW-566)"
+    owner: "orchestrator"
+    status: open
+    ref: "_bmad-output/implementation-artifacts/epic-29-retro-2026-12-10.md"
+  - id: "epic-29-retro-item-148-decide-how-the-readme-mcp-packages-and-m"
+    epic: 29
+    action: "Decide how the README mcp-packages and mcp-canned blocks get executed
+      (DW-579)"
+    owner: "orchestrator"
+    status: open
+    ref: "_bmad-output/implementation-artifacts/epic-29-retro-2026-12-10.md"
+  - id: "epic-29-retro-item-149-apply-the-readme-part-45-mcp-md-wording"
+    epic: 29
+    action: "Apply the README part 45-mcp.md wording corrections (DW-577)"
+    owner: "owner"
+    status: open
+    ref: "_bmad-output/implementation-artifacts/epic-29-retro-2026-12-10.md"
+  - id: "epic-29-retro-item-150-mcp-small-fixes-plain-error-when-generat"
+    epic: 29
+    action: "MCP small fixes: plain error when generated/ is missing on a direct server
+      start; narrow the stdout password check in mcp/test/stack/reads.mjs; refresh
+      the ci/tier3/mcp-reads.test.sh header; update the mcp/package.json description"
+    owner: "dev (next story touching mcp/)"
+    status: open
+    ref: "_bmad-output/implementation-artifacts/epic-29-retro-2026-12-10.md"
+  - id: "epic-29-retro-item-151-a-story-that-moves-real-stack-proof-into"
+    epic: 29
+    action: "A story that moves real-stack proof into another story tier 3 script
+      updates that script header (Shared surfaces line)"
+    owner: "plan stage"
+    status: open
+    ref: "_bmad-output/implementation-artifacts/epic-29-retro-2026-12-10.md"
+  - id: "epic-22-retro-item-158-a-1-f-1-spec-reconciliation-veto-window"
+    epic: 22
+    action: "A-1 (F-1, spec reconciliation, veto window): decide whether the pack
+      list spans the log entry full width so its seven-column table shows where it
+      fits, or reconcile UX-DR104 and Story 22.3 AC 1 to the stacked layout the log
+      always shows; measure the slot at 1280 and 1440 px first"
+    owner: "orchestrator, to the owner"
+    status: open
+    ref: "_bmad-output/implementation-artifacts/epic-22-retro-2026-12-11.md"
+  - id: "epic-22-retro-item-159-a-2-f-2-story-23-1-plan-settles-the-olde"
+    epic: 22
+    action: "A-2 (F-2): Story 23.1 plan settles the oldest-first tie-break and reconciles
+      FR-15 $499.90 waiting against a measured pack of the supplied dataset (22.3
+      plan scratch pack: 10 lines, $444.90, inference)"
+    owner: "Epic 23 runner (Story 23.1 plan)"
+    status: done
+    ref: "_bmad-output/implementation-artifacts/epic-22-retro-2026-12-11.md"
+  - id: "epic-22-retro-item-160-a-3-process-in-lead-shell-text-a-colon-r"
+    epic: 22
+    action: "A-3 (process): in lead shell text, a colon right after a variable goes
+      inside braces (${ID}:); zsh read $ID:routed as the :r modifier and mangled a
+      cycle-log line"
+    owner: "runner leads (Epic 23 prompt pack)"
+    status: in-progress
+    ref: "_bmad-output/implementation-artifacts/epic-22-retro-2026-12-11.md"
+  - id: "epic-22-retro-item-161-a-4-process-every-lead-python-unit-run-w"
+    epic: 22
+    action: "A-4 (process): every lead python-unit run writes its output to a log
+      and greps FAIL:/ERROR: names so a red is named at once; a recurrence is an occurrence
+      on DW-578"
+    owner: "runner leads"
+    status: done
+    ref: "_bmad-output/implementation-artifacts/epic-22-retro-2026-12-11.md"
+  - id: "epic-23-retro-item-162-a-1-spec-reconciliation-veto-window-sett"
+    epic: 23
+    action: "A-1 (spec reconciliation, veto window): settle F-1, every kind's leave-as-is
+      option now depends on the plug-in (Flow/Approve.cls Recheck); amend U-195 to
+      accept Decided 10 and add gone-decision cases to StopBuyingPlanTest and ShippingRulePlanTest
+      (recommended), or restore the old path"
+    owner: "orchestrator, then the next story that edits Flow/Approve.cls"
+    status: done
+    ref: "_bmad-output/implementation-artifacts/epic-23-retro-2026-12-11.md"
+  - id: "epic-23-retro-item-163-a-2-product-call-settle-f-2-short-today"
+    epic: 23
+    action: "A-2 (product call): settle F-2, short today chases shipments past their
+      requested delivery date while its rows flag the engine-overdue ones (Dec 14:
+      3 chased vs 4 overdue); recommended: chase the engine-overdue shipments"
+    owner: "orchestrator, to the owner"
+    status: done
+    ref: "_bmad-output/implementation-artifacts/epic-23-retro-2026-12-11.md"
+  - id: "epic-23-retro-item-164-a-3-verification-print-a-real-short-toda"
+    epic: 23
+    action: "A-3 (verification): print a real short-today pack list in a browser test
+      (0-unit lines, per-part headings), fix the stacked layout empty value, and make
+      mcp-approve.spec.ts select by the leave-as-is label"
+    owner: "Story 26.3, else release readiness"
+    status: open
+    ref: "_bmad-output/implementation-artifacts/epic-23-retro-2026-12-11.md"
+  - id: "epic-23-retro-item-165-a-4-spine-reconciliation-decide-whether"
+    epic: 23
+    action: "A-4 (spine reconciliation): decide whether step 3 short-today rows serve
+      chasedAt (spine Rows clock-time field) and whether a second approval may overwrite
+      a chased instant"
+    owner: "Epic 26 planner"
+    status: open
+    ref: "_bmad-output/implementation-artifacts/epic-23-retro-2026-12-11.md"
+  - id: "epic-23-retro-item-166-a-5-readme-put-markers-on-docs-readme-38"
+    epic: 23
+    action: "A-5 (README): put markers on docs/readme/38-short-today.md part words
+      and the recommended label"
+    owner: "Story 30.1/30.2"
+    status: open
+    ref: "_bmad-output/implementation-artifacts/epic-23-retro-2026-12-11.md"
+  - id: "epic-23-retro-item-167-a-6-process-pass-lists-in-lead-shells-as"
+    epic: 23
+    action: "A-6 (process): pass lists in lead shells as arrays or ${=VAR}, never
+      a bare $VAR; run a mixed tier 2/3 fresh check with ci/tier.sh per-class settle
+      or split by tier"
+    owner: "runner leads"
+    status: in-progress
+    ref: "_bmad-output/implementation-artifacts/epic-23-retro-2026-12-11.md"
+  - id: "epic-24-retro-item-168-a-1-product-call-settle-f-1-dw-624-order"
+    epic: 24
+    action: "A-1 (product call): settle F-1 (DW-624), order short parts' cautious
+      option orders 0 units for $0.00 and still settles as an order as of December
+      18 to 31: leave it out when it orders nothing or equals the full order (recommended),
+      or keep it and reword its result"
+    owner: "owner, through the orchestrator"
+    status: done
+    ref: "_bmad-output/implementation-artifacts/epic-24-retro-2026-12-12.md"
+  - id: "epic-24-retro-item-169-a-2-verification-a-give-test_order_short"
+    epic: 24
+    action: "A-2 (verification): (a) give test_order_short_parts.applied() the reader's
+      full columns and assert every other decision keeps its figures after the full
+      order on both dates (F-3); (b) read the README's and OrderShortPartsListTest's
+      'short by' figures from supply.partNNN.short in step-2a-engine.json (F-5); (c)
+      one executor test where the product itself refuses a well-formed value and earlier
+      rows are put back (F-4)"
+    owner: "Story 26.3"
+    status: open
+    ref: "_bmad-output/implementation-artifacts/epic-24-retro-2026-12-12.md"
+  - id: "epic-24-retro-item-170-a-3-public-text-decide-whether-u-201-dat"
+    epic: 24
+    action: "A-3 (public text): decide whether U-201 (dataset names, never reworded)
+      also covers short today (F-6, DW-625); if so, a release-readiness change to
+      its catalog, README part and tests"
+    owner: "owner, through the orchestrator"
+    status: done
+    ref: "_bmad-output/implementation-artifacts/epic-24-retro-2026-12-12.md"
+  - id: "epic-24-retro-item-171-a-4-process-every-stage-prompt-forbids-i"
+    epic: 24
+    action: "A-4 (process): every stage prompt forbids index-changing git commands
+      too (git reset, git add -N .) and tells stage and lead shells to pass lists
+      through arrays"
+    owner: "runner leads"
+    status: open
+    ref: "_bmad-output/implementation-artifacts/epic-24-retro-2026-12-12.md"
+  - id: "epic-25-retro-item-168-a-1-product-call-settle-f-1-dw-627-after"
+    epic: 25
+    action: "A-1 (product call): settle F-1 (DW-627): after the full order is approved
+      first, the recommended move leaves out Gingerbread Cookies lines whose lateness
+      makes that part short; widen the option to parts the lateness check finds newly
+      short (recommended), or keep PRD 4.4's policy and name the part in a note"
+    owner: "the owner, through the orchestrator"
+    status: open
+    ref: ""
+  - id: "epic-25-retro-item-169-a-2-verification-test-order-short-parts"
+    epic: 25
+    action: "A-2 (verification): test order short parts and move suppliers together
+      in both orders of approval, with the created rows applied, when DW-621's shared
+      case class is made"
+    owner: "Story 26.3"
+    status: open
+    ref: "_bmad-output/implementation-artifacts/epic-25-retro-2026-12-12.md"
+  - id: "epic-32-retro-item-174-a-1-product-call-settle-dw-653-reword-sh"
+    epic: 32
+    action: "A-1 (product call): settle DW-653, reword short-today.row.overdue to
+      the at-least-as-long rule README part 38 now states, or keep the cell and reword
+      the README (reaches contract/decisions.json, FR-21, Story 26.3)"
+    owner: "Planner"
+    status: open
+    ref: "_bmad-output/implementation-artifacts/epic-32-retro-2026-12-13.md"
+  - id: "epic-32-retro-item-175-a-2-spec-reconciliation-amend-epics-md-7"
+    epic: 32
+    action: "A-2 (spec reconciliation): amend epics.md:7534 and :7550 (Story 32.1
+      'AD-7 (unchanged)', 'an AD-7 change is off the table') with a marker that U-221
+      allowed the AD-7 amendment"
+    owner: "orchestrator"
+    status: open
+    ref: "_bmad-output/implementation-artifacts/epic-32-retro-2026-12-13.md"
+  - id: "epic-32-retro-item-176-a-3-product-call-settle-dw-684-amend-the"
+    epic: 32
+    action: "A-3 (product call): settle DW-684, amend the Conventions row 'Reconcile
+      bounds' to name the recovery's four product calls, or build a resumable recovery"
+    owner: "Planner"
+    status: open
+    ref: "_bmad-output/implementation-artifacts/epic-32-retro-2026-12-13.md"
+  - id: "epic-32-retro-item-177-a-4-verification-when-the-second-dataset"
+    epic: 32
+    action: "A-4 (verification): when the second dataset is served, extend python/tests/test_part_names.py
+      and the short-today mass-noun list to its parts and reopen DW-647 if a short-today
+      part lacks catalog words"
+    owner: "Story 21.2"
+    status: open
+    ref: "_bmad-output/implementation-artifacts/epic-32-retro-2026-12-13.md"
+  - id: "epic-32-retro-item-178-a-5-process-after-code-review-patches-th"
+    epic: 32
+    action: "A-5 (process): after code-review patches, the review stage rewrites the
+      spec's Auto Run Result (summary, high count, residual risks) or marks it superseded"
+    owner: "orchestrator"
+    status: open
+    ref: "_bmad-output/implementation-artifacts/epic-32-retro-2026-12-13.md"
+  - id: "epic-32-retro-item-179-a-6-spec-reconciliation-add-one-line-to"
+    epic: 32
+    action: "A-6 (spec reconciliation): add one line to AD-7 or the Reconcile class
+      doc that the re-raise bound counts WarnRaised's event-log warnings, so a reword
+      or an event-log purge is reviewed against the bound"
+    owner: "orchestrator"
+    status: open
+    ref: "_bmad-output/implementation-artifacts/epic-32-retro-2026-12-13.md"
+  - id: "epic-32-retro-item-180-a-7-process-mechanize-epic-12-retro-item"
+    epic: 32
+    action: "A-7 (process): mechanize epic-12-retro-item-128, a dev_complete check
+      that fails the stage when the spec lost Design Notes, Verification or Auto Run
+      Result (recurred in 285aca68 and d69606ba)"
+    owner: "orchestrator"
+    status: open
+    ref: "_bmad-output/implementation-artifacts/epic-32-retro-2026-12-13.md"
+  - id: "epic-32-retro-item-181-a-8-process-when-an-epic-ac-forbids-an-a"
+    epic: 32
+    action: "A-8 (process): when an epic AC forbids an architecture change ('AD-n
+      unchanged'), check at epic-writing time whether its first fix needs that AD
+      to change and word the AC as 'an AD-n change goes to the owner'"
+    owner: "Planner"
+    status: open
+    ref: "_bmad-output/implementation-artifacts/epic-32-retro-2026-12-13.md"
+  - id: "epic-32-retro-item-182-a-9-verification-run-reraiserace-run-onc"
+    epic: 32
+    action: "A-9 (verification): run ReraiseRace.Run once on the shipped Story 32.1
+      code on a throwaway stack and record closes met, re-raised and failed_product
+      beside the implement-stage figures"
+    owner: "Story 26.3"
+    status: open
+    ref: "_bmad-output/implementation-artifacts/epic-32-retro-2026-12-13.md"
+  - id: "epic-32-retro-item-183-a-10-remediation-story-32-1-recovery-bou"
+    epic: 32
+    action: "A-10 (remediation): Story 32.1 recovery bounds and tests: a ReraiseTest
+      case for a running analysis past ReadyWithin (R-1), a bound for a listed re-raised
+      record whose analysis never becomes ready (R-3), an age limit on the press hold
+      in Recover (R-4), a DecisionPlanCase teardown that tolerates a timer re-raise
+      (R-6), a kill of the gone switch in OnAfterOneTest (R-7), and reworded ShortTodayPlanTest
+      messages (R-2)"
+    owner: "burndown"
+    status: open
+    ref: "_bmad-output/implementation-artifacts/epic-32-retro-2026-12-13.md"
+  - id: "epic-32-retro-item-184-a-11-verification-approve-short-today-as"
+    epic: 32
+    action: "A-11 (verification): approve short today as of December 14 on a stack
+      and check exactly the four overdue shipments carry the chase mark (R-8); approve
+      'Order nothing' in the late-December shape including its gone path (R-9); press
+      an option the item no longer offers from an open screen (R-10)"
+    owner: "Story 26.3"
+    status: open
+    ref: "_bmad-output/implementation-artifacts/epic-32-retro-2026-12-13.md"
+  - id: "epic-19-retro-item-174-a-1-product-call-decide-dw-652-the-stick"
+    epic: 19
+    action: "A-1 (product call): decide DW-652, the sticky app header at 320 px (671
+      px tall): let it wrap and stop being sticky below about 600 px (recommended,
+      AD-18) or accept it"
+    owner: "the owner, through the orchestrator"
+    status: open
+    ref: "_bmad-output/implementation-artifacts/epic-19-retro-2026-12-13.md"
+  - id: "epic-19-retro-item-175-a-2-fix-dw-683-guard-the-approve-and-con"
+    epic: 19
+    action: "A-2 (fix): DW-683, guard the Approve and Confirm presses answer read
+      against an empty 2xx body as FE-7 guards readStatus, after measuring whether
+      a press can meet one during a reset"
+    owner: "release readiness (Epic 32 or 33)"
+    status: open
+    ref: "_bmad-output/implementation-artifacts/epic-19-retro-2026-12-13.md"
+  - id: "epic-19-retro-item-176-a-3-ci-time-give-install-probes-limit-a"
+    epic: 19
+    action: "A-3 (CI time): give install-probes limit a term for Epic 19 specs in
+      --settings (764 s locally against 119 s), DW-663; read ci-check/epic19-run-1
+      hosted minutes first"
+    owner: "Story 33.4"
+    status: open
+    ref: "_bmad-output/implementation-artifacts/epic-19-retro-2026-12-13.md"
+  - id: "epic-19-retro-item-177-a-4-spec-reconciliation-widen-the-spine"
+    epic: 19
+    action: "A-4 (spec reconciliation): widen the spine AD-2 Guide step row: a guide
+      file may supply a live Next line and finish lines through live(), read the shared
+      loads DecisionListAnswer and StripAnswer, and the applied event details carry
+      action, sentence and leaveAsIs (U-218)"
+    owner: "orchestrator (Rule 20 light path)"
+    status: open
+    ref: "_bmad-output/implementation-artifacts/epic-19-retro-2026-12-13.md"
+  - id: "epic-19-retro-item-178-a-5-process-implement-prompts-say-in-the"
+    epic: 19
+    action: "A-5 (process): implement prompts say in their first lines that finalize
+      stages files by literal path and commits with -F <file>; no $(...), zsh parameter
+      flags or git add -N in any git command; a tool call waiting over 10 minutes
+      with no process running is a stall to report"
+    owner: "runner leads"
+    status: open
+    ref: "_bmad-output/implementation-artifacts/epic-19-retro-2026-12-13.md"
+  - id: "epic-19-retro-item-179-a-6-verification-time-the-guide-route-by"
+    epic: 19
+    action: "A-6 (verification): time the guide route by hand at the rehearsal: clean
+      against 5 minutes, from a used list against 7 minutes"
+    owner: "Story 30.3"
+    status: open
+    ref: "_bmad-output/implementation-artifacts/epic-19-retro-2026-12-13.md"
+  - id: "epic-27-retro-item-172-decide-dw-588-at-the-decision-sheet-wire"
+    epic: 27
+    action: "Decide DW-588 at the decision sheet: wire web/browser/soft-goods.spec.ts
+      into one install-tier case with steps 1 2a soft-goods, or accept local-only
+      coverage"
+    owner: "orchestrator"
+    status: open
+    ref: "_bmad-output/implementation-artifacts/epic-27-retro-2026-12-12.md"
+  - id: "epic-27-retro-item-173-story-30-2-derive-shippable-readme-test"
+    epic: 27
+    action: "Story 30.2: derive shippable-readme.test.sh mutant texts from expected/
+      at run time (DW-637, AD-21)"
+    owner: "30-2"
+    status: open
+    ref: "_bmad-output/implementation-artifacts/epic-27-retro-2026-12-12.md"
+  - id: "epic-27-retro-item-174-plan-stage-check-a-sibling-named-as-the"
+    epic: 27
+    action: "Plan stage: check a sibling named as the pattern to follow against the
+      ADs the story cites, and record any violation not to copy"
+    owner: "planner"
+    status: open
+    ref: "_bmad-output/implementation-artifacts/epic-27-retro-2026-12-12.md"
+  - id: "epic-18-retro-item-143-a-1-decide-epic-18s-18-set-aside-entries"
+    epic: 18
+    action: "A-1: Decide Epic 18s 18 set-aside entries at the owner decision sheet;
+      first DW-555 (visible on the demo), DW-645 and DW-542"
+    owner: "Orchestrator (owner decision sheet)"
+    status: open
+    ref: "_bmad-output/implementation-artifacts/epic-18-retro-2026-12-12.md"
+  - id: "epic-18-retro-item-144-a-2-before-launch-name-demo_install_hour"
+    epic: 18
+    action: "A-2: Before launch, name DEMO_INSTALL_HOUR or run an install so the outside
+      check saved-copy is green (DW-645)"
+    owner: "Owner, through the Contest Planner"
+    status: open
+    ref: "_bmad-output/implementation-artifacts/epic-18-retro-2026-12-12.md"
+  - id: "epic-18-retro-item-145-a-3-a-proxy-refusal-of-request-shapes-st"
+    epic: 18
+    action: "A-3: A proxy refusal of request shapes starts as an allow-list built
+      from recorded traffic of every visitor interaction (clicks, sort, page, search,
+      language), never a deny-list"
+    owner: "Contest Planner (playbook)"
+    status: open
+    ref: "_bmad-output/implementation-artifacts/epic-18-retro-2026-12-12.md"
+  - id: "epic-18-retro-item-146-a-4-run-every-part-of-demo-tests-all-sh"
+    epic: 18
+    action: "A-4: Run every part of demo/tests/all.sh on the integrated head, record
+      it in E-262, and name it in the release procedure"
+    owner: "Epic 18 runner; Story 30.5 lead"
+    status: open
+    ref: "_bmad-output/implementation-artifacts/epic-18-retro-2026-12-12.md"
+  - id: "epic-18-retro-item-147-a-5-before-the-repository-goes-public-ch"
+    epic: 18
+    action: "A-5: Before the repository goes public, check unattended-inbox-snapshot.md
+      (home paths, loopback addresses, an env key name) and DW-575 text"
+    owner: "Orchestrator, with the owner"
+    status: open
+    ref: "_bmad-output/implementation-artifacts/epic-18-retro-2026-12-12.md"
+  - id: "epic-18-retro-item-182-switch-on-the-scheduled-outside-check-de"
+    epic: 18
+    action: "Switch on the scheduled outside check: demo-check.yml on main, its cadence,
+      one manual run (DW-120)"
+    owner: "user"
+    status: open
+    ref: ""
+  - id: "epic-18-retro-item-183-review-committed-text-and-history-that-s"
+    epic: 18
+    action: "Review committed text and history that still describe the DW-74 technique
+      (U-58) before the repo goes public (DW-575)"
+    owner: "user"
+    status: open
+    ref: ""
+  - id: "epic-18-retro-item-184-name-demo_install_hour-in-the-demo-host"
+    epic: 18
+    action: "Name DEMO_INSTALL_HOUR in the demo host deploy.conf before launch, so
+      the daily install runs and the outside check stops alerting saved-copy (DW-645)"
+    owner: "user"
+    status: open
+    ref: ""
+  - id: "epic-33-retro-item-202-e33-a-1-before-the-merge-run-the-final-f"
+    epic: 33
+    action: "E33 A-1: before the merge, run the final full tier 2 (both parts) and
+      tier 3, then ci-check/epic33-run-1; read the queued Approve timings (DW-682),
+      static minutes under 40.5 (DW-737), tier 2 against 72 and tier 3 against 157,
+      any attempt-2 install block (DW-596) and the stop-buying outside-wait timings"
+    owner: "Epic 33 runner"
+    status: open
+    ref: "_bmad-output/implementation-artifacts/epic-33-retro-2026-12-14.md"
+  - id: "epic-33-retro-item-203-e33-a-2-a-stack-that-fails-twice-is-repo"
+    epic: 33
+    action: "E33 A-2: a stack that fails twice is reported as 'passed only on its
+      second attempt' (ci/tier.sh, ci/install-tier/lib.sh): say 'failed twice', name
+      the case, keep the first attempt's evidence when no port is free"
+    owner: "Story 30.5"
+    status: open
+    ref: "_bmad-output/implementation-artifacts/epic-33-retro-2026-12-14.md"
+  - id: "epic-33-retro-item-204-e33-a-3-ci-tests-package-files-test-sh-i"
+    epic: 33
+    action: "E33 A-3: ci/tests/package-files.test.sh is at 990 of its 1000-line cap:
+      split it, parse the tier 2 timing inputs from the ci.yml comment, and re-check
+      the install-probes minutes counted for Epics 21 and 26 once they merge"
+    owner: "Story 30.5"
+    status: open
+    ref: "_bmad-output/implementation-artifacts/epic-33-retro-2026-12-14.md"
+  - id: "epic-33-retro-item-205-e33-a-4-spec-result-sections-went-stale"
+    epic: 33
+    action: "E33 A-4: spec result sections went stale after review (33.1, 33.3, 33.6)
+      and the 33.1 spec was truncated: check counts and headings mechanically at the
+      lead's gates"
+    owner: "orchestrator"
+    status: open
+    ref: "_bmad-output/implementation-artifacts/epic-33-retro-2026-12-14.md"
+  - id: "epic-33-retro-item-206-e33-a-5-33-1-and-33-9-recommended-a-foll"
+    epic: 33
+    action: "E33 A-5: 33.1 and 33.9 recommended a follow-up review and were committed
+      without one: hold the commit until a follow-up review or a logged ruling"
+    owner: "orchestrator"
+    status: open
+    ref: "_bmad-output/implementation-artifacts/epic-33-retro-2026-12-14.md"
+  - id: "epic-33-retro-item-207-e33-a-6-dw-656-was-routed-to-33-1-with-n"
+    epic: 33
+    action: "E33 A-6: DW-656 was routed to 33.1 with no DW bullet in epics.md, so
+      33.1 never picked it up: routing must add the bullet; mark the epic text for
+      the four entries moved to Story 30.5"
+    owner: "orchestrator"
+    status: open
+    ref: "_bmad-output/implementation-artifacts/epic-33-retro-2026-12-14.md"
+  - id: "epic-33-retro-item-208-e33-a-7-the-50-10-60-at-the-gateway-basi"
+    epic: 33
+    action: "E33 A-7: the '50 + 10 <= 60 at the gateway' basis for the 50 s press
+      deadline ignores Run's own +2 s and the time before the press record's write
+      (margin at most 8 s): amend the spine row and Press.cls wording, or tighten
+      PressTest"
+    owner: "owner (via the Planner)"
+    status: open
+    ref: "_bmad-output/implementation-artifacts/epic-33-retro-2026-12-14.md"
+  - id: "epic-33-retro-item-209-e33-a-8-add-a-committed-failing-case-for"
+    epic: 33
+    action: "E33 A-8: add a committed failing case for DW-711's teardown status, pin
+      the web-job recycle's transport switch, and merge the duplicated tier 3 cleanup
+      code into one helper"
+    owner: "Story 30.5"
+    status: open
+    ref: "_bmad-output/implementation-artifacts/epic-33-retro-2026-12-14.md"
+  - id: "epic-35-retro-item-191-confirm-the-epic-35-fixes-in-epic-33-hos"
+    epic: 35
+    action: "Confirm the Epic 35 fixes in Epic 33 hosted run: static gallery guide-part1
+      lines 121/184/200 and install-probes guide-route-clean/-reset/-demo green; record
+      the hosted guide_route_approve_seconds beside the U-245 basis"
+    owner: "Epic 33 runner"
+    status: open
+    ref: "_bmad-output/implementation-artifacts/epic-35-retro-2026-12-14.md"
+  - id: "epic-35-retro-item-192-record-the-contest-planner-demo-host-tim"
+    epic: 35
+    action: "Record the Contest Planner demo-host timing of the stop-buying__all Approve
+      (agree to result notice) beside the U-245 basis"
+    owner: "Contest Planner"
+    status: open
+    ref: "_bmad-output/implementation-artifacts/epic-35-retro-2026-12-14.md"
+  - id: "epic-34-retro-item-202-a-1-spec-reconciliation-amend-ad-7-after"
+    epic: 34
+    action: "A-1 (spec reconciliation): amend AD-7 after Epic 33 merges: no pending
+      press record younger than Reconcile.PressHold names the issue; a listed decision
+      raised again whose new analysis is not ready 120 s after it was created fails
+      with the cause product"
+    owner: "orchestrator"
+    status: open
+    ref: "_bmad-output/implementation-artifacts/epic-34-retro-2026-12-14.md"
+  - id: "epic-34-retro-item-203-a-2-remediation-dw-757-a-test-that-a-pre"
+    epic: 34
+    action: "A-2 (remediation): DW-757, a test that a press reaching its deadline
+      behind a long run answers no-outcome and changes nothing (Epic 33)"
+    owner: "Epic 33"
+    status: open
+    ref: "_bmad-output/implementation-artifacts/epic-34-retro-2026-12-14.md"
+  - id: "epic-34-retro-item-204-a-3-process-implement-prompts-list-writi"
+    epic: 34
+    action: "A-3 (process): implement prompts list writing the pinning tests and running
+      them red on today code as the first step; plan prompts label a timing not measured
+      on that exact call as inference"
+    owner: "epic lead"
+    status: open
+    ref: "_bmad-output/implementation-artifacts/epic-34-retro-2026-12-14.md"
+  - id: "epic-34-retro-item-205-a-4-process-a-smoke-or-qa-run-of-a-brows"
+    epic: 34
+    action: "A-4 (process): a smoke or QA run of a browser spec that serves dist-gallery
+      rebuilds the gallery first"
+    owner: "epic lead"
+    status: open
+    ref: "_bmad-output/implementation-artifacts/epic-34-retro-2026-12-14.md"
+  - id: "epic-26-retro-item-202-a-1-product-call-f-1-dw-764-may-a-short"
+    epic: 26
+    action: "A-1 Product call (F-1, DW-764): may a short today Approve after the chase
+      job Confirm overwrite a chased instant and count chased shipments again? Decide,
+      then a tier 1 test on marked tables and a tier 3 step in the chase-first order"
+    owner: "owner (decision sheet)"
+    status: open
+    ref: "_bmad-output/implementation-artifacts/epic-26-retro-2026-12-14.md"
+  - id: "epic-26-retro-item-203-a-2-process-f-14-the-qa-stage-runs-every"
+    epic: 26
+    action: "A-2 Process (F-14): the QA stage runs every changed stack class in sequence
+      on one stack in both orders before it returns"
+    owner: "runner leads"
+    status: open
+    ref: "_bmad-output/implementation-artifacts/epic-26-retro-2026-12-14.md"
+  - id: "epic-26-retro-item-204-a-3-process-f-13-a-pretooluse-hook-that"
+    epic: 26
+    action: "A-3 Process (F-13): a PreToolUse hook that refuses git add -N, git reset
+      and rm of a computed path in stage shells, instead of prompt text"
+    owner: "owner"
+    status: open
+    ref: "_bmad-output/implementation-artifacts/epic-26-retro-2026-12-14.md"
+  - id: "epic-26-retro-item-205-a-4-process-the-epic-start-retro-review"
+    epic: 26
+    action: "A-4 Process: the epic-start retro review sweeps every open action item
+      whose owner names the epic or its planner, not only the previous retro"
+    owner: "runner leads"
+    status: open
+    ref: "_bmad-output/implementation-artifacts/epic-26-retro-2026-12-14.md"
+  - id: "epic-26-retro-item-206-a-5-test-debt-f-11-f-7-dw-763-one-home-f"
+    epic: 26
+    action: "A-5 Test debt (F-11, F-7, DW-763): one home for the chased-mark and plan-test
+      helpers; base quiets undone when a subclass step fails"
+    owner: "next step 3 test story or burn-down"
+    status: open
+    ref: "_bmad-output/implementation-artifacts/epic-26-retro-2026-12-14.md"
+  - id: "epic-26-retro-item-207-a-6-architecture-f-10-dw-687-a-direction"
+    epic: 26
+    action: "A-6 Architecture (F-10, DW-687): a direction rule among kinds/, jobs/
+      and warnings/ in the spine Conventions and ci/layers.py; a public home for chased_times"
+    owner: "architect (attended)"
+    status: open
+    ref: "_bmad-output/implementation-artifacts/epic-26-retro-2026-12-14.md"
+  - id: "epic-21-retro-item-214-e21r-6-decide-whether-the-readme-second"
+    epic: 21
+    action: "E21R-6: decide whether the README second-dataset sentence keeps the ruled
+      S-7 wording or scopes it (the week-by-week simulation outputs were reviewed,
+      not independently recomputed)"
+    owner: "Contest Planner"
+    status: done
+    ref: "_bmad-output/implementation-artifacts/epic-21-retro-2026-12-14.md"
+  - id: "epic-21-retro-item-215-e21r-7-commit-the-independent-s-7-recomp"
+    epic: 21
+    action: "E21R-7: commit the independent S-7 recompute script as a test helper,
+      or leave it out of the repository"
+    owner: "Contest Planner"
+    status: done
+    ref: "_bmad-output/implementation-artifacts/epic-21-retro-2026-12-14.md"
+  - id: "epic-21-retro-item-216-e21r-9-wording-pass-on-tracked-planning"
+    epic: 21
+    action: "E21R-9: wording pass on tracked planning text that says the second dataset
+      figures are reviewed once by a person (the record names the Contest Planner
+      on the owner instruction)"
+    owner: "Epic 30 (release readiness)"
+    status: open
+    ref: "_bmad-output/implementation-artifacts/epic-21-retro-2026-12-14.md"
+  - id: "epic-33-retro-2-a-9"
+    epic: 33
+    action: "A-9: Before a fix-forward story's hosted push, check that its red-first
+      reproduced the observed failure's shape (same text, same timing class); if not,
+      or if review saw the assumed bound fail on a real stack, tell the Planner the
+      fix is unproven for that shape (adopted by U-264)"
+    owner: "orchestrator"
+    status: open
+    ref: "epic-33-retro-2026-12-15.md"
+  - id: "epic-33-retro-2-a-10"
+    epic: 33
+    action: "A-10: Record by name on every hosted run: STEP language-server lines
+      and any give-up state, STEP changes waited lines, guide-route-bound and Epic
+      35's guide specs, MinimumDaysTest give-up clauses (DW-774), tier 2 part minutes
+      against 63.75 (DW-786), stop_buying_* (DW-773), approve_queued_* (DW-682)"
+    owner: "30-5-release-freeze-publish-the-ipm-package-write-the-release-not"
+    status: open
+    ref: "epic-33-retro-2026-12-15.md"
+  - id: "epic-33-retro-2-a-11"
+    epic: 33
+    action: "A-11: One install-time budget table summing every bounded wait on the
+      install path (five item starts up to about 141 s each, Ready up to about 210
+      s, the package load) against install.sh's 3060 s and the install tier's 300
+      s, measured on the rehearsal (DW-772, DW-791)"
+    owner: "30-3-rehearse-the-install-on-clean-machines-and-check-the-browser"
+    status: open
+    ref: "epic-33-retro-2026-12-15.md"
+  - id: "epic-33-retro-2-a-12"
+    epic: 33
+    action: "A-12: Make A-4 and A-5 gates: hold committed until the spec's review
+      counts match cr_complete (or the review rewrites them) and until a story with
+      followup_review_recommended=true has a follow-up review or a ruling line"
+    owner: "orchestrator"
+    status: open
+    ref: "epic-33-retro-2026-12-15.md"
+  - id: "epic-33-retro-2-a-13"
+    epic: 33
+    action: "A-13: Widen A-3: split ci/tests/stack-sh.test.sh (1000 of 1000, DW-771)
+      with package-files.test.sh (990)"
+    owner: "30-5-release-freeze-publish-the-ipm-package-write-the-release-not"
+    status: open
+    ref: "epic-33-retro-2026-12-15.md"
+  - id: "epic-33-retro-2-a-14"
+    epic: 33
+    action: "A-14: Add to DW-596 the known first-attempt causes (refused production
+      update, fixed by 33.10; LOAD DATA -219 from a held server port, 33.12/33.13,
+      DW-781); note on DW-341 that 33.10's retry may explain the hosted tier 2 ErrJobNotStopped"
+    owner: "30-5-release-freeze-publish-the-ipm-package-write-the-release-not"
+    status: open
+    ref: "epic-33-retro-2026-12-15.md"
+  - id: "epic-33-retro-2-a-15"
+    epic: 33
+    action: "A-15: Record the veto-window classification of the new public install
+      texts from 33.10, 33.12 and 33.13, and decide the two wording points from 33.13's
+      review"
+    owner: "orchestrator"
+    status: done
+    ref: "epic-33-retro-2026-12-15.md"
+  - id: "E33-OWNER-1"
+    epic: 33
+    action: "Owner: decide whether to report to InterSystems that the product loader
+      returns an OK status when every LOAD DATA statement fails with SQLCODE -219
+      (External Language Server not started) and 0 rows load; repro steps are in Epic
+      33 cycle log (Story 33.12). Outward-facing, so the run never files it."
+    owner: "owner"
+    status: open
+    ref: ""
+  - id: "epic-30-retro-item-233-a-1-do-story-30-5-owner-steps-in-docs-re"
+    epic: 30
+    action: "A-1: do Story 30.5 owner steps in docs/release/procedure.md order (step
+      7 orphan push and v1.0.0 tag, IPM and Open Exchange publish, demo gate, step
+      13 backup and branch deletion, step 14 flip, then the README-only route for
+      the DW-788 rows)"
+    owner: "owner (through the Contest Planner)"
+    status: open
+    ref: "_bmad-output/implementation-artifacts/epic-30-retro-2026-12-18.md"
+  - id: "epic-30-retro-item-234-a-2-decide-u-294-before-step-14-delete-o"
+    epic: 30
+    action: "A-2: decide U-294 before step 14 (delete old workflow runs and the 25
+      pre-redaction release-tree artifacts, or accept them); no build-branch push
+      after step 13"
+    owner: "owner (through the Contest Planner)"
+    status: open
+    ref: "_bmad-output/implementation-artifacts/epic-30-retro-2026-12-18.md"
+  - id: "epic-30-retro-item-235-a-3-before-any-further-hosted-run-after"
+    epic: 30
+    action: "A-3: before any further hosted run after a code change, free tier 3 disk
+      (95 percent on both release runs) or give the 96 percent line a measured basis"
+    owner: "Contest Planner"
+    status: open
+    ref: "_bmad-output/implementation-artifacts/epic-30-retro-2026-12-18.md"
+  - id: "epic-30-retro-item-236-a-4-apply-dw-787-u-257-wording-to-merged"
+    epic: 30
+    action: "A-4: apply DW-787 U-257 wording to merged Epic 21 planning text (epics.md
+      21.7 AC, epic-21-context.md:24, spec-21-5:165, spec-21-6:178)"
+    owner: "orchestrator"
+    status: open
+    ref: "_bmad-output/implementation-artifacts/epic-30-retro-2026-12-18.md"
+  - id: "epic-30-retro-item-237-a-5-at-adjudication-a-flake-with-two-hos"
+    epic: 30
+    action: "A-5: at adjudication, a flake with two hosted reds becomes a fix story
+      before the next release-gating run, never a watch item on it (DW-341)"
+    owner: "Contest Planner (orchestrator rules)"
+    status: open
+    ref: "_bmad-output/implementation-artifacts/epic-30-retro-2026-12-18.md"
+  - id: "epic-30-retro-item-238-a-6-a-stage-that-writes-an-owner-step-co"
+    epic: 30
+    action: "A-6: a stage that writes an owner-step command block runs it end to end
+      in scratch, or adds a test that runs it, before it finalizes (30.5 Part B)"
+    owner: "runner leads"
+    status: open
+    ref: "_bmad-output/implementation-artifacts/epic-30-retro-2026-12-18.md"
+  - id: "epic-30-retro-item-239-a-7-a-spec-that-states-a-sum-of-waits-li"
+    epic: 30
+    action: "A-7: a spec that states a sum of waits lists every waiting call path
+      from the code (locks, timeouts, per job) before stating the figure (30.20, 30.22,
+      30.23)"
+    owner: "runner leads"
+    status: open
+    ref: "_bmad-output/implementation-artifacts/epic-30-retro-2026-12-18.md"

@@ -1,0 +1,1172 @@
+@charset "UTF-8";
+/* READ FIRST: this stylesheet is of 2026-11-29 and still holds rules for things that have gone.
+   ../DESIGN.md and ../EXPERIENCE.md win over it. The section at the top of STYLESHEET.md, "READ THIS
+   FIRST", lists by class what in this file must not be built. */
+/* ==========================================================================
+   OcuDocket: the shared stylesheet of the key-screen mockups
+   File: mockups/ocudocket.css. Guide for the renderers: mockups/STYLESHEET.md.
+
+   GOVERNED BY ../DESIGN.md, the visual identity contract. Every color, size,
+   radius and gap in sections 1 to 17 is a token or a component value from its
+   front matter. Where this file and DESIGN.md differ, DESIGN.md wins and this
+   file is wrong. The states come from ../EXPERIENCE.md ("Component Patterns",
+   "State Patterns", "The Guide"), which uses the same component names.
+
+   THE SECTION OF DESIGN.md BEHIND EACH PART OF THIS FILE
+      1  Fonts ................. Typography (three bundled files, no network)
+      2  Color tokens .......... front matter "colors"; Colors (the token table)
+      3  Type, radius, spacing . front matter "typography", "rounded", "spacing";
+                                 Typography; Shapes; Layout & Spacing (scale)
+      4  Base .................. Typography (its rules); Brand & Style (icons);
+                                 Shapes (focus); Colors (rules)
+      5  Type styles ........... Typography (the token table, "Used for") and
+                                 the typography keys of each component
+      6  Regions and views ..... Layout & Spacing (regions; views, widths and
+                                 long text); Elevation & Depth; Shapes
+      7  Marks, controls, links  Components > Marks and controls (status-pill
+                                 and its tones, button-primary,
+                                 button-secondary, back-link); Components >
+                                 Opened decision (figure-link, the link style)
+      8  Header and guide ...... Components > Header and guide (app-header,
+                                 theme-control, date-switch, demo-reset-info,
+                                 banner, the parts of guide-strip, guide-step,
+                                 the "Next step" marker); Brand & Style > The
+                                 logo; Layout & Spacing > The first view rule
+      9  Decision list ......... Components > Decision list; Layout & Spacing >
+                                 Grids and The first view rule
+     10  Opened decision ....... Components > Opened decision
+     11  After an action ....... Components > After an action; the changed-
+                                 figure highlight (kpi-tile-changed, Colors)
+     12  To do and watch ....... Components > To do and watch
+     13  KPIs, tasks, entries .. Components > KPIs, tasks and entries
+     14  Log, settings, health . Components > Log, settings and health
+     15  Sign-in ............... Components > Marks and controls (sign-in)
+     16  Motion ................ Brand & Style > the motion table
+     17  Under 1024 px wide .... Layout & Spacing > Views, widths and long text
+                                 (the table "Under 1024 px wide")
+     18  MOCK CHROME ........... not part of the design
+
+   CONVENTIONS
+   - A component's class is its name in DESIGN.md (.decision-row). A part is
+     .component__part. A state is a second class, .is-… (.decision-row.is-today).
+   - Section 5 sets the type style of every part in one place, grouped by the
+     typography key. The component rules that follow set layout and color only.
+   - Sizes are in px, the token values at the browser's default text size, so
+     that a fixed frame shows an honest fold. The product builds them in a unit
+     that follows the browser's text size. Heights are minimums, as DESIGN.md
+     asks, except for marks that hold no text (discs, radios, the switch).
+   - Motion is opt-in for a static mock: add .is-animated to a .progress-line
+     or to an .is-changed figure. Without it each shows its resting frame.
+   - The font shorthand is never used: it would reset the tabular numerals.
+   - Section 17 is written twice, rule for rule: once for a wrapper
+     (.is-upright, .frame-768, .frame-768x1024) and once in the media query,
+     which leaves a screen inside .frame-1024 or .frame-1024x768 alone.
+     Change both together.
+   ========================================================================== */
+
+
+/* ==========================================================================
+   1. FONTS
+   ========================================================================== */
+@font-face{font-family:Inter;font-style:normal;font-weight:400;font-display:block;src:url("fonts/Inter-Regular.woff2") format("woff2")}
+@font-face{font-family:Inter;font-style:normal;font-weight:600;font-display:block;src:url("fonts/Inter-SemiBold.woff2") format("woff2")}
+@font-face{font-family:Montserrat;font-style:normal;font-weight:700;font-display:block;src:url("fonts/Montserrat-Bold.woff2") format("woff2")}
+
+
+/* ==========================================================================
+   2. COLOR TOKENS
+   Light on :root (and on any [data-theme="light"] wrapper). Dark on any
+   [data-theme="dark"] wrapper, and on :root when the device asks for dark and
+   the page does not say data-theme="light".
+   ========================================================================== */
+:root,[data-theme="light"]{
+  color-scheme:light;
+  --canvas:#F3F6F9;
+  --surface:#FFFFFF;
+  --sunken:#E8EDF3;
+  --header:#FFFFFF;
+  --line:#D1DAE3;
+  --line-strong:#6F8197;
+  --ink:#102840;
+  --ink-muted:#44576E;
+  --action:#1B696A;
+  --action-hover:#145556;
+  --on-action:#FFFFFF;
+  --action-ink:#1B696A;
+  --action-soft:#E0F1F1;
+  --highlight:#BEE4E4;
+  --focus:#1B696A;
+  --orange:#D2401F;
+  --orange-ink:#B3331A;
+  --success-ink:#146C43;
+  --success-soft:#E4F3EA;
+  --warning-ink:#855000;
+  --warning-soft:#FFF3D9;
+  --neutral-soft:#EAEEF2;
+  --scrim:#10284066;
+  --shadow:#1028403D;
+}
+[data-theme="dark"]{
+  color-scheme:dark;
+  --canvas:#0D2033;
+  --surface:#122D44;
+  --sunken:#0A1826;
+  --header:#122D44;
+  --line:#284259;
+  --line-strong:#6E859B;
+  --ink:#F1F4F8;
+  --ink-muted:#AEBBCB;
+  --action:#4BBBBD;
+  --action-hover:#66C9CB;
+  --on-action:#0A1826;
+  --action-ink:#5FC8CA;
+  --action-soft:#143A3D;
+  --highlight:#1F5A5E;
+  --focus:#5FC8CA;
+  --orange:#F0664A;
+  --orange-ink:#F47B61;
+  --success-ink:#5CCB93;
+  --success-soft:#16362E;
+  --warning-ink:#F1B656;
+  --warning-soft:#3A2F1A;
+  --neutral-soft:#213A52;
+  --scrim:#050D15B3;
+  --shadow:#00000080;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    color-scheme:dark;
+    --canvas:#0D2033;
+    --surface:#122D44;
+    --sunken:#0A1826;
+    --header:#122D44;
+    --line:#284259;
+    --line-strong:#6E859B;
+    --ink:#F1F4F8;
+    --ink-muted:#AEBBCB;
+    --action:#4BBBBD;
+    --action-hover:#66C9CB;
+    --on-action:#0A1826;
+    --action-ink:#5FC8CA;
+    --action-soft:#143A3D;
+    --highlight:#1F5A5E;
+    --focus:#5FC8CA;
+    --orange:#F0664A;
+    --orange-ink:#F47B61;
+    --success-ink:#5CCB93;
+    --success-soft:#16362E;
+    --warning-ink:#F1B656;
+    --warning-soft:#3A2F1A;
+    --neutral-soft:#213A52;
+    --scrim:#050D15B3;
+    --shadow:#00000080;
+  }
+}
+/* Sampled from the logo files; the same in both modes. Only --brand-orange is
+   used on the screen: it sets "Docket" in the wordmark and nothing else. */
+:root{
+  --brand-navy:#102840;
+  --brand-teal:#379496;
+  --brand-orange:#E04B2D;
+  --brand-offwhite:#F9F9F9;
+}
+/* A wrapper that changes the mode also re-reads the ink for its text. */
+[data-theme="light"],[data-theme="dark"]{color:var(--ink)}
+
+
+/* ==========================================================================
+   3. TYPE, RADIUS AND SPACING TOKENS
+   ========================================================================== */
+:root{
+  /* Faces, with the fallback stacks of DESIGN.md */
+  --font-inter:Inter,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --font-montserrat:Montserrat,"Avenir Next",Avenir,"Segoe UI",system-ui,-apple-system,Roboto,"Helvetica Neue",Arial,sans-serif;
+  --font-mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+
+  /* typography: family, size, weight, line height, letter spacing */
+  --t-wordmark-family:var(--font-montserrat);   --t-wordmark-size:24px;   --t-wordmark-weight:700;   --t-wordmark-line:32px;   --t-wordmark-spacing:-0.01em;
+  --t-display-lg-family:var(--font-montserrat); --t-display-lg-size:32px; --t-display-lg-weight:700; --t-display-lg-line:40px; --t-display-lg-spacing:-0.01em;
+  --t-display-family:var(--font-montserrat);    --t-display-size:24px;    --t-display-weight:700;    --t-display-line:32px;    --t-display-spacing:-0.01em;
+  --t-figure-lg-family:var(--font-inter);       --t-figure-lg-size:40px;  --t-figure-lg-weight:600;  --t-figure-lg-line:48px;  --t-figure-lg-spacing:-0.01em;
+  --t-figure-family:var(--font-inter);          --t-figure-size:24px;     --t-figure-weight:600;     --t-figure-line:32px;     --t-figure-spacing:normal;
+  --t-title-family:var(--font-inter);           --t-title-size:20px;      --t-title-weight:600;      --t-title-line:28px;      --t-title-spacing:normal;
+  --t-body-strong-family:var(--font-inter);     --t-body-strong-size:18px;--t-body-strong-weight:600;--t-body-strong-line:26px;--t-body-strong-spacing:normal;
+  --t-body-family:var(--font-inter);            --t-body-size:18px;       --t-body-weight:400;       --t-body-line:26px;       --t-body-spacing:normal;
+  --t-label-family:var(--font-inter);           --t-label-size:16px;      --t-label-weight:600;      --t-label-line:20px;      --t-label-spacing:normal;
+  --t-code-family:var(--font-mono);             --t-code-size:18px;       --t-code-weight:400;       --t-code-line:26px;       --t-code-spacing:normal;
+
+  /* rounded */
+  --rounded-sm:6px;
+  --rounded-md:8px;
+  --rounded-lg:12px;
+  --rounded-xl:16px;
+  --rounded-full:9999px;
+
+  /* spacing: the scale */
+  --space-2:2px;
+  --space-4:4px;
+  --space-6:6px;
+  --space-8:8px;
+  --space-10:10px;
+  --space-12:12px;
+  --space-16:16px;
+  --space-20:20px;
+  --space-24:24px;
+  --space-28:28px;
+  --space-32:32px;
+  --space-36:36px;
+  /* spacing: regions and columns */
+  --gutter:24px;
+  --section-gap:36px;
+  --content-max:1120px;
+  --header-height:64px;
+  --row-height:48px;
+  --row-min-height:68px;
+  --entry-height:56px;
+  --note-column:348px;
+  --deadline-column:264px;
+  --money-column:144px;
+  --kind-column:116px;
+  --dialog-width:600px;
+  /* spacing: controls, icons and the mark */
+  --touch-min:44px;
+  --control-lg:48px;
+  --mark:36px;
+  --icon-sm:18px;
+  --icon-md:20px;
+  --icon-lg:24px;
+  /* spacing: line and border widths */
+  --hairline:1px;
+  --control-border:1.5px;
+  --emphasis-border:2px;
+  --note-edge:3px;
+  --state-bar:4px;
+  --focus-ring:3px;
+  --focus-offset:2px;
+
+  /* Derived, not new: the side padding that keeps the content of a full-width
+     band (header, banner, guide strip) inside content-max, gutters included. */
+  --band-padding:max(var(--gutter),calc((100% - var(--content-max)) / 2 + var(--gutter)));
+}
+
+
+/* ==========================================================================
+   4. BASE
+   .od-screen is the root of Sam's screen: canvas, ink, the body type style.
+   Everything of the design sits inside one.
+   ========================================================================== */
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0}
+
+.od-screen{
+  position:relative;
+  background:var(--canvas);
+  color:var(--ink);
+  font-family:var(--t-body-family);font-size:var(--t-body-size);font-weight:var(--t-body-weight);line-height:var(--t-body-line);letter-spacing:var(--t-body-spacing);
+  text-align:left;
+  -webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;
+  -webkit-text-size-adjust:100%;text-size-adjust:100%;
+}
+
+/* Reset, at no specificity, so that any component rule wins. */
+:where(.od-screen) :where(h1,h2,h3,h4,p,ol,ul,dl,dt,dd,figure,pre,table,th,td,fieldset,legend){margin:0;padding:0;font-size:inherit;font-weight:inherit}
+
+/* Tabular numerals on figures only. Inter's tabular setting also widens hyphens,
+   so it is not applied to running text ("on-time", "next-expiring"). */
+:where(.od-screen) :where(table,time,.t-figure,.t-figure-lg,[class*="figure"],[class*="money"],[class*="amount"],[class*="value"],[class*="count"],[class*="deadline"]){font-variant-numeric:tabular-nums}
+:where(.od-screen) :where(table) :where(th:first-child,td:first-child){font-variant-numeric:normal}
+:where(.od-screen) :where(ol,ul){list-style:none}
+:where(.od-screen) :where(fieldset){border:0;min-width:0}
+:where(.od-screen) :where(th){text-align:left}
+:where(.od-screen) :where(a){color:inherit;text-decoration:none}
+:where(.od-screen) :where(button,input,select,textarea){margin:0;font:inherit;letter-spacing:inherit;color:inherit}
+:where(.od-screen) :where(button){padding:0;border:0;background:none;text-align:inherit;cursor:pointer;-webkit-appearance:none;appearance:none}
+/* Figures inside a sentence are at weight 600. Inter is used at 400 and 600 only. */
+:where(.od-screen) :where(b,strong){font-weight:600}
+
+/* Focus: a ring outside the control. On a row inside a clipping container
+   the ring is drawn inside the row's edge (see the rows). .is-focus draws it
+   in a static mock. */
+.od-screen :focus-visible,.od-screen .is-focus{outline:var(--focus-ring) solid var(--focus);outline-offset:var(--focus-offset)}
+
+/* Icons: Lucide, 24-unit grid, 2 px stroke, round caps and joins, current color. */
+.icon{display:inline-block;flex:none;width:var(--icon-lg);height:var(--icon-lg);fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;vertical-align:middle}
+.icon-sm{width:var(--icon-sm);height:var(--icon-sm)}
+.icon-md{width:var(--icon-md);height:var(--icon-md)}
+.icon-lg{width:var(--icon-lg);height:var(--icon-lg)}
+.icon-sprite{position:absolute;width:0;height:0;overflow:hidden}   /* the inlined <symbol>s, once per page */
+
+/* Helpers that DESIGN.md names as terms */
+.label{display:block;color:var(--ink-muted)}            /* "a label": the label type style, muted */
+.muted{color:var(--ink-muted)}                          /* "muted": secondary text */
+.affects{text-decoration:underline dotted var(--line-strong);text-decoration-thickness:var(--space-2);text-underline-offset:5px} /* the words an assumption note affects */
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+
+
+/* ==========================================================================
+   5. TYPE STYLES
+   One utility class per typography key, and with it every component part
+   that takes that style. A part not listed here is in "body", the default.
+   ========================================================================== */
+.t-wordmark,
+.app-header__wordmark{font-family:var(--t-wordmark-family);font-size:var(--t-wordmark-size);font-weight:var(--t-wordmark-weight);line-height:var(--t-wordmark-line);letter-spacing:var(--t-wordmark-spacing)}
+
+.t-display-lg,
+.view-title,.decision-count__count{font-family:var(--t-display-lg-family);font-size:var(--t-display-lg-size);font-weight:var(--t-display-lg-weight);line-height:var(--t-display-lg-line);letter-spacing:var(--t-display-lg-spacing)}
+
+.t-display,
+.section-title,.todo-strip__title,.sign-in__title{font-family:var(--t-display-family);font-size:var(--t-display-size);font-weight:var(--t-display-weight);line-height:var(--t-display-line);letter-spacing:var(--t-display-spacing)}
+
+.t-figure-lg,
+.decision-detail__money,.large-amount-step__amount{font-family:var(--t-figure-lg-family);font-size:var(--t-figure-lg-size);font-weight:var(--t-figure-lg-weight);line-height:var(--t-figure-lg-line);letter-spacing:var(--t-figure-lg-spacing)}
+
+.t-figure,
+.decision-detail__deadline,.kpi-tile__figure,.figure-rows__share-value{font-family:var(--t-figure-family);font-size:var(--t-figure-size);font-weight:var(--t-figure-weight);line-height:var(--t-figure-line);letter-spacing:var(--t-figure-spacing)}
+
+.t-title,
+.decision-row__title,.decision-row__money,.option-block__name,.large-amount-step__name,.settings-panel__value,.date-switch__date{font-family:var(--t-title-family);font-size:var(--t-title-size);font-weight:var(--t-title-weight);line-height:var(--t-title-line);letter-spacing:var(--t-title-spacing)}
+
+.t-body-strong,
+.button-primary,.button-secondary,.link,.figure-link,.back-link,.app-header__skip,.sign-in__show,
+.readout__value,.app-header__switch,
+.guide-strip__tag,.guide-strip__next,.guide-strip__step-count,
+.deadline-group__name,.progress-line__words,.result-notice__lead,.banner__lead,
+.job-row__title,.warning-row__title,.kpi-definition__name,.task-way,.view-entry,.task-check__answer,
+.log-entry__time,.log-entry__title,.pack-list__name,.settings-panel__name,.health-view__name,
+.figure-rows__total td{font-family:var(--t-body-strong-family);font-size:var(--t-body-strong-size);font-weight:var(--t-body-strong-weight);line-height:var(--t-body-strong-line);letter-spacing:var(--t-body-strong-spacing)}
+
+.t-body{font-family:var(--t-body-family);font-size:var(--t-body-size);font-weight:var(--t-body-weight);line-height:var(--t-body-line);letter-spacing:var(--t-body-spacing)}
+
+.t-label,
+.label,.status-pill,.readout__label,.date-switch__link,
+.guide-strip__part-label,.guide-strip__more-label,.guide-step__disc,
+.deadline-group__col,.decision-row__option-label,.option-block__terms dt,.assumption-note__heading,
+.figure-rows__table th,.kpi-tile__link,.kpi-definition__terms dt,.task-ways__label,.task-check__head,
+.log-entry__as-of,.sign-in__label{font-family:var(--t-label-family);font-size:var(--t-label-size);font-weight:var(--t-label-weight);line-height:var(--t-label-line);letter-spacing:var(--t-label-spacing)}
+
+.t-code,
+.task-check__raw{font-family:var(--t-code-family);font-size:var(--t-code-size);font-weight:var(--t-code-weight);line-height:var(--t-code-line);letter-spacing:var(--t-code-spacing)}
+
+
+/* ==========================================================================
+   6. REGIONS AND VIEWS
+   ========================================================================== */
+/* The main column: 24 above, 32 below, the shared gutter at the sides. */
+.main-column{max-width:var(--content-max);margin:0 auto;padding:var(--space-24) var(--gutter) var(--space-32)}
+
+/* A "container": a box on surface with a line border and lg corners that
+   clips its rows. The token set is components.decision-log. */
+.container,.decision-list,.decision-detail__panel,.figure-rows__box,.todo-strip__rows,.task-check__table,
+.decision-log,.pack-list,.settings-panel,.health-view,.date-switch__block,.sign-in__panel{background:var(--surface);border:var(--hairline) solid var(--line);border-radius:var(--rounded-lg);overflow:hidden}
+
+/* A section title: one section gap below what is before it, 12 above its content. */
+.section-title{margin:var(--section-gap) 0 var(--space-12)}
+
+/* The view frame: a back-link, then a display-lg title above the first panel. */
+.view-title{margin:0 0 var(--space-16)}
+.view-line{margin:0 0 var(--space-16)}                  /* one line between the title and the first panel */
+
+/* An empty state: one body sentence, muted, inside the container it stands in. */
+.empty-state{padding:var(--space-16) var(--space-20);color:var(--ink-muted);border-bottom:var(--hairline) solid var(--line)}
+.empty-state:last-child{border-bottom:0}
+
+
+/* ==========================================================================
+   7. MARKS, CONTROLS AND LINKS
+   ========================================================================== */
+/* status-pill: a kind or a state, with its word. Never a control. No border. */
+.status-pill{display:inline-flex;align-items:center;gap:var(--space-6);flex:none;min-height:var(--space-28);padding:0 var(--space-12);border-radius:var(--rounded-full);background:var(--neutral-soft);color:var(--ink);white-space:nowrap;vertical-align:top}
+.status-pill .icon{width:var(--icon-sm);height:var(--icon-sm)}
+.status-pill.is-recommended{background:var(--ink);color:var(--surface)}
+.status-pill.is-warning{background:var(--warning-soft);color:var(--warning-ink)}
+.status-pill.is-success{background:var(--success-soft);color:var(--success-ink)}
+/* The "Next step" marker: the guide tone, markerGap before its target. */
+.status-pill.is-guide{margin-inline-end:var(--space-8);background:var(--action);color:var(--on-action)}
+/* The marker before a button or a link, on the same line. */
+.next-step{display:inline-flex;align-items:center;flex-wrap:wrap;row-gap:var(--space-8)}
+
+/* button-primary and button-secondary: rectangles, never pills. */
+.button-primary,.button-secondary{display:inline-flex;align-items:center;justify-content:center;gap:var(--space-8);flex:none;min-height:var(--touch-min);padding:0 var(--space-20);border:var(--control-border) solid var(--action);border-radius:var(--rounded-md);background:var(--action);color:var(--on-action);text-align:center;text-decoration:none;white-space:nowrap;cursor:pointer}
+.button-primary:hover,.button-primary:active,.button-primary.is-hover{background:var(--action-hover);border-color:var(--action-hover)}
+.button-secondary{background:transparent;border-color:var(--line-strong);color:var(--ink)}
+.button-secondary.is-action{background:var(--surface);border-color:var(--action);color:var(--action-ink)}
+.button-secondary:hover,.button-secondary:active,.button-secondary.is-hover{background:var(--action-soft)}
+.button-primary.is-large,.button-secondary.is-large{min-height:var(--control-lg);padding:0 var(--space-28)}
+.button-primary:disabled,.button-primary.is-disabled{background:var(--neutral-soft);border-color:var(--neutral-soft);color:var(--ink-muted);cursor:default}
+.button-secondary:disabled,.button-secondary.is-disabled{background:transparent;border-color:var(--line);color:var(--ink-muted);cursor:default}
+
+/* The link style (figure-link): action-ink, body-strong, a solid underline.
+   .link is the style inside a sentence. .figure-link stands alone: a
+   full-height press target, and an icon may sit beside its words. */
+.link,.figure-link,.back-link,.kpi-tile__link,.date-switch__link,.guide-step__link,.sign-in__show,.app-header__skip{color:var(--action-ink);text-decoration:underline solid;text-underline-offset:3px;cursor:pointer}
+.figure-link,.back-link,.kpi-tile__link{display:inline-flex;align-items:center;gap:var(--space-4);min-height:var(--touch-min)}
+.figure-link .icon,.back-link .icon,.kpi-tile__link .icon{width:var(--icon-md);height:var(--icon-md)}
+
+/* back-link: the first thing in a view, pulled up and to the left so that
+   its chevron lines up with the title's edge. */
+.back-link{display:flex;width:fit-content;margin:calc(-1 * var(--space-6)) 0 var(--space-4) calc(-1 * var(--space-6))}
+
+
+/* ==========================================================================
+   8. HEADER AND GUIDE
+   ========================================================================== */
+/* app-header: one row on header with a line below; it stays in place. */
+.app-header{position:sticky;top:0;z-index:3;display:flex;align-items:center;gap:var(--space-20);min-height:var(--header-height);padding:0 var(--band-padding);background:var(--header);border-bottom:var(--hairline) solid var(--line)}
+.app-header.is-tight{gap:var(--space-16)}               /* short of room, before anything wraps */
+.app-header__home{display:flex;align-items:center;gap:var(--space-10);flex:none}
+.app-header__mark{display:block;flex:none;width:auto;height:var(--mark);border-radius:0}  /* the eye alone, on a transparent ground (owner, 2026-11-29) */
+/* Two files are in the markup; the one for the mode in force shows. The dark rules come last,
+   so a dark wrapper inside a light page wins. */
+.app-header__mark--dark{display:none}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]) .app-header__mark--light{display:none}
+  :root:not([data-theme="light"]) .app-header__mark--dark{display:block}
+}
+[data-theme="light"] .app-header__mark--light{display:block}
+[data-theme="light"] .app-header__mark--dark{display:none}
+[data-theme="dark"] .app-header__mark--light{display:none}
+[data-theme="dark"] .app-header__mark--dark{display:block}
+.app-header__wordmark{color:var(--ink);white-space:nowrap}
+.app-header__docket{color:var(--brand-orange)}
+.app-header__divider{flex:none;width:var(--hairline);height:var(--space-36);background:var(--line)}
+.app-header__spacer{flex:1 1 auto}
+/* The skip link: at the left end, on keyboard focus only. */
+.app-header__skip{position:absolute;left:calc(var(--gutter) - var(--space-12));top:50%;z-index:1;display:inline-flex;align-items:center;min-height:var(--touch-min);padding:0 var(--space-12);background:var(--header);transform:translateY(-50%)}
+.app-header__skip:not(:focus-visible):not(.is-focus){width:1px;height:1px;min-height:0;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+/* The guide switch: its word, a track with a knob, its state in words. */
+.app-header__switch{display:inline-flex;align-items:center;gap:var(--space-10);flex:none;min-height:var(--touch-min);color:var(--ink);white-space:nowrap}
+.app-header__switch-track{position:relative;flex:none;width:52px;height:30px;border-radius:var(--rounded-full);background:var(--action)}
+.app-header__switch-knob{position:absolute;top:3px;right:3px;width:var(--space-24);height:var(--space-24);border-radius:50%;background:var(--on-action)}
+.app-header__switch-state{font-weight:var(--t-body-weight);color:var(--ink-muted)}
+.app-header__switch.is-off .app-header__switch-track{background:var(--line-strong)}
+.app-header__switch.is-off .app-header__switch-knob{right:auto;left:3px;background:var(--surface)}
+
+/* A readout: a label over a body-strong value. */
+.readout{display:flex;flex-direction:column;justify-content:center;flex:none;min-height:var(--touch-min);white-space:nowrap}
+.readout__label{color:var(--ink-muted)}
+
+/* date-switch, in the header: a link at the label size on the label line of
+   the as-of readout. The whole readout is its press target. */
+.date-switch__link{margin-inline-start:var(--space-6)}
+.date-switch__link::before{content:"\00B7";display:inline-block;margin-inline-end:var(--space-6);color:var(--ink-muted);text-decoration:none}  /* a middle dot, so the label does not read "Data as of Change" */
+
+/* demo-reset-info, in the header: the label line carries the label and the
+   clock time, the value line the time left. */
+.demo-reset-info.is-soon .readout__value{display:flex;align-items:center;gap:var(--space-6);color:var(--warning-ink)}
+.demo-reset-info.is-soon .readout__value .icon{width:var(--icon-md);height:var(--icon-md)}
+/* demo-reset-info, in the decision list when no decision is left: the reset
+   offer (a button-primary), or the time it returns as a readout with the
+   reason muted. */
+.demo-reset-info.is-offer,.demo-reset-info.is-refused{display:flex;flex-direction:column;align-items:flex-start;gap:var(--space-12);padding:var(--space-16) var(--space-20)}
+.demo-reset-info__reason{color:var(--ink-muted)}
+
+/* theme-control: an icon button and its small menu. No border, no shadow. */
+.theme-control{position:relative;flex:none}
+.theme-control__button{display:grid;place-items:center;width:var(--touch-min);height:var(--touch-min);border-radius:var(--rounded-md);color:var(--ink)}
+.theme-control__button:hover,.theme-control__button.is-hover{background:var(--action-soft)}
+.theme-control__menu{display:none;position:absolute;top:calc(100% + var(--space-4));right:0;z-index:4;width:200px;background:var(--surface);border:var(--control-border) solid var(--line-strong);border-radius:var(--rounded-md);overflow:hidden}
+.theme-control.is-open .theme-control__menu{display:block}
+.theme-control__choice{display:grid;grid-template-columns:var(--icon-md) minmax(0,1fr);align-items:center;column-gap:var(--space-8);width:100%;min-height:var(--row-height);padding:0 var(--space-16);color:var(--ink);cursor:pointer}
+.theme-control__choice:not(.is-chosen)::before{content:""}
+.theme-control__choice .icon{width:var(--icon-md);height:var(--icon-md);color:var(--action-ink)}
+.theme-control__choice.is-chosen{font-weight:var(--t-body-strong-weight)}
+.theme-control__choice:hover,.theme-control__choice.is-hover{background:var(--action-soft)}
+.theme-control__choice:focus-visible,.theme-control__choice.is-focus{outline-offset:calc(-1 * var(--focus-ring))}
+
+/* banner: a full-width band with a line below. Tones: neutral (default),
+   .is-busy, .is-warning. */
+.banner{display:flex;align-items:center;gap:var(--space-12);min-height:var(--row-height);padding:var(--space-12) var(--band-padding);background:var(--neutral-soft);border-bottom:var(--hairline) solid var(--line)}
+.banner>.icon{color:var(--ink-muted)}
+.banner__text{flex:1 1 auto;min-width:0}
+.banner.is-busy>.icon{color:var(--action-ink)}
+.banner.is-warning{background:var(--warning-soft)}
+.banner.is-warning>.icon,.banner.is-warning .banner__lead{color:var(--warning-ink)}
+
+/* guide-strip: a band on sunken with a line below. From the top: the
+   introduction line, row one, the two parts. */
+.guide-strip{padding:var(--space-12) var(--band-padding);background:var(--sunken);border-bottom:var(--hairline) solid var(--line)}
+.guide-strip__intro{margin-bottom:var(--space-8)}
+.guide-strip__row{display:flex;align-items:center;column-gap:var(--space-16);min-height:var(--row-height)}
+.guide-strip__time{color:var(--ink-muted)}
+/* The "Next" line, after a line-strong rule. One line of body-strong makes
+   row one 48 high; step 1's second line makes it 74, as the height budget
+   counts it. */
+.guide-strip__next{display:flex;align-items:baseline;column-gap:var(--space-8);margin-block:calc((var(--row-height) - var(--t-body-strong-line)) / 2);padding-left:var(--space-16);border-left:var(--hairline) solid var(--line-strong)}
+.guide-strip__next-label{flex:none;color:var(--ink-muted)}
+.guide-strip__next-words{max-width:408px}
+.guide-strip__step-count{display:none;white-space:nowrap}  /* "Step n of 8": the pinned line, and under 1024 */
+.guide-strip__spacer{flex:1 1 auto}
+.guide-strip__part{margin-top:var(--space-6)}
+.guide-strip__part-label{color:var(--ink-muted)}
+.guide-strip__steps{display:flex;flex-wrap:wrap;align-items:center;gap:var(--space-4) var(--space-8);margin-top:var(--space-4)}
+
+/* The pinned line: one line under the header while the strip is out of view. */
+.guide-strip.is-pinned{position:sticky;top:var(--header-height);z-index:2;display:flex;align-items:center;column-gap:var(--space-16);min-height:var(--row-height);padding-block:0}
+.guide-strip.is-pinned .guide-strip__step-count{display:block;min-height:0}
+.guide-strip.is-pinned .guide-strip__next{margin-block:0}
+
+/* The finish state: row one (the tag, a success pill, two button-secondarys),
+   one paragraph, then a label over exactly three items. */
+.guide-strip.is-finished .guide-strip__intro,.guide-strip.is-finished .guide-strip__next,.guide-strip.is-finished .guide-strip__part{display:none}
+.guide-strip__summary{margin-top:var(--space-8)}
+.guide-strip__more{margin-top:var(--space-12)}
+.guide-strip__more-label{color:var(--ink-muted)}
+.guide-strip__more-items{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));column-gap:var(--space-16);margin-top:var(--space-4)}
+.guide-strip__look-for{color:var(--ink-muted)}
+
+/* guide-step: a disc and the step's words, joined to the next by a dash. */
+.guide-step{display:flex;align-items:center;gap:var(--space-6);color:var(--ink-muted);white-space:nowrap}
+.guide-step+.guide-step::before{content:"";flex:none;width:var(--space-8);height:var(--space-2);background:var(--line-strong)}
+.guide-step__disc{display:grid;place-items:center;flex:none;width:26px;height:26px;border:var(--emphasis-border) solid var(--line-strong);border-radius:50%;line-height:1;color:var(--ink-muted)}
+.guide-step__disc .icon{width:var(--icon-sm);height:var(--icon-sm)}
+.guide-step.is-current{color:var(--ink);font-weight:var(--t-body-strong-weight)}
+.guide-step.is-current .guide-step__disc{background:var(--action);border-color:var(--action);color:var(--on-action)}
+.guide-step.is-done .guide-step__disc{background:var(--success-soft);border-color:var(--success-ink);color:var(--success-ink)}
+/* The words of steps 4 to 8 open a view: underlined at the step's own weight,
+   with a press target that reaches 9 px above and below the line. */
+.guide-step__link{position:relative}
+.guide-step__link::after{content:"";position:absolute;inset:-9px 0}
+
+
+/* ==========================================================================
+   9. DECISION LIST
+   ========================================================================== */
+/* decision-count: the count and, on the same baseline, one muted sentence.
+   On the Monday date an assumption-note follows under it at full width. */
+.decision-count{display:flex;flex-wrap:wrap;align-items:baseline;gap:var(--space-12) var(--space-20);margin-bottom:var(--space-20)}
+.decision-count__count{flex:none;white-space:nowrap}
+.decision-count__sentence{flex:1 1 0;min-width:0;color:var(--ink-muted)}
+.decision-count>.status-pill{margin-inline-start:calc(var(--space-8) - var(--space-20))}  /* pillGap after the count */
+.decision-count>.assumption-note{flex:0 0 100%}
+
+/* deadline-group and decision-row share one grid: 1fr, deadline, money, chevron. */
+.deadline-group,.decision-row{display:grid;grid-template-columns:minmax(0,1fr) var(--deadline-column) var(--money-column) var(--space-28);column-gap:var(--space-16);padding-left:var(--space-20);padding-right:var(--space-12)}
+
+/* deadline-group: a heading row on canvas with a line below. */
+.deadline-group{align-items:center;min-height:var(--row-height);background:var(--canvas);border-bottom:var(--hairline) solid var(--line)}
+.deadline-group__name{display:flex;align-items:center;gap:var(--space-8)}
+.deadline-group__name .icon{width:var(--icon-md);height:var(--icon-md);color:var(--ink-muted)}
+.deadline-group.is-today .deadline-group__name .icon{color:var(--orange)}
+.deadline-group.is-today.is-empty .deadline-group__name .icon{color:var(--ink-muted)}
+.deadline-group__col{color:var(--ink-muted)}
+.deadline-group__col.is-money{text-align:right}
+
+/* decision-row: one row of two text lines, pressed as a whole. */
+.decision-row{position:relative;row-gap:var(--space-6);align-items:baseline;padding-top:var(--space-16);padding-bottom:var(--space-16);border-bottom:var(--hairline) solid var(--line);cursor:pointer}
+.decision-row:last-child{border-bottom:0}
+.decision-row:hover,.decision-row.is-hover{background:var(--action-soft)}
+.decision-row:focus-visible,.decision-row.is-focus{outline-offset:calc(-1 * var(--focus-ring))}
+.decision-row__money{text-align:right;white-space:nowrap}
+.decision-row__option{grid-column:1 / 4;display:flex;align-items:baseline;column-gap:var(--space-12)}
+.decision-row__option-label{flex:none;color:var(--ink-muted)}
+.decision-row__chevron{grid-column:4;grid-row:1 / 3;align-self:center;justify-self:end;display:flex;color:var(--action-ink)}
+/* Due today: an orange bar down the left edge, the deadline in orange-ink. */
+.decision-row.is-today::before{content:"";position:absolute;left:0;top:0;bottom:0;width:var(--state-bar);background:var(--orange)}
+.decision-row.is-today .decision-row__deadline{font-weight:var(--t-body-strong-weight);color:var(--orange-ink)}
+
+
+/* ==========================================================================
+   10. OPENED DECISION
+   ========================================================================== */
+/* decision-detail: in the view frame, under the back-link and the view-title. */
+.decision-detail__approved{margin-bottom:var(--space-16);color:var(--ink-muted)}   /* read-only: when it was approved */
+.decision-detail__top{display:grid;grid-template-columns:minmax(0,1fr) var(--note-column);column-gap:var(--space-24);align-items:end;padding:var(--space-20) var(--space-24);border-bottom:var(--hairline) solid var(--line)}
+.decision-detail__top:last-child{border-bottom:0}
+.decision-detail__money{display:block}
+.decision-detail__deadline{display:flex;align-items:center;gap:var(--space-8)}
+.decision-detail.is-today .decision-detail__deadline{color:var(--orange-ink)}
+.decision-detail.is-today .decision-detail__deadline .icon{color:var(--orange)}
+.decision-detail__fact{display:grid;grid-template-columns:minmax(0,1fr) var(--note-column);column-gap:var(--space-24);align-items:start;padding:var(--space-16) var(--space-24);border-bottom:var(--hairline) solid var(--line)}
+.decision-detail__fact:last-child{border-bottom:0}
+/* A fact row that ends in a figure-link is one line. */
+.decision-detail__fact.is-link-row{display:flex;align-items:center;padding-top:var(--space-8);padding-bottom:var(--space-8)}
+/* The rows behind a figure, open in place under the line that holds the link. */
+.decision-detail__fact.is-open{border-bottom:0}
+.decision-detail__rows{padding:0 var(--space-24) var(--space-16);border-bottom:var(--hairline) solid var(--line)}
+.decision-detail__rows:last-child{border-bottom:0}
+.decision-detail__options{display:flex;flex-direction:column;gap:var(--space-12)}
+
+/* option-block: pressed as a whole. Columns: radio, 1fr, the note column. */
+.option-block{display:grid;grid-template-columns:[radio] var(--space-28) [main] minmax(0,1fr) [note] var(--note-column) [end];column-gap:var(--space-16);row-gap:var(--space-12);align-items:start;padding:var(--space-20) var(--space-24) var(--space-20) var(--space-20);background:var(--surface);border:var(--hairline) solid var(--line-strong);border-radius:var(--rounded-lg);cursor:pointer}
+.option-block__radio{grid-column:radio;display:grid;place-items:center;width:var(--space-24);height:var(--space-24);margin-top:var(--space-2);border:var(--emphasis-border) solid var(--line-strong);border-radius:50%;background:var(--surface)}
+.option-block__main{grid-column:main;min-width:0}
+.option-block:not(:has(>.assumption-note)) .option-block__main{grid-column:main / end}
+.option-block__head{display:flex;flex-wrap:wrap;align-items:center;gap:var(--space-8) var(--space-12)}
+.option-block__head>.status-pill.is-guide{margin-inline-end:calc(var(--space-8) - var(--space-12))}   /* markerGap, not the head's gap */
+/* Each term as a label in its own column, beside its text. */
+.option-block__terms{display:grid;grid-template-columns:72px minmax(0,1fr);column-gap:var(--space-12);row-gap:var(--space-8);align-items:baseline}
+.option-block__terms dt{color:var(--ink-muted)}
+.option-block__main>.option-block__terms{margin-top:var(--space-12)}
+.option-block>.option-block__terms{grid-column:main / end}                         /* the reason, across both columns */
+.option-block>.assumption-note{grid-column:note;grid-row:1}                        /* beside the head */
+/* The action row: Approve, with the "Next step" marker above it when it has
+   one; later the progress-line; a failed result-notice with Approve back under it. */
+.option-block__actions{grid-column:main / end;display:flex;flex-direction:column;align-items:flex-start;gap:var(--space-8)}
+.option-block__actions>.progress-line,.option-block__actions>.result-notice{align-self:stretch}
+.option-block__actions>.result-notice{margin-bottom:var(--space-4)}
+/* Selected: an action border at the emphasis width; the content does not move. */
+.option-block.is-selected,.option-block.is-chosen{border-width:var(--emphasis-border);padding:calc(var(--space-20) - var(--hairline)) calc(var(--space-24) - var(--hairline)) calc(var(--space-20) - var(--hairline)) calc(var(--space-20) - var(--hairline))}
+.option-block.is-selected{border-color:var(--action)}
+.option-block.is-selected .option-block__radio{border-color:var(--action)}
+.option-block.is-selected .option-block__radio::after{content:"";width:var(--space-12);height:var(--space-12);border-radius:50%;background:var(--action)}
+/* Read-only: no radio and a line border; the chosen block has a success-ink border. */
+.option-block.is-read-only{grid-template-columns:[main] minmax(0,1fr) [note] var(--note-column) [end];border-color:var(--line);cursor:default}
+.option-block.is-read-only .option-block__radio{display:none}
+.option-block.is-read-only.is-chosen,.option-block.is-chosen{border-color:var(--success-ink)}
+
+/* assumption-note: a box on sunken with a line border and a line-strong left edge. */
+.assumption-note{padding:var(--space-12) var(--space-16);background:var(--sunken);border:var(--hairline) solid var(--line);border-left:var(--note-edge) solid var(--line-strong);border-radius:var(--rounded-sm)}
+.assumption-note__heading{display:block;margin-bottom:var(--space-2);color:var(--ink-muted)}
+
+/* figure-rows: the as-of date as one muted line, then a table in a container. */
+.figure-rows__as-of{margin-bottom:var(--space-8);color:var(--ink-muted)}
+.figure-rows__table{width:100%;border-collapse:separate;border-spacing:0}
+.figure-rows__table th,.figure-rows__table td{height:var(--row-height);padding:var(--space-8);text-align:left;vertical-align:middle}
+.figure-rows__table th:first-child,.figure-rows__table td:first-child{padding-left:var(--space-20)}
+.figure-rows__table th:last-child,.figure-rows__table td:last-child{padding-right:var(--space-20)}
+.figure-rows__table th{background:var(--canvas);color:var(--ink-muted)}
+.figure-rows__table tbody td{border-top:var(--hairline) solid var(--line)}
+.figure-rows__table tbody:first-child tr:first-child td{border-top:0}
+.figure-rows__table .is-num{text-align:right;white-space:nowrap}                 /* money and counts */
+.figure-rows__table .figure-rows__total td{border-top-color:var(--line-strong)}  /* the total row, under a line-strong rule */
+/* A row that can be selected starts with a checkbox; the whole row is the target. */
+.figure-rows__table .is-selectable{cursor:pointer}
+.figure-rows__check{width:1%}
+.figure-rows__checkbox{display:grid;place-items:center;width:var(--space-24);height:var(--space-24);border:var(--emphasis-border) solid var(--line-strong);border-radius:var(--rounded-sm);background:var(--surface);color:var(--on-action)}
+.figure-rows__checkbox .icon{width:var(--icon-sm);height:var(--icon-sm);visibility:hidden}
+.figure-rows__table .is-selected .figure-rows__checkbox{background:var(--action);border-color:var(--action)}
+.figure-rows__table .is-selected .figure-rows__checkbox .icon{visibility:visible}
+.figure-rows__table .is-selectable:focus-visible,.figure-rows__table .is-selectable.is-focus{outline-offset:calc(-1 * var(--focus-ring))}
+/* The two figures behind a share: side by side in figure, each under its label. */
+.figure-rows__share{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:var(--space-16);padding:var(--space-16) var(--space-20)}
+.figure-rows__share-value{display:block}
+/* A control that shows more rows: a button-secondary under the last row. */
+.figure-rows__more{display:flex;flex-wrap:wrap;gap:var(--space-12);padding:var(--space-12) var(--space-20);border-top:var(--hairline) solid var(--line)}
+/* With no container of its own (in a job-row). */
+.figure-rows.is-bare .figure-rows__box{border:0;border-radius:0;background:none}
+
+/* large-amount-step: a panel on surface, centered over scrim, with the one shadow. */
+.large-amount-step{position:fixed;inset:0;z-index:10;display:grid;place-items:center;padding:var(--space-36) var(--gutter);background:var(--scrim)}
+.large-amount-step__panel{width:var(--dialog-width);max-width:100%;padding:var(--space-24) var(--space-28);background:var(--surface);border-radius:var(--rounded-xl);box-shadow:0 var(--space-12) var(--space-32) var(--shadow)}
+.large-amount-step__name{display:block;margin-top:var(--space-12)}
+.large-amount-step__amount{display:block;margin-top:var(--space-2)}
+.large-amount-step__line{color:var(--ink-muted)}
+.large-amount-step__buttons{display:flex;flex-wrap:wrap;gap:var(--space-12);margin-top:var(--space-20)}
+
+
+/* ==========================================================================
+   11. AFTER AN ACTION
+   ========================================================================== */
+/* progress-line: a spinner, the words, and under them a track with a bar
+   that travels and never fills. It takes the place of the button, at the
+   width of the block that held it. */
+.progress-line{display:grid;grid-template-columns:var(--icon-lg) minmax(0,1fr);gap:var(--space-12);align-items:center;padding:var(--space-16);background:var(--sunken);border:var(--hairline) solid var(--line);border-radius:var(--rounded-sm)}
+.progress-line__spinner{color:var(--action-ink)}
+.progress-line__track{grid-column:1 / 3;height:var(--space-6);border-radius:var(--rounded-full);background:var(--action-soft);overflow:hidden}
+.progress-line__bar{display:block;width:42%;height:100%;border-radius:var(--rounded-full);background:var(--action)}
+
+/* result-notice: a band with a left edge at the state-bar width. Success by
+   default; .is-warning for what did not take effect or was refused. */
+.result-notice{display:flex;align-items:flex-start;gap:var(--space-12);margin-bottom:var(--space-20);padding:var(--space-16) var(--space-20);background:var(--success-soft);border-left:var(--state-bar) solid var(--success-ink);border-radius:var(--rounded-sm)}
+.result-notice>.icon{margin-top:1px;color:var(--success-ink)}
+.result-notice__body{flex:1 1 auto;min-width:0}
+.result-notice__body>*+*{margin-top:var(--space-12)}                             /* a button-secondary under the sentence */
+.result-notice__lead{color:var(--success-ink)}
+.result-notice.is-warning{background:var(--warning-soft);border-left-color:var(--warning-ink)}
+.result-notice.is-warning>.icon,.result-notice.is-warning .result-notice__lead{color:var(--warning-ink)}
+/* Standing where a button or a progress line was, it keeps no margin of its own. */
+:where(.job-row,.log-entry,.settings-panel,.task-check,.date-switch,.kpi-tile,.decision-detail__panel,.todo-strip__rows) .result-notice{margin-bottom:0}
+
+/* The changed-figure highlight: a highlight fill behind the figure alone,
+   reaching a little past its text without moving it, and a neutral "Changed"
+   status-pill after it. .is-changed is the resting frame, before the fade. */
+.is-changed{position:relative;z-index:0;white-space:nowrap}
+.is-changed::before{content:"";position:absolute;inset:calc(-1 * var(--space-2)) calc(-1 * var(--space-6));z-index:-1;border-radius:var(--rounded-sm);background:var(--highlight)}
+.is-changed+.status-pill{margin-inline-start:var(--space-8)}
+
+
+/* ==========================================================================
+   12. TO DO AND WATCH
+   ========================================================================== */
+/* todo-strip: a section title in display (.todo-strip__title), then one
+   container (.todo-strip__rows) of job-rows and warning-rows. */
+.todo-strip{margin-top:var(--section-gap)}
+.todo-strip__title{margin:0 0 var(--space-12)}
+.job-row,.warning-row{display:grid;column-gap:var(--space-16);row-gap:var(--space-8);border-bottom:var(--hairline) solid var(--line)}
+.job-row:last-child,.warning-row:last-child{border-bottom:0}
+
+/* job-row. Line one: the "Job" pill, the title, the figures. Line two, the
+   action line: the selection sentence and a figure-link at the left, Confirm
+   at the right. */
+.job-row{grid-template-columns:var(--kind-column) minmax(0,1fr) 372px;align-items:center;padding:var(--space-12) var(--space-16) var(--space-12) var(--space-20)}
+.job-row>.status-pill{justify-self:start}
+.job-row__action{grid-column:2 / -1;display:flex;align-items:center;column-gap:var(--space-16);min-height:var(--touch-min)}
+.job-row__selection{color:var(--ink-muted)}
+.job-row__confirm{display:flex;align-items:center;gap:var(--space-12);margin-inline-start:auto}  /* a hint, then Confirm; or the success pill */
+.job-row__hint{color:var(--ink-muted)}
+.job-row>.progress-line,.job-row>.result-notice{grid-column:2 / -1}              /* the whole action line */
+/* Opened in place: the figure-rows table follows under the action line. */
+.job-row>.figure-rows{grid-column:1 / -1;margin:var(--space-4) calc(-1 * var(--space-16)) calc(-1 * var(--space-12)) calc(-1 * var(--space-20));border-top:var(--hairline) solid var(--line)}
+.job-row>.figure-rows .figure-rows__as-of{margin:0;padding:var(--space-12) var(--space-20) var(--space-8)}
+.job-row:not(.is-open)>.figure-rows{display:none}
+
+/* warning-row: no button and no chevron. */
+.warning-row{grid-template-columns:var(--kind-column) minmax(0,1fr) var(--note-column);align-items:start;padding:var(--space-20) var(--space-16) var(--space-20) var(--space-20)}
+.warning-row__kind{display:flex;flex-direction:column;align-items:flex-start;gap:var(--space-6)}
+.warning-row__title{grid-column:2 / 4;padding-block:calc((var(--space-28) - var(--t-body-strong-line)) / 2)}  /* centers the first line on the pill */
+.warning-row__body{grid-column:2;min-width:0}
+.warning-row__source{color:var(--ink-muted)}
+.warning-row>.assumption-note{grid-column:3;grid-row:2}
+
+
+/* ==========================================================================
+   13. KPIS, TASKS AND ENTRIES
+   ========================================================================== */
+/* The kpi-tile grid: three equal columns, a line between the cells, a line
+   border and lg corners. No cell is ever empty: .is-wide spans two columns,
+   .is-full the whole row. */
+.kpi-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--hairline);background:var(--line);border:var(--hairline) solid var(--line);border-radius:var(--rounded-lg);overflow:hidden}
+.kpi-tile{display:flex;flex-direction:column;align-items:flex-start;min-width:0;padding:var(--space-16) var(--space-20) var(--space-4);background:var(--surface)}
+.kpi-tile.is-wide{grid-column:span 2}
+.kpi-tile.is-full{grid-column:1 / -1}
+.kpi-tile__name{color:var(--ink-muted)}
+.kpi-tile__value{margin-top:var(--space-2)}                                         /* the figure, with its unit words in body on the same line */
+.kpi-tile__value .status-pill{margin-top:calc((var(--t-figure-line) - var(--space-28)) / 2)}
+.kpi-tile__note{color:var(--ink-muted)}                                            /* the setting, the source and time, "Updating…" */
+/* A cell with several values sets them in rows: name, value, count. */
+.kpi-tile__rows{display:grid;grid-template-columns:repeat(3,max-content);column-gap:var(--space-16);align-items:baseline;margin-top:var(--space-2)}
+.kpi-tile__count{color:var(--ink-muted)}
+.kpi-tile__link{margin-top:auto}                                                   /* the definition link, at the bottom */
+.kpi-tile>.kpi-definition{align-self:stretch;margin-bottom:var(--space-12)}        /* open: inside its tile, under the link */
+
+/* kpi-definition: a box on canvas with a line border and no left edge. */
+.kpi-definition{padding:var(--space-16) var(--space-20);background:var(--canvas);border:var(--hairline) solid var(--line);border-radius:var(--rounded-sm)}
+.kpi-definition__terms{display:grid;grid-template-columns:max-content minmax(0,1fr);column-gap:var(--space-12);row-gap:var(--space-8);align-items:baseline;margin-top:var(--space-8)}
+.kpi-definition__terms dt{color:var(--ink-muted)}
+/* In a tile one column wide the terms cannot stand beside their text. */
+.kpi-tile:not(.is-wide):not(.is-full) .kpi-definition__terms{grid-template-columns:minmax(0,1fr);row-gap:0}
+.kpi-tile:not(.is-wide):not(.is-full) .kpi-definition__terms dd+dt{margin-top:var(--space-8)}
+
+/* task-way and view-entry: rows with a chevron, in two equal columns. */
+.task-ways__label{margin:var(--space-20) 0 var(--space-8);color:var(--ink-muted)}  /* "The four tasks", or "Checks" */
+.task-ways,.view-entries{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--space-12)}
+.view-entries{margin-top:var(--section-gap)}
+.task-way,.view-entry{display:flex;align-items:center;justify-content:space-between;gap:var(--space-12);min-height:var(--entry-height);padding:var(--space-8) var(--space-16) var(--space-8) var(--space-20);background:var(--surface);border:var(--control-border) solid var(--line-strong);border-radius:var(--rounded-md);color:var(--ink);text-align:left;cursor:pointer}
+.task-way:hover,.task-way.is-hover,.view-entry:hover,.view-entry.is-hover{background:var(--action-soft)}
+.task-way>.icon,.view-entry>.icon{color:var(--action-ink)}
+
+/* assistant-link: apart, below the view-entrys and under a line rule. */
+.assistant-link{margin-top:var(--section-gap);padding-top:var(--space-12);border-top:var(--hairline) solid var(--line)}
+
+/* task-check: in the view frame. A table in a container with a head row on
+   canvas; each check has two lines. */
+.task-check>*+*{margin-top:var(--space-20)}
+.task-check__other-data{color:var(--ink-muted)}
+.task-check__head,.task-check__check{display:grid;grid-template-columns:minmax(0,1fr) repeat(2,var(--deadline-column));column-gap:var(--space-16);padding-left:var(--space-20);padding-right:var(--space-20)}
+.task-check__head{align-items:center;min-height:var(--row-height);background:var(--canvas);border-bottom:var(--hairline) solid var(--line);color:var(--ink-muted)}
+.task-check__check{row-gap:var(--space-8);align-items:baseline;padding-top:var(--space-16);padding-bottom:var(--space-16);border-bottom:var(--hairline) solid var(--line)}
+.task-check__check:last-child{border-bottom:0}
+.task-check__mark{grid-column:1 / -1;display:flex;align-items:baseline;gap:var(--space-8)}  /* the mark, then its sentence */
+.task-check__mark>p{flex:1 1 auto;min-width:0}
+/* Raw text from the API, with the control that copies it beside the box. */
+.task-check__raw-row{display:flex;align-items:flex-start;gap:var(--space-12)}
+.task-check__raw{flex:1 1 auto;min-width:0;padding:var(--space-16);background:var(--sunken);border:var(--hairline) solid var(--line);border-radius:var(--rounded-sm);white-space:pre-wrap;overflow-wrap:anywhere}
+/* The dashboards link, with the account's name beside it, muted. */
+.task-check__dashboard{display:flex;flex-wrap:wrap;align-items:baseline;gap:var(--space-4) var(--space-12)}
+.task-check__account{color:var(--ink-muted)}
+
+
+/* ==========================================================================
+   14. LOG, SETTINGS AND HEALTH
+   ========================================================================== */
+/* decision-log: one container of log-entry rows, with no head row. */
+.decision-log__more{padding:var(--space-12) var(--space-20)}                       /* "Show older entries" */
+
+/* log-entry: the time, the entry's lines, the action. */
+.log-entry{display:grid;grid-template-columns:var(--deadline-column) minmax(0,1fr) var(--money-column);column-gap:var(--space-16);row-gap:var(--space-12);align-items:start;min-height:var(--row-min-height);padding:var(--space-16) var(--space-20);border-bottom:var(--hairline) solid var(--line)}
+.log-entry:last-child{border-bottom:0}
+.log-entry__when{display:flex;flex-direction:column}
+.log-entry__as-of{color:var(--ink-muted)}
+.log-entry__body{min-width:0}
+.log-entry__what{display:flex;flex-wrap:wrap;align-items:center;gap:var(--space-4) var(--space-8)}  /* the pills, then the decision or job */
+.log-entry__effect{color:var(--ink-muted)}                                         /* its effect, who decided, the channel */
+.log-entry__links{display:flex;flex-wrap:wrap;column-gap:var(--space-16)}
+.log-entry__action{justify-self:end}
+/* Undone: the entry's text turns muted; no strikethrough. */
+.log-entry.is-undone{color:var(--ink-muted)}
+/* A progress-line or a result-notice for an Undo, and an open pack-list,
+   stand at full width under the entry's lines. */
+.log-entry>.progress-line,.log-entry>.result-notice,.log-entry>.pack-list{grid-column:1 / -1}
+
+/* pack-list: two groups, each under a heading row on canvas; rows as in figure-rows. */
+.pack-list__group{display:flex;flex-wrap:wrap;align-items:center;column-gap:var(--space-12);min-height:var(--row-height);padding:0 var(--space-20);background:var(--canvas);border-bottom:var(--hairline) solid var(--line)}
+.pack-list__group:not(:first-child){border-top:var(--hairline) solid var(--line)}
+.pack-list__figures{color:var(--ink-muted)}
+.pack-list__note{padding:var(--space-12) var(--space-20);border-top:var(--hairline) solid var(--line)}
+
+/* settings-panel: one row per setting. */
+.settings-panel__row{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:var(--space-16);row-gap:var(--space-12);align-items:center;min-height:var(--row-min-height);padding:var(--space-12) var(--space-20);border-bottom:var(--hairline) solid var(--line)}
+.settings-panel__row:last-child{border-bottom:0}
+.settings-panel__affects{color:var(--ink-muted)}
+.settings-panel__value{text-align:right;white-space:nowrap}
+.settings-panel__origin{text-align:right;color:var(--ink-muted)}                   /* "Set at install" */
+/* The one setting that can be changed: equal segments, then a button-primary
+   (later the progress-line, then the result-notice). */
+.settings-panel__control{grid-column:1 / -1;display:grid;row-gap:var(--space-12);justify-items:start}
+.settings-panel__control>.progress-line,.settings-panel__control>.result-notice{justify-self:stretch}
+.settings-panel__segments,.settings-panel__effects{justify-self:stretch;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr)}
+.settings-panel__segments{min-height:var(--control-lg);background:var(--surface);border:var(--control-border) solid var(--line-strong);border-radius:var(--rounded-md);overflow:hidden}
+.settings-panel__segment{display:flex;align-items:center;justify-content:center;gap:var(--space-6);padding:var(--space-8) var(--space-12);color:var(--ink);text-align:center;cursor:pointer}
+.settings-panel__segment+.settings-panel__segment{border-left:var(--control-border) solid var(--line-strong)}
+.settings-panel__segment .icon{width:var(--icon-md);height:var(--icon-md)}
+.settings-panel__segment.is-chosen{background:var(--action);color:var(--on-action);font-weight:var(--t-body-strong-weight)}
+.settings-panel__segment:focus-visible,.settings-panel__segment.is-focus{outline-offset:calc(-1 * var(--focus-ring))}
+/* What each value saves and leaves, in a column under its segment. */
+.settings-panel__effect{padding:0 var(--space-12)}
+
+/* health-view: one row per data feed. */
+.health-view__feed{display:grid;align-content:center;row-gap:var(--space-8);min-height:var(--row-min-height);padding:var(--space-12) var(--space-20);border-bottom:var(--hairline) solid var(--line)}
+.health-view__feed:last-child{border-bottom:0}
+.health-view__name{display:flex;flex-wrap:wrap;align-items:center;gap:var(--space-4) var(--space-8)}   /* the name, then the "stale" pill */
+.health-view__readings{display:flex;flex-wrap:wrap;gap:var(--space-8) var(--space-24)}                 /* each a .label over a body value */
+
+/* date-switch, the view: the two dates as two containers side by side, a
+   result-notice in the warning tone, then two large buttons. */
+.date-switch>*+*{margin-top:var(--space-20)}
+.date-switch__dates{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--space-12)}
+.date-switch__block{display:flex;flex-direction:column;align-items:flex-start;padding:var(--space-20)}
+.date-switch__block>.status-pill{margin-top:var(--space-8)}
+.date-switch__description{color:var(--ink-muted)}
+.date-switch__buttons{display:flex;flex-wrap:wrap;gap:var(--space-12)}
+
+
+/* ==========================================================================
+   15. SIGN-IN
+   ========================================================================== */
+/* sign-in: a column centered on canvas, holding one container. */
+.sign-in{display:grid;place-items:center;min-height:100vh;padding:var(--space-36) var(--gutter);background:var(--canvas)}
+.sign-in__panel{width:440px;max-width:100%;padding:var(--space-24)}
+.sign-in__lockup{display:flex;align-items:center;gap:var(--space-10);margin-bottom:var(--space-24)}   /* the mark and the wordmark, as in the header */
+.sign-in__title{margin-bottom:var(--space-16)}
+.sign-in__field{display:block;margin-bottom:var(--space-16)}
+.sign-in__label{display:block;margin-bottom:var(--space-4);color:var(--ink-muted)}
+.sign-in__box{display:flex;align-items:stretch;min-height:var(--control-lg);background:var(--surface);border:var(--control-border) solid var(--line-strong);border-radius:var(--rounded-md)}
+.sign-in__box:focus-within,.sign-in__box.is-focus{outline:var(--focus-ring) solid var(--focus);outline-offset:var(--focus-offset)}
+.sign-in__input{flex:1 1 auto;min-width:0;padding:0 var(--space-16);border:0;border-radius:inherit;background:none;outline:0}
+.od-screen .sign-in__input:focus-visible{outline:0}
+/* A control inside a field: a full-height target at the right end, in the link style. */
+.sign-in__show{display:flex;align-items:center;flex:none;padding:0 var(--space-16)}
+.sign-in__panel>.result-notice{margin-bottom:var(--space-16)}
+.sign-in__panel>.progress-line{margin-top:var(--space-4)}
+.sign-in__submit{width:100%;margin-top:var(--space-4)}
+.sign-in__hint{margin-top:var(--space-16);color:var(--ink-muted)}
+
+
+/* ==========================================================================
+   16. MOTION
+   Two things move, and nothing else. Both are opt-in here (.is-animated), so
+   that a static mock shows the resting frame. With reduced motion set, the
+   spinner and the bar stand still, and an .is-animated figure has no fill and
+   no fade: the "Changed" pill alone. The resting frame (.is-changed without
+   .is-animated) is a drawing of the first instant and always shows its fill.
+   ========================================================================== */
+@keyframes progress-line-turn{to{transform:rotate(360deg)}}
+/* The bar is 42% of the track: it enters at the left edge and leaves at the right. */
+@keyframes progress-line-travel{from{transform:translateX(-100%)}to{transform:translateX(calc(100% / 0.42))}}
+@keyframes changed-figure-fade{from{opacity:1}to{opacity:0}}
+
+.progress-line.is-animated .progress-line__spinner{animation:progress-line-turn 1s linear infinite}
+.progress-line.is-animated .progress-line__bar{animation:progress-line-travel 1.6s ease-in-out infinite}
+.is-changed.is-animated::before{animation:changed-figure-fade 2s ease-out forwards}
+
+@media (prefers-reduced-motion:reduce){
+  .progress-line.is-animated .progress-line__spinner,
+  .progress-line.is-animated .progress-line__bar{animation:none}
+  .is-changed.is-animated::before{animation:none;opacity:0}
+}
+
+
+/* ==========================================================================
+   17. UNDER 1024 PX WIDE
+   The upright tablet: one column in the same order; the fixed columns give
+   way. Cells that lose their column heading take it from data-label.
+   ========================================================================== */
+/* 17a. On a wrapper: .is-upright on any element, or a .frame-768 or
+   .frame-768x1024 frame, which switch it on by themselves. */
+/* app-header: two rows. The home link, the guide switch and theme-control;
+   then the as-of date and demo-reset-info. */
+:is(.is-upright,.frame-768,.frame-768x1024) .app-header{flex-wrap:wrap;row-gap:0;padding-bottom:var(--space-12)}
+:is(.is-upright,.frame-768,.frame-768x1024) .app-header__home{order:1;min-height:calc(var(--header-height) - var(--hairline))}
+:is(.is-upright,.frame-768,.frame-768x1024) .app-header__spacer{order:2}
+:is(.is-upright,.frame-768,.frame-768x1024) .app-header__switch{order:3}
+:is(.is-upright,.frame-768,.frame-768x1024) .theme-control{order:4}
+:is(.is-upright,.frame-768,.frame-768x1024) .app-header::after{content:"";order:5;flex:0 0 100%;height:0}
+:is(.is-upright,.frame-768,.frame-768x1024) .app-header .readout{order:6}
+:is(.is-upright,.frame-768,.frame-768x1024) .app-header .demo-reset-info{margin-inline-start:auto}
+:is(.is-upright,.frame-768,.frame-768x1024) .app-header__divider{display:none}
+
+/* guide-strip, folded: the introduction line; a row with the tag, the time
+   and the button that hides the guide; a row with "Step n of 8", a rule, the
+   "Next" line and its button. No part labels and no steps. */
+:is(.is-upright,.frame-768,.frame-768x1024) .guide-strip__row{flex-wrap:wrap}
+:is(.is-upright,.frame-768,.frame-768x1024) .guide-strip__tag{order:1;display:flex;align-items:center;min-height:var(--row-height)}
+:is(.is-upright,.frame-768,.frame-768x1024) .guide-strip__time{order:2}
+:is(.is-upright,.frame-768,.frame-768x1024) .guide-strip__row>.status-pill{order:2}
+:is(.is-upright,.frame-768,.frame-768x1024) .guide-strip__spacer{order:3}
+:is(.is-upright,.frame-768,.frame-768x1024) .guide-strip__row>.button-secondary{order:4}
+:is(.is-upright,.frame-768,.frame-768x1024) .guide-strip__row::after{content:"";order:5;flex:0 0 100%;height:0}
+:is(.is-upright,.frame-768,.frame-768x1024) .guide-strip__step-count{order:6;display:flex;align-items:center;min-height:var(--row-height)}
+:is(.is-upright,.frame-768,.frame-768x1024) .guide-strip__next{order:7;flex:1 1 0;min-width:0}
+:is(.is-upright,.frame-768,.frame-768x1024) .guide-strip__next-words{max-width:none}
+:is(.is-upright,.frame-768,.frame-768x1024) .guide-strip__row>.button-primary,
+:is(.is-upright,.frame-768,.frame-768x1024) .guide-strip.is-pinned>.button-primary{order:8}
+:is(.is-upright,.frame-768,.frame-768x1024) .guide-strip__part{display:none}
+/* The finish state stacks its three items in one column. */
+:is(.is-upright,.frame-768,.frame-768x1024) .guide-strip__more-items{grid-template-columns:minmax(0,1fr)}
+
+/* The labels that stand in for the column headings. */
+:is(.is-upright,.frame-768,.frame-768x1024) .decision-row__deadline::before,
+:is(.is-upright,.frame-768,.frame-768x1024) .decision-row__money::before,
+:is(.is-upright,.frame-768,.frame-768x1024) .figure-rows__table td[data-label]::before,
+:is(.is-upright,.frame-768,.frame-768x1024) .task-check__answer::before{content:attr(data-label);font-family:var(--t-label-family);font-size:var(--t-label-size);font-weight:var(--t-label-weight);line-height:var(--t-label-line);letter-spacing:var(--t-label-spacing);color:var(--ink-muted)}
+
+/* deadline-group: the heading only. decision-row: three lines; the chevron
+   stays at the right. */
+:is(.is-upright,.frame-768,.frame-768x1024) .deadline-group,
+:is(.is-upright,.frame-768,.frame-768x1024) .decision-row{grid-template-columns:minmax(0,1fr) auto var(--space-28)}
+:is(.is-upright,.frame-768,.frame-768x1024) .deadline-group__col{display:none}
+:is(.is-upright,.frame-768,.frame-768x1024) .decision-row__title{grid-column:1 / 3}
+:is(.is-upright,.frame-768,.frame-768x1024) .decision-row__deadline{grid-column:1}
+:is(.is-upright,.frame-768,.frame-768x1024) .decision-row__money{grid-column:2}
+:is(.is-upright,.frame-768,.frame-768x1024) .decision-row__deadline::before,
+:is(.is-upright,.frame-768,.frame-768x1024) .decision-row__money::before{margin-inline-end:var(--space-12)}
+:is(.is-upright,.frame-768,.frame-768x1024) .decision-row__option{grid-column:1 / 3}
+:is(.is-upright,.frame-768,.frame-768x1024) .decision-row__chevron{grid-column:3;grid-row:1 / 4}
+
+/* decision-detail and warning-row: each assumption note goes full width,
+   directly under the line it affects. */
+:is(.is-upright,.frame-768,.frame-768x1024) .decision-detail__fact{grid-template-columns:minmax(0,1fr);row-gap:var(--space-12)}
+:is(.is-upright,.frame-768,.frame-768x1024) .decision-detail__fact.is-link-row{flex-wrap:wrap}
+:is(.is-upright,.frame-768,.frame-768x1024) .warning-row{grid-template-columns:auto minmax(0,1fr)}
+:is(.is-upright,.frame-768,.frame-768x1024) .warning-row__title{grid-column:2}
+:is(.is-upright,.frame-768,.frame-768x1024) .warning-row__body{display:contents}
+:is(.is-upright,.frame-768,.frame-768x1024) .warning-row__body>*{grid-column:1 / -1;order:1}
+:is(.is-upright,.frame-768,.frame-768x1024) .warning-row>.assumption-note{grid-column:1 / -1;grid-row:auto;order:2}
+:is(.is-upright,.frame-768,.frame-768x1024) .warning-row__body>.warning-row__source{order:3}
+
+/* option-block: one column beside the radio. The head, with its pills above
+   the name; each note under the line it affects; each term above its text;
+   Approve under the reason. */
+:is(.is-upright,.frame-768,.frame-768x1024) .option-block{grid-template-columns:[radio] var(--space-28) [main note] minmax(0,1fr) [end]}
+:is(.is-upright,.frame-768,.frame-768x1024) .option-block.is-read-only{grid-template-columns:[main note] minmax(0,1fr) [end]}
+:is(.is-upright,.frame-768,.frame-768x1024) .option-block__main{display:contents}
+:is(.is-upright,.frame-768,.frame-768x1024) .option-block__head{grid-column:main / end;order:1}
+:is(.is-upright,.frame-768,.frame-768x1024) .option-block__name{flex:0 0 100%}
+:is(.is-upright,.frame-768,.frame-768x1024) .option-block>.assumption-note{grid-column:main / end;grid-row:auto;order:2}
+:is(.is-upright,.frame-768,.frame-768x1024) .option-block__terms{grid-column:main / end;order:3;grid-template-columns:minmax(0,1fr);row-gap:0;margin-top:0}
+:is(.is-upright,.frame-768,.frame-768x1024) .option-block__terms dd+dt{margin-top:var(--space-8)}
+:is(.is-upright,.frame-768,.frame-768x1024) .option-block__actions{order:4}
+
+/* figure-rows: each row stacks. Its first cell on one line in body-strong,
+   after the checkbox where there is one; its other cells below, each after
+   its column heading as a label. No head row. */
+:is(.is-upright,.frame-768,.frame-768x1024) .figure-rows__table,
+:is(.is-upright,.frame-768,.frame-768x1024) .figure-rows__table tbody,
+:is(.is-upright,.frame-768,.frame-768x1024) .figure-rows__table tr,
+:is(.is-upright,.frame-768,.frame-768x1024) .figure-rows__table td{display:block}
+:is(.is-upright,.frame-768,.frame-768x1024) .figure-rows__table thead{display:none}
+:is(.is-upright,.frame-768,.frame-768x1024) .figure-rows__table tr{padding:var(--space-12) var(--space-20);border-top:var(--hairline) solid var(--line)}
+:is(.is-upright,.frame-768,.frame-768x1024) .figure-rows__table tbody tr:first-child{border-top:0}
+:is(.is-upright,.frame-768,.frame-768x1024) .figure-rows__table tr.figure-rows__total{border-top-color:var(--line-strong)}
+:is(.is-upright,.frame-768,.frame-768x1024) .figure-rows__table td{width:auto;height:auto;padding:0;border:0;text-align:left;white-space:normal}
+:is(.is-upright,.frame-768,.frame-768x1024) .figure-rows__table td:first-child:not(.figure-rows__check),
+:is(.is-upright,.frame-768,.frame-768x1024) .figure-rows__check+td{font-weight:var(--t-body-strong-weight)}
+:is(.is-upright,.frame-768,.frame-768x1024) .figure-rows__table td[data-label]::before{margin-inline-end:var(--space-8)}
+:is(.is-upright,.frame-768,.frame-768x1024) .figure-rows__table tr.is-selectable{display:grid;grid-template-columns:var(--space-24) minmax(0,1fr);column-gap:var(--space-12)}
+:is(.is-upright,.frame-768,.frame-768x1024) .figure-rows__table tr.is-selectable td{grid-column:2}
+:is(.is-upright,.frame-768,.frame-768x1024) .figure-rows__table tr.is-selectable .figure-rows__check{grid-column:1;grid-row:1}
+
+/* job-row: line one stacks (the pill and the title, then the figures). The
+   selection sentence goes above the action line, which keeps the link at the
+   left and Confirm at the right. */
+:is(.is-upright,.frame-768,.frame-768x1024) .job-row{grid-template-columns:auto minmax(0,1fr)}
+:is(.is-upright,.frame-768,.frame-768x1024) .job-row__figures{grid-column:1 / -1}
+:is(.is-upright,.frame-768,.frame-768x1024) .job-row__action{grid-column:1 / -1;flex-wrap:wrap}
+:is(.is-upright,.frame-768,.frame-768x1024) .job-row__selection{flex:0 0 100%}
+:is(.is-upright,.frame-768,.frame-768x1024) .job-row>.progress-line,
+:is(.is-upright,.frame-768,.frame-768x1024) .job-row>.result-notice{grid-column:1 / -1}
+
+/* task-check: each check stacks. What is checked; the two answers side by
+   side, each under its label; then the mark and its sentence. */
+:is(.is-upright,.frame-768,.frame-768x1024) .task-check__head{display:none}
+:is(.is-upright,.frame-768,.frame-768x1024) .task-check__check{grid-template-columns:repeat(2,minmax(0,1fr))}
+:is(.is-upright,.frame-768,.frame-768x1024) .task-check__what{grid-column:1 / -1}
+:is(.is-upright,.frame-768,.frame-768x1024) .task-check__answer::before{display:block}
+
+/* log-entry: the time and the as-of date share the first line, with Undo at
+   its right end; the rest follows at full width. */
+:is(.is-upright,.frame-768,.frame-768x1024) .log-entry{grid-template-columns:minmax(0,1fr) auto}
+:is(.is-upright,.frame-768,.frame-768x1024) .log-entry__when{grid-column:1;grid-row:1;flex-direction:row;flex-wrap:wrap;align-items:baseline;column-gap:var(--space-8)}
+:is(.is-upright,.frame-768,.frame-768x1024) .log-entry__action{grid-column:2;grid-row:1}
+:is(.is-upright,.frame-768,.frame-768x1024) .log-entry__body{grid-column:1 / -1}
+
+/* The kpi-tile grid: two columns, with the same rule against empty cells. */
+:is(.is-upright,.frame-768,.frame-768x1024) .kpi-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+:is(.is-upright,.frame-768,.frame-768x1024) .kpi-tile.is-wide{grid-column:1 / -1}
+
+/* large-amount-step: the panel is the screen width less the gutter on each side. */
+:is(.is-upright,.frame-768,.frame-768x1024) .large-amount-step__panel{width:100%}
+
+/* 17b. In a window under 1024 px wide: the same rules. A .frame-1024 or
+   .frame-1024x768 frame keeps the wide layout whatever the window's width. */
+@media (max-width:1023px){
+  /* app-header: two rows. The home link, the guide switch and theme-control;
+     then the as-of date and demo-reset-info. */
+  .od-screen:where(:not(.frame-1024 *,.frame-1024x768 *)) .app-header{flex-wrap:wrap;row-gap:0;padding-bottom:var(--space-12)}
+  .od-screen:where(:not(.frame-1024 *,.frame-1024x768 *)) .app-header__home{order:1;min-height:calc(var(--header-height) - var(--hairline))}
+  .od-screen:where(:not(.frame-1024 *,.frame-1024x768 *)) .app-header__spacer{order:2}
+  .od-screen:where(:not(.frame-1024 *,.frame-1024x768 *)) .app-header__switch{order:3}
+  .od-screen:where(:not(.frame-1024 *,.frame-1024x768 *)) .theme-control{order:4}
+  .od-screen:where(:not(.frame-1024 *,.frame-1024x768 *)) .app-header::after{content:"";order:5;flex:0 0 100%;height:0}
+  .od-screen:where(:not(.frame-1024 *,.frame-1024x768 *)) .app-header .readout{order:6}
+  .od-screen:where(:not(.frame-1024 *,.frame-1024x768 *)) .app-header .demo-reset-info{margin-inline-start:auto}
+  .od-screen:where(:not(.frame-1024 *,.frame-1024x768 *)) .app-header__divider{display:none}
+
+  /* guide-strip, folded: the introduction line; a row with the tag, the time
+     and the button that hides the guide; a row with "Step n of 8", a rule, the
+     "Next" line and its button. No part labels and no steps. */
+  .od-screen:where(:not(.frame-1024 *,.frame-1024x768 *)) .guide-strip__row{flex-wrap:wrap}
+  .od-screen:where(:not(.frame-1024 *,.frame-1024x768 *)) .guide-strip__tag{order:1;display:flex;align-items:center;min-height:var(--row-height)}
+  .od-screen:where(:not(.frame-1024 *,.frame-1024x768 *)) .guide-strip__time{order:2}
+  .od-screen:where(:not(.frame-1024 *,.frame-1024x768 *)) .guide-strip__row>.status-pill{order:2}
+  .od-screen:where(:not(.frame-1024 *,.frame-1024x768 *)) .guide-strip__spacer{order:3}
+  .od-screen:where(:not(.frame-1024 *,.frame-1024x768 *)) .guide-strip__row>.button-secondary{order:4}
+  .od-screen:where(:not(.frame-1024 *,.frame-1024x768 *)) .guide-strip__row::after{content:"";order:5;flex:0 0 100%;height:0}
+  .od-screen:where(:not(.frame-1024 *,.frame-1024x768 *)) .guide-strip__step-count{order:6;display:flex;align-items:center;min-height:var(--row-height)}
+  .od-screen:where(:not(.frame-1024 *,.frame-1024x768 *)) .guide-strip__next{order:7;flex:1 1 0;min-width:0}
+  .od-screen:where(:not(.frame-1024 *,.frame-1024x768 *)) .guide-strip__next-words{max-width:none}
+  .od-screen:where(:not(.frame-1024 *,.frame-1024x768 *)) .guide-strip__row>.button-primary,
+  .od-screen:where(:not(.frame-1024 *,.frame-1024x768 *)) .guide-strip.is-pinned>.button-primary{order:8}
+  .od-screen:where(:not(.frame-1024 *,.frame-1024x768 *)) .guide-strip__part{display:none}
+  /* The finish state stacks its three items in one column. */
+  .od-screen:where(:not(.frame-1024 *,.frame-1024x768 *)) .guide-strip__more-items{grid-template-columns:minmax(0,1fr)}
+
+  /* The labels that stand in for the column headings. */
+  .od-screen:where(:not(.frame-1024 *,.frame-1024x768 *)) .decision-row__deadline::before,
+  .od-screen:where(:not(.frame-1024 *,.frame-1024x768 *)) .decision-row__money::before,
+  .od-screen:where(:not(.frame-1024 *,.frame-1024x768 *)) .figure-rows__table td[data-label]::before,
+  .od-screen:where(:not(.frame-1024 *,.frame-1024x768 *)) .task-check__answer::before{content:attr(data-label);font-family:var(--t-label-family);font-size:var(--t-label-size);font-weight:var(--t-label-weight);line-height:var(--t-label-line);letter-spacing:var(--t-label-spacing);color:var(--ink-muted)}
+
+  /* deadline-group: the heading only. decision-row: three lines; the chevron
+     stays at the right. */
+  .od-screen:where(:not(.frame-1024 *,.frame-1024x768 *)) .deadline-group,
+  .od-screen:where(:not(.frame-1024 *,.frame-1024x768 *)) .decision-row{grid-template-columns:minmax(0,1fr) auto var(--space-28)}
+  .od-screen:where(:not(.frame-1024 *,.frame-1024x768 *)) .deadline-group__col{display:none}
+  .od-screen:where(:not(.frame-1024 *,.frame-1024x768 *)) .decision-row__title{grid-column:1 / 3}
+  .od-screen:where(:not(.frame-1024 *,.frame-1024x768 *)) .decision-row__deadline{grid-column:1}
+  .od-screen:where(:not(.frame-1024 *,.frame-1024x768 *)) .decision-row__money{grid-column:2}
+  .od-screen:where(:not(.frame-1024 *,.frame-1024x768 *)) .decision-row__deadline::before,
+  .od-screen:where(:not(.frame-1024 *,.frame-1024x768 *)) .decision-row__money::before{margin-inline-end:var(--space-12)}
+  .od-screen:where(:not(.frame-1024 *,.frame-1024x768 *)) .decision-row__option{grid-column:1 / 3}
+  .od-screen:where(:not(.frame-1024 *,.frame-1024x768 *)) .decision-row__chevron{grid-column:3;grid-row:1 / 4}
+
+  /* decision-detail and warning-row: each assumption note goes full width,
+     directly under the line it affects. */
+  .od-screen:where(:not(.frame-1024 *,.frame-1024x768 *)) .decision-detail__fact{grid-template-columns:minmax(0,1fr);row-gap:var(--space-12)}
+  .od-screen:where(:not(.frame-1024 *,.frame-1024x768 *)) .decision-detail__fact.is-link-row{flex-wrap:wrap}
+  .od-screen:where(:not(.frame-1024 *,.frame-1024x768 *)) .warning-row{grid-template-columns:auto minmax(0,1fr)}
+  .od-screen:where(:not(.frame-1024 *,.frame-1024x768 *)) .warning-row__title{grid-column:2}
+  .od-screen:where(:not(.frame-1024 *,.frame-1024x768 *)) .warning-row__body{display:contents}
+  .od-screen:where(:not(.frame-1024 *,.frame-1024x768 *)) .warning-row__body>*{grid-column:1 / -1;order:1}
+  .od-screen:where(:not(.frame-1024 *,.frame-1024x768 *)) .warning-row>.assumption-note{grid-column:1 / -1;grid-row:auto;order:2}
+  .od-screen:where(:not(.frame-1024 *,.frame-1024x768 *)) .warning-row__body>.warning-row__source{order:3}
+
+  /* option-block: one column beside the radio. The head, with its pills above
+     the name; each note under the line it affects; each term above its text;
+     Approve under the reason. */
+  .od-screen:where(:not(.frame-1024 *,.frame-1024x768 *)) .option-block{grid-template-columns:[radio] var(--space-28) [main note] minmax(0,1fr) [end]}
+  .od-screen:where(:not(.frame-1024 *,.frame-1024x768 *)) .option-block.is-read-only{grid-template-columns:[main note] minmax(0,1fr) [end]}
+  .od-screen:where(:not(.frame-1024 *,.frame-1024x768 *)) .option-block__main{display:contents}
+  .od-screen:where(:not(.frame-1024 *,.frame-1024x768 *)) .option-block__head{grid-column:main / end;order:1}
+  .od-screen:where(:not(.frame-1024 *,.frame-1024x768 *)) .option-block__name{flex:0 0 100%}
+  .od-screen:where(:not(.frame-1024 *,.frame-1024x768 *)) .option-block>.assumption-note{grid-column:main / end;grid-row:auto;order:2}
+  .od-screen:where(:not(.frame-1024 *,.frame-1024x768 *)) .option-block__terms{grid-column:main / end;order:3;grid-template-columns:minmax(0,1fr);row-gap:0;margin-top:0}
+  .od-screen:where(:not(.frame-1024 *,.frame-1024x768 *)) .option-block__terms dd+dt{margin-top:var(--space-8)}
+  .od-screen:where(:not(.frame-1024 *,.frame-1024x768 *)) .option-block__actions{order:4}
+
+  /* figure-rows: each row stacks. Its first cell on one line in body-strong,
+     after the checkbox where there is one; its other cells below, each after
+     its column heading as a label. No head row. */
+  .od-screen:where(:not(.frame-1024 *,.frame-1024x768 *)) .figure-rows__table,
+  .od-screen:where(:not(.frame-1024 *,.frame-1024x768 *)) .figure-rows__table tbody,
+  .od-screen:where(:not(.frame-1024 *,.frame-1024x768 *)) .figure-rows__table tr,
+  .od-screen:where(:not(.frame-1024 *,.frame-1024x768 *)) .figure-rows__table td{display:block}
+  .od-screen:where(:not(.frame-1024 *,.frame-1024x768 *)) .figure-rows__table thead{display:none}
+  .od-screen:where(:not(.frame-1024 *,.frame-1024x768 *)) .figure-rows__table tr{padding:var(--space-12) var(--space-20);border-top:var(--hairline) solid var(--line)}
+  .od-screen:where(:not(.frame-1024 *,.frame-1024x768 *)) .figure-rows__table tbody tr:first-child{border-top:0}
+  .od-screen:where(:not(.frame-1024 *,.frame-1024x768 *)) .figure-rows__table tr.figure-rows__total{border-top-color:var(--line-strong)}
+  .od-screen:where(:not(.frame-1024 *,.frame-1024x768 *)) .figure-rows__table td{width:auto;height:auto;padding:0;border:0;text-align:left;white-space:normal}
+  .od-screen:where(:not(.frame-1024 *,.frame-1024x768 *)) .figure-rows__table td:first-child:not(.figure-rows__check),
+  .od-screen:where(:not(.frame-1024 *,.frame-1024x768 *)) .figure-rows__check+td{font-weight:var(--t-body-strong-weight)}
+  .od-screen:where(:not(.frame-1024 *,.frame-1024x768 *)) .figure-rows__table td[data-label]::before{margin-inline-end:var(--space-8)}
+  .od-screen:where(:not(.frame-1024 *,.frame-1024x768 *)) .figure-rows__table tr.is-selectable{display:grid;grid-template-columns:var(--space-24) minmax(0,1fr);column-gap:var(--space-12)}
+  .od-screen:where(:not(.frame-1024 *,.frame-1024x768 *)) .figure-rows__table tr.is-selectable td{grid-column:2}
+  .od-screen:where(:not(.frame-1024 *,.frame-1024x768 *)) .figure-rows__table tr.is-selectable .figure-rows__check{grid-column:1;grid-row:1}
+
+  /* job-row: line one stacks (the pill and the title, then the figures). The
+     selection sentence goes above the action line, which keeps the link at the
+     left and Confirm at the right. */
+  .od-screen:where(:not(.frame-1024 *,.frame-1024x768 *)) .job-row{grid-template-columns:auto minmax(0,1fr)}
+  .od-screen:where(:not(.frame-1024 *,.frame-1024x768 *)) .job-row__figures{grid-column:1 / -1}
+  .od-screen:where(:not(.frame-1024 *,.frame-1024x768 *)) .job-row__action{grid-column:1 / -1;flex-wrap:wrap}
+  .od-screen:where(:not(.frame-1024 *,.frame-1024x768 *)) .job-row__selection{flex:0 0 100%}
+  .od-screen:where(:not(.frame-1024 *,.frame-1024x768 *)) .job-row>.progress-line,
+  .od-screen:where(:not(.frame-1024 *,.frame-1024x768 *)) .job-row>.result-notice{grid-column:1 / -1}
+
+  /* task-check: each check stacks. What is checked; the two answers side by
+     side, each under its label; then the mark and its sentence. */
+  .od-screen:where(:not(.frame-1024 *,.frame-1024x768 *)) .task-check__head{display:none}
+  .od-screen:where(:not(.frame-1024 *,.frame-1024x768 *)) .task-check__check{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .od-screen:where(:not(.frame-1024 *,.frame-1024x768 *)) .task-check__what{grid-column:1 / -1}
+  .od-screen:where(:not(.frame-1024 *,.frame-1024x768 *)) .task-check__answer::before{display:block}
+
+  /* log-entry: the time and the as-of date share the first line, with Undo at
+     its right end; the rest follows at full width. */
+  .od-screen:where(:not(.frame-1024 *,.frame-1024x768 *)) .log-entry{grid-template-columns:minmax(0,1fr) auto}
+  .od-screen:where(:not(.frame-1024 *,.frame-1024x768 *)) .log-entry__when{grid-column:1;grid-row:1;flex-direction:row;flex-wrap:wrap;align-items:baseline;column-gap:var(--space-8)}
+  .od-screen:where(:not(.frame-1024 *,.frame-1024x768 *)) .log-entry__action{grid-column:2;grid-row:1}
+  .od-screen:where(:not(.frame-1024 *,.frame-1024x768 *)) .log-entry__body{grid-column:1 / -1}
+
+  /* The kpi-tile grid: two columns, with the same rule against empty cells. */
+  .od-screen:where(:not(.frame-1024 *,.frame-1024x768 *)) .kpi-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .od-screen:where(:not(.frame-1024 *,.frame-1024x768 *)) .kpi-tile.is-wide{grid-column:1 / -1}
+
+  /* large-amount-step: the panel is the screen width less the gutter on each side. */
+  .od-screen:where(:not(.frame-1024 *,.frame-1024x768 *)) .large-amount-step__panel{width:100%}
+}
+
+
+/* ==========================================================================
+   18. MOCK CHROME: not part of the design
+   Neutral classes for the mock pages themselves. The grays are the page
+   chrome of the earlier mock (direction-ocu-family.html) and never appear on
+   Sam's screen.
+   ========================================================================== */
+.mock-page{margin:0;padding:40px 40px 96px;background:#E3E3E3;color:#1C1C1C;font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;font-size:18px;line-height:1.5}
+.mock-heading{margin:48px 0 8px;padding-top:20px;border-top:2px solid #8F8F8F;font-size:22px;line-height:1.3;font-weight:700}
+.mock-heading:first-child{margin-top:0}
+.mock-caption{max-width:920px;margin:0 0 16px;color:#474747}
+
+/* Frames. Each is the containing block of everything inside it, a pinned
+   line and the large-amount step included (position, contain), and each
+   clips, so a fixed-size frame shows an honest fold. */
+.frame-1024x768,.frame-768x1024,.frame-1024,.frame-768{position:relative;contain:layout;overflow:hidden;margin:0 0 32px;outline:1px solid #8F8F8F}
+.frame-1024x768{width:1024px;height:768px}
+.frame-768x1024{width:768px;height:1024px}
+.frame-1024{width:1024px}
+.frame-768{width:768px}
+.frame-1024x768>.od-screen,.frame-768x1024>.od-screen{min-height:100%}
+/* The sign-in fills its frame, not the window. */
+.frame-1024x768 .sign-in{min-height:768px}
+.frame-768x1024 .sign-in{min-height:1024px}
+.frame-1024 .sign-in,.frame-768 .sign-in{min-height:0}

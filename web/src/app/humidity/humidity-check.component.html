@@ -1,0 +1,43 @@
+<ocu-task-check [title]="title" [asks]="asks" [heading]="heading" figureHeading="humidity.tile.recorded-at" [ownNoData]="true" [load]="load">
+  @if (warning(); as recorded) {
+    <div class="source" ocu-task-above>
+      <ocu-status-pill tone="neutral">{{ 'humidity.tile.recorded' | ocuText }}</ocu-status-pill>
+      <span class="type-body-strong source-name">{{ 'storm-warning.source.recorded-sample' | ocuText }}</span>
+      <ocu-clock-time label="humidity.tile.recorded-at" [instant]="recorded.dataTime" />
+    </div>
+  }
+  @if (noneListed()) {
+    <p class="type-body muted none-listed" ocu-task-above>{{ 'humidity.task.none-listed' | ocuText }}</p>
+  }
+  @if (loaded(); as read) {
+    <div class="under">
+      <p class="type-body rule">{{ 'humidity.task.rule' | ocuText: { threshold: read.task.rule.threshold.text, hours: read.task.rule.hours.text } }}</p>
+      @if (failed()) {
+        <p class="type-body muted failed">{{ 'storm-warning.warning.failed' | ocuText }}</p>
+        @if (savedCopy()) {
+          <p class="type-body muted failed-next">{{ 'humidity.task.failed-next' | ocuText }}</p>
+        }
+      }
+      @if (warning(); as recorded) {
+        @if (!failed() && recorded.listedAt; as raised) {
+          <div class="fields">
+            <ocu-clock-time label="humidity.task.raised" [instant]="raised" />
+          </div>
+        }
+      }
+      @if (withStrip()) {
+        <a class="strip-link type-body-strong" routerLink="/">{{ 'humidity.task.strip-link' | ocuText }}</a>
+      }
+      <div class="live">
+        @if (read.humidity.live === null) {
+          <p class="type-body muted no-live">{{ (read.humidity.liveOff === true ? 'humidity.task.no-live-off' : 'humidity.task.no-live') | ocuText }}</p>
+        } @else {
+          <ocu-humidity-reading [humidity]="read.humidity" />
+          @if (noPeriod()) {
+            <p class="type-body muted no-period">{{ 'humidity.task.no-period' | ocuText: { hours: read.task.rule.hours.text, lookAhead: read.task.rule.lookAhead.text, threshold: read.task.rule.threshold.text } }}</p>
+          }
+        }
+      </div>
+    </div>
+  }
+</ocu-task-check>

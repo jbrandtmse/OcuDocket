@@ -1,0 +1,14 @@
+{
+  "figures": {
+    "order-lead-time.days": 8,
+    "supplier-choice.supplier": "SUP-0006",
+    "short-today.lines": 202,
+    "short-today.parts": "PART001",
+    "short-today.part001.shippable": 70,
+    "short-today.part001.needed": 133,
+    "order-by.part004.date": "2026-12-29",
+    "order-by.part004.worked-from": "2027-01-06",
+    "order-by.part008.date": "2026-12-18",
+    "order-by.part008.worked-from": "2026-12-26"
+  }
+}

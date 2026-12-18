@@ -1,0 +1,45 @@
+:host {
+  display: block;
+}
+
+.box {
+  padding: var(--spacing-16) var(--spacing-20);
+  border: var(--spacing-hairline) solid var(--color-line);
+  border-radius: var(--rounded-sm);
+  background-color: var(--color-canvas);
+  color: var(--color-ink);
+}
+
+.name,
+.terms,
+.term,
+dt,
+dd {
+  margin: 0;
+}
+
+.terms {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-8);
+  margin-top: var(--spacing-8);
+}
+
+.term {
+  display: grid;
+  grid-template-columns: 10rem minmax(0, 1fr);
+  column-gap: var(--spacing-16);
+}
+
+.stacked .term {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+dt {
+  color: var(--color-ink-muted);
+}
+
+/* A line feed in a term's text starts a new line: the revenue term lists one basket on each. */
+dd {
+  white-space: pre-line;
+}

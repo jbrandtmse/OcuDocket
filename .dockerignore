@@ -1,0 +1,17 @@
+.git
+irislib
+irissys
+_bmad
+_bmad-output
+.claude
+.worktrees
+logo
+docs
+node_modules
+web/node_modules
+web/.angular
+web/src
+data/**/*.csv
+!data/second/*.csv
+.env
+.env.*

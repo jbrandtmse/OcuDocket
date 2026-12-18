@@ -1,0 +1,24 @@
+{
+  "figures": {
+    "short-today.part001.on-hand": 70,
+    "short-today.part001.by-revenue.ship": 170,
+    "short-today.part001.by-revenue.ship-value": "8898.30",
+    "short-today.part001.by-revenue.wait": 32,
+    "short-today.part001.by-revenue.wait-value": "1119.68",
+    "short-today.part001.oldest-first.ship": 166,
+    "short-today.part001.oldest-first.ship-value": "8228.34",
+    "short-today.part001.oldest-first.wait": 36,
+    "short-today.part001.oldest-first.wait-value": "1789.64",
+    "short-today.part001.oldest-first.wait-orders": 29,
+    "short-today.part001.more-revenue": "669.96",
+    "short-today.part001.recommended": 1,
+    "short-today.part001.deadline": "2026-12-14",
+    "short-today.part001.money-at-risk": "1789.64",
+    "short-today.part001.on-the-way.shipments": 10,
+    "short-today.part001.on-the-way.units": 2448,
+    "short-today.part001.overdue.shipments": 4,
+    "short-today.part001.overdue.units": 1047,
+    "short-today.part001.chased.shipments": 4,
+    "short-today.part001.chased.units": 1047
+  }
+}

@@ -1,0 +1,18 @@
+:host {
+  display: block;
+}
+
+p {
+  margin: 0;
+}
+
+/* The copy box and the line under it stand together: the line's gap to the box is half the view's. */
+.call {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-8);
+}
+
+.muted {
+  color: var(--color-ink-muted);
+}

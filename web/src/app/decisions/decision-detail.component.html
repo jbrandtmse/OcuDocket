@@ -1,0 +1,76 @@
+@if (settled(); as done) {
+  <div class="approved">
+    @if (chosenName(); as option) {
+      <p class="approved-line type-body">{{ 'decision-detail.approved.line' | ocuText: { who: done.approvedBy, option: option } }}</p>
+    }
+    <ocu-clock-time class="approved-at" label="decision-detail.approved.label" [instant]="done.approvedAt" />
+  </div>
+}
+@if (failed(); as bad) {
+  <div class="failed">
+    <ocu-status-pill tone="warning">{{ 'decision-list.pill.failed' | ocuText }}</ocu-status-pill>
+    <p class="failure type-body">{{ bad.failure }}</p>
+  </div>
+}
+<section class="panel" [attr.aria-label]="'decision-detail.panel.label' | ocuText">
+  <div class="top">
+    <div class="field">
+      <span class="label type-label">{{ 'decision-list.column.money' | ocuText }}</span>
+      <span class="money type-figure-lg">{{ decision().moneyAtRisk.text }}</span>
+    </div>
+    <div class="field">
+      <span class="label type-label">{{ 'decision-list.column.deadline' | ocuText }}</span>
+      <span class="deadline type-figure" [class.today]="decision().dueToday">
+        @if (decision().dueToday) {
+          <ocu-icon name="clock" size="lg" />
+        }
+        <span>{{ decision().deadlineText }}</span>
+      </span>
+    </div>
+  </div>
+  @for (fact of decision().facts; track $index) {
+    <div class="fact">
+      <div class="text">
+        @if (fact.figure; as figure) {
+          <p class="figure type-body-strong">{{ figure.text }}</p>
+        }
+        @if (fact.counts; as counts) {
+          <ocu-share-counts class="share" [counts]="counts" />
+        }
+        <p class="type-body">{{ fact.sentence }}</p>
+      </div>
+      @for (note of fact.notes; track $index) {
+        <ocu-assumption-note [text]="note" />
+      }
+    </div>
+  }
+  @if (rows(); as link) {
+    <div class="rows-line">
+      <ocu-figure-rows [label]="link.label" [hideLabel]="link.hideLabel" [load]="rowsLoad" [reloadOnVersion]="false" [reloadKey]="link" />
+    </div>
+  }
+  @if (weeks(); as table) {
+    <div class="rows-line">
+      <ocu-figure-rows [label]="table.label" [hideLabel]="table.hideLabel" [load]="weeksLoad" [reloadOnVersion]="false" [reloadKey]="table" />
+    </div>
+  }
+</section>
+<fieldset class="options">
+  <legend class="options-title"><h2 class="type-display">{{ 'decision-detail.options.title' | ocuText }}</h2></legend>
+  <div class="blocks">
+    @for (option of options(); track option.id) {
+      <ocu-option-block
+        [option]="option"
+        [group]="group"
+        [selected]="option.id === selectedId()"
+        [readOnly]="readOnly()"
+        [chosen]="option.id === settled()?.chosenOption"
+        [approvable]="approvable()"
+        [press]="pressOf(option.id)"
+        [retry]="retry()"
+        (selectedChange)="select($event)"
+        (approve)="approve.emit($event)"
+      />
+    }
+  </div>
+</fieldset>

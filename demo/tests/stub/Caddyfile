@@ -1,0 +1,152 @@
+# Test only: stands in for the instance on iris:52773 so that the proxy can be tested without IRIS. It answers JSON with what
+# it received (method, URI, Host, Origin, Authorization, content length), 401 on /ocudocket/api/zz-401, a sign-in.json and a
+# login that mimic the platform's shapes, and it logs every request on stdout. It also answers the states of Story 18.3: 503 on
+# /ocudocket/zz-503 and /ocudocket/api/zz-503, 500 on /ocudocket/zz-500, 403 on /ocudocket/zz-403 and /ocudocket/api/zz-403, 403
+# on any /csp/sc/ path when the query holds zz=busy or the request carries the header X-Zz-Busy, 503 on any /csp/sc/ path when the query holds zz=busy503, and 503 on every request while the file /etc/stub/down exists. The status
+# call answers with the file /etc/stub/status.json while it exists; without it, the call gets the echo like any other path. It answers 500 on
+# /ocudocket/api/zz-500 and on any /csp/sc/ path when the query holds zz=err500, and it answers the paths /ocudocket/api/zz-body and
+# the viewer's broker (POST, with the header X-Zz-Echo) with the request body it received, which it reads in full before it answers (as the platform does). The paths
+# /ocudocket/zz-slow, /ocudocket/api/zz-slow and /csp/sc/zzslow.js are answered after 65 seconds by the listeners of stub-iris.yml,
+# with the statuses 200, 201 and 202 and the bodies slow-1, slow-2 and slow-3.
+{
+	admin off
+	auto_https off
+}
+
+:52773 {
+	log {
+		output stdout
+		format json
+	}
+
+	@down file {
+		root /etc/stub
+		try_files /down
+	}
+	handle @down {
+		respond "Unavailable" 503
+	}
+
+	handle /ocudocket/zz-503 {
+		respond "Unavailable" 503
+	}
+
+	handle /ocudocket/zz-502 {
+		respond "Bad gateway" 502
+	}
+
+	handle /ocudocket/zz-504 {
+		respond "Gateway timeout" 504
+	}
+
+	handle /ocudocket/api/zz-500 {
+		respond "Internal API" 500
+	}
+
+	@err500 {
+		path /csp/sc/*
+		query zz=err500
+	}
+	handle @err500 {
+		respond "Internal viewer" 500
+	}
+
+	handle /ocudocket/api/zz-body {
+		respond "{http.request.body}" 200
+	}
+
+	@broker {
+		method POST
+		path_regexp broker ^/csp/sc/%CSP\.Broker\.cls$
+		header X-Zz-Echo *
+	}
+	handle @broker {
+		respond "{http.request.body}" 200
+	}
+
+	handle /ocudocket/api/zz-503 {
+		header Content-Type application/json
+		respond `{"error":"unavailable"}` 503
+	}
+
+	handle /ocudocket/zz-500 {
+		respond "Internal" 500
+	}
+
+	handle /ocudocket/zz-403 {
+		respond "Forbidden" 403
+	}
+
+	handle /ocudocket/api/zz-403 {
+		respond "Forbidden" 403
+	}
+
+	@busy {
+		path /csp/sc/*
+		query zz=busy
+	}
+	handle @busy {
+		respond "Forbidden" 403
+	}
+
+	@busyhdr {
+		path /csp/sc/*
+		header X-Zz-Busy *
+	}
+	handle @busyhdr {
+		respond "Forbidden" 403
+	}
+
+	@busy503 {
+		path /csp/sc/*
+		query zz=busy503
+	}
+	handle @busy503 {
+		respond "License limit exceeded" 503
+	}
+
+	handle /ocudocket/zz-slow {
+		reverse_proxy 127.0.0.1:52781
+	}
+
+	handle /ocudocket/api/zz-slow {
+		reverse_proxy 127.0.0.1:52782
+	}
+
+	handle /csp/sc/zzslow.js {
+		reverse_proxy 127.0.0.1:52783
+	}
+
+	handle /ocudocket/sign-in.json {
+		header Content-Type application/json
+		respond `{"demo":true,"name":"demo","password":"StubPassw0rd"}`
+	}
+
+	handle /ocudocket/api/login {
+		header Content-Type application/json
+		header Set-Cookie "CSPSESSIONID-STUB=stubsession; path=/csp/sc/"
+		respond `{"access_token":"stubaccess","refresh_token":"stubrefresh"}`
+	}
+
+	@statusfile {
+		path /ocudocket/api/v1/status
+		file {
+			root /etc/stub
+			try_files /status.json
+		}
+	}
+	handle @statusfile {
+		root * /etc/stub
+		rewrite * /status.json
+		file_server
+	}
+
+	handle /ocudocket/api/zz-401 {
+		respond "Unauthorized" 401
+	}
+
+	handle {
+		header Content-Type application/json
+		respond `{"method":"{http.request.method}","uri":"{http.request.uri}","host":"{http.request.host}","origin":"{http.request.header.Origin}","authorization":"{http.request.header.Authorization}","length":"{http.request.header.Content-Length}"}`
+	}
+}

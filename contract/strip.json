@@ -1,0 +1,717 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "OcuDocket API: strip",
+    "version": "1.0.0"
+  },
+  "paths": {
+    "/v1/strip": {
+      "get": {
+        "operationId": "getStrip",
+        "summary": "The to-do and watch strip: the jobs, the pack-first list and the warnings.",
+        "x-codeSamples": [
+          {
+            "lang": "Shell",
+            "label": "HTTP Basic",
+            "source": "curl -s -u sam:ocudocket http://localhost:52773/ocudocket/api/v1/strip"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The envelope around the payload.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "common.json#/components/schemas/Envelope"
+                    },
+                    {
+                      "type": "object",
+                      "required": ["data"],
+                      "properties": {
+                        "data": {
+                          "$ref": "#/components/schemas/Strip"
+                        }
+                      }
+                    }
+                  ]
+                },
+                "examples": {
+                  "fresh-must-ship": {
+                    "summary": "The fresh must-ship strip: the job, the pack-first list and the storm warning from the recorded sample (its times are illustrative).",
+                    "value": {
+                      "asOf": "2026-12-11",
+                      "asOfText": "Friday, December 11, 2026",
+                      "dataset": "supplied",
+                      "stateVersion": "1-0",
+                      "data": {
+                        "jobs": [
+                          {
+                            "uid": "remove-expired-stock__all",
+                            "kind": "remove-expired-stock",
+                            "subject": "all",
+                            "state": "open",
+                            "issueUid": "issue-0003",
+                            "listedAt": "2026-12-11T13:00:00Z",
+                            "cause": null,
+                            "title": "Remove expired stock",
+                            "list": false,
+                            "figures": "7 lots \u00b7 3,325 units \u00b7 $19,302.50",
+                            "sentence": "1 packaging lot is left out.",
+                            "facts": [],
+                            "rows": {
+                              "label": "See the lots",
+                              "path": "/ocudocket/api/v1/strip/remove-expired-stock__all/rows"
+                            },
+                            "amount": {
+                              "text": "$19,302.50",
+                              "value": "19302.50"
+                            },
+                            "asksFirst": true,
+                            "confirm": true,
+                            "agreeLabel": "Agree to remove $19,302.50",
+                            "progressText": "Removing 7 lots\u2026",
+                            "failure": null
+                          },
+                          {
+                            "uid": "pack-first-list__all",
+                            "kind": "pack-first-list",
+                            "subject": "all",
+                            "state": "open",
+                            "issueUid": "issue-0005",
+                            "listedAt": "2026-12-11T13:00:00Z",
+                            "cause": null,
+                            "title": "Pack these lots first this week",
+                            "list": true,
+                            "figures": "5 lots \u00b7 4,457 units \u00b7 $28,178.00",
+                            "sentence": "This week's need is expected to use 308 of these units.",
+                            "facts": [],
+                            "rows": {
+                              "label": "See the lots",
+                              "path": "/ocudocket/api/v1/strip/pack-first-list__all/rows"
+                            },
+                            "amount": null,
+                            "asksFirst": false,
+                            "confirm": false,
+                            "agreeLabel": null,
+                            "progressText": null,
+                            "failure": null
+                          }
+                        ],
+                        "warnings": [
+                          {
+                            "uid": "storm-warning__recorded-sample_20251208T0600Z",
+                            "kind": "storm-warning",
+                            "subject": "recorded-sample_20251208T0600Z",
+                            "state": "open",
+                            "issueUid": "issue-0004",
+                            "listedAt": "2026-12-11T13:00:00Z",
+                            "title": "Storm warning: high humidity for 14 hours, up to 93%.",
+                            "facts": [
+                              {
+                                "name": "Humid period starts",
+                                "at": "2025-12-08T06:00:00Z",
+                                "notes": []
+                              },
+                              {
+                                "name": "Humid period lasts",
+                                "figure": {
+                                  "text": "14 hours",
+                                  "value": "14"
+                                },
+                                "notes": []
+                              },
+                              {
+                                "name": "Highest forecast humidity",
+                                "figure": {
+                                  "text": "93%",
+                                  "value": "93"
+                                },
+                                "notes": []
+                              }
+                            ],
+                            "source": "recorded-sample",
+                            "dataTime": "2025-12-07T18:00:00Z",
+                            "assumption": "The forecast is for outdoor air. The data has no reading from inside the warehouse."
+                          }
+                        ]
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "common.json#/components/responses/Unauthorized"
+          },
+          "default": {
+            "$ref": "common.json#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/v1/strip/{uid}/rows": {
+      "get": {
+        "operationId": "getJobRows",
+        "summary": "The rows a job or the pack-first list lists, with the total row first and any left-out row last.",
+        "parameters": [
+          {
+            "name": "uid",
+            "in": "path",
+            "required": true,
+            "description": "The uid of the job.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "x-codeSamples": [
+          {
+            "lang": "Shell",
+            "label": "HTTP Basic",
+            "source": "curl -s -u sam:ocudocket http://localhost:52773/ocudocket/api/v1/strip/remove-expired-stock__all/rows"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The envelope around the payload.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "common.json#/components/schemas/Envelope"
+                    },
+                    {
+                      "type": "object",
+                      "required": ["data"],
+                      "properties": {
+                        "data": {
+                          "$ref": "decisions.json#/components/schemas/Rows"
+                        }
+                      }
+                    }
+                  ]
+                },
+                "examples": {
+                  "expired-stock": {
+                    "summary": "The complete rows of the job: seven lots, then the packaging lot, left out.",
+                    "value": {
+                      "asOf": "2026-12-11",
+                      "asOfText": "Friday, December 11, 2026",
+                      "dataset": "supplied",
+                      "stateVersion": "1-0",
+                      "data": {
+                        "asOf": "2026-12-11",
+                        "asOfText": "Friday, December 11, 2026",
+                        "columns": ["Part", "Expired on", "Units", "Value"],
+                        "rows": [
+                          {
+                            "kind": "total",
+                            "cells": [
+                              {
+                                "text": "7 lots",
+                                "value": "7"
+                              },
+                              {
+                                "text": "",
+                                "value": ""
+                              },
+                              {
+                                "text": "3,325 units",
+                                "value": "3325"
+                              },
+                              {
+                                "text": "$19,302.50",
+                                "value": "19302.50"
+                              }
+                            ],
+                            "changedBy": []
+                          },
+                          {
+                            "kind": "row",
+                            "cells": [
+                              {
+                                "text": "Chocolate Pretzels",
+                                "value": "Chocolate Pretzels"
+                              },
+                              {
+                                "text": "Saturday, November 21, 2026",
+                                "value": "2026-11-21"
+                              },
+                              {
+                                "text": "230 units",
+                                "value": "230"
+                              },
+                              {
+                                "text": "$1,092.50",
+                                "value": "1092.50"
+                              }
+                            ],
+                            "changedBy": []
+                          },
+                          {
+                            "kind": "row",
+                            "cells": [
+                              {
+                                "text": "Milk Chocolate Truffles",
+                                "value": "Milk Chocolate Truffles"
+                              },
+                              {
+                                "text": "Tuesday, November 24, 2026",
+                                "value": "2026-11-24"
+                              },
+                              {
+                                "text": "340 units",
+                                "value": "340"
+                              },
+                              {
+                                "text": "$2,890.00",
+                                "value": "2890.00"
+                              }
+                            ],
+                            "changedBy": []
+                          },
+                          {
+                            "kind": "row",
+                            "cells": [
+                              {
+                                "text": "Gingerbread Cookies",
+                                "value": "Gingerbread Cookies"
+                              },
+                              {
+                                "text": "Monday, November 30, 2026",
+                                "value": "2026-11-30"
+                              },
+                              {
+                                "text": "320 units",
+                                "value": "320"
+                              },
+                              {
+                                "text": "$1,440.00",
+                                "value": "1440.00"
+                              }
+                            ],
+                            "changedBy": []
+                          },
+                          {
+                            "kind": "row",
+                            "cells": [
+                              {
+                                "text": "Caramel Popcorn Tin",
+                                "value": "Caramel Popcorn Tin"
+                              },
+                              {
+                                "text": "Wednesday, December 2, 2026",
+                                "value": "2026-12-02"
+                              },
+                              {
+                                "text": "1,725 units",
+                                "value": "1725"
+                              },
+                              {
+                                "text": "$11,212.50",
+                                "value": "11212.50"
+                              }
+                            ],
+                            "changedBy": []
+                          },
+                          {
+                            "kind": "row",
+                            "cells": [
+                              {
+                                "text": "Caramel Popcorn Tin",
+                                "value": "Caramel Popcorn Tin"
+                              },
+                              {
+                                "text": "Wednesday, December 2, 2026",
+                                "value": "2026-12-02"
+                              },
+                              {
+                                "text": "90 units",
+                                "value": "90"
+                              },
+                              {
+                                "text": "$585.00",
+                                "value": "585.00"
+                              }
+                            ],
+                            "changedBy": []
+                          },
+                          {
+                            "kind": "row",
+                            "cells": [
+                              {
+                                "text": "Dark Chocolate Santas",
+                                "value": "Dark Chocolate Santas"
+                              },
+                              {
+                                "text": "Wednesday, December 9, 2026",
+                                "value": "2026-12-09"
+                              },
+                              {
+                                "text": "350 units",
+                                "value": "350"
+                              },
+                              {
+                                "text": "$1,137.50",
+                                "value": "1137.50"
+                              }
+                            ],
+                            "changedBy": []
+                          },
+                          {
+                            "kind": "row",
+                            "cells": [
+                              {
+                                "text": "Granola Bars",
+                                "value": "Granola Bars"
+                              },
+                              {
+                                "text": "Wednesday, December 9, 2026",
+                                "value": "2026-12-09"
+                              },
+                              {
+                                "text": "270 units",
+                                "value": "270"
+                              },
+                              {
+                                "text": "$945.00",
+                                "value": "945.00"
+                              }
+                            ],
+                            "changedBy": []
+                          },
+                          {
+                            "kind": "left-out",
+                            "cells": [
+                              {
+                                "text": "Gift Basket & Wrap Set",
+                                "value": "Gift Basket & Wrap Set"
+                              },
+                              {
+                                "text": "Monday, November 30, 2026",
+                                "value": "2026-11-30"
+                              },
+                              {
+                                "text": "1,766 units",
+                                "value": "1766"
+                              },
+                              {
+                                "text": "$5,298.00",
+                                "value": "5298.00"
+                              }
+                            ],
+                            "changedBy": [],
+                            "note": "Packaging with an expiry date may be a data error."
+                          }
+                        ]
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "common.json#/components/responses/Unauthorized"
+          },
+          "default": {
+            "$ref": "common.json#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/v1/strip/{uid}/confirm": {
+      "post": {
+        "operationId": "confirmJob",
+        "summary": "Confirm a job on its whole list, resting on the amount shown.",
+        "parameters": [
+          {
+            "name": "uid",
+            "in": "path",
+            "required": true,
+            "description": "The uid of the job.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConfirmRequest"
+              },
+              "examples": {
+                "expired-stock": {
+                  "summary": "Confirm the job with the amount shown.",
+                  "value": {
+                    "amountShown": "19302.50"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "x-codeSamples": [
+          {
+            "lang": "Shell",
+            "label": "HTTP Basic",
+            "source": "curl -s -u sam:ocudocket -X POST -H \"Content-Type: application/json\" -d '{\"amountShown\":\"19302.50\"}' http://localhost:52773/ocudocket/api/v1/strip/remove-expired-stock__all/confirm"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The envelope around the payload.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "common.json#/components/schemas/Envelope"
+                    },
+                    {
+                      "type": "object",
+                      "required": ["data"],
+                      "properties": {
+                        "data": {
+                          "$ref": "decisions.json#/components/schemas/PressAnswer"
+                        }
+                      }
+                    }
+                  ]
+                },
+                "examples": {
+                  "applied": {
+                    "summary": "The applied answer of confirming the job.",
+                    "value": {
+                      "asOf": "2026-12-11",
+                      "asOfText": "Friday, December 11, 2026",
+                      "dataset": "supplied",
+                      "stateVersion": "1-5",
+                      "data": {
+                        "outcome": "applied",
+                        "sentence": "You confirmed \"Remove expired stock\".",
+                        "effect": [
+                          {
+                            "name": "Expired stock",
+                            "before": {
+                              "text": "8 lots",
+                              "value": "8"
+                            },
+                            "after": {
+                              "text": "1 lot",
+                              "value": "1"
+                            }
+                          }
+                        ],
+                        "moved": [],
+                        "remaining": "",
+                        "logEntry": "log-0005",
+                        "stateVersion": "1-5"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "common.json#/components/responses/Unauthorized"
+          },
+          "default": {
+            "$ref": "common.json#/components/responses/Error"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Strip": {
+        "type": "object",
+        "description": "The to-do and watch strip: the jobs and the pack-first list in the server's fixed order, then the warnings, a live one before a recorded one.",
+        "required": ["jobs", "warnings"],
+        "additionalProperties": false,
+        "properties": {
+          "jobs": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Job"
+            }
+          },
+          "warnings": {
+            "type": "array",
+            "items": {
+              "$ref": "humidity.json#/components/schemas/Warning"
+            }
+          }
+        }
+      },
+      "Job": {
+        "type": "object",
+        "description": "A job or the pack-first list: its head, its figures, what it leaves out, and what Confirm rests on.",
+        "required": ["uid", "kind", "subject", "state", "issueUid", "listedAt", "cause", "title", "list", "figures", "sentence", "facts", "rows", "amount", "asksFirst", "confirm", "agreeLabel", "progressText", "failure"],
+        "additionalProperties": false,
+        "properties": {
+          "uid": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string"
+          },
+          "subject": {
+            "type": "string"
+          },
+          "state": {
+            "type": "string",
+            "enum": ["open", "confirmed", "failed"]
+          },
+          "issueUid": {
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "listedAt": {
+            "oneOf": [
+              {
+                "$ref": "common.json#/components/schemas/Instant"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "cause": {
+            "oneOf": [
+              {
+                "type": "string",
+                "enum": ["action", "product"]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "title": {
+            "type": "string"
+          },
+          "list": {
+            "type": "boolean",
+            "description": "True for the pack-first list, which has no Confirm."
+          },
+          "figures": {
+            "type": "string",
+            "description": "The job's figures as one line."
+          },
+          "sentence": {
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The sentence on what a job leaves out, or on this week's need for the list."
+          },
+          "facts": {
+            "type": "array",
+            "items": {
+              "$ref": "decisions.json#/components/schemas/ItemFact"
+            }
+          },
+          "rows": {
+            "oneOf": [
+              {
+                "$ref": "decisions.json#/components/schemas/RowsLink"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The link to the job's rows; null when the job failed."
+          },
+          "amount": {
+            "oneOf": [
+              {
+                "$ref": "common.json#/components/schemas/Figure"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The money Confirm acts on; null when the job has none."
+          },
+          "asksFirst": {
+            "type": "boolean"
+          },
+          "confirm": {
+            "type": "boolean",
+            "description": "True only for an open job with a plan."
+          },
+          "agreeLabel": {
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "progressText": {
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "failure": {
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The sentence that says which of the two ways the job failed; null unless it failed."
+          }
+        }
+      },
+      "ConfirmRequest": {
+        "type": "object",
+        "description": "What a Confirm rests on: the amount the reader was shown.",
+        "required": ["amountShown"],
+        "additionalProperties": false,
+        "properties": {
+          "amountShown": {
+            "description": "The amount the reader was shown, as a decimal string with two places; null states that the job has none.",
+            "oneOf": [
+              {
+                "type": "string",
+                "pattern": "^[0-9]+\\.[0-9]{2}$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        }
+      }
+    }
+  }
+}

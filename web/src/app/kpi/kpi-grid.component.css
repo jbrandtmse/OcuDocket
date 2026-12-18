@@ -1,0 +1,23 @@
+:host {
+  display: block;
+}
+
+/* A section title sits one section gap below what stands above it and 12 above its own content. */
+.kpis {
+  margin-top: var(--spacing-section-gap);
+}
+
+.heading {
+  margin: 0 0 var(--spacing-12);
+}
+
+/* One grid with the line color between its cells, a line border and rounded corners; the tiles carry the surface. */
+.grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--spacing-hairline);
+  border: var(--spacing-hairline) solid var(--color-line);
+  border-radius: var(--rounded-lg);
+  background-color: var(--color-line);
+  overflow: hidden;
+}

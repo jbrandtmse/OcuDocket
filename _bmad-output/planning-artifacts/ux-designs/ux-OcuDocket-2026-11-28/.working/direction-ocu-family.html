@@ -1,0 +1,540 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=1104">
+<title>OcuDocket design direction: Ocu family</title>
+<style>
+/* ==========================================================================
+   OcuDocket design direction: ocu-family ("Ocu family")
+   Every hex value used in this file, grouped by role.
+   Main mode: light. Other mode: dark.
+
+   BRAND COLORS SAMPLED FROM THE LOGO (reference chips; the tokens derive from them)
+     navy #102840 · teal #379496 · orange-red #E04B2D · off-white #F8F8F8
+
+   DIRECTION TOKENS                                         LIGHT       DARK
+   Surfaces (neutrals are tints and shades of the logo navy)
+     canvas        screen background, group headings        #F3F6F9     #0D2033
+     surface       decision list, panels, option blocks     #FFFFFF     #122D44
+     sunken        guide strip, assumption notes            #E8EDF3     #0A1826
+     header        header bar (dark: the mark's own navy)   #FFFFFF     #122D44
+   Lines
+     line          dividers between regions and rows        #D1DAE3     #284259
+     line-strong   control boundaries (3:1 or better)       #6F8197     #6E859B
+   Text
+     ink           the logo navy; "Recommended option" pill #102840     #F1F4F8
+     ink-muted     labels, secondary text                   #44576E     #AEBBCB
+   Teal, from the logo teal. One meaning: action (what can be
+   pressed, and what is being done)
+     action        primary button fill, switch, step disc,
+                   selected option, progress bar            #1B696A     #4BBBBD
+     action-hover  primary button fill when pressed         #145556     #66C9CB
+     on-action     text on the action fill                  #FFFFFF     #0A1826
+     action-ink    links, outline button text, chevrons     #1B696A     #5FC8CA
+     action-soft   hover fill, progress track               #E0F1F1     #143A3D
+     focus         focus ring                               #1B696A     #5FC8CA
+   Orange-red, from the logo orange-red. One meaning: the
+   deadline is today (plus "Docket" in the wordmark)
+     orange        wordmark "Docket"; bar and clock of a
+                   decision due today                       #D2401F     #F0664A
+     orange-ink    deadline text of a decision due today    #B3331A     #F47B61
+   Quiet states (each always with a text label)
+     success-ink   "Done"                                   #146C43     #5CCB93
+     success-soft  "Done" notice fill                       #E4F3EA     #16362E
+     warning-ink   "Warning"                                #855000     #F1B656
+     warning-soft  "Warning" pill fill                      #FFF3D9     #3A2F1A
+     neutral-soft  "Job" pill, option pills                 #EAEEF2     #213A52
+   Floating (the large-amount step only; hex with alpha)
+     scrim         behind the large-amount step             #10284066   #050D15B3
+     shadow        under the large-amount step              #1028403D   #00000080
+
+   PAGE CHROME (neutral, not part of the direction)
+     page background #E3E3E3 · panel #F4F4F4 · text #1C1C1C ·
+     secondary text #474747 · rules and frame outline #8F8F8F ·
+     table lines #C9C9C9
+   ========================================================================== */
+
+/* ---------- Neutral page (not part of the direction) ---------- */
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:#E3E3E3;color:#1C1C1C;min-width:1104px;
+  font:18px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}
+.page{width:1024px;margin:0 auto;padding:40px 0 96px}
+.page>section{margin:0 0 64px}
+.doc-title{font-size:32px;line-height:1.2;font-weight:700;margin:0 0 4px}
+.doc-sub{margin:0 0 32px;color:#474747}
+.sec-h{font-size:22px;line-height:1.3;font-weight:700;margin:0 0 8px;padding-top:20px;border-top:2px solid #8F8F8F}
+.sub-h{font-size:18px;font-weight:700;margin:28px 0 8px}
+.cap{margin:0 0 16px;max-width:920px;color:#474747}
+.cap strong{color:#1C1C1C}
+.lead{margin:0 0 12px;max-width:920px}
+.frame-label{margin:24px 0 8px;font-size:16px;font-weight:600;color:#474747}
+.frame{width:1024px;overflow:hidden;position:relative;outline:1px solid #8F8F8F}
+.frame.fold{height:768px}
+.frame.top420{height:420px}
+.neutral-panel{background:#F4F4F4;outline:1px solid #C9C9C9;padding:16px 24px 20px}
+.tok{width:100%;border-collapse:collapse}
+.tok th{text-align:left;font-weight:600;padding:8px 12px 8px 0;border-bottom:2px solid #8F8F8F}
+.tok td{padding:6px 12px 6px 0;border-bottom:1px solid #C9C9C9;vertical-align:middle}
+.tok tr.grp td{font-weight:700;padding-top:20px;border-bottom:1px solid #8F8F8F}
+.sw{display:inline-block;width:28px;height:28px;border-radius:6px;outline:1px solid #8F8F8F;vertical-align:middle;margin-right:10px}
+.hex{font:16px/1 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+.meta{color:#474747}
+.brand-ref{display:flex;flex-wrap:wrap;gap:8px 32px;margin:0 0 16px}
+.scale-row{display:grid;grid-template-columns:300px 1fr;column-gap:24px;align-items:center;padding:10px 0;border-bottom:1px solid #C9C9C9}
+.scale-row:last-child{border-bottom:0}
+.shape-row{display:flex;align-items:flex-end;gap:32px;flex-wrap:wrap;padding:8px 0 0}
+.shape{display:flex;flex-direction:column;gap:8px}
+.shape .box{width:96px;height:56px;background:#FFFFFF;border:2px solid #474747}
+.space-row{display:flex;align-items:flex-end;gap:20px;padding:8px 0 0}
+.space{display:flex;flex-direction:column;align-items:flex-start;gap:8px}
+.space .bar{height:24px;background:#474747}
+
+/* ---------- The direction (everything below is scoped to .od) ---------- */
+.od{
+  --canvas:#F3F6F9;--surface:#FFFFFF;--sunken:#E8EDF3;--header:#FFFFFF;
+  --line:#D1DAE3;--line-strong:#6F8197;
+  --ink:#102840;--ink-muted:#44576E;
+  --action:#1B696A;--action-hover:#145556;--on-action:#FFFFFF;--action-ink:#1B696A;--action-soft:#E0F1F1;--focus:#1B696A;
+  --orange:#D2401F;--orange-ink:#B3331A;
+  --success-ink:#146C43;--success-soft:#E4F3EA;
+  --warning-ink:#855000;--warning-soft:#FFF3D9;
+  --neutral-soft:#EAEEF2;
+  --scrim:#10284066;--shadow:#1028403D;
+  --ui:Inter,"Inter Variable",system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --display:Montserrat,"Avenir Next",Avenir,"Segoe UI",system-ui,-apple-system,Roboto,"Helvetica Neue",Arial,sans-serif;
+  background:var(--canvas);color:var(--ink);
+  font-family:var(--ui);font-size:18px;line-height:26px;font-weight:400;
+  font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased;text-align:left;
+}
+.od.dark{
+  --canvas:#0D2033;--surface:#122D44;--sunken:#0A1826;--header:#122D44;
+  --line:#284259;--line-strong:#6E859B;
+  --ink:#F1F4F8;--ink-muted:#AEBBCB;
+  --action:#4BBBBD;--action-hover:#66C9CB;--on-action:#0A1826;--action-ink:#5FC8CA;--action-soft:#143A3D;--focus:#5FC8CA;
+  --orange:#F0664A;--orange-ink:#F47B61;
+  --success-ink:#5CCB93;--success-soft:#16362E;
+  --warning-ink:#F1B656;--warning-soft:#3A2F1A;
+  --neutral-soft:#213A52;
+  --scrim:#050D15B3;--shadow:#00000080;
+}
+.od h1,.od h2,.od h3,.od p,.od ol,.od ul,.od dl,.od dd,.od dt{margin:0;padding:0;font-size:inherit;font-weight:inherit}
+.od ol,.od ul{list-style:none}
+.od b,.od strong{font-weight:600}
+.od .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.od .ic{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.od :focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.od .spacer{flex:1 1 auto}
+
+/* Buttons: rectangles, never pills. 44 high at least; Approve is 48. */
+.od .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 20px;
+  border-radius:8px;border:1.5px solid transparent;font:600 18px/1 var(--ui);font-variant-numeric:tabular-nums;
+  white-space:nowrap;cursor:pointer;-webkit-appearance:none;appearance:none}
+.od .btn.primary{background:var(--action);border-color:var(--action);color:var(--on-action)}
+.od .btn.primary:hover{background:var(--action-hover);border-color:var(--action-hover)}
+.od .btn.secondary{background:var(--surface);border-color:var(--action);color:var(--action-ink)}
+.od .btn.secondary:hover{background:var(--action-soft)}
+.od .btn.quiet{background:transparent;border-color:var(--line-strong);color:var(--ink)}
+.od .btn.quiet:hover{background:var(--action-soft)}
+.od .btn.lg{min-height:48px;padding:0 28px}
+
+/* Links are always underlined. */
+.od .link{color:var(--action-ink);font-weight:600;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.od .link.tap{display:inline-flex;align-items:center;gap:4px;min-height:44px}
+
+/* Pills mean a kind or a state, and always carry their word. */
+.od .pill{display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 12px;border-radius:999px;
+  font-size:16px;font-weight:600;line-height:1;white-space:nowrap;flex:none}
+.od .pill.job,.od .pill.plain{background:var(--neutral-soft);color:var(--ink)}
+.od .pill.warning{background:var(--warning-soft);color:var(--warning-ink)}
+.od .pill.rec{background:var(--ink);color:var(--surface)}
+
+/* Header */
+.od .od-header{height:64px;display:flex;align-items:center;gap:20px;padding:0 24px;background:var(--header);border-bottom:1px solid var(--line)}
+.od .wordmark{font-family:var(--display);font-size:24px;line-height:1;font-weight:800;letter-spacing:-0.01em;color:var(--ink)}
+.od .wordmark b{font-weight:800;color:var(--orange)}
+.od .brand{display:flex;align-items:center;gap:10px}
+.od .brand img{display:block;width:40px;height:40px;border-radius:9px;flex:none}
+.od .vr{width:1px;height:36px;background:var(--line);flex:none}
+.od .readout{display:flex;flex-direction:column;white-space:nowrap}
+.od .readout .k{font-size:16px;line-height:20px;font-weight:600;color:var(--ink-muted)}
+.od .readout .v{font-size:18px;line-height:24px;font-weight:600}
+.od .switch{display:inline-flex;align-items:center;gap:10px;min-height:44px;padding:0 2px;border:0;background:none;color:var(--ink);
+  font:600 18px/1 var(--ui);cursor:pointer;-webkit-appearance:none;appearance:none}
+.od .switch .track{position:relative;width:52px;height:30px;border-radius:999px;background:var(--action)}
+.od .switch .knob{position:absolute;top:3px;right:3px;width:24px;height:24px;border-radius:50%;background:var(--on-action)}
+.od .switch .state{font-weight:400;color:var(--ink-muted)}
+
+/* Guide strip */
+.od .guide{padding:12px 24px 12px;background:var(--sunken);border-bottom:1px solid var(--line)}
+.od .guide-top{display:flex;align-items:center;gap:16px;min-height:48px}
+.od .guide-tag{font-weight:700}
+.od .guide-time{color:var(--ink-muted)}
+.od .guide-next{display:flex;align-items:baseline;gap:8px;padding-left:16px;border-left:1px solid var(--line-strong);white-space:nowrap}
+.od .guide-next .k{font-weight:600;color:var(--ink-muted)}
+.od .guide-next .q{font-weight:600}
+.od .guide-part{margin-top:6px}
+.od .part-label{font-size:16px;line-height:20px;font-weight:600;color:var(--ink-muted)}
+.od .steps{display:flex;align-items:center;gap:8px;margin-top:4px;white-space:nowrap}
+.od .step{display:flex;align-items:center;gap:6px;color:var(--ink-muted)}
+.od .step+.step::before{content:"";width:8px;height:2px;background:var(--line-strong);flex:none}
+.od .step .n{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;border:2px solid var(--line-strong);
+  font-size:16px;line-height:1;font-weight:600;color:var(--ink-muted);flex:none}
+.od .step.current{color:var(--ink);font-weight:600}
+.od .step.current .n{background:var(--action);border-color:var(--action);color:var(--on-action)}
+
+/* Main column */
+.od .od-main{padding:24px 24px 32px}
+.od .count{display:flex;align-items:baseline;gap:20px;margin-bottom:20px}
+.od .count h1{font-family:var(--display);font-size:32px;line-height:44px;font-weight:700;letter-spacing:-0.01em;white-space:nowrap}
+.od .count p{color:var(--ink-muted)}
+.od .section-title{font-family:var(--display);font-size:24px;line-height:32px;font-weight:700;letter-spacing:-0.01em;margin:36px 0 12px}
+
+/* Decision list: one flat surface, rows divided by thin lines */
+.od .list{background:var(--surface);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.od .list.cont{border-top:0;border-radius:0 0 12px 12px}
+.od .group-head,.od .decision{display:grid;grid-template-columns:minmax(0,1fr) 264px 144px 28px;column-gap:16px;padding-left:20px;padding-right:12px}
+.od .group-head{align-items:center;height:48px;background:var(--canvas);border-bottom:1px solid var(--line)}
+.od .group-head h2{display:flex;align-items:center;gap:8px;font-size:18px;font-weight:700}
+.od .group-head h2 .ic{color:var(--orange)}
+.od .group-head .col{font-size:16px;font-weight:600;color:var(--ink-muted)}
+.od .group-head .col.money{text-align:right}
+.od .decision{position:relative;row-gap:6px;align-items:center;padding-top:16px;padding-bottom:16px;border-bottom:1px solid var(--line);cursor:pointer}
+.od .decision:last-child{border-bottom:0}
+.od .decision:hover{background:var(--action-soft)}
+.od .decision .title{font-size:20px;line-height:28px;font-weight:600}
+.od .decision .deadline{white-space:nowrap}
+.od .decision .money{font-size:20px;line-height:28px;font-weight:600;text-align:right;white-space:nowrap}
+.od .decision .rec{grid-column:1 / 4;display:flex;align-items:baseline;gap:12px;white-space:nowrap}
+.od .decision .rec .k{font-size:16px;font-weight:600;color:var(--ink-muted)}
+.od .decision .chev{grid-column:4;grid-row:1 / 3;justify-self:end;display:flex;color:var(--action-ink)}
+.od .decision.today::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--orange)}
+.od .decision.today .deadline{color:var(--orange-ink);font-weight:600}
+
+/* "To do and watch" */
+.od .todo{background:var(--surface);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.od .todo-row{display:grid;grid-template-columns:116px minmax(0,1fr) 372px 112px;column-gap:16px;align-items:center;min-height:68px;padding:12px 16px 12px 20px;border-bottom:1px solid var(--line)}
+.od .todo-row:last-child{border-bottom:0}
+.od .todo-row .t{font-weight:600}
+.od .todo-row .btn{justify-self:end}
+.od .todo-row.watch{grid-template-columns:116px minmax(0,1fr) 348px;align-items:start;row-gap:8px;padding-top:20px;padding-bottom:20px}
+.od .todo-row.watch .t{grid-column:2 / 4}
+.od .todo-row.watch .exposed{grid-column:2}
+.od .todo-row.watch .note{grid-column:3;grid-row:2}
+.od .src{color:var(--ink-muted)}
+
+/* Assumption note: sits beside the number it affects */
+.od .note{padding:12px 16px;background:var(--sunken);border:1px solid var(--line);border-left:3px solid var(--line-strong);border-radius:6px}
+.od .note .k{display:block;font-size:16px;line-height:20px;font-weight:600;color:var(--ink-muted);margin-bottom:2px}
+.od .affects{text-decoration:underline dotted var(--line-strong);text-decoration-thickness:2px;text-underline-offset:5px}
+
+/* Warehouse KPIs: quiet cells, no charts */
+.od .kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.od .kpi{display:flex;flex-direction:column;padding:16px 20px 4px;background:var(--surface)}
+.od .kpi.wide{grid-column:span 2}
+.od .kpi .k{color:var(--ink-muted)}
+.od .kpi .v{margin-top:2px;line-height:32px}
+.od .kpi .v b{font-size:24px;font-weight:600}
+.od .kpi .link{margin-top:auto;align-self:flex-start;font-size:16px}
+.od .suppliers{display:grid;grid-template-columns:max-content max-content max-content;column-gap:16px;align-items:baseline;margin-top:2px;line-height:32px}
+.od .suppliers b{font-size:24px;font-weight:600}
+.od .suppliers .of{color:var(--ink-muted)}
+
+/* Ways in: plain rows with a chevron */
+.od .ways-label{font-size:16px;font-weight:600;color:var(--ink-muted);margin:20px 0 8px}
+.od .ways{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.od .way{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:56px;padding:0 16px 0 20px;
+  background:var(--surface);border:1.5px solid var(--line-strong);border-radius:8px;color:var(--ink);font:600 18px/1.2 var(--ui);
+  text-align:left;cursor:pointer;-webkit-appearance:none;appearance:none}
+.od .way:hover{background:var(--action-soft)}
+.od .way .ic{color:var(--action-ink)}
+.od .ways.end{margin-top:36px}
+
+/* Opened decision */
+.od .back{margin:-6px 0 4px -6px}
+.od .detail-title{font-family:var(--display);font-size:32px;line-height:40px;font-weight:700;letter-spacing:-0.01em;margin-bottom:16px}
+.od .panel{background:var(--surface);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.od .risk-top{display:grid;grid-template-columns:minmax(0,1fr) 348px;column-gap:24px;align-items:end;padding:20px 24px;border-bottom:1px solid var(--line)}
+.od .big .k{display:block;font-size:16px;line-height:20px;font-weight:600;color:var(--ink-muted)}
+.od .big .v{display:block;font-size:24px;line-height:32px;font-weight:600}
+.od .big .v.fig{font-size:40px;line-height:48px;letter-spacing:-0.01em}
+.od .fact{display:grid;grid-template-columns:minmax(0,1fr) 348px;column-gap:24px;align-items:start;padding:16px 24px;border-bottom:1px solid var(--line)}
+.od .fact:last-child{border-bottom:0}
+.od .fact.line{display:flex;align-items:center;column-gap:20px;padding-top:8px;padding-bottom:8px}
+.od .options{display:flex;flex-direction:column;gap:12px}
+.od .option{display:grid;grid-template-columns:28px minmax(0,1fr) 348px;column-gap:16px;row-gap:12px;align-items:start;
+  padding:20px 24px 20px 20px;background:var(--surface);border:1px solid var(--line-strong);border-radius:12px}
+.od .option.selected{border:2px solid var(--action);padding:19px 23px 19px 19px}
+.od .radio{width:24px;height:24px;margin-top:2px;border-radius:50%;border:2px solid var(--line-strong);background:var(--surface)}
+.od .radio.on{border-color:var(--action);background:radial-gradient(circle,var(--action) 0 6px,var(--surface) 6.5px)}
+.od .o-main{grid-column:2}
+.od .o-main.full{grid-column:2 / 4}
+.od .o-head{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.od .o-name{font-size:20px;line-height:28px;font-weight:600}
+.od .o-facts{display:grid;grid-template-columns:72px minmax(0,1fr);column-gap:12px;row-gap:8px}
+.od .o-facts dt{font-size:16px;font-weight:600;color:var(--ink-muted)}
+.od .o-main .o-facts{margin-top:12px}
+.od .o-wide{grid-column:2 / 4}
+.od .option .note{grid-column:3;grid-row:1}
+.od .o-actions{grid-column:2 / 4;display:flex;align-items:center;gap:12px;padding-top:4px}
+
+/* The large-amount step: the one floating thing, so the one shadow */
+.od .scrim{display:grid;place-items:center;padding:36px 24px;background:var(--scrim)}
+.od .agree{width:600px;padding:24px 28px 24px;background:var(--surface);border-radius:16px;box-shadow:0 12px 32px var(--shadow)}
+.od .agree .o-name{display:block;margin-top:12px}
+.od .agree .amt{display:block;font-size:40px;line-height:48px;font-weight:600;letter-spacing:-0.01em;margin-top:2px}
+.od .agree .row{display:flex;gap:12px;margin-top:20px}
+
+/* After Approve */
+.od .progress{grid-column:2 / 4;display:grid;grid-template-columns:24px minmax(0,1fr);column-gap:12px;row-gap:12px;align-items:center;
+  padding:16px;background:var(--sunken);border:1px solid var(--line);border-radius:6px}
+.od .progress .ic{color:var(--action-ink)}
+.od .progress .txt{font-weight:600}
+.od .progress .track{grid-column:1 / 3;height:6px;border-radius:999px;background:var(--action-soft);overflow:hidden}
+.od .progress .bar{display:block;width:42%;height:100%;border-radius:999px;background:var(--action)}
+.od .notice{display:flex;align-items:flex-start;gap:12px;padding:16px 20px;margin-bottom:20px;background:var(--success-soft);
+  border-left:4px solid var(--success-ink);border-radius:6px}
+.od .notice .ic{color:var(--success-ink);margin-top:1px}
+.od .notice .lbl{color:var(--success-ink);font-weight:700}
+
+/* Type specimens in the tokens section */
+.od.specimen{padding:8px 24px;border:1px solid var(--line);background:var(--surface)}
+.od .t-wordmark{font-family:var(--display);font-size:24px;line-height:32px;font-weight:800;letter-spacing:-0.01em}
+.od .t-wordmark b{font-weight:800;color:var(--orange)}
+.od .t-display-lg{font-family:var(--display);font-size:32px;line-height:40px;font-weight:700;letter-spacing:-0.01em}
+.od .t-display{font-family:var(--display);font-size:24px;line-height:32px;font-weight:700;letter-spacing:-0.01em}
+.od .t-figure-lg{font-size:40px;line-height:48px;font-weight:600;letter-spacing:-0.01em}
+.od .t-figure{font-size:24px;line-height:32px;font-weight:600}
+.od .t-title{font-size:20px;line-height:28px;font-weight:600}
+.od .t-body-strong{font-weight:600}
+.od .t-label{font-size:16px;line-height:20px;font-weight:600;color:var(--ink-muted)}
+.od .t-meta{color:var(--ink-muted)}
+</style>
+</head>
+<body>
+<div class="page">
+
+<section id="rationale">
+  <h1 class="doc-title">Ocu family</h1>
+  <p class="doc-sub">OcuDocket design direction <code>ocu-family</code> · round 1 · main mode light, other mode dark</p>
+  <h2 class="sec-h">1. Name and rationale</h2>
+  <p class="lead">A calm, flat instrument panel in the owner’s family look, built from the logo’s navy, teal and orange-red and loosened from a dense desktop page to 18-pixel text and 44-pixel controls for a tablet. For Sam, each decision is one quiet row of plain words and aligned figures, and what can be pressed is never in doubt. For a judge, the guide strip leads with the next step and one button, and thin lines in place of boxes keep the decisions and their numbers in view at a glance.</p>
+  <p class="lead">Each brand hue has one meaning. Navy is the ink (and, in dark mode, the surface). Teal means action: it appears only on what can be pressed and on what is being done. Orange-red means the deadline is today: outside the logo and the wordmark it appears nowhere else.</p>
+  <p class="lead">At 1024 by 768 the “To do and watch” strip sits below the decision list, not beside it: the list keeps the full width, so every recommended option stays on one line, and the order is the same as on an upright tablet.</p>
+</section>
+
+<section id="tokens">
+  <h2 class="sec-h">2. Tokens</h2>
+  <h3 class="sub-h" style="margin-top:12px">Brand colors, sampled from the logo</h3>
+  <div class="brand-ref"><span><span class="sw" style="background:#102840"></span>Navy <span class="hex">#102840</span></span><span><span class="sw" style="background:#379496"></span>Teal <span class="hex">#379496</span></span><span><span class="sw" style="background:#E04B2D"></span>Orange-red <span class="hex">#E04B2D</span></span><span><span class="sw" style="background:#F8F8F8"></span>Off-white <span class="hex">#F8F8F8</span></span></div>
+  <p class="cap">White text on the logo teal is 3.6:1 and the logo orange-red on white is 4.0:1, so the tokens below are deeper or lighter versions of the same three hues, with neutrals tinted from the navy. No other saturated hue is used for brand or emphasis. Text pairs meet WCAG 2.1 AA (4.5:1) in both modes; control boundaries meet 3:1.</p>
+  <h3 class="sub-h">Color tokens</h3>
+  <div class="neutral-panel"><table class="tok"><thead><tr><th style="width:150px">Role</th><th style="width:170px">Light (main)</th><th style="width:170px">Dark (other)</th><th>Used for</th></tr></thead><tbody><tr class="grp"><td colspan="4">Surfaces: tints and shades of the logo navy</td></tr><tr><td>Canvas</td><td><span class="sw" style="background:#F3F6F9"></span><span class="hex">#F3F6F9</span></td><td><span class="sw" style="background:#0D2033"></span><span class="hex">#0D2033</span></td><td class="meta">Screen background, group headings</td></tr><tr><td>Surface</td><td><span class="sw" style="background:#FFFFFF"></span><span class="hex">#FFFFFF</span></td><td><span class="sw" style="background:#122D44"></span><span class="hex">#122D44</span></td><td class="meta">Decision list, panels, option blocks</td></tr><tr><td>Sunken</td><td><span class="sw" style="background:#E8EDF3"></span><span class="hex">#E8EDF3</span></td><td><span class="sw" style="background:#0A1826"></span><span class="hex">#0A1826</span></td><td class="meta">Guide strip, assumption notes</td></tr><tr><td>Header</td><td><span class="sw" style="background:#FFFFFF"></span><span class="hex">#FFFFFF</span></td><td><span class="sw" style="background:#122D44"></span><span class="hex">#122D44</span></td><td class="meta">Header bar. In dark mode it is the mark’s own navy, so the mark sits in it without an edge</td></tr><tr class="grp"><td colspan="4">Lines</td></tr><tr><td>Line</td><td><span class="sw" style="background:#D1DAE3"></span><span class="hex">#D1DAE3</span></td><td><span class="sw" style="background:#284259"></span><span class="hex">#284259</span></td><td class="meta">Dividers between regions and rows</td></tr><tr><td>Line strong</td><td><span class="sw" style="background:#6F8197"></span><span class="hex">#6F8197</span></td><td><span class="sw" style="background:#6E859B"></span><span class="hex">#6E859B</span></td><td class="meta">Control boundaries, 3:1 or better</td></tr><tr class="grp"><td colspan="4">Navy: text</td></tr><tr><td>Ink</td><td><span class="sw" style="background:#102840"></span><span class="hex">#102840</span></td><td><span class="sw" style="background:#F1F4F8"></span><span class="hex">#F1F4F8</span></td><td class="meta">The logo navy as text; fill of the “Recommended option” pill</td></tr><tr><td>Ink muted</td><td><span class="sw" style="background:#44576E"></span><span class="hex">#44576E</span></td><td><span class="sw" style="background:#AEBBCB"></span><span class="hex">#AEBBCB</span></td><td class="meta">Labels, secondary text</td></tr><tr class="grp"><td colspan="4">Teal: action, and nothing else</td></tr><tr><td>Action</td><td><span class="sw" style="background:#1B696A"></span><span class="hex">#1B696A</span></td><td><span class="sw" style="background:#4BBBBD"></span><span class="hex">#4BBBBD</span></td><td class="meta">The logo teal, deepened (light) or brightened (dark): primary buttons, switch, current guide step, selected option, progress bar</td></tr><tr><td>Action hover</td><td><span class="sw" style="background:#145556"></span><span class="hex">#145556</span></td><td><span class="sw" style="background:#66C9CB"></span><span class="hex">#66C9CB</span></td><td class="meta">Primary button when pressed</td></tr><tr><td>On action</td><td><span class="sw" style="background:#FFFFFF"></span><span class="hex">#FFFFFF</span></td><td><span class="sw" style="background:#0A1826"></span><span class="hex">#0A1826</span></td><td class="meta">Text on the action fill</td></tr><tr><td>Action ink</td><td><span class="sw" style="background:#1B696A"></span><span class="hex">#1B696A</span></td><td><span class="sw" style="background:#5FC8CA"></span><span class="hex">#5FC8CA</span></td><td class="meta">Links, outline buttons, chevrons, focus ring</td></tr><tr><td>Action soft</td><td><span class="sw" style="background:#E0F1F1"></span><span class="hex">#E0F1F1</span></td><td><span class="sw" style="background:#143A3D"></span><span class="hex">#143A3D</span></td><td class="meta">Hover fill, progress track</td></tr><tr class="grp"><td colspan="4">Orange-red: the deadline is today, and nothing else</td></tr><tr><td>Orange-red</td><td><span class="sw" style="background:#D2401F"></span><span class="hex">#D2401F</span></td><td><span class="sw" style="background:#F0664A"></span><span class="hex">#F0664A</span></td><td class="meta">The logo orange-red, adjusted to pass 4.5:1: “Docket” in the wordmark; the bar and the clock of a decision due today</td></tr><tr><td>Orange-red ink</td><td><span class="sw" style="background:#B3331A"></span><span class="hex">#B3331A</span></td><td><span class="sw" style="background:#F47B61"></span><span class="hex">#F47B61</span></td><td class="meta">The deadline text of a decision due today</td></tr><tr class="grp"><td colspan="4">Quiet states, each with its word</td></tr><tr><td>Success ink</td><td><span class="sw" style="background:#146C43"></span><span class="hex">#146C43</span></td><td><span class="sw" style="background:#5CCB93"></span><span class="hex">#5CCB93</span></td><td class="meta">“Done”</td></tr><tr><td>Success soft</td><td><span class="sw" style="background:#E4F3EA"></span><span class="hex">#E4F3EA</span></td><td><span class="sw" style="background:#16362E"></span><span class="hex">#16362E</span></td><td class="meta">Fill of the “Done” notice</td></tr><tr><td>Warning ink</td><td><span class="sw" style="background:#855000"></span><span class="hex">#855000</span></td><td><span class="sw" style="background:#F1B656"></span><span class="hex">#F1B656</span></td><td class="meta">“Warning”</td></tr><tr><td>Warning soft</td><td><span class="sw" style="background:#FFF3D9"></span><span class="hex">#FFF3D9</span></td><td><span class="sw" style="background:#3A2F1A"></span><span class="hex">#3A2F1A</span></td><td class="meta">Fill of the “Warning” pill</td></tr><tr><td>Neutral soft</td><td><span class="sw" style="background:#EAEEF2"></span><span class="hex">#EAEEF2</span></td><td><span class="sw" style="background:#213A52"></span><span class="hex">#213A52</span></td><td class="meta">“Job” pill, option pills</td></tr><tr class="grp"><td colspan="4">Floating: the large-amount step only</td></tr><tr><td>Scrim</td><td><span class="sw" style="background:#10284066"></span><span class="hex">#10284066</span></td><td><span class="sw" style="background:#050D15B3"></span><span class="hex">#050D15B3</span></td><td class="meta">Behind the large-amount step</td></tr><tr><td>Shadow</td><td><span class="sw" style="background:#1028403D"></span><span class="hex">#1028403D</span></td><td><span class="sw" style="background:#00000080"></span><span class="hex">#00000080</span></td><td class="meta">Under the large-amount step; the only shadow</td></tr></tbody></table></div>
+  <h3 class="sub-h">Type scale</h3>
+  <p class="cap">Inter for the interface and Montserrat, the bold geometric sans of the logo’s wordmark, for the wordmark and display titles, each falling back to system fonts. Figures use Inter’s tabular numerals so amounts line up; there is no monospace face, since Sam has nothing to copy.</p>
+  <div class="od specimen"><div class="scale-row"><div class="t-meta">Mark 40 and wordmark · Montserrat 24 / 800</div><div><span class="brand"><img src="../../../../../logo/web/icon-192.png" alt="" width="40" height="40"><span class="t-wordmark">Ocu<b>Docket</b></span></span></div></div><div class="scale-row"><div class="t-meta">Display large · Montserrat 32 / 700</div><div><span class="t-display-lg">5 decisions</span></div></div><div class="scale-row"><div class="t-meta">Display · Montserrat 24 / 700</div><div><span class="t-display">To do and watch</span></div></div><div class="scale-row"><div class="t-meta">Figure large · Inter 40 / 600, tabular</div><div><span class="t-figure-lg">$343,457.50</span></div></div><div class="scale-row"><div class="t-meta">Figure · Inter 24 / 600, tabular</div><div><span class="t-figure">$415,894.50</span></div></div><div class="scale-row"><div class="t-meta">Title and list figure · Inter 20 / 600</div><div><span class="t-title">Candy canes are short today</span></div></div><div class="scale-row"><div class="t-meta">Body strong · Inter 18 / 600</div><div><span class="t-body-strong">Remove expired stock</span></div></div><div class="scale-row"><div class="t-meta">Body · Inter 18 / 400, line 26</div><div><span>Cancel 172 purchase order lines</span></div></div><div class="scale-row"><div class="t-meta">Label · Inter 16 / 600. The smallest text; short labels and pills only, never a sentence</div><div><span class="t-label">Money at risk</span></div></div></div>
+  <h3 class="sub-h">Radii</h3>
+  <div class="neutral-panel"><div class="shape-row"><div class="shape"><div class="box" style="border-radius:6px"></div><span>6 · notes, notices</span></div><div class="shape"><div class="box" style="border-radius:8px"></div><span>8 · buttons</span></div><div class="shape"><div class="box" style="border-radius:12px"></div><span>12 · list, panels</span></div><div class="shape"><div class="box" style="border-radius:16px"></div><span>16 · large-amount step</span></div><div class="shape"><div class="box" style="border-radius:999px"></div><span>Full · pills, switch</span></div></div>
+  <p class="cap" style="margin:16px 0 0">Buttons are rectangles, never pills. A pill always means a kind or a state and carries its word.</p></div>
+  <h3 class="sub-h">Spacing and depth</h3>
+  <div class="neutral-panel"><div class="space-row"><div class="space"><div class="bar" style="width:4px"></div><span>4</span></div><div class="space"><div class="bar" style="width:8px"></div><span>8</span></div><div class="space"><div class="bar" style="width:12px"></div><span>12</span></div><div class="space"><div class="bar" style="width:16px"></div><span>16</span></div><div class="space"><div class="bar" style="width:20px"></div><span>20</span></div><div class="space"><div class="bar" style="width:24px"></div><span>24</span></div><div class="space"><div class="bar" style="width:36px"></div><span>36</span></div></div>
+  <p class="cap" style="margin:16px 0 0">Base 4. Header 64. Controls at least 44 high; Approve 48. Regions are divided by 1-pixel lines, not gutters. Flat: the only shadow is under the large-amount step, the one thing that floats.</p></div>
+</section>
+
+<section id="first-view">
+  <h2 class="sec-h">3. First view</h2>
+  <p class="cap">Sam’s screen, guide on, step 1 current, online demo. The frame is exactly 1024 by 768 with overflow hidden. Above the fold: the as-of date, “5 decisions”, the first decision with its deadline, money at risk and recommended option on one line, the next two decisions in full, and the title line of the fourth.</p>
+  <div class="frame-label">1024 × 768</div>
+  <div class="frame fold" id="frame-first"><div class="od ">
+<header class="od-header">
+  <div class="brand"><img src="../../../../../logo/web/icon-192.png" alt="" width="40" height="40"><div class="wordmark">Ocu<b>Docket</b></div></div>
+  <span class="vr" aria-hidden="true"></span>
+  <div class="readout"><span class="k">Data as of</span><span class="v">Friday, December 11, 2026</span></div>
+  <span class="spacer"></span>
+  <button type="button" class="switch" role="switch" aria-checked="true"><span>Guide</span><span class="track" aria-hidden="true"><span class="knob"></span></span><span class="state">On</span></button>
+  <span class="vr" aria-hidden="true"></span>
+  <div class="readout"><span class="k">Next reset</span><span class="v">10:30 AM · in 12 min</span></div>
+</header>
+<section class="guide" aria-label="Guide">
+  <div class="guide-top">
+    <span class="guide-tag">Guide</span>
+    <span class="guide-time">About 5 minutes</span>
+    <span class="guide-next"><span class="k">Next:</span><span class="q">“Open the first decision.”</span></span>
+    <button type="button" class="btn primary">Show me</button>
+    <span class="spacer"></span>
+    <button type="button" class="btn quiet">Hide guide</button>
+  </div>
+  <div class="guide-part">
+    <div class="part-label">Try a decision</div>
+    <ol class="steps"><li class="step current"><span class="n">1</span><span>Open the first decision</span><span class="sr"> (current step)</span></li><li class="step"><span class="n">2</span><span>Read the recommended option</span></li><li class="step"><span class="n">3</span><span>Approve it</span></li><li class="step"><span class="n">4</span><span>Open the decision log</span></li></ol>
+  </div>
+  <div class="guide-part">
+    <div class="part-label">Check the four tasks</div>
+    <ol class="steps"><li class="step"><span class="n">5</span><span>Supplier on-time</span></li><li class="step"><span class="n">6</span><span>Next-expiring lot</span></li><li class="step"><span class="n">7</span><span>Storm warning</span></li><li class="step"><span class="n">8</span><span>Warehouse KPIs</span></li></ol>
+  </div>
+</section>
+<main class="od-main"><div class="count"><h1>5 decisions</h1><p>You decide everything. Nothing changes until you say so.</p></div><div class="list"><div class="group-head"><h2><svg class="ic" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Today</h2><span class="col">Deadline</span><span class="col money">Money at risk</span><span></span></div><div class="decision today" role="link" tabindex="0"><span class="title">Candy canes are short today</span><span class="deadline">Today, Friday, December 11</span><span class="money">$499.90</span><span class="rec"><span class="k">Recommended option</span><span class="v">Pack first the orders that earn the most per candy cane: 131 lines ship, 8 wait</span></span><span class="chev"><svg class="ic" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></span></div><div class="group-head"><h2>This week</h2><span class="col">Deadline</span><span class="col money">Money at risk</span><span></span></div><div class="decision" role="link" tabindex="0"><span class="title">Stop buying parts that are already covered</span><span class="deadline">Sunday, December 13</span><span class="money">$343,457.50</span><span class="rec"><span class="k">Recommended option</span><span class="v">Cancel 172 purchase order lines</span></span><span class="chev"><svg class="ic" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></span></div><div class="decision" role="link" tabindex="0"><span class="title">Order the parts that will run short</span><span class="deadline">Monday, December 14</span><span class="money">$145,315.20</span><span class="rec"><span class="k">Recommended option</span><span class="v">Order the full shortfall: $55,322.50</span></span><span class="chev"><svg class="ic" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></span></div><div class="decision" role="link" tabindex="0"><span class="title">Move orders away from unreliable suppliers</span><span class="deadline">Saturday, December 12</span><span class="money">$131,166.50</span><span class="rec"><span class="k">Recommended option</span><span class="v">Move 12 lines: $8,233</span></span><span class="chev"><svg class="ic" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></span></div><div class="decision" role="link" tabindex="0"><span class="title">Keep or relax the 3-week shipping rule</span><span class="deadline">Saturday, December 12</span><span class="money">$96,135</span><span class="rec"><span class="k">Recommended option</span><span class="v">Keep the 3-week rule</span></span><span class="chev"><svg class="ic" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></span></div></div></main></div></div>
+</section>
+
+<section id="below-the-fold">
+  <h2 class="sec-h">4. Below the fold</h2>
+  <p class="cap">The rest of the same screen. It starts with the fourth decision, which the fold cut, shown in full. The humidity figure (78%) is a placeholder: the brief gives none.</p>
+  <div class="frame-label">1024 wide</div>
+  <div class="frame"><div class="od"><main class="od-main" style="padding-top:0">
+<div class="list cont"><div class="decision" role="link" tabindex="0"><span class="title">Move orders away from unreliable suppliers</span><span class="deadline">Saturday, December 12</span><span class="money">$131,166.50</span><span class="rec"><span class="k">Recommended option</span><span class="v">Move 12 lines: $8,233</span></span><span class="chev"><svg class="ic" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></span></div><div class="decision" role="link" tabindex="0"><span class="title">Keep or relax the 3-week shipping rule</span><span class="deadline">Saturday, December 12</span><span class="money">$96,135</span><span class="rec"><span class="k">Recommended option</span><span class="v">Keep the 3-week rule</span></span><span class="chev"><svg class="ic" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></span></div></div>
+
+<h2 class="section-title">To do and watch</h2>
+<div class="todo">
+  <div class="todo-row"><span><span class="pill job">Job</span></span><span class="t">Remove expired stock</span><span class="f">8 lots · 5,091 units · $24,600.50</span><button type="button" class="btn secondary">Confirm</button></div>
+  <div class="todo-row"><span><span class="pill job">Job</span></span><span class="t">Pack these lots first this week</span><span class="f">5 lots · 4,457 units</span><button type="button" class="btn secondary">Confirm</button></div>
+  <div class="todo-row"><span><span class="pill job">Job</span></span><span class="t">Chase overdue shipments</span><span class="f">18 shipments · 9,507 units · $50,882.50</span><button type="button" class="btn secondary">Confirm</button></div>
+  <div class="todo-row watch">
+    <span><span class="pill warning"><svg class="ic" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 3.5 21.5 20h-19z"/><path d="M12 10v4.5"/><path d="M12 17.5v.01"/></svg>Warning</span></span>
+    <span class="t">Storm warning: humid period starts tomorrow morning</span>
+    <div class="exposed">
+      <p><b>16,823 units</b> of Cookies and Candy worth <b>$91,446</b> are exposed</p>
+      <p class="src">Recorded sample · Friday, December 11, 6:00 AM</p>
+    </div>
+    <div class="note"><span class="k">Assumption note</span><p>The forecast is for outdoor air. The data has no reading from inside the warehouse.</p></div>
+  </div>
+</div>
+
+<h2 class="section-title">Warehouse KPIs</h2>
+<div class="kpis">
+  <div class="kpi"><span class="k">Stock expiring within 3 weeks</span><span class="v"><b>52.6%</b> of stock on hand</span><a class="link tap" role="link" tabindex="0">Definition<span class="sr"> of Stock expiring within 3 weeks</span></a></div>
+  <div class="kpi"><span class="k">Expired stock</span><span class="v"><b>8</b> lots · <b>5,091</b> units</span><a class="link tap" role="link" tabindex="0">Definition<span class="sr"> of Expired stock</span></a></div>
+  <div class="kpi"><span class="k">Late sales orders</span><span class="v"><b>94</b></span><a class="link tap" role="link" tabindex="0">Definition<span class="sr"> of Late sales orders</span></a></div>
+  <div class="kpi"><span class="k">Overdue shipments</span><span class="v"><b>18</b></span><a class="link tap" role="link" tabindex="0">Definition<span class="sr"> of Overdue shipments</span></a></div>
+  <div class="kpi wide"><span class="k">On-time share by supplier</span><div class="suppliers"><span>Golden Oven Bakery</span><b>63.7%</b><span class="of">(186 of 292)</span><span>Prairie Crunch Snacks</span><b>59.6%</b><span class="of">(159 of 267)</span></div><a class="link tap" role="link" tabindex="0">Definition<span class="sr"> of On-time share by supplier</span></a></div>
+  <div class="kpi"><span class="k">Value on order for covered parts</span><span class="v"><b>$415,894.50</b></span><a class="link tap" role="link" tabindex="0">Definition<span class="sr"> of Value on order for covered parts</span></a></div>
+  <div class="kpi"><span class="k">Revenue by basket</span><span class="v"><b>$361,968.39</b> in all</span><a class="link tap" role="link" tabindex="0">Definition<span class="sr"> of Revenue by basket</span></a></div>
+  <div class="kpi"><span class="k">Humidity now</span><span class="v"><b>78%</b></span><span class="src">Recorded sample · 6:00 AM</span><a class="link tap" role="link" tabindex="0">Definition<span class="sr"> of Humidity now</span></a></div>
+</div>
+
+<div class="ways-label">The four tasks</div>
+<nav class="ways" aria-label="The four tasks">
+  <button type="button" class="way"><span>Supplier on-time</span><svg class="ic" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button><button type="button" class="way"><span>Next-expiring lot</span><svg class="ic" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button><button type="button" class="way"><span>Storm warning</span><svg class="ic" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button><button type="button" class="way"><span>Warehouse KPIs and dashboards</span><svg class="ic" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+</nav>
+<nav class="ways end" aria-label="Decision log and settings">
+  <button type="button" class="way"><span>Decision log</span><svg class="ic" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button><button type="button" class="way"><span>Settings</span><svg class="ic" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+</nav>
+</main></div></div>
+</section>
+
+<section id="opened-decision">
+  <h2 class="sec-h">5. An opened decision</h2>
+  <p class="cap">“Stop buying parts that are already covered”, shown below the header. Each assumption note sits in the column beside the line it affects, and the words it affects carry a dotted underline. Approve belongs to the selected option; choosing another option moves it there. No orange-red appears, because this deadline is not today.</p>
+  <div class="frame-label">1024 wide</div>
+  <div class="frame"><div class="od"><main class="od-main">
+<a class="link tap back" role="link" tabindex="0"><svg class="ic" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Decision list</a>
+<h1 class="detail-title">Stop buying parts that are already covered</h1>
+<section class="panel" aria-label="What is at risk">
+  <div class="risk-top">
+    <div class="big"><span class="k">Money at risk</span><span class="v fig">$343,457.50</span></div>
+    <div class="big"><span class="k">Deadline</span><span class="v">Sunday, December 13</span></div>
+  </div>
+  <div class="fact">
+    <p><b>$415,894.50</b> is on order for ten parts that are <span class="affects">already covered</span> through January 31, 2027.</p>
+    <div class="note"><span class="k">Assumption note</span><p>This rests on the demand forecast.</p></div>
+  </div>
+  <div class="fact line">
+    <p><b>172 purchase order lines</b> (48,640 units, $343,457.50) can still be stopped.</p>
+    <a class="link tap" role="link" tabindex="0">See the lines</a>
+  </div>
+</section>
+<h2 class="section-title">Options</h2>
+<div class="options" role="radiogroup" aria-label="Options">
+  <div class="option selected" role="radio" aria-checked="true" tabindex="0">
+    <span class="radio on" aria-hidden="true"></span>
+    <div class="o-main">
+      <div class="o-head"><span class="pill rec">Recommended option</span><span class="o-name"><span class="affects">Cancel</span> the 172 lines</span></div>
+      <dl class="o-facts"><dt>Effect</dt><dd>Value on order for covered parts falls from <b>$415,894.50</b> to <b>$72,437.00</b>.</dd></dl>
+    </div>
+    <div class="note"><span class="k">Assumption note</span><p>Nothing in the data says an order can be canceled, or at what cost.</p></div>
+    <dl class="o-facts o-wide"><dt>Reason</dt><dd>These ten parts are covered through January 31 by stock on hand and what is already on the way. Canceling the 172 lines that have not shipped keeps $343,457.50 from being spent on stock that would expire.</dd></dl>
+    <div class="o-actions"><button type="button" class="btn primary lg">Approve</button></div>
+  </div>
+  <div class="option" role="radio" aria-checked="false" tabindex="0">
+    <span class="radio" aria-hidden="true"></span>
+    <div class="o-main full">
+      <div class="o-head"><span class="pill plain">Cautious option</span><span class="o-name">Defer the 172 lines until after January 31, 2027</span></div>
+      <dl class="o-facts"><dt>Effect</dt><dd>Nothing is canceled; the orders arrive later.</dd></dl>
+    </div>
+  </div>
+  <div class="option" role="radio" aria-checked="false" tabindex="0">
+    <span class="radio" aria-hidden="true"></span>
+    <div class="o-main full">
+      <div class="o-head"><span class="pill plain">Leave as is</span><span class="o-name">Keep everything</span></div>
+      <dl class="o-facts"><dt>Effect</dt><dd><b>$343,457.50</b> more stock arrives for parts that are already covered.</dd></dl>
+    </div>
+  </div>
+</div>
+</main></div></div>
+  <div class="frame-label">Second state, after Approve is pressed: the large-amount step</div>
+  <div class="frame"><div class="od"><div class="scrim">
+  <div class="agree" role="dialog" aria-label="Cancel the 172 lines">
+    <span class="pill rec">Recommended option</span>
+    <span class="o-name">Cancel the 172 lines</span>
+    <span class="amt">$343,457.50</span>
+    <div class="row"><button type="button" class="btn quiet lg">Go back</button><button type="button" class="btn primary lg">Agree to cancel $343,457.50</button></div>
+  </div>
+</div></div></div>
+</section>
+
+<section id="after-approve">
+  <h2 class="sec-h">6. After Approve</h2>
+  <p class="cap">First the progress line, for a few seconds, where the Approve button was. Then Sam’s screen again with what changed, in numbers; the decision has left the list.</p>
+  <div class="frame-label">Progress line</div>
+  <div class="frame"><div class="od"><main class="od-main"><div class="options">
+  <div class="option selected">
+    <span class="radio on" aria-hidden="true"></span>
+    <div class="o-main full"><div class="o-head"><span class="pill rec">Recommended option</span><span class="o-name">Cancel the 172 lines</span></div></div>
+    <div class="progress" role="status"><svg class="ic" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9"/></svg><span class="txt">Canceling 172 purchase order lines…</span><span class="track" aria-hidden="true"><span class="bar"></span></span></div>
+  </div>
+</div></main></div></div>
+  <div class="frame-label">What changed</div>
+  <div class="frame"><div class="od"><main class="od-main">
+<div class="notice" role="status"><svg class="ic" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7"/></svg><p><span class="lbl">Done.</span> Value on order for covered parts: <b>$415,894.50</b> → <b>$72,437.00</b>. 4 decisions left.</p></div>
+<div class="count"><h1>4 decisions</h1><p>You decide everything. Nothing changes until you say so.</p></div><div class="list"><div class="group-head"><h2><svg class="ic" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Today</h2><span class="col">Deadline</span><span class="col money">Money at risk</span><span></span></div><div class="decision today" role="link" tabindex="0"><span class="title">Candy canes are short today</span><span class="deadline">Today, Friday, December 11</span><span class="money">$499.90</span><span class="rec"><span class="k">Recommended option</span><span class="v">Pack first the orders that earn the most per candy cane: 131 lines ship, 8 wait</span></span><span class="chev"><svg class="ic" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></span></div><div class="group-head"><h2>This week</h2><span class="col">Deadline</span><span class="col money">Money at risk</span><span></span></div><div class="decision" role="link" tabindex="0"><span class="title">Order the parts that will run short</span><span class="deadline">Monday, December 14</span><span class="money">$145,315.20</span><span class="rec"><span class="k">Recommended option</span><span class="v">Order the full shortfall: $55,322.50</span></span><span class="chev"><svg class="ic" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></span></div><div class="decision" role="link" tabindex="0"><span class="title">Move orders away from unreliable suppliers</span><span class="deadline">Saturday, December 12</span><span class="money">$131,166.50</span><span class="rec"><span class="k">Recommended option</span><span class="v">Move 12 lines: $8,233</span></span><span class="chev"><svg class="ic" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></span></div><div class="decision" role="link" tabindex="0"><span class="title">Keep or relax the 3-week shipping rule</span><span class="deadline">Saturday, December 12</span><span class="money">$96,135</span><span class="rec"><span class="k">Recommended option</span><span class="v">Keep the 3-week rule</span></span><span class="chev"><svg class="ic" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></span></div></div>
+</main></div></div>
+</section>
+
+<section id="other-mode">
+  <h2 class="sec-h">7. Other mode</h2>
+  <p class="cap">The top 420 pixels of the first view in dark mode.</p>
+  <div class="frame-label">1024 × 420</div>
+  <div class="frame top420" id="frame-dark"><div class="od dark">
+<header class="od-header">
+  <div class="brand"><img src="../../../../../logo/web/icon-192.png" alt="" width="40" height="40"><div class="wordmark">Ocu<b>Docket</b></div></div>
+  <span class="vr" aria-hidden="true"></span>
+  <div class="readout"><span class="k">Data as of</span><span class="v">Friday, December 11, 2026</span></div>
+  <span class="spacer"></span>
+  <button type="button" class="switch" role="switch" aria-checked="true"><span>Guide</span><span class="track" aria-hidden="true"><span class="knob"></span></span><span class="state">On</span></button>
+  <span class="vr" aria-hidden="true"></span>
+  <div class="readout"><span class="k">Next reset</span><span class="v">10:30 AM · in 12 min</span></div>
+</header>
+<section class="guide" aria-label="Guide">
+  <div class="guide-top">
+    <span class="guide-tag">Guide</span>
+    <span class="guide-time">About 5 minutes</span>
+    <span class="guide-next"><span class="k">Next:</span><span class="q">“Open the first decision.”</span></span>
+    <button type="button" class="btn primary">Show me</button>
+    <span class="spacer"></span>
+    <button type="button" class="btn quiet">Hide guide</button>
+  </div>
+  <div class="guide-part">
+    <div class="part-label">Try a decision</div>
+    <ol class="steps"><li class="step current"><span class="n">1</span><span>Open the first decision</span><span class="sr"> (current step)</span></li><li class="step"><span class="n">2</span><span>Read the recommended option</span></li><li class="step"><span class="n">3</span><span>Approve it</span></li><li class="step"><span class="n">4</span><span>Open the decision log</span></li></ol>
+  </div>
+  <div class="guide-part">
+    <div class="part-label">Check the four tasks</div>
+    <ol class="steps"><li class="step"><span class="n">5</span><span>Supplier on-time</span></li><li class="step"><span class="n">6</span><span>Next-expiring lot</span></li><li class="step"><span class="n">7</span><span>Storm warning</span></li><li class="step"><span class="n">8</span><span>Warehouse KPIs</span></li></ol>
+  </div>
+</section>
+<main class="od-main"><div class="count"><h1>5 decisions</h1><p>You decide everything. Nothing changes until you say so.</p></div><div class="list"><div class="group-head"><h2><svg class="ic" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Today</h2><span class="col">Deadline</span><span class="col money">Money at risk</span><span></span></div><div class="decision today" role="link" tabindex="0"><span class="title">Candy canes are short today</span><span class="deadline">Today, Friday, December 11</span><span class="money">$499.90</span><span class="rec"><span class="k">Recommended option</span><span class="v">Pack first the orders that earn the most per candy cane: 131 lines ship, 8 wait</span></span><span class="chev"><svg class="ic" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></span></div><div class="group-head"><h2>This week</h2><span class="col">Deadline</span><span class="col money">Money at risk</span><span></span></div><div class="decision" role="link" tabindex="0"><span class="title">Stop buying parts that are already covered</span><span class="deadline">Sunday, December 13</span><span class="money">$343,457.50</span><span class="rec"><span class="k">Recommended option</span><span class="v">Cancel 172 purchase order lines</span></span><span class="chev"><svg class="ic" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></span></div><div class="decision" role="link" tabindex="0"><span class="title">Order the parts that will run short</span><span class="deadline">Monday, December 14</span><span class="money">$145,315.20</span><span class="rec"><span class="k">Recommended option</span><span class="v">Order the full shortfall: $55,322.50</span></span><span class="chev"><svg class="ic" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></span></div><div class="decision" role="link" tabindex="0"><span class="title">Move orders away from unreliable suppliers</span><span class="deadline">Saturday, December 12</span><span class="money">$131,166.50</span><span class="rec"><span class="k">Recommended option</span><span class="v">Move 12 lines: $8,233</span></span><span class="chev"><svg class="ic" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></span></div><div class="decision" role="link" tabindex="0"><span class="title">Keep or relax the 3-week shipping rule</span><span class="deadline">Saturday, December 12</span><span class="money">$96,135</span><span class="rec"><span class="k">Recommended option</span><span class="v">Keep the 3-week rule</span></span><span class="chev"><svg class="ic" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></span></div></div></main></div></div>
+</section>
+
+</div>
+</body>
+</html>

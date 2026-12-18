@@ -1,0 +1,8 @@
+# The Tableau override: publishes the instance's superserver port, on this machine only, so that Tableau Desktop reads the three
+# views over JDBC as the read-only account ocudocket_tableau. It is not part of a default install. With OCUDOCKET_TABLEAU=1 in
+# .env before the first ./install.sh, install.sh pins COMPOSE_FILE=docker-compose.yml:bi/tableau/compose.yml and
+# OCUDOCKET_TABLEAU_PORT in .env, and docker compose then reads this file with docker-compose.yml.
+services:
+  iris:
+    ports:
+      - "127.0.0.1:${OCUDOCKET_TABLEAU_PORT:-1972}:1972"

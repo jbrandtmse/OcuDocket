@@ -1,0 +1,6 @@
+:host {
+  display: inline-flex;
+  max-width: 100%;
+  margin-top: calc(var(--spacing-6) * -1);
+  margin-left: calc(var(--spacing-6) * -1);
+}

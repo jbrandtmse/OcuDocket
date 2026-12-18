@@ -1,0 +1,22 @@
+<ocu-status>
+  @if (progress(); as words) {
+    <ocu-progress-line [text]="words.text" [served]="words.served" [params]="words.params" [later]="words.later" [laterParams]="words.laterParams" />
+  }
+</ocu-status>
+@if (!progress()) {
+  <div class="row">
+    <button
+      class="button type-body-strong"
+      [class.large]="large()"
+      [attr.type]="type()"
+      [disabled]="unavailable() !== null"
+      [attr.aria-describedby]="unavailable()?.reason ? reasonId : null"
+      (click)="press.emit()"
+    >
+      <ng-content />
+    </button>
+    @if (unavailable()?.reason; as reason) {
+      <span class="reason type-body" [id]="reasonId">{{ reason | ocuText: unavailable()?.params }}</span>
+    }
+  </div>
+}

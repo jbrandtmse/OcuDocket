@@ -1,0 +1,791 @@
+<!doctype html>
+<!--
+  OcuDocket key-screen mock: the route through one decision (mockups/key-decision.html)
+
+  The documents are the contract; this file illustrates them, as they stand on 2026-11-30.
+
+  THE SECTION NUMBERS ARE FIXED, because other documents cite them. Sections 1a, 6a and 8 are no longer
+  drawn, and their numbers are not reused.
+
+  GOVERNED BY ../EXPERIENCE.md
+    - Information Architecture: frame, home view, view, over the screen; surfaces S2, S4, S5, S6, S8, S11, S16, S24
+    - The Guide: what the guide strip holds; the eight steps (steps 1 to 5); mechanics (the "Next step"
+      marker); other states of the "Next" line (the large-amount step is open); on the shared online demo
+    - Voice and Tone: the rules (a sentence is one plain string; a clock time is never inside a sentence);
+      the words that carry an action (Approve, Agree, Go back); the formats
+    - Component Patterns: frame and controls (app-header, demo-reset-info, status-pill, button-primary,
+      button-secondary, back-link); the decision list (decision-count, decision-row and its short forms);
+      an opened decision (decision-detail, option-block, assumption-note, figure-link); asking, progress
+      and results (large-amount-step, the agree button's label, progress-line, result-notice, the
+      changed-figure highlight); kpi-tile; the record (decision-log, log-entry)
+    - State Patterns: the whole screen and the header (when the list starts fresh; color mode); the decision
+      count and the decision list (After an Approve, A failed decision); an opened decision and the
+      large-amount step (Open, Risky action, In progress, Done, Failed, Read-only); "To do and watch"
+      (Done); warehouse KPIs; the decision log (Entries, A failed action)
+    - Key Flows: the judge's route (steps 1 to 4); UJ-1 (steps 6 to 8, 10 and 11)
+    - Online Demo and Local Install: the line about a fresh list, "Demo visitor"
+
+  GOVERNED BY ../DESIGN.md
+    - Brand & Style: the motion table; color modes; native controls
+    - Typography: a sentence has one weight
+    - Layout & Spacing: regions; the first view rule; Grids; Views, laptop width, long text and empty states
+    - Elevation & Depth: tones; the one shadow
+    - Components: Header and guide (app-header, demo-reset-info, the parts of guide-strip); Decision list
+      (decision-count, decision-row); Opened decision (decision-detail, option-block, assumption-note,
+      large-amount-step); After an action (progress-line, result-notice, the changed-figure highlight);
+      KPIs, tasks and entries (kpi-tile); Log, settings and health (decision-log, log-entry); Marks,
+      controls and sign-in (status-pill and its tones, button-primary, button-secondary, figure-link,
+      back-link)
+    - Colors (both modes)
+
+  FIGURES AND WORDING NOT IN EXPERIENCE.md: PRD FR-14, FR-5, FR-7, FR-23, section 3 (glossary) and
+  section 4.4 (../../../prds/prd-OcuDocket-2026-11-28/prd.md); the PRD addendum, sections 1.1 to 1.3, 2.3
+  and 4 (addendum.md); ../.working/source-extract.md, sections 4 and 5B.
+
+  SCENARIO: the supplied dataset on the default as-of date, the online demo, the full plan, the guide on.
+  ONE STORY, the same in all four key-screen mockups: the visitor approves "Stop buying parts that are
+  already covered" on Monday, December 21, 2026, 10:14 AM EST, and then the same visitor confirms "Remove
+  expired stock" on Monday, December 21, 2026, 10:16 AM EST. No other visitor acts. So a section before
+  the Approve reads "Not due" in the header, a section after the Approve alone reads "10:19 AM EST", and a
+  section after the Confirm reads "10:21 AM EST". Each section says in its caption where it stands.
+
+  Styles: ocudocket.css. The first <style> block holds the rules that ocudocket.css lacks. The second holds
+  the mock page's own chrome. The page sets data-theme on <html> and on the frame of section 9, so that
+  each frame draws one mode on any device; the screen itself follows the device and has no control for it.
+  No script. No network request.
+-->
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<title>OcuDocket mock: the route through one decision</title>
+<link rel="stylesheet" href="ocudocket.css">
+<style>
+/* Rules the shared stylesheet lacks */
+
+/* app-header: "Sign out", last in the header (DESIGN.md, app-header). A link that stands alone
+   (.figure-link), so it has the full touch height; like the row's other items it keeps its width
+   and stays on one line. */
+.app-header__sign-out{flex:none;white-space:nowrap}
+
+/* large-amount-step: a native dialog (DESIGN.md, large-amount-step). A page that runs no script
+   cannot open one as a modal, so the dialog is drawn open in place and .large-amount-step stands
+   for its backdrop. This takes off what the browser gives an open dialog: its place, its margin,
+   its border and its text color. */
+dialog.large-amount-step__panel{position:static;margin:0;border:0;color:var(--ink)}
+
+/* log-entry: two columns, the time and the entry's lines (DESIGN.md, Grids). */
+.log-entry{grid-template-columns:var(--deadline-column) minmax(0,1fr)}
+
+/* kpi-tile: a changed figure that has unit words after it. The "Changed" pill follows the unit
+   words, one pill gap after them, and takes the next line where the tile is too narrow for both
+   (DESIGN.md, the changed-figure highlight). The stylesheet places the pill only directly after a
+   figure that ends its value. */
+.kpi-tile__value:has(>.status-pill){display:flex;flex-wrap:wrap;align-items:flex-start;column-gap:var(--space-8)}
+
+/* decision-detail, read-only: the muted line under the title holds its sentence and, beside it, a
+   field of its own: the label "Approved" over the date and time (EXPERIENCE.md, Read-only). */
+.decision-detail__approved{display:flex;flex-wrap:wrap;align-items:baseline;column-gap:var(--space-16)}
+</style>
+<style>
+/* MOCK PAGE ONLY: the page title, the heading of a variant, the mark of a stand-in and the
+   scroll offset of section 2.
+   None of it is part of the design. */
+.mock-title{margin:0 0 8px;font-size:30px;line-height:1.25;font-weight:700}
+.mock-intro{max-width:920px;margin:0 0 8px;color:#474747}
+.mock-variant{max-width:920px;margin:8px 0 4px;font-size:18px;line-height:1.4;font-weight:700}
+.mock-caption code{font-size:0.9em}
+.mock-standin{outline:2px dashed #9A1FB8;outline-offset:2px}
+.mock-key{display:inline-block;padding:0 6px;outline:2px dashed #9A1FB8;outline-offset:-2px}
+/* Section 2 shows the page scrolled by 682 px. The guide strip (245 px) scrolls with the page and is
+   out of view, so the main column moves up by 682 - 245 = 437 px under the header. */
+.mock-scrolled{margin-top:-437px}
+</style>
+</head>
+<body class="mock-page">
+<svg class="icon-sprite" aria-hidden="true">
+<symbol id="i-chevron-right" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol>
+<symbol id="i-chevron-left" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></symbol>
+<symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></symbol>
+<symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+<symbol id="i-triangle-alert" viewBox="0 0 24 24"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></symbol>
+<symbol id="i-loader-circle" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-6.219-8.56"/></symbol>
+</svg>
+<h1 class="mock-title">OcuDocket key screens: the route through one decision</h1>
+<p class="mock-intro">“Stop buying parts that are already covered” from opening it to seeing it on record: the supplied dataset as of Friday, December 11, 2026, on the online demo, in the full plan, with the guide on. The story is one, the same as in the other three mockups, for a visitor in Eastern Time: the visitor approves the decision on Monday, December 21, 2026, 10:14 AM EST, and then confirms the job “Remove expired stock” on Monday, December 21, 2026, 10:16 AM EST. No other visitor acts. Sections 1 to 3 come before the Approve, section 4 after it, and sections 5 to 7 after the Confirm.</p>
+<p class="mock-intro"><span class="mock-key">A dashed outline</span> marks a stand-in: a value or a wording that no source gives. Each section’s caption lists its stand-ins, and says where wording was composed from the PRD.</p>
+<p class="mock-intro">The section numbers are fixed, because other documents cite them. Sections 1a, 6a and 8 are no longer drawn, and their numbers are not reused.</p>
+<h2 class="mock-heading">1. The decision opened, 1024 wide</h2>
+<p class="mock-caption">Online demo, full plan, guide on. The reader has just tapped the decision’s row: step 1 is done and step 2 is current, so “Next” reads “Read the reason and the notes, then approve.”, and the guide has no button. Inside an open view no “Next step” marker shows: the marker stands on the home view, before the title of the row the guide names. Nothing has been changed yet, so the header’s readout “List starts fresh” reads “Not due”, and “Sign out” is the last thing in the header. The deadline has the short form it has in its row, with no year, and the header gives the as-of date in full. The recommended option is selected on arrival and holds Approve. A sentence is one plain string in one weight: the figure that stands out, $415,894.50, is a field of its own before its sentence. Each assumption note stands directly beside the line it affects, and no word in that line is marked. FR-14’s three notes are all here: the forecast and the received goods beside the first fact, the one on canceling and deferring split between the two options it affects. The view has one link, “See the lines”, to the rows behind the money at risk. It is shown closed: the sources do not list the purchase order lines, so no rows are drawn. <b>Wording that EXPERIENCE.md does not give</b> is composed from the PRD’s own terms and is not outlined: the three option names, the sentence that follows the before-and-after figure in each effect, the leave-as-is effect, the reason, the notes other than “This rests on the demand forecast.”, and the line naming the 10 parts (PRD FR-14, §3 “covered part”, §4.4; PRD-Add §2.3). The effect’s first sentence is the result notice’s. <i>EXPERIENCE.md:</i> The Guide (the eight steps, steps 1 and 2; mechanics); Voice and Tone (the rules; the formats); Component Patterns, frame and controls (<code>app-header</code>, <code>demo-reset-info</code>, <code>back-link</code>, <code>status-pill</code>, <code>button-primary</code>) and an opened decision (<code>decision-detail</code>, <code>option-block</code>, <code>assumption-note</code>, <code>figure-link</code>); State Patterns, an opened decision (Open). <i>DESIGN.md:</i> Typography (a sentence has one weight); Layout &amp; Spacing (Grids; Views, laptop width, long text and empty states); Components (Header and guide; Opened decision; Marks, controls and sign-in).</p>
+<div class="frame-1024"><div class="od-screen">
+<header class="app-header">
+  <a class="app-header__skip" href="#main-1">Skip to the decision list</a>
+  <a class="app-header__home" href="#" aria-label="OcuDocket, home">
+    <img class="app-header__mark app-header__mark--light" src="../../../../../logo/web/OcuDocket-Mark-light.png" alt="" width="56" height="36"><img class="app-header__mark app-header__mark--dark" src="../../../../../logo/web/OcuDocket-Mark-dark.png" alt="" width="55" height="36">
+    <span class="app-header__wordmark">Ocu<span class="app-header__docket">Docket</span></span>
+  </a>
+  <span class="app-header__divider"></span>
+  <div class="readout"><span class="readout__label">Data as of</span><span class="readout__value">Friday, December 11, 2026</span></div>
+  <span class="app-header__spacer"></span>
+  <button type="button" class="app-header__switch" role="switch" aria-checked="true"><span>Guide</span><span class="app-header__switch-track"><span class="app-header__switch-knob"></span></span><span class="app-header__switch-state">On</span></button>
+  <span class="app-header__divider"></span>
+  <div class="readout demo-reset-info"><span class="readout__label">List starts fresh</span><span class="readout__value">Not due</span></div>
+  <a class="figure-link app-header__sign-out" href="#">Sign out</a>
+</header>
+<section class="guide-strip" aria-label="Guide">
+  <p class="guide-strip__intro">You are Sam, a warehouse manager, on the morning of Friday, December 11, 2026. These are the decisions your data needs from you.</p>
+  <div class="guide-strip__row">
+    <span class="guide-strip__tag">Guide</span>
+    <span class="guide-strip__time">About 5 minutes</span>
+    <p class="guide-strip__next"><span class="guide-strip__next-label">Next:</span><span class="guide-strip__next-words">Read the reason and the notes, then approve.</span></p>
+    <span class="guide-strip__spacer"></span>
+    <button type="button" class="button-secondary">Hide guide</button>
+  </div>
+  <div class="guide-strip__part">
+    <div class="guide-strip__part-label">Try a decision · about 2 minutes</div>
+    <ol class="guide-strip__steps">
+      <li class="guide-step is-done"><span class="guide-step__disc"><svg class="icon"><use href="#i-check"/></svg></span><span class="sr-only">Done: </span><span>Open the largest decision</span></li>
+      <li class="guide-step is-current" aria-current="step"><span class="guide-step__disc">2</span><span>Read the recommended option</span></li>
+      <li class="guide-step"><span class="guide-step__disc">3</span><span>Approve it</span></li>
+      <li class="guide-step"><span class="guide-step__disc">4</span><a class="guide-step__link" href="#">Open the decision log</a></li>
+    </ol>
+  </div>
+  <div class="guide-strip__part">
+    <div class="guide-strip__part-label">Check the four tasks · about 3 minutes</div>
+    <ol class="guide-strip__steps">
+      <li class="guide-step"><span class="guide-step__disc">5</span><a class="guide-step__link" href="#">Supplier performance KPI</a></li>
+      <li class="guide-step"><span class="guide-step__disc">6</span><a class="guide-step__link" href="#">Next-expiring lot API</a></li>
+      <li class="guide-step"><span class="guide-step__disc">7</span><a class="guide-step__link" href="#">Humidity alerts</a></li>
+      <li class="guide-step"><span class="guide-step__disc">8</span><a class="guide-step__link" href="#">Warehouse dashboard</a></li>
+    </ol>
+  </div>
+</section>
+<main class="main-column" id="main-1">
+  <a class="back-link" href="#"><svg class="icon"><use href="#i-chevron-left"/></svg>Decision list</a>
+  <h1 class="view-title">Stop buying parts that are already covered</h1>
+  <div class="decision-detail">
+    <section class="decision-detail__panel" aria-label="What is at risk">
+      <div class="decision-detail__top">
+        <div><span class="label">Money at risk</span><span class="decision-detail__money">$343,457.50</span></div>
+        <div><span class="label">Deadline</span><span class="decision-detail__deadline">Sunday, December 13</span></div>
+      </div>
+      <div class="decision-detail__fact">
+        <div>
+          <p class="decision-detail__figure t-body-strong">$415,894.50</p>
+          <p>On order for 10 parts that are already covered through January 31, 2027.</p>
+        </div>
+        <div class="assumption-note"><span class="assumption-note__heading">Assumption note</span><p>This rests on the demand forecast. Received goods carry no expiry date in the data.</p></div>
+      </div>
+      <div class="decision-detail__fact">
+        <p>The ten covered parts: Peppermint Bark, Gingerbread House Kit, Shortbread Tin, Milk Chocolate Truffles, Hot Cocoa Mix, Cinnamon Almonds, Honey Cashews, Mixed Holiday Nuts, Caramel Popcorn Tin, and Granola Bars.</p>
+      </div>
+      <div class="decision-detail__fact is-link-row">
+        <p>172 purchase order lines (48,640 units, $343,457.50) can still be stopped.</p>
+        <a class="figure-link" href="#">See the lines</a>
+      </div>
+    </section>
+    <h2 class="section-title">Options</h2>
+    <div class="decision-detail__options" role="radiogroup" aria-label="Options">
+      <div class="option-block is-selected" role="radio" aria-checked="true" tabindex="0">
+        <span class="option-block__radio"></span>
+        <div class="option-block__main">
+          <div class="option-block__head"><span class="status-pill is-recommended">Recommended option</span><span class="option-block__name">Cancel the 172 lines</span></div>
+          <dl class="option-block__terms"><dt>Effect</dt><dd>Value on order for covered parts: $415,894.50&nbsp;→&nbsp;$72,437.00. The 172 lines (48,640 units) are taken off order.</dd></dl>
+        </div>
+        <div class="assumption-note"><span class="assumption-note__heading">Assumption note</span><p>Nothing in the data says an order can be canceled, or at what cost.</p></div>
+        <dl class="option-block__terms"><dt>Reason</dt><dd>These 10 parts are covered through January 31, 2027 by shippable stock and shipments on the way, without counting what is on order. They are seasonal and their stock is already expiring, so canceling the 172 lines keeps $343,457.50 more from arriving.</dd></dl>
+        <div class="option-block__actions">
+          <button type="button" class="button-primary is-large">Approve</button>
+        </div>
+      </div>
+      <div class="option-block" role="radio" aria-checked="false" tabindex="-1">
+        <span class="option-block__radio"></span>
+        <div class="option-block__main">
+          <div class="option-block__head"><span class="status-pill">Cautious option</span><span class="option-block__name">Defer the 172 lines until after January 31, 2027</span></div>
+          <dl class="option-block__terms"><dt>Effect</dt><dd>Value on order for covered parts: $415,894.50&nbsp;→&nbsp;$72,437.00. Nothing is canceled: the 172 lines (48,640 units) arrive after January&nbsp;31, 2027.</dd></dl>
+        </div>
+        <div class="assumption-note"><span class="assumption-note__heading">Assumption note</span><p>Nothing in the data says an order can be deferred, or at what cost.</p></div>
+      </div>
+      <div class="option-block" role="radio" aria-checked="false" tabindex="-1">
+        <span class="option-block__radio"></span>
+        <div class="option-block__main">
+          <div class="option-block__head"><span class="status-pill">Leave as is</span><span class="option-block__name">Keep everything</span></div>
+          <dl class="option-block__terms"><dt>Effect</dt><dd>$415,894.50 (212 purchase order lines, 57,611 units) arrives for parts that are already losing stock to expiry.</dd></dl>
+        </div>
+      </div>
+    </div>
+  </div>
+</main>
+</div></div>
+
+<h2 class="mock-heading">2. The large-amount step, 1024 by 768</h2>
+<p class="mock-caption">Approve was pressed. $343,457.50 is at or above the large amount of $10,000.00, so the step stands over the screen: the option’s label and name, its amount, the line that says why it asks, then “Go back” first and the agree button, which names the verb and the amount. Nothing has been changed yet, so the header still reads “Not due”. The step is a native dialog over a backdrop of the scrim: it holds the focus until it closes, “Go back” or the Escape key closes it with nothing changed, and a tap outside it does nothing. The frame shows the page as the reader had it when pressing Approve, scrolled by 682 px: the header stays in place, and the guide strip has scrolled out of view with the page. The scroll is a rule of the mock page: the main column is moved up 437 px under the header. This page runs no script, so the dialog is a <code>dialog</code> element drawn open in place, and the block around it stands for its backdrop. <i>EXPERIENCE.md:</i> Component Patterns, <code>large-amount-step</code> and the agree button’s label; State Patterns, an opened decision and the large-amount step (Risky action: a large amount); The Guide (other states of the “Next” line); Voice and Tone (Agree, Go back); Interaction Primitives (one overlay). <i>DESIGN.md:</i> Components, <code>large-amount-step</code>; Brand &amp; Style (native controls); Elevation &amp; Depth (the one shadow, over the scrim); Shapes.</p>
+<div class="frame-1024x768"><div class="od-screen">
+<header class="app-header">
+  <a class="app-header__skip" href="#main-2">Skip to the decision list</a>
+  <a class="app-header__home" href="#" aria-label="OcuDocket, home">
+    <img class="app-header__mark app-header__mark--light" src="../../../../../logo/web/OcuDocket-Mark-light.png" alt="" width="56" height="36"><img class="app-header__mark app-header__mark--dark" src="../../../../../logo/web/OcuDocket-Mark-dark.png" alt="" width="55" height="36">
+    <span class="app-header__wordmark">Ocu<span class="app-header__docket">Docket</span></span>
+  </a>
+  <span class="app-header__divider"></span>
+  <div class="readout"><span class="readout__label">Data as of</span><span class="readout__value">Friday, December 11, 2026</span></div>
+  <span class="app-header__spacer"></span>
+  <button type="button" class="app-header__switch" role="switch" aria-checked="true"><span>Guide</span><span class="app-header__switch-track"><span class="app-header__switch-knob"></span></span><span class="app-header__switch-state">On</span></button>
+  <span class="app-header__divider"></span>
+  <div class="readout demo-reset-info"><span class="readout__label">List starts fresh</span><span class="readout__value">Not due</span></div>
+  <a class="figure-link app-header__sign-out" href="#">Sign out</a>
+</header>
+<div class="mock-scrolled">
+<main class="main-column" id="main-2">
+  <a class="back-link" href="#"><svg class="icon"><use href="#i-chevron-left"/></svg>Decision list</a>
+  <h1 class="view-title">Stop buying parts that are already covered</h1>
+  <div class="decision-detail">
+    <section class="decision-detail__panel" aria-label="What is at risk">
+      <div class="decision-detail__top">
+        <div><span class="label">Money at risk</span><span class="decision-detail__money">$343,457.50</span></div>
+        <div><span class="label">Deadline</span><span class="decision-detail__deadline">Sunday, December 13</span></div>
+      </div>
+      <div class="decision-detail__fact">
+        <div>
+          <p class="decision-detail__figure t-body-strong">$415,894.50</p>
+          <p>On order for 10 parts that are already covered through January 31, 2027.</p>
+        </div>
+        <div class="assumption-note"><span class="assumption-note__heading">Assumption note</span><p>This rests on the demand forecast. Received goods carry no expiry date in the data.</p></div>
+      </div>
+      <div class="decision-detail__fact">
+        <p>The ten covered parts: Peppermint Bark, Gingerbread House Kit, Shortbread Tin, Milk Chocolate Truffles, Hot Cocoa Mix, Cinnamon Almonds, Honey Cashews, Mixed Holiday Nuts, Caramel Popcorn Tin, and Granola Bars.</p>
+      </div>
+      <div class="decision-detail__fact is-link-row">
+        <p>172 purchase order lines (48,640 units, $343,457.50) can still be stopped.</p>
+        <a class="figure-link" href="#">See the lines</a>
+      </div>
+    </section>
+    <h2 class="section-title">Options</h2>
+    <div class="decision-detail__options" role="radiogroup" aria-label="Options">
+      <div class="option-block is-selected" role="radio" aria-checked="true" tabindex="0">
+        <span class="option-block__radio"></span>
+        <div class="option-block__main">
+          <div class="option-block__head"><span class="status-pill is-recommended">Recommended option</span><span class="option-block__name">Cancel the 172 lines</span></div>
+          <dl class="option-block__terms"><dt>Effect</dt><dd>Value on order for covered parts: $415,894.50&nbsp;→&nbsp;$72,437.00. The 172 lines (48,640 units) are taken off order.</dd></dl>
+        </div>
+        <div class="assumption-note"><span class="assumption-note__heading">Assumption note</span><p>Nothing in the data says an order can be canceled, or at what cost.</p></div>
+        <dl class="option-block__terms"><dt>Reason</dt><dd>These 10 parts are covered through January 31, 2027 by shippable stock and shipments on the way, without counting what is on order. They are seasonal and their stock is already expiring, so canceling the 172 lines keeps $343,457.50 more from arriving.</dd></dl>
+        <div class="option-block__actions">
+          <button type="button" class="button-primary is-large">Approve</button>
+        </div>
+      </div>
+      <div class="option-block" role="radio" aria-checked="false" tabindex="-1">
+        <span class="option-block__radio"></span>
+        <div class="option-block__main">
+          <div class="option-block__head"><span class="status-pill">Cautious option</span><span class="option-block__name">Defer the 172 lines until after January 31, 2027</span></div>
+          <dl class="option-block__terms"><dt>Effect</dt><dd>Value on order for covered parts: $415,894.50&nbsp;→&nbsp;$72,437.00. Nothing is canceled: the 172 lines (48,640 units) arrive after January&nbsp;31, 2027.</dd></dl>
+        </div>
+        <div class="assumption-note"><span class="assumption-note__heading">Assumption note</span><p>Nothing in the data says an order can be deferred, or at what cost.</p></div>
+      </div>
+      <div class="option-block" role="radio" aria-checked="false" tabindex="-1">
+        <span class="option-block__radio"></span>
+        <div class="option-block__main">
+          <div class="option-block__head"><span class="status-pill">Leave as is</span><span class="option-block__name">Keep everything</span></div>
+          <dl class="option-block__terms"><dt>Effect</dt><dd>$415,894.50 (212 purchase order lines, 57,611 units) arrives for parts that are already losing stock to expiry.</dd></dl>
+        </div>
+      </div>
+    </div>
+  </div>
+</main>
+</div>
+<div class="large-amount-step">
+  <dialog class="large-amount-step__panel" open aria-label="Cancel the 172 lines">
+    <span class="status-pill is-recommended">Recommended option</span>
+    <span class="large-amount-step__name">Cancel the 172 lines</span>
+    <span class="large-amount-step__amount">$343,457.50</span>
+    <p class="large-amount-step__line">Amounts of $10,000.00 or more ask first.</p>
+    <div class="large-amount-step__buttons">
+      <button type="button" class="button-secondary is-large">Go back</button>
+      <button type="button" class="button-primary is-large">Agree to cancel $343,457.50</button>
+    </div>
+  </dialog>
+</div>
+</div></div>
+
+<h2 class="mock-heading">3. While the action runs, 1024 wide</h2>
+<p class="mock-caption">The reader agreed to the amount. The progress line stands where Approve was, at the width of the option’s action row, in its first wording. After 10 seconds its words change once, to “Still working. This usually takes about 5 seconds.”, and not again. Only the selected option is drawn, and the line is drawn still: on the screen the spinner turns and the bar travels along the track and never fills. <i>EXPERIENCE.md:</i> Component Patterns, <code>progress-line</code>; State Patterns, an opened decision (In progress; In progress, 10 seconds). <i>DESIGN.md:</i> Components, After an action (<code>progress-line</code>); Brand &amp; Style, the motion table.</p>
+<div class="frame-1024"><div class="od-screen">
+<div class="main-column">
+  <div class="decision-detail">
+    <div class="decision-detail__options" role="radiogroup" aria-label="Options">
+      <div class="option-block is-selected" role="radio" aria-checked="true" tabindex="0">
+        <span class="option-block__radio"></span>
+        <div class="option-block__main">
+          <div class="option-block__head"><span class="status-pill is-recommended">Recommended option</span><span class="option-block__name">Cancel the 172 lines</span></div>
+          <dl class="option-block__terms"><dt>Effect</dt><dd>Value on order for covered parts: $415,894.50&nbsp;→&nbsp;$72,437.00. The 172 lines (48,640 units) are taken off order.</dd></dl>
+        </div>
+        <div class="assumption-note"><span class="assumption-note__heading">Assumption note</span><p>Nothing in the data says an order can be canceled, or at what cost.</p></div>
+        <dl class="option-block__terms"><dt>Reason</dt><dd>These 10 parts are covered through January 31, 2027 by shippable stock and shipments on the way, without counting what is on order. They are seasonal and their stock is already expiring, so canceling the 172 lines keeps $343,457.50 more from arriving.</dd></dl>
+        <div class="option-block__actions">
+          <div class="progress-line" role="status">
+            <svg class="icon progress-line__spinner"><use href="#i-loader-circle"/></svg>
+            <span class="progress-line__words">Canceling 172 purchase order lines…</span>
+            <span class="progress-line__track"><span class="progress-line__bar"></span></span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+</div></div>
+
+<h2 class="mock-heading">4. The home view after Approve, 1024 by 768</h2>
+<p class="mock-caption">The home view has returned by itself, at the top. The result notice stands above the count: what was chosen, then the figure it moved, before and after, in plain sentences of one weight, and then its link to the decision log. The count reads “4 decisions” with the changed-figure highlight in its resting state, the fill and the “Changed” pill; the decision has left “This week”. The highlight is not used inside the notice. The Approve of Monday, December 21, 2026, 10:14 AM EST is the latest change, so the header’s readout “List starts fresh” now gives the time 5 minutes after it, as a time and its zone alone: “10:19 AM EST”. Step 3 is done and step 4 is current: “Next: Open the decision log.” with “Open it”. No “Next step” marker shows, because none of steps 1 to 3 is current. Every dollar amount shows its cents. The deadlines in the rows use their short form, with no year, and each stays on one line; the header gives the as-of date in full. Above the fold, still: the as-of date, the count and the first decision with its deadline, its money at risk and its recommended option. The short forms of the recommended options are those EXPERIENCE.md gives. <i>EXPERIENCE.md:</i> Component Patterns, <code>result-notice</code>, <code>decision-count</code>, <code>decision-row</code> with the short forms, <code>demo-reset-info</code> and the changed-figure highlight; State Patterns, the whole screen and the header, the decision count and the decision list (After an Approve) and an opened decision (Done); The Guide (the eight steps, step 4; mechanics); Voice and Tone (the formats). <i>DESIGN.md:</i> Components, Header and guide (<code>app-header</code>, <code>demo-reset-info</code>), After an action (<code>result-notice</code>, the changed-figure highlight) and Decision list (<code>decision-count</code>, <code>decision-row</code>); the motion table; Layout &amp; Spacing (the first view rule).</p>
+<div class="frame-1024x768"><div class="od-screen">
+<header class="app-header">
+  <a class="app-header__skip" href="#main-4">Skip to the decision list</a>
+  <a class="app-header__home" href="#" aria-label="OcuDocket, home">
+    <img class="app-header__mark app-header__mark--light" src="../../../../../logo/web/OcuDocket-Mark-light.png" alt="" width="56" height="36"><img class="app-header__mark app-header__mark--dark" src="../../../../../logo/web/OcuDocket-Mark-dark.png" alt="" width="55" height="36">
+    <span class="app-header__wordmark">Ocu<span class="app-header__docket">Docket</span></span>
+  </a>
+  <span class="app-header__divider"></span>
+  <div class="readout"><span class="readout__label">Data as of</span><span class="readout__value">Friday, December 11, 2026</span></div>
+  <span class="app-header__spacer"></span>
+  <button type="button" class="app-header__switch" role="switch" aria-checked="true"><span>Guide</span><span class="app-header__switch-track"><span class="app-header__switch-knob"></span></span><span class="app-header__switch-state">On</span></button>
+  <span class="app-header__divider"></span>
+  <div class="readout demo-reset-info"><span class="readout__label">List starts fresh</span><span class="readout__value">10:19 AM EST</span></div>
+  <a class="figure-link app-header__sign-out" href="#">Sign out</a>
+</header>
+<section class="guide-strip" aria-label="Guide">
+  <p class="guide-strip__intro">You are Sam, a warehouse manager, on the morning of Friday, December 11, 2026. These are the decisions your data needs from you.</p>
+  <div class="guide-strip__row">
+    <span class="guide-strip__tag">Guide</span>
+    <span class="guide-strip__time">About 5 minutes</span>
+    <p class="guide-strip__next"><span class="guide-strip__next-label">Next:</span><span class="guide-strip__next-words">Open the decision log.</span></p>
+    <button type="button" class="button-primary">Open it</button>
+    <span class="guide-strip__spacer"></span>
+    <button type="button" class="button-secondary">Hide guide</button>
+  </div>
+  <div class="guide-strip__part">
+    <div class="guide-strip__part-label">Try a decision · about 2 minutes</div>
+    <ol class="guide-strip__steps">
+      <li class="guide-step is-done"><span class="guide-step__disc"><svg class="icon"><use href="#i-check"/></svg></span><span class="sr-only">Done: </span><span>Open the largest decision</span></li>
+      <li class="guide-step is-done"><span class="guide-step__disc"><svg class="icon"><use href="#i-check"/></svg></span><span class="sr-only">Done: </span><span>Read the recommended option</span></li>
+      <li class="guide-step is-done"><span class="guide-step__disc"><svg class="icon"><use href="#i-check"/></svg></span><span class="sr-only">Done: </span><span>Approve it</span></li>
+      <li class="guide-step is-current" aria-current="step"><span class="guide-step__disc">4</span><a class="guide-step__link" href="#">Open the decision log</a></li>
+    </ol>
+  </div>
+  <div class="guide-strip__part">
+    <div class="guide-strip__part-label">Check the four tasks · about 3 minutes</div>
+    <ol class="guide-strip__steps">
+      <li class="guide-step"><span class="guide-step__disc">5</span><a class="guide-step__link" href="#">Supplier performance KPI</a></li>
+      <li class="guide-step"><span class="guide-step__disc">6</span><a class="guide-step__link" href="#">Next-expiring lot API</a></li>
+      <li class="guide-step"><span class="guide-step__disc">7</span><a class="guide-step__link" href="#">Humidity alerts</a></li>
+      <li class="guide-step"><span class="guide-step__disc">8</span><a class="guide-step__link" href="#">Warehouse dashboard</a></li>
+    </ol>
+  </div>
+</section>
+<main class="main-column" id="main-4">
+  <div class="result-notice" role="status">
+    <svg class="icon"><use href="#i-check"/></svg>
+    <div class="result-notice__body">
+      <p><span class="result-notice__lead">Done.</span> You canceled 172 purchase order lines. Value on order for covered parts: $415,894.50&nbsp;→&nbsp;$72,437.00. 4 decisions left. <a class="link" href="#">See it in the decision log</a></p>
+    </div>
+  </div>
+  <div class="decision-count">
+    <h1 class="decision-count__count"><span class="is-changed">4 decisions</span></h1>
+    <span class="status-pill">Changed</span>
+    <p class="decision-count__sentence">You decide everything. Nothing changes until you say so.</p>
+  </div>
+  <div class="decision-list">
+    <div class="deadline-group is-today">
+      <h2 class="deadline-group__name"><svg class="icon"><use href="#i-clock"/></svg>Today</h2>
+      <span class="deadline-group__col">Deadline</span><span class="deadline-group__col is-money">Money at risk</span><span></span>
+    </div>
+    <a class="decision-row is-today" href="#">
+      <span class="decision-row__title">Candy canes are short today</span>
+      <span class="decision-row__deadline" data-label="Deadline">Today, December 11</span>
+      <span class="decision-row__money" data-label="Money at risk">$499.90</span>
+      <span class="decision-row__option"><span class="decision-row__option-label">Recommended option</span><span>Pack first the orders that earn the most per candy cane: 131 lines ship, 8 wait</span></span>
+      <span class="decision-row__chevron"><svg class="icon"><use href="#i-chevron-right"/></svg></span>
+    </a>
+    <div class="deadline-group">
+      <h2 class="deadline-group__name">This week</h2>
+      <span class="deadline-group__col">Deadline</span><span class="deadline-group__col is-money">Money at risk</span><span></span>
+    </div>
+    <a class="decision-row" href="#">
+      <span class="decision-row__title">Order the parts that will run short</span>
+      <span class="decision-row__deadline" data-label="Deadline">Monday, December 14</span>
+      <span class="decision-row__money" data-label="Money at risk">$145,315.20</span>
+      <span class="decision-row__option"><span class="decision-row__option-label">Recommended option</span><span>Order the full shortfall: $55,322.50</span></span>
+      <span class="decision-row__chevron"><svg class="icon"><use href="#i-chevron-right"/></svg></span>
+    </a>
+    <a class="decision-row" href="#">
+      <span class="decision-row__title">Move orders away from unreliable suppliers</span>
+      <span class="decision-row__deadline" data-label="Deadline">Saturday, December 12</span>
+      <span class="decision-row__money" data-label="Money at risk">$131,166.50</span>
+      <span class="decision-row__option"><span class="decision-row__option-label">Recommended option</span><span>Move 12 lines: $8,233.00</span></span>
+      <span class="decision-row__chevron"><svg class="icon"><use href="#i-chevron-right"/></svg></span>
+    </a>
+    <a class="decision-row" href="#">
+      <span class="decision-row__title">Keep or relax the 3-week shipping rule</span>
+      <span class="decision-row__deadline" data-label="Deadline">Saturday, December 12</span>
+      <span class="decision-row__money" data-label="Money at risk">$96,135.00</span>
+      <span class="decision-row__option"><span class="decision-row__option-label">Recommended option</span><span>Keep the 3-week rule</span></span>
+      <span class="decision-row__chevron"><svg class="icon"><use href="#i-chevron-right"/></svg></span>
+    </a>
+  </div>
+</main>
+</div></div>
+
+<h2 class="mock-heading">5. The KPI figures that changed, 1024 wide</h2>
+<p class="mock-caption">The warehouse KPI grid of the home view. The Approve of sections 1 to 4 marks no tile: the figure it moved, the value on order for covered parts, has no tile, and shows in the result notice and in the log entry. So this section draws the grid after the reader’s next action in the story: the reader has confirmed the job “Remove expired stock”, on Monday, December 21, 2026, 10:16 AM EST, and its notice read “Done. You confirmed “Remove expired stock”. Expired stock: 5,091 units → 1,766 units.” The two tiles whose figures the job moved show the new figures, each with the highlight behind the figure alone and the “Changed” pill after its value; in the first tile, which is one column wide, the pill takes the next line. “Expired stock” reads “1 lot · 1,766 units”, which is the packaging lot the job leaves out. “Stock expiring within 3 weeks” reads “54.1% of stock on hand”: 64,569 of the 119,458 units now on hand, worked from PRD-Add §1.1 and stated in no source. The other six tiles are as they were. Eight tiles in three columns, with no empty cell: “Overdue shipments” widens to the end of its row, the on-time tile spans two columns and lists all six suppliers, and “Humidity”, the last tile, takes its whole row. No definition is open; “Late sales orders” and the on-time tile each carry their one muted line of definition. In the humidity tile each clock time is a field after its label, with its date. The grid is the one in <code>key-home.html</code>, section 2, with the two figures moved. <b>Stand-ins, outlined with dashes,</b> as there: the live humidity reading, its forecast peak, and the two dates and times. <i>EXPERIENCE.md:</i> Component Patterns, <code>kpi-tile</code> (the rules for single tiles; the words of four tiles), <code>job-row</code> and the changed-figure highlight; State Patterns, “To do and watch” (Done) and warehouse KPIs (Humidity, live); Key Flows, UJ-1 (step 10). <i>DESIGN.md:</i> Components, KPIs, tasks and entries (<code>kpi-tile</code>) and After an action (the changed-figure highlight); Layout &amp; Spacing, Grids (no empty cell); the motion table.</p>
+<div class="frame-1024"><div class="od-screen">
+<div class="main-column">
+  <h2 class="section-title">Warehouse KPIs</h2>
+  <div class="kpi-grid">
+    <div class="kpi-tile">
+      <span class="kpi-tile__name">Stock expiring within 3 weeks</span>
+      <span class="kpi-tile__value"><span><b class="kpi-tile__figure is-changed">54.1%</b> of stock on hand</span><span class="status-pill">Changed</span></span>
+      <span class="kpi-tile__note">Minimum days: 21</span>
+      <a class="kpi-tile__link" href="#">Definition</a>
+    </div>
+    <div class="kpi-tile">
+      <span class="kpi-tile__name">Expired stock</span>
+      <span class="kpi-tile__value"><span><b class="kpi-tile__figure is-changed">1</b> lot · <b class="kpi-tile__figure is-changed">1,766</b> units</span><span class="status-pill">Changed</span></span>
+      <a class="kpi-tile__link" href="#">Definition</a>
+    </div>
+    <div class="kpi-tile">
+      <span class="kpi-tile__name">Shippable stock</span>
+      <span class="kpi-tile__value"><b class="kpi-tile__figure">53,123</b> units</span>
+      <span class="kpi-tile__note">Minimum days: 21</span>
+      <a class="kpi-tile__link" href="#">Definition</a>
+    </div>
+    <div class="kpi-tile">
+      <span class="kpi-tile__name">Late sales orders</span>
+      <span class="kpi-tile__value"><b class="kpi-tile__figure">94</b></span>
+      <span class="kpi-tile__note">Not fully shipped, with a requested ship date before the as-of date.</span>
+      <a class="kpi-tile__link" href="#">Definition</a>
+    </div>
+    <div class="kpi-tile is-wide">
+      <span class="kpi-tile__name">Overdue shipments</span>
+      <span class="kpi-tile__value"><b class="kpi-tile__figure">18</b></span>
+      <a class="kpi-tile__link" href="#">Definition</a>
+    </div>
+    <div class="kpi-tile is-wide">
+      <span class="kpi-tile__name">On-time share by supplier</span>
+      <div class="kpi-tile__rows">
+        <span>North Pole Confections</span><b class="kpi-tile__figure">94.4%</b><span class="kpi-tile__count">(287 of 304)</span>
+        <span>Golden Oven Bakery</span><b class="kpi-tile__figure">63.7%</b><span class="kpi-tile__count">(186 of 292)</span>
+        <span>Cocoa Ridge Chocolatiers</span><b class="kpi-tile__figure">89.5%</b><span class="kpi-tile__count">(247 of 276)</span>
+        <span>Harvest Hollow Nut Co.</span><b class="kpi-tile__figure">92.7%</b><span class="kpi-tile__count">(240 of 259)</span>
+        <span>Prairie Crunch Snacks</span><b class="kpi-tile__figure">59.6%</b><span class="kpi-tile__count">(159 of 267)</span>
+        <span>Ribbon &amp; Box Packaging</span><b class="kpi-tile__figure">97.4%</b><span class="kpi-tile__count">(262 of 269)</span>
+      </div>
+      <span class="kpi-tile__note">Delivered shipments only, against the requested delivery date.</span>
+      <a class="kpi-tile__link" href="#">Definition</a>
+    </div>
+    <div class="kpi-tile">
+      <span class="kpi-tile__name">Revenue by basket</span>
+      <span class="kpi-tile__value"><b class="kpi-tile__figure">$361,968.39</b> in all</span>
+      <a class="kpi-tile__link" href="#">Definition</a>
+    </div>
+    <div class="kpi-tile is-full">
+      <span class="kpi-tile__name">Humidity</span>
+      <span class="kpi-tile__value"><b class="kpi-tile__figure"><span class="mock-standin">64%</span></b> now</span>
+      <span class="kpi-tile__note">Forecast peak: <span class="mock-standin">88%</span></span>
+      <span class="kpi-tile__note"><span class="label">Peak</span><span class="mock-standin">Tuesday, December 22, 2026, 5:00 AM EST</span></span>
+      <span class="kpi-tile__note"><span class="label">Weather source</span><span class="mock-standin">Monday, December 21, 2026, 10:00 AM EST</span></span>
+      <a class="kpi-tile__link" href="#">Definition</a>
+    </div>
+  </div>
+</div>
+</div></div>
+
+<h2 class="mock-heading">6. The decision log, 1024 wide</h2>
+<p class="mock-caption">Opened from step 4, so its back-link reads “Decision list”. Step 4 is done and step 5 is current. Every entry shows, newest first. In the story the reader confirmed the job “Remove expired stock” before opening the log, so its entry stands first: in the place of the option it says what was confirmed, “Confirmed: 7 lots”, its effect is the job’s result notice without the lead word and without the sentence that names the job, and it has no link. Below it the reader’s approval, marked “Done”: its date and time, the as-of date, the decision, the option chosen, its effect as stated at the time, one line for who decided and the channel, and “See the decision”. On the online demo who decided reads “Demo visitor” on every entry. Every clock time shows its date, and the line under the title names the time zone. The Confirm of Monday, December 21, 2026, 10:16 AM EST is the latest change, so the header reads “10:21 AM EST”. <i>EXPERIENCE.md:</i> Component Patterns, the record (<code>decision-log</code>, <code>log-entry</code>, the parts of a <code>log-entry</code>, what it says for each kind of entry) and <code>back-link</code>; State Patterns, the decision log (Entries); The Guide (on the shared online demo; the eight steps, steps 4 and 5); Voice and Tone (the formats). <i>DESIGN.md:</i> Components, Log, settings and health (<code>decision-log</code>, <code>log-entry</code>); Layout &amp; Spacing, Grids.</p>
+<div class="frame-1024"><div class="od-screen">
+<header class="app-header">
+  <a class="app-header__skip" href="#main-6">Skip to the decision list</a>
+  <a class="app-header__home" href="#" aria-label="OcuDocket, home">
+    <img class="app-header__mark app-header__mark--light" src="../../../../../logo/web/OcuDocket-Mark-light.png" alt="" width="56" height="36"><img class="app-header__mark app-header__mark--dark" src="../../../../../logo/web/OcuDocket-Mark-dark.png" alt="" width="55" height="36">
+    <span class="app-header__wordmark">Ocu<span class="app-header__docket">Docket</span></span>
+  </a>
+  <span class="app-header__divider"></span>
+  <div class="readout"><span class="readout__label">Data as of</span><span class="readout__value">Friday, December 11, 2026</span></div>
+  <span class="app-header__spacer"></span>
+  <button type="button" class="app-header__switch" role="switch" aria-checked="true"><span>Guide</span><span class="app-header__switch-track"><span class="app-header__switch-knob"></span></span><span class="app-header__switch-state">On</span></button>
+  <span class="app-header__divider"></span>
+  <div class="readout demo-reset-info"><span class="readout__label">List starts fresh</span><span class="readout__value">10:21 AM EST</span></div>
+  <a class="figure-link app-header__sign-out" href="#">Sign out</a>
+</header>
+<section class="guide-strip" aria-label="Guide">
+  <p class="guide-strip__intro">You are Sam, a warehouse manager, on the morning of Friday, December 11, 2026. These are the decisions your data needs from you.</p>
+  <div class="guide-strip__row">
+    <span class="guide-strip__tag">Guide</span>
+    <span class="guide-strip__time">About 5 minutes</span>
+    <p class="guide-strip__next"><span class="guide-strip__next-label">Next:</span><span class="guide-strip__next-words">Check task 1: supplier performance KPI.</span></p>
+    <button type="button" class="button-primary">Open it</button>
+    <span class="guide-strip__spacer"></span>
+    <button type="button" class="button-secondary">Hide guide</button>
+  </div>
+  <div class="guide-strip__part">
+    <div class="guide-strip__part-label">Try a decision · about 2 minutes</div>
+    <ol class="guide-strip__steps">
+      <li class="guide-step is-done"><span class="guide-step__disc"><svg class="icon"><use href="#i-check"/></svg></span><span class="sr-only">Done: </span><span>Open the largest decision</span></li>
+      <li class="guide-step is-done"><span class="guide-step__disc"><svg class="icon"><use href="#i-check"/></svg></span><span class="sr-only">Done: </span><span>Read the recommended option</span></li>
+      <li class="guide-step is-done"><span class="guide-step__disc"><svg class="icon"><use href="#i-check"/></svg></span><span class="sr-only">Done: </span><span>Approve it</span></li>
+      <li class="guide-step is-done"><span class="guide-step__disc"><svg class="icon"><use href="#i-check"/></svg></span><span class="sr-only">Done: </span><a class="guide-step__link" href="#">Open the decision log</a></li>
+    </ol>
+  </div>
+  <div class="guide-strip__part">
+    <div class="guide-strip__part-label">Check the four tasks · about 3 minutes</div>
+    <ol class="guide-strip__steps">
+      <li class="guide-step is-current" aria-current="step"><span class="guide-step__disc">5</span><a class="guide-step__link" href="#">Supplier performance KPI</a></li>
+      <li class="guide-step"><span class="guide-step__disc">6</span><a class="guide-step__link" href="#">Next-expiring lot API</a></li>
+      <li class="guide-step"><span class="guide-step__disc">7</span><a class="guide-step__link" href="#">Humidity alerts</a></li>
+      <li class="guide-step"><span class="guide-step__disc">8</span><a class="guide-step__link" href="#">Warehouse dashboard</a></li>
+    </ol>
+  </div>
+</section>
+<main class="main-column" id="main-6">
+  <a class="back-link" href="#"><svg class="icon"><use href="#i-chevron-left"/></svg>Decision list</a>
+  <h1 class="view-title">Decision log</h1>
+  <p class="view-line muted">Times are in your time zone (EST).</p>
+  <div class="decision-log">
+    <div class="log-entry">
+      <div class="log-entry__when"><span class="log-entry__time">Monday, December 21, 2026, 10:16 AM EST</span><span class="log-entry__as-of">Data as of Friday, December 11, 2026</span></div>
+      <div class="log-entry__body">
+        <p class="log-entry__what"><span class="status-pill is-success"><svg class="icon"><use href="#i-check"/></svg>Done</span><span class="log-entry__title">Remove expired stock</span></p>
+        <p>Confirmed: 7 lots</p>
+        <p class="log-entry__effect">Expired stock: 5,091 units&nbsp;→&nbsp;1,766 units.</p>
+        <p class="log-entry__effect">By Demo visitor. Channel: Sam's screen.</p>
+      </div>
+    </div>
+    <div class="log-entry">
+      <div class="log-entry__when"><span class="log-entry__time">Monday, December 21, 2026, 10:14 AM EST</span><span class="log-entry__as-of">Data as of Friday, December 11, 2026</span></div>
+      <div class="log-entry__body">
+        <p class="log-entry__what"><span class="status-pill is-success"><svg class="icon"><use href="#i-check"/></svg>Done</span><span class="log-entry__title">Stop buying parts that are already covered</span></p>
+        <p>Cancel the 172 lines</p>
+        <p class="log-entry__effect">Value on order for covered parts: $415,894.50&nbsp;→&nbsp;$72,437.00. The 172 lines (48,640 units) are taken off order.</p>
+        <p class="log-entry__effect">By Demo visitor. Channel: Sam's screen.</p>
+        <p class="log-entry__links"><a class="figure-link" href="#">See the decision</a></p>
+      </div>
+    </div>
+  </div>
+</main>
+</div></div>
+<h3 class="mock-variant">6b. Variant: an entry for an action that failed</h3>
+<p class="mock-caption">A variant that stands outside the story: an Approve of the same option that failed, with the “Not done” pill in the warning tone with its triangle, and the line “The action failed. Nothing was changed.” in place of the effect, then who decided and the channel, as in section 6. The decision stays on the decision list, marked “Failed”, and cannot be approved again before the next reset. The entry carries no “See the decision”: that link opens a settled decision, and this one is not settled. It opens from its row on the list, without its rows and without Approve. <i>EXPERIENCE.md:</i> State Patterns, the decision log (A failed action), the decision count and the decision list (A failed decision) and an opened decision (Failed); Component Patterns, <code>log-entry</code>. <i>DESIGN.md:</i> Components, <code>log-entry</code>; the tones of <code>status-pill</code>.</p>
+<div class="frame-1024"><div class="od-screen">
+<div class="main-column">
+  <div class="decision-log">
+    <div class="log-entry">
+      <div class="log-entry__when"><span class="log-entry__time">Monday, December 21, 2026, 10:14 AM EST</span><span class="log-entry__as-of">Data as of Friday, December 11, 2026</span></div>
+      <div class="log-entry__body">
+        <p class="log-entry__what"><span class="status-pill is-warning"><svg class="icon"><use href="#i-triangle-alert"/></svg>Not done</span><span class="log-entry__title">Stop buying parts that are already covered</span></p>
+        <p>Cancel the 172 lines</p>
+        <p class="log-entry__effect">The action failed. Nothing was changed.</p>
+        <p class="log-entry__effect">By Demo visitor. Channel: Sam's screen.</p>
+      </div>
+    </div>
+  </div>
+</div>
+</div></div>
+
+<h2 class="mock-heading">7. A settled decision opened read-only, 1024 wide</h2>
+<p class="mock-caption">Opened with “See the decision” in its log entry, so the back-link reads “Decision log”. The header reads “10:21 AM EST”, as in section 6. The view is the copy stored when the decision was approved, with its figures, its options and its notes as they stood. Under the title one muted line says who approved it and which option, “Approved by Demo visitor: Cancel the 172 lines.”, and beside it, as a field of its own, the label “Approved” over the date and time. The options have no radios and no Approve; the chosen option has the success border and a “Chosen” pill before its label. The notes and the reason stay. The view has no “See the lines” and shows no rows, because a settled decision opens without its rows. <i>EXPERIENCE.md:</i> Component Patterns, <code>decision-detail</code> (the rule for a decision opened from a <code>log-entry</code>), <code>option-block</code>, <code>figure-rows</code> and <code>back-link</code>; State Patterns, an opened decision (Read-only); The Guide (on the shared online demo). <i>DESIGN.md:</i> Components, Opened decision (<code>decision-detail</code> and <code>option-block</code>, read-only); the tones of <code>status-pill</code>.</p>
+<div class="frame-1024"><div class="od-screen">
+<header class="app-header">
+  <a class="app-header__skip" href="#main-7">Skip to the decision list</a>
+  <a class="app-header__home" href="#" aria-label="OcuDocket, home">
+    <img class="app-header__mark app-header__mark--light" src="../../../../../logo/web/OcuDocket-Mark-light.png" alt="" width="56" height="36"><img class="app-header__mark app-header__mark--dark" src="../../../../../logo/web/OcuDocket-Mark-dark.png" alt="" width="55" height="36">
+    <span class="app-header__wordmark">Ocu<span class="app-header__docket">Docket</span></span>
+  </a>
+  <span class="app-header__divider"></span>
+  <div class="readout"><span class="readout__label">Data as of</span><span class="readout__value">Friday, December 11, 2026</span></div>
+  <span class="app-header__spacer"></span>
+  <button type="button" class="app-header__switch" role="switch" aria-checked="true"><span>Guide</span><span class="app-header__switch-track"><span class="app-header__switch-knob"></span></span><span class="app-header__switch-state">On</span></button>
+  <span class="app-header__divider"></span>
+  <div class="readout demo-reset-info"><span class="readout__label">List starts fresh</span><span class="readout__value">10:21 AM EST</span></div>
+  <a class="figure-link app-header__sign-out" href="#">Sign out</a>
+</header>
+<section class="guide-strip" aria-label="Guide">
+  <p class="guide-strip__intro">You are Sam, a warehouse manager, on the morning of Friday, December 11, 2026. These are the decisions your data needs from you.</p>
+  <div class="guide-strip__row">
+    <span class="guide-strip__tag">Guide</span>
+    <span class="guide-strip__time">About 5 minutes</span>
+    <p class="guide-strip__next"><span class="guide-strip__next-label">Next:</span><span class="guide-strip__next-words">Check task 1: supplier performance KPI.</span></p>
+    <button type="button" class="button-primary">Open it</button>
+    <span class="guide-strip__spacer"></span>
+    <button type="button" class="button-secondary">Hide guide</button>
+  </div>
+  <div class="guide-strip__part">
+    <div class="guide-strip__part-label">Try a decision · about 2 minutes</div>
+    <ol class="guide-strip__steps">
+      <li class="guide-step is-done"><span class="guide-step__disc"><svg class="icon"><use href="#i-check"/></svg></span><span class="sr-only">Done: </span><span>Open the largest decision</span></li>
+      <li class="guide-step is-done"><span class="guide-step__disc"><svg class="icon"><use href="#i-check"/></svg></span><span class="sr-only">Done: </span><span>Read the recommended option</span></li>
+      <li class="guide-step is-done"><span class="guide-step__disc"><svg class="icon"><use href="#i-check"/></svg></span><span class="sr-only">Done: </span><span>Approve it</span></li>
+      <li class="guide-step is-done"><span class="guide-step__disc"><svg class="icon"><use href="#i-check"/></svg></span><span class="sr-only">Done: </span><a class="guide-step__link" href="#">Open the decision log</a></li>
+    </ol>
+  </div>
+  <div class="guide-strip__part">
+    <div class="guide-strip__part-label">Check the four tasks · about 3 minutes</div>
+    <ol class="guide-strip__steps">
+      <li class="guide-step is-current" aria-current="step"><span class="guide-step__disc">5</span><a class="guide-step__link" href="#">Supplier performance KPI</a></li>
+      <li class="guide-step"><span class="guide-step__disc">6</span><a class="guide-step__link" href="#">Next-expiring lot API</a></li>
+      <li class="guide-step"><span class="guide-step__disc">7</span><a class="guide-step__link" href="#">Humidity alerts</a></li>
+      <li class="guide-step"><span class="guide-step__disc">8</span><a class="guide-step__link" href="#">Warehouse dashboard</a></li>
+    </ol>
+  </div>
+</section>
+<main class="main-column" id="main-7">
+  <a class="back-link" href="#"><svg class="icon"><use href="#i-chevron-left"/></svg>Decision log</a>
+  <h1 class="view-title">Stop buying parts that are already covered</h1>
+  <div class="decision-detail">
+    <p class="decision-detail__approved"><span>Approved by Demo visitor: Cancel the 172 lines.</span><span><span class="label">Approved</span>Monday, December 21, 2026, 10:14 AM EST</span></p>
+    <section class="decision-detail__panel" aria-label="What is at risk">
+      <div class="decision-detail__top">
+        <div><span class="label">Money at risk</span><span class="decision-detail__money">$343,457.50</span></div>
+        <div><span class="label">Deadline</span><span class="decision-detail__deadline">Sunday, December 13</span></div>
+      </div>
+      <div class="decision-detail__fact">
+        <div>
+          <p class="decision-detail__figure t-body-strong">$415,894.50</p>
+          <p>On order for 10 parts that are already covered through January 31, 2027.</p>
+        </div>
+        <div class="assumption-note"><span class="assumption-note__heading">Assumption note</span><p>This rests on the demand forecast. Received goods carry no expiry date in the data.</p></div>
+      </div>
+      <div class="decision-detail__fact">
+        <p>The ten covered parts: Peppermint Bark, Gingerbread House Kit, Shortbread Tin, Milk Chocolate Truffles, Hot Cocoa Mix, Cinnamon Almonds, Honey Cashews, Mixed Holiday Nuts, Caramel Popcorn Tin, and Granola Bars.</p>
+      </div>
+      <div class="decision-detail__fact">
+        <p>172 purchase order lines (48,640 units, $343,457.50) can still be stopped.</p>
+      </div>
+    </section>
+    <h2 class="section-title">Options</h2>
+    <div class="decision-detail__options">
+      <div class="option-block is-read-only is-chosen">
+        <div class="option-block__main">
+          <div class="option-block__head"><span class="status-pill is-success"><svg class="icon"><use href="#i-check"/></svg>Chosen</span><span class="status-pill is-recommended">Recommended option</span><span class="option-block__name">Cancel the 172 lines</span></div>
+          <dl class="option-block__terms"><dt>Effect</dt><dd>Value on order for covered parts: $415,894.50&nbsp;→&nbsp;$72,437.00. The 172 lines (48,640 units) are taken off order.</dd></dl>
+        </div>
+        <div class="assumption-note"><span class="assumption-note__heading">Assumption note</span><p>Nothing in the data says an order can be canceled, or at what cost.</p></div>
+        <dl class="option-block__terms"><dt>Reason</dt><dd>These 10 parts are covered through January 31, 2027 by shippable stock and shipments on the way, without counting what is on order. They are seasonal and their stock is already expiring, so canceling the 172 lines keeps $343,457.50 more from arriving.</dd></dl>
+      </div>
+      <div class="option-block is-read-only">
+        <div class="option-block__main">
+          <div class="option-block__head"><span class="status-pill">Cautious option</span><span class="option-block__name">Defer the 172 lines until after January 31, 2027</span></div>
+          <dl class="option-block__terms"><dt>Effect</dt><dd>Value on order for covered parts: $415,894.50&nbsp;→&nbsp;$72,437.00. Nothing is canceled: the 172 lines (48,640 units) arrive after January&nbsp;31, 2027.</dd></dl>
+        </div>
+        <div class="assumption-note"><span class="assumption-note__heading">Assumption note</span><p>Nothing in the data says an order can be deferred, or at what cost.</p></div>
+      </div>
+      <div class="option-block is-read-only">
+        <div class="option-block__main">
+          <div class="option-block__head"><span class="status-pill">Leave as is</span><span class="option-block__name">Keep everything</span></div>
+          <dl class="option-block__terms"><dt>Effect</dt><dd>$415,894.50 (212 purchase order lines, 57,611 units) arrives for parts that are already losing stock to expiry.</dd></dl>
+        </div>
+      </div>
+    </div>
+  </div>
+</main>
+</div></div>
+
+<h2 class="mock-heading">9. The decision opened, dark mode, 1024 by 768</h2>
+<p class="mock-caption">The top of section 1 in dark mode, to the fold. The screen follows the device’s light or dark setting and has no control for it: this is the screen on a device set to dark. The surface is lighter than the canvas, and the guide strip and the assumption note are darker than both. The mark is the dark version of the eye, and “Docket” keeps the logo’s orange-red. The options are below the fold. <i>EXPERIENCE.md:</i> Foundation (color modes); State Patterns, the whole screen and the header (Color mode). <i>DESIGN.md:</i> Colors (the dark values); Elevation &amp; Depth (tones); Brand &amp; Style (color modes; the logo).</p>
+<div class="frame-1024x768" data-theme="dark"><div class="od-screen">
+<header class="app-header">
+  <a class="app-header__skip" href="#main-9">Skip to the decision list</a>
+  <a class="app-header__home" href="#" aria-label="OcuDocket, home">
+    <img class="app-header__mark app-header__mark--light" src="../../../../../logo/web/OcuDocket-Mark-light.png" alt="" width="56" height="36"><img class="app-header__mark app-header__mark--dark" src="../../../../../logo/web/OcuDocket-Mark-dark.png" alt="" width="55" height="36">
+    <span class="app-header__wordmark">Ocu<span class="app-header__docket">Docket</span></span>
+  </a>
+  <span class="app-header__divider"></span>
+  <div class="readout"><span class="readout__label">Data as of</span><span class="readout__value">Friday, December 11, 2026</span></div>
+  <span class="app-header__spacer"></span>
+  <button type="button" class="app-header__switch" role="switch" aria-checked="true"><span>Guide</span><span class="app-header__switch-track"><span class="app-header__switch-knob"></span></span><span class="app-header__switch-state">On</span></button>
+  <span class="app-header__divider"></span>
+  <div class="readout demo-reset-info"><span class="readout__label">List starts fresh</span><span class="readout__value">Not due</span></div>
+  <a class="figure-link app-header__sign-out" href="#">Sign out</a>
+</header>
+<section class="guide-strip" aria-label="Guide">
+  <p class="guide-strip__intro">You are Sam, a warehouse manager, on the morning of Friday, December 11, 2026. These are the decisions your data needs from you.</p>
+  <div class="guide-strip__row">
+    <span class="guide-strip__tag">Guide</span>
+    <span class="guide-strip__time">About 5 minutes</span>
+    <p class="guide-strip__next"><span class="guide-strip__next-label">Next:</span><span class="guide-strip__next-words">Read the reason and the notes, then approve.</span></p>
+    <span class="guide-strip__spacer"></span>
+    <button type="button" class="button-secondary">Hide guide</button>
+  </div>
+  <div class="guide-strip__part">
+    <div class="guide-strip__part-label">Try a decision · about 2 minutes</div>
+    <ol class="guide-strip__steps">
+      <li class="guide-step is-done"><span class="guide-step__disc"><svg class="icon"><use href="#i-check"/></svg></span><span class="sr-only">Done: </span><span>Open the largest decision</span></li>
+      <li class="guide-step is-current" aria-current="step"><span class="guide-step__disc">2</span><span>Read the recommended option</span></li>
+      <li class="guide-step"><span class="guide-step__disc">3</span><span>Approve it</span></li>
+      <li class="guide-step"><span class="guide-step__disc">4</span><a class="guide-step__link" href="#">Open the decision log</a></li>
+    </ol>
+  </div>
+  <div class="guide-strip__part">
+    <div class="guide-strip__part-label">Check the four tasks · about 3 minutes</div>
+    <ol class="guide-strip__steps">
+      <li class="guide-step"><span class="guide-step__disc">5</span><a class="guide-step__link" href="#">Supplier performance KPI</a></li>
+      <li class="guide-step"><span class="guide-step__disc">6</span><a class="guide-step__link" href="#">Next-expiring lot API</a></li>
+      <li class="guide-step"><span class="guide-step__disc">7</span><a class="guide-step__link" href="#">Humidity alerts</a></li>
+      <li class="guide-step"><span class="guide-step__disc">8</span><a class="guide-step__link" href="#">Warehouse dashboard</a></li>
+    </ol>
+  </div>
+</section>
+<main class="main-column" id="main-9">
+  <a class="back-link" href="#"><svg class="icon"><use href="#i-chevron-left"/></svg>Decision list</a>
+  <h1 class="view-title">Stop buying parts that are already covered</h1>
+  <div class="decision-detail">
+    <section class="decision-detail__panel" aria-label="What is at risk">
+      <div class="decision-detail__top">
+        <div><span class="label">Money at risk</span><span class="decision-detail__money">$343,457.50</span></div>
+        <div><span class="label">Deadline</span><span class="decision-detail__deadline">Sunday, December 13</span></div>
+      </div>
+      <div class="decision-detail__fact">
+        <div>
+          <p class="decision-detail__figure t-body-strong">$415,894.50</p>
+          <p>On order for 10 parts that are already covered through January 31, 2027.</p>
+        </div>
+        <div class="assumption-note"><span class="assumption-note__heading">Assumption note</span><p>This rests on the demand forecast. Received goods carry no expiry date in the data.</p></div>
+      </div>
+      <div class="decision-detail__fact">
+        <p>The ten covered parts: Peppermint Bark, Gingerbread House Kit, Shortbread Tin, Milk Chocolate Truffles, Hot Cocoa Mix, Cinnamon Almonds, Honey Cashews, Mixed Holiday Nuts, Caramel Popcorn Tin, and Granola Bars.</p>
+      </div>
+      <div class="decision-detail__fact is-link-row">
+        <p>172 purchase order lines (48,640 units, $343,457.50) can still be stopped.</p>
+        <a class="figure-link" href="#">See the lines</a>
+      </div>
+    </section>
+    <h2 class="section-title">Options</h2>
+    <div class="decision-detail__options" role="radiogroup" aria-label="Options">
+      <div class="option-block is-selected" role="radio" aria-checked="true" tabindex="0">
+        <span class="option-block__radio"></span>
+        <div class="option-block__main">
+          <div class="option-block__head"><span class="status-pill is-recommended">Recommended option</span><span class="option-block__name">Cancel the 172 lines</span></div>
+          <dl class="option-block__terms"><dt>Effect</dt><dd>Value on order for covered parts: $415,894.50&nbsp;→&nbsp;$72,437.00. The 172 lines (48,640 units) are taken off order.</dd></dl>
+        </div>
+        <div class="assumption-note"><span class="assumption-note__heading">Assumption note</span><p>Nothing in the data says an order can be canceled, or at what cost.</p></div>
+        <dl class="option-block__terms"><dt>Reason</dt><dd>These 10 parts are covered through January 31, 2027 by shippable stock and shipments on the way, without counting what is on order. They are seasonal and their stock is already expiring, so canceling the 172 lines keeps $343,457.50 more from arriving.</dd></dl>
+        <div class="option-block__actions">
+          <button type="button" class="button-primary is-large">Approve</button>
+        </div>
+      </div>
+      <div class="option-block" role="radio" aria-checked="false" tabindex="-1">
+        <span class="option-block__radio"></span>
+        <div class="option-block__main">
+          <div class="option-block__head"><span class="status-pill">Cautious option</span><span class="option-block__name">Defer the 172 lines until after January 31, 2027</span></div>
+          <dl class="option-block__terms"><dt>Effect</dt><dd>Value on order for covered parts: $415,894.50&nbsp;→&nbsp;$72,437.00. Nothing is canceled: the 172 lines (48,640 units) arrive after January&nbsp;31, 2027.</dd></dl>
+        </div>
+        <div class="assumption-note"><span class="assumption-note__heading">Assumption note</span><p>Nothing in the data says an order can be deferred, or at what cost.</p></div>
+      </div>
+      <div class="option-block" role="radio" aria-checked="false" tabindex="-1">
+        <span class="option-block__radio"></span>
+        <div class="option-block__main">
+          <div class="option-block__head"><span class="status-pill">Leave as is</span><span class="option-block__name">Keep everything</span></div>
+          <dl class="option-block__terms"><dt>Effect</dt><dd>$415,894.50 (212 purchase order lines, 57,611 units) arrives for parts that are already losing stock to expiry.</dd></dl>
+        </div>
+      </div>
+    </div>
+  </div>
+</main>
+</div></div>
+</body>
+</html>

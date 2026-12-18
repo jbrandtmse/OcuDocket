@@ -1,0 +1,28 @@
+<ocu-view>
+  <span ocu-title>{{ 'lots.task.title' | ocuText }}</span>
+  <p class="type-body">{{ 'lots.task.contest' | ocuText }}</p>
+  <p class="type-body">{{ 'lots.task.request' | ocuText }}</p>
+  <div class="call">
+    <ocu-copy-box [text]="boxText()" [copy]="copyKey()" copied="lots.task.copied" [tall]="demo()" />
+    <p class="muted type-body">{{ lineKey() | ocuText }}</p>
+  </div>
+  <ocu-button-primary [progress]="progress()" (press)="run()">{{ 'lots.task.run' | ocuText }}</ocu-button-primary>
+  <ocu-status>
+    @if (failed()) {
+      <ocu-failure-notice [read]="run" />
+    }
+  </ocu-status>
+  @if (answered(); as done) {
+    @if (done.call; as call) {
+      <p class="api-sentence type-body">{{ call.data.sentence }}</p>
+    }
+    <ocu-task-check-table [check]="done.check.data" heading="lots.task.heading" />
+    @if (done.call) {
+      <ocu-in-place closed="lots.task.show" open="lots.task.hide" [load]="full">
+        <ng-template let-response>
+          <pre class="code-box type-code">{{ json(response) }}</pre>
+        </ng-template>
+      </ocu-in-place>
+    }
+  }
+</ocu-view>

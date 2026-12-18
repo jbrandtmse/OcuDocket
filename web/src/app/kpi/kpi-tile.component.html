@@ -1,0 +1,46 @@
+<p class="name type-body">{{ kpi().name }}</p>
+@if (body(); as bodyType) {
+  <ng-container *ngComponentOutlet="bodyType; inputs: partInputs()" />
+} @else if (kpi().rows; as rows) {
+  <div class="rows">
+    @for (row of rows; track $index) {
+      <div class="row">
+        <span class="row-name type-body">{{ row.name }}</span>
+        <span class="row-value">
+          <span class="type-figure" [class.kpi-tile-changed]="changed()">{{ row.value.text }}</span>
+          @if (changed()) {
+            <ocu-status-pill>{{ 'kpis.tile.changed' | ocuText }}</ocu-status-pill>
+          }
+        </span>
+        <span class="row-counts type-body">
+          @if (row.counts; as counts) {
+            {{ 'kpis.tile.counts' | ocuText: { count: counts.count.text, total: counts.total.text } }}
+          }
+        </span>
+      </div>
+    }
+  </div>
+} @else {
+  <p class="figure-line">
+    @if (kpi().figure.value === '') {
+      <span class="type-body" [class.kpi-tile-changed]="changed()">{{ kpi().figure.text }}</span>
+    } @else {
+      <span class="type-figure" [class.kpi-tile-changed]="changed()">{{ kpi().figure.text }}</span>
+      <span class="type-body">{{ kpi().units }}</span>
+    }
+    @if (changed()) {
+      <ocu-status-pill>{{ 'kpis.tile.changed' | ocuText }}</ocu-status-pill>
+    }
+  </p>
+}
+@if (kpi().setting; as setting) {
+  <p class="setting type-body">{{ setting }}</p>
+}
+@if (part(); as type) {
+  <ng-container *ngComponentOutlet="type; inputs: partInputs()" />
+}
+<ocu-in-place class="definition" closed="kpis.tile.definition" open="kpis.tile.definition" linkType="label" [load]="loadDefinition">
+  <ng-template>
+    <ocu-kpi-definition [name]="kpi().name" [definition]="kpi().definition" [stacked]="span() === 1" />
+  </ng-template>
+</ocu-in-place>

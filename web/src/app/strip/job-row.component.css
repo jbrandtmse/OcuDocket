@@ -1,0 +1,78 @@
+/* Line one: the kind column, the title and the figures column; the action line and the opened rows follow under it. */
+:host {
+  display: grid;
+  grid-template-columns: var(--spacing-kind-column) minmax(0, 1fr) 23.25rem;
+  align-items: center;
+  gap: var(--spacing-8) var(--spacing-16);
+  padding: var(--spacing-12) var(--spacing-16) var(--spacing-12) var(--spacing-20);
+}
+
+/* A row that opens shows the pointer over line one and the action line; its opened rows keep the default. */
+:host(.opens) {
+  cursor: pointer;
+}
+
+.title {
+  min-width: 0;
+}
+
+/* A pill before the title sits on the title's first line, its gap to the title on its own side. */
+.next-step {
+  margin-inline-end: var(--spacing-8);
+  vertical-align: top;
+  white-space: nowrap;
+}
+
+.figures {
+  min-width: 0;
+}
+
+.action-line {
+  grid-column: 2 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--spacing-8) var(--spacing-16);
+  min-height: var(--spacing-touch-min);
+  min-width: 0;
+}
+
+/* A press's progress line or notice takes the whole action line's place: its column and the figures' column. */
+.press {
+  grid-column: 2 / -1;
+}
+
+.sentence {
+  color: var(--color-ink-muted);
+}
+
+.side {
+  margin-inline-start: auto;
+}
+
+/* The rows stand under the action line across the whole row, bleeding to its edges, with a hairline above them while open. */
+.opened-rows {
+  grid-column: 1 / -1;
+  margin: 0 calc(-1 * var(--spacing-16)) 0 calc(-1 * var(--spacing-20));
+  cursor: auto;
+}
+
+.opened-rows:not(.open) {
+  display: none;
+}
+
+.opened-rows.open {
+  margin-bottom: calc(-1 * var(--spacing-12));
+  border-top: var(--spacing-hairline) solid var(--color-line);
+}
+
+@media (width < 48rem) {
+  :host {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .action-line,
+  .press {
+    grid-column: 1;
+  }
+}

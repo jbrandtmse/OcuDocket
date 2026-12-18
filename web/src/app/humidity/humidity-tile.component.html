@@ -1,0 +1,25 @@
+<ocu-status>
+  @if (load() === 'failed') {
+    <ocu-failure-notice [read]="reload" />
+  } @else if (load() !== 'ready') {
+    <ocu-progress-line text="shell.in-place.loading" />
+  }
+</ocu-status>
+@if (load() === 'ready') {
+  @if (data(); as humidity) {
+    @if (state() === 'no-live') {
+      <p class="type-body muted no-live">{{ (humidity.liveOff === true ? 'humidity.tile.no-live-off' : 'humidity.tile.no-live') | ocuText }}</p>
+      @if (humidity.recorded; as recorded) {
+        <p class="figure-line">
+          <span class="type-body recorded-sample">{{ 'humidity.tile.recorded-sample' | ocuText: { value: recorded.humidity.text } }}</span>
+          <ocu-status-pill tone="neutral">{{ 'humidity.tile.recorded' | ocuText }}</ocu-status-pill>
+        </p>
+        <div class="fields">
+          <ocu-clock-time label="humidity.tile.data-from" [instant]="recorded.dataTime" />
+        </div>
+      }
+    } @else {
+      <ocu-humidity-reading [humidity]="humidity" />
+    }
+  }
+}

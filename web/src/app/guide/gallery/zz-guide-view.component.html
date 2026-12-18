@@ -1,0 +1,8 @@
+<ocu-view>
+  <span ocu-title>{{ 'shell.header.home' | ocuText }}</span>
+  <div class="probes">
+    @for (event of events; track event) {
+      <ocu-button-secondary [attr.data-probe]="'report-' + event" (press)="report(event)">{{ 'shell.failure.try-again' | ocuText }}</ocu-button-secondary>
+    }
+  </div>
+</ocu-view>

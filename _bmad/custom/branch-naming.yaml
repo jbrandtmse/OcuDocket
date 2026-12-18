@@ -1,0 +1,8 @@
+# Branch naming for /epic-cycle (Rule SC-1 and SC-2).
+# Feature branch: feature/OCD_OcuDocket_Build, rooted at origin/main. Epic branches: OCD-epic{N}.
+feature_pattern: "feature/{TICKET}_{Description}"
+epic_pattern: "{TICKET}-epic{N}"
+ticket_format: "^(OCD|SPIKE|EXPLORE|REFACTOR)$"
+ticket_required: true
+description_format: "^[A-Za-z][A-Za-z0-9_-]{2,60}$"
+separator: "_"

@@ -1,0 +1,48 @@
+# Epic dependency graph for /epic-cycle orchestrator mode (parallel kit).
+# Source: epics.md "Opens after" lines, the Epic List mermaid diagram, and ownership rulings O-1 to O-36.
+# depends_on = epics that must be MERGED before the epic is dispatched.
+# story_waits = single stories that need another epic merged; the runner reaches them last and, if that epic
+#   has not merged yet, ends with `## Epic Runner Ended` reason: waiting (doctrine U14) and is re-dispatched after it.
+# paths_hint = the areas the epic owns (AD-23 "every package ... has exactly one owner"); contended paths are the
+#   areas another in-flight epic owns. Ownership in epics.md and AD-23 is the authority; these globs are a guide.
+# Dispatch priority when slots are short: must-ship first (1-17, 19), then 18, then planned work in AD-23 order
+#   (20, 21, 22-26, 27, 28, 29). Epic 30 (release) is outside the range 1-29.
+epics_md_hash: "c7a0fb10f2bd6633cb06fa53287a995b875216f0fae9950112ca5343434fa581"
+analyzed_by: claude-opus-5-5
+approved: true
+epics:
+  epic-1:  { depends_on: [], submodules: [], priority: 1, paths_hint: ["**"] }
+  epic-2:  { depends_on: [epic-1], submodules: [], priority: 2, paths_hint: [contract/**, python/ocudocket/engine/**, expected/**, src/OcuDocket/Store/**] }
+  epic-3:  { depends_on: [epic-2], submodules: [], priority: 3, paths_hint: [src/OcuDocket/Flow/**, python/ocudocket/warnings/**] }
+  epic-4:  { depends_on: [epic-2], submodules: [], priority: 3, paths_hint: [src/OcuDocket/BI/**, web/src/**/kpi*/**, web/src/**/task-check/**, web/src/**/guide/**, expected/**] }
+  epic-5:  { depends_on: [epic-4], submodules: [], priority: 4, paths_hint: [src/OcuDocket/BI/**ontime*, python/ocudocket/**ontime*] }
+  epic-6:  { depends_on: [epic-2], submodules: [], priority: 4, story_waits: { 6-2: epic-4 }, paths_hint: [src/OcuDocket/Api/Lots*] }
+  epic-7:  { depends_on: [epic-3, epic-4], submodules: [], priority: 4, paths_hint: [src/OcuDocket/Api/Humidity*, python/ocudocket_io/weather*, data/**sample*] }
+  epic-8:  { depends_on: [epic-4], submodules: [], priority: 4, story_waits: { 8-3: epic-5 }, paths_hint: [src/OcuDocket/BI/**] }
+  epic-9:  { depends_on: [epic-3], submodules: [], priority: 4, paths_hint: [contract/**, python/ocudocket/engine/**] }
+  epic-10: { depends_on: [epic-9], submodules: [], priority: 5, paths_hint: [src/OcuDocket/Flow/**, src/OcuDocket/Store/**, src/OcuDocket/Api/Decisions*] }
+  epic-11: { depends_on: [epic-9], submodules: [], priority: 5, paths_hint: [web/src/**/decision*/**, web/src/**/strip/**] }
+  epic-12: { depends_on: [epic-10, epic-11], submodules: [], priority: 6, paths_hint: [python/ocudocket/kinds/stop_buying*] }
+  epic-13: { depends_on: [epic-10, epic-11], submodules: [], priority: 6, paths_hint: [python/ocudocket/kinds/shipping_rule*] }
+  epic-14: { depends_on: [epic-10, epic-11], submodules: [], priority: 6, paths_hint: [python/ocudocket/jobs/remove_expired*] }
+  epic-15: { depends_on: [epic-10, epic-11], submodules: [], priority: 6, paths_hint: [python/ocudocket/jobs/pack_first*] }
+  epic-16: { depends_on: [epic-10, epic-11], submodules: [], priority: 6, paths_hint: [src/OcuDocket/Api/Settings*, web/src/**/settings/**] }
+  epic-17: { depends_on: [epic-10, epic-11], submodules: [], priority: 6, story_waits: { 17-3: epic-12, moved-12-3: [epic-12, epic-16] }, paths_hint: [web/src/**/log/**] }  # U-155 (owner via Planner, delegation, applied 2026-12-09): Story 12.3 moved to Epic 17 as a new story after 17.3
+  epic-18: { depends_on: [epic-1], submodules: [], priority: 7, story_waits: { 18-8: epic-8, 18-9: epic-12 }, paths_hint: [demo/**] }
+  epic-19: { depends_on: [epic-12, epic-13, epic-14, epic-15, epic-16, epic-17], submodules: [], priority: 7, paths_hint: [web/src/**/guide/part1*] }
+  epic-20: { depends_on: [epic-7], submodules: [], priority: 8, paths_hint: [src/OcuDocket/Api/Feeds*, web/src/**/feeds/**] }
+  epic-21: { depends_on: [epic-12, epic-13, epic-14, epic-15, epic-16, epic-17, epic-18, epic-19], submodules: [], priority: 9, external_gate_cleared: "2026-12-04: the Build Your Own Dataset bonus is defined (Create your own dataset and use it as input to your application); owner decision relayed by the Contest Planner, U-64", paths_hint: [python/ocudocket_tools/generator*, data/second*/**] }
+  epic-22: { depends_on: [epic-12, epic-13, epic-14, epic-15, epic-16], submodules: [], priority: 10, paths_hint: [contract/**, python/ocudocket/engine/**] }  # deps-17-relaxed 2026-12-10: owner ruling via the Contest Planner ("Yes, go ahead with all four"): epic-17 removed from depends_on (phase gate only; files Epic 17 holds wait on its merge, U14)
+  epic-23: { depends_on: [epic-22], submodules: [], priority: 11, paths_hint: [python/ocudocket/kinds/short_today*] }
+  epic-24: { depends_on: [epic-22], submodules: [], priority: 11, paths_hint: [python/ocudocket/kinds/order_short*] }
+  epic-25: { depends_on: [epic-22], submodules: [], priority: 11, paths_hint: [python/ocudocket/kinds/move_suppliers*] }
+  epic-26: { depends_on: [epic-22], submodules: [], priority: 11, story_waits: { 26-3: epic-32 }, paths_hint: [python/ocudocket/jobs/chase_overdue*] }
+  epic-27: { depends_on: [epic-12, epic-13, epic-14, epic-15, epic-16], submodules: [], priority: 12, paths_hint: [python/ocudocket/warnings/soft_goods*] }  # deps-17-relaxed 2026-12-10: owner ruling via the Contest Planner ("Yes, go ahead with all four"): epic-17 removed from depends_on (phase gate only; files Epic 17 holds wait on its merge, U14)
+  epic-28: { depends_on: [epic-12, epic-13, epic-14, epic-15, epic-16], submodules: [], priority: 13, paths_hint: [python/ocudocket_tools/backtest*, expected/**backtest*] }  # deps-17-relaxed 2026-12-10: owner ruling via the Contest Planner ("Yes, go ahead with all four"): epic-17 removed from depends_on (phase gate only; files Epic 17 holds wait on its merge, U14)
+  epic-29: { depends_on: [epic-12, epic-13, epic-14, epic-15, epic-16], submodules: [], priority: 14, paths_hint: [mcp/**] }  # deps-17-relaxed 2026-12-10: owner ruling via the Contest Planner ("Yes, go ahead with all four"): epic-17 removed from depends_on (phase gate only; files Epic 17 holds wait on its merge, U14)
+  epic-31: { depends_on: [epic-8], submodules: [], priority: 6, stretch: first, paths_hint: [src/OcuDocket/BI/Tableau/**, src/OcuDocket/Ops/TableauReader*, bi/tableau/**, docs/readme/*tableau*, ci/tests/tableau*, ci/install-tier/tableau*] }  # 2026-12-09 approved U-161: owner via the Planner ("Make BI the first stretch for OcuDocket"); FR-49 stretch, first free lane while the Planner confirms margin; pauses first if margin goes negative; shared files install.sh, docker-compose.yml, .env.example: add beside, never change the Superset lines (Rule 2 asks)
+  epic-32: { depends_on: [epic-22, epic-23, epic-24], submodules: [], priority: 10, story_waits: { 32-1: epic-25 }, paths_hint: [src/OcuDocket/Flow/**, python/ocudocket/kinds/order_short*, python/ocudocket/kinds/short_today*, web/src/**/todo*, docs/readme/*short*] }  # added 2026-12-12: Planner resume plan (delegation, approved): release readiness, decisions settled before 26.3/21.2 pin them; DW-632 first (32-1 waits for Epic 25: it holds DecisionPlanCase/ApproveTest/ProductTasks and the DW-632 entry)
+  epic-33: { depends_on: [epic-17, epic-22], submodules: [], priority: 10, story_waits: { 33-2: epic-25, 33-4: epic-25 }, paths_hint: [ci/**, .github/workflows/**, src/OcuDocket/Test/**, python/tests/**] }  # added 2026-12-12: Planner resume plan (delegation, approved): test timing and CI; first lane that frees, ahead of 21. Epic 30 (outside this run's range) waits for 32 and 33.
+  epic-34: { depends_on: [epic-16, epic-17], submodules: [], priority: 10, story_waits: { 34-3: epic-19 }, paths_hint: [src/OcuDocket/Flow/MinimumDays*, web/src/app/shell/**, web/src/app/**/notice*] }  # added 2026-12-13: Planner approval (delegation): release readiness small fixes (34.1 MinimumDays status, 34.2 DW-40 notices, 34.3 DW-652/DW-683 after Epic 19 merges). Epic 30 (outside range) waits for 32, 33 and 34.
+  epic-35: { depends_on: [epic-19], submodules: [], priority: 10, paths_hint: [web/components/guide-part1*, web/browser/guide-route*] }  # added 2026-12-13: Planner approval (delegation): Linux guide specs (DW-708, then DW-707), moved out of Epic 33 to run in parallel in lane E. Epic 30 (outside range) waits for 32, 33, 34 and 35.
+  epic-30: { depends_on: [epic-19, epic-31, epic-32, epic-35], submodules: [], priority: 15, story_waits: { 30-1: [epic-21, epic-26, epic-33, epic-34], 30-2: [epic-21, epic-26, epic-33, epic-34], 30-3: [epic-21, epic-26, epic-33, epic-34], 30-4: [epic-21, epic-26, epic-33, epic-34], 30-5: [epic-21, epic-26, epic-33, epic-34], 30-8: [epic-33] }, paths_hint: [docs/readme/**, docs/architecture.md, release/**, README.md] }  # added 2026-12-14: Contest Planner (delegation) range extension, early start in slot D with Story 30.6 only (wording corrections split from 30.1 and 30.5); 30.0 (X.0) runs at the start; every other story waits for 21, 26, 33 and 34 to merge; on resume the runner first triages every DW added since this start (delta logged)

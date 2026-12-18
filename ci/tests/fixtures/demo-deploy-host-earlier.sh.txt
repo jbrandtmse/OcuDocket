@@ -1,0 +1,673 @@
+#!/usr/bin/env bash
+# The online demo's deploy steps, run on the host by the deploy user from the deploy folder (demo/deploy.sh drives them over ssh):
+#
+#   bash demo/deploy-host.sh <step> [arguments]
+#
+# The read-only steps check, preflight and state also run from a copy of this file on standard input, before the folder exists
+# (bash -s -- <step>), with DEMO_DEPLOY_ROOT naming the deploy folder; they change nothing and read no standard input.
+#
+#   check [<old>]       prints what the host offers, one name=value line each: the Docker Engine and Compose versions, the groups
+#                       of the user, its umask, the free space of the home folder, the number of host-check lines of the crontab,
+#                       whether Docker starts at boot, the restart policy of every running container, and the old project's containers
+#   preflight [<old>]   prints the versions and the host's state, and exits 1 with one `refused:` line for an Engine below 26.0, a
+#                       Compose below 5, an old project folder that is missing or has the new project's Compose name, a state that
+#                       is unclear, or a first deploy into a folder whose files the copy of the tree would remove when no deploy
+#                       wrote them (it holds neither demo/deploy-host.sh nor demo/log/deploy.log; the host-owned .env files,
+#                       demo/home, demo/state, demo/log and demo/dataset do not count). Prints state=<first|running|unclear>,
+#                       label=<deployed label> and digest=<deployed package digest>
+#   state               prints the same three lines. first: no container of the project's iris service and no volume named
+#                       <project>_durable...; running: such a container exists; unclear: no container, but such a volume does
+#   configure           reads NAME=value lines on standard input (the non-secret values of the deploy config) and writes them into
+#                       demo/.env and the root .env, replacing the last line of the same name or appending one and keeping every other
+#                       line. It generates any missing DEMO_GATE_PASSWORD (24 characters), DEMO_GATE_COOKIE (40) and OCUDOCKET_PASSWORD
+#                       (24), letters and digits only, sets DEMO_GATE=on only when demo/.env has no DEMO_GATE= line, adds the root
+#                       lines COMPOSE_FILE and OCUDOCKET_DEMO=1, and sets the mode of both files to 600
+#   secret <name>       prints the value of DEMO_GATE_PASSWORD or DEMO_GATE_COOKIE from demo/.env, for the workstation to read
+#   home <old>          copies the top-level regular files of <old>/site/ (not symbolic links) into demo/home/ when
+#                       demo/home/index.html is absent, and exits 1 when that is absent and <old>/site/index.html is too
+#   dataset             runs demo/dataset.py fetch, then check, for the dataset the root .env names
+#   validate            runs caddy validate for both Caddyfiles in the caddy:2.11.9 image with demo/.env; caddy's own output goes
+#                       to demo/log/validate.log only, since it can quote a value of demo/.env
+#   install [<old>]     builds the image, seeds a new <project>_durable volume from the host copy of the dataset, creates the
+#                       containers, copies the old project's /data volume into the new caddy-data volume when that is empty, stops the
+#                       old project, runs ./install.sh, and on a failure from the seed on saves the iris log, takes the new project
+#                       down, removes the durable volume this run created, starts the old project again when this run stopped it,
+#                       and exits 1. A closed standard output (a dropped ssh session) ends neither ./install.sh nor the rollback
+#   update              docker compose up -d caddy gateway, then docker compose restart caddy gateway
+#   postcheck           writes demo/state/post-check.pending, runs demo/host-check.sh until it has logged a post-check, and exits 1
+#                       when demo/state/alerts.active holds task, items, heartbeat, start or instance
+#   cron                installs demo/host-check.cron's line for this folder unless a line already runs the host check there
+#   minutes             sets DEMO_INSTALL_MINUTES in demo/.env from the latest `installed ... seconds=N` line of
+#                       demo/log/host-check.log (N in whole minutes rounded up, at least 2 and at most 99), then runs
+#                       docker compose up -d caddy; with no such line it exits 1 and changes nothing
+#   label <label> <digest>   writes demo/state/deploy.label (label, UTC time and package digest)
+#   log <action> <text...>   appends one line to demo/log/deploy.log
+#
+# Files it writes, owned by the deploy user, mode 600 and never sudo: demo/.env, the root .env, demo/log/deploy.log,
+# demo/log/validate.log, demo/log/install-build.log, demo/log/install-seed.log and demo/log/install-iris.log (the iris log of a
+# failed install), demo/state/deploy.label and demo/state/post-check.pending; demo/home/ files are mode 644. demo/log/deploy.log has
+# one line per action:
+# <UTC> <action> <text>. The actions are configure, home, dataset, validate, build, seed, create, certs, stop-old, install, rollback, update,
+# postcheck, cron, minutes, label, note, sync and exposure. A secret is generated here, kept on every later run and never
+# printed, logged or put on a command line.
+# Needs bash 3.2 or later, docker with Compose, and python3 (the dataset step). It refuses to run as root before it writes anything.
+if [ -z "${BASH_VERSION:-}" ]; then
+  echo "deploy-host.sh needs bash. Run it as bash demo/deploy-host.sh <step>." >&2
+  exit 1
+fi
+set -u
+if [ "$(id -u)" = 0 ]; then
+  echo "The deploy must run as the deploy user, never as root. Nothing was done." >&2
+  exit 1
+fi
+orig_umask=$(umask)
+umask 077
+export LC_ALL=C
+unset OCUDOCKET_WEB_PORT COMPOSE_FILE COMPOSE_PROJECT_NAME DEMO_VOLUME
+
+step=${1:-}
+if [ $# -gt 0 ]; then shift; fi
+
+if [ -n "${DEMO_DEPLOY_ROOT:-}" ]; then
+  root=$DEMO_DEPLOY_ROOT
+else
+  case $0 in
+    */demo/deploy-host.sh | demo/deploy-host.sh) ;;
+    *)
+      echo "Run this script as bash demo/deploy-host.sh from the deploy folder, or set DEMO_DEPLOY_ROOT." >&2
+      exit 2
+      ;;
+  esac
+  case $0 in
+    */*) here=${0%/*} ;;
+    *) here=. ;;
+  esac
+  root=$(CDPATH='' cd -- "$here/.." 2>/dev/null && pwd) || root=""
+fi
+if [ -z "$root" ]; then
+  echo "The deploy folder could not be found." >&2
+  exit 1
+fi
+# compose_name <folder>: the Compose project name a folder gives: its name in lower case, letters, digits, _ and - only, with
+# no leading _ or -.
+compose_name() { printf '%s' "${1##*/}" | tr 'A-Z' 'a-z' | tr -cd 'a-z0-9_-' | sed 's/^[_-]*//'; }
+project=$(compose_name "$root")
+if [ -z "$project" ]; then
+  echo "The deploy folder's name gives no Compose project name." >&2
+  exit 1
+fi
+vol=${project}_durable
+caddy_data=${project}_caddy-data
+caddy_image=caddy:2.11.9
+
+deploy_log=$root/demo/log/deploy.log
+env_demo=$root/demo/.env
+env_root=$root/.env
+label_file=$root/demo/state/deploy.label
+
+stamp() { date -u +%Y-%m-%dT%H:%M:%SZ; }
+
+# log <action> <text>: one timestamped line in demo/log/deploy.log, and on standard output.
+log() {
+  local line
+  line="$(stamp) $1 $2"
+  mkdir -p -- "$root/demo/log"
+  : >> "$deploy_log" && chmod 600 "$deploy_log"
+  printf '%s\n' "$line" >> "$deploy_log"
+  printf '%s\n' "$line"
+}
+
+die() {
+  printf '%s\n' "$1" >&2
+  exit 1
+}
+
+# enter: works from the deploy folder; creates the folders the demo needs.
+enter() {
+  cd -- "$root" 2>/dev/null || die "The deploy folder $root does not exist. Nothing was done."
+  mkdir -p -- demo/log demo/state demo/home || die "The demo folders could not be made."
+  chmod 755 demo/home
+}
+
+# env_last <file> <name>: the last value of NAME=value in the file, without quotes; empty when there is none.
+env_last() {
+  local line value=""
+  [ -f "$1" ] || return 0
+  while IFS= read -r line || [ -n "$line" ]; do
+    case $line in
+      "$2="*) value=${line#*=} ;;
+    esac
+  done < "$1"
+  value=${value%$'\r'}
+  value=${value#\"}
+  value=${value%\"}
+  value=${value#\'}
+  value=${value%\'}
+  printf '%s' "$value"
+}
+
+# env_has <file> <name>: succeeds when the file has a NAME= line.
+env_has() { [ -f "$1" ] && grep -q "^$2=" "$1"; }
+
+# env_set <file> <name> <value>: the file with its last NAME= line replaced, or one appended, every other line as it was (a
+# temporary file in the same folder, then a rename), mode 600.
+env_set() {
+  local file=$1 n="" tmp="$1.deploy.tmp"
+  if [ -f "$file" ]; then n=$(grep -n "^$2=" "$file" | tail -n 1 | cut -d: -f1); fi
+  {
+    if [ -n "$n" ]; then
+      if [ "$n" -gt 1 ]; then head -n $((n - 1)) "$file"; fi
+      printf '%s=%s\n' "$2" "$3"
+      tail -n +$((n + 1)) "$file"
+    else
+      if [ -f "$file" ]; then cat "$file"; fi
+      if [ -s "$file" ] && [ -n "$(tail -c 1 "$file")" ]; then printf '\n'; fi
+      printf '%s=%s\n' "$2" "$3"
+    fi
+  } > "$tmp" && chmod 600 "$tmp" && mv -f -- "$tmp" "$file" && return 0
+  [ -n "$tmp" ] && rm -f -- "$tmp"
+  return 1
+}
+
+# gen_secret <length>: letters and digits only.
+gen_secret() {
+  local s
+  s=$(LC_ALL=C tr -dc 'A-Za-z0-9' < /dev/urandom | head -c "$1")
+  [ "${#s}" -eq "$1" ] || return 1
+  printf '%s' "$s"
+}
+
+major_of() {
+  local v=${1#v}
+  v=${v%%.*}
+  case $v in
+    '' | *[!0-9]*) printf '%s' -1 ;;
+    *) printf '%s' "$((10#$v))" ;;
+  esac
+}
+
+# The state of the project: sets st (first, running or unclear), st_label and st_digest.
+st=""
+st_label=""
+st_digest=""
+read_state() {
+  local ids vols
+  ids=$(docker ps -a -q --filter "label=com.docker.compose.project=$project" --filter "label=com.docker.compose.service=iris" </dev/null 2>/dev/null)
+  if [ -n "$ids" ]; then
+    st=running
+  else
+    vols=$(docker volume ls -q --filter "name=${project}_durable" </dev/null 2>/dev/null | grep "^${project}_durable" | head -n 1)
+    if [ -n "$vols" ]; then st=unclear; else st=first; fi
+  fi
+  st_label=$(env_last "$label_file" label)
+  st_digest=$(env_last "$label_file" digest)
+}
+
+print_state() {
+  read_state
+  printf 'state=%s\nlabel=%s\ndigest=%s\n' "$st" "$st_label" "$st_digest"
+}
+
+engine_v=""
+compose_v=""
+read_versions() {
+  engine_v=$(docker version --format '{{.Server.Version}}' </dev/null 2>/dev/null)
+  compose_v=$(docker compose version --short </dev/null 2>/dev/null)
+  printf 'engine=%s\ncompose=%s\n' "${engine_v:-unreadable}" "${compose_v:-unreadable}"
+}
+
+step_check() {
+  local old=${1:-} id sysd
+  read_versions
+  printf 'groups=%s\n' "$(id -nG)"
+  printf 'umask=%s\n' "$orig_umask"
+  printf 'free=%s\n' "$(df -Pk "$HOME" 2>/dev/null | tail -n 1)"
+  printf 'cron-lines=%s\n' "$(crontab -l 2>/dev/null </dev/null | grep -v '^[[:space:]]*#' | grep -c 'host-check\.sh')"
+  sysd=$(systemctl is-enabled docker 2>/dev/null </dev/null)
+  printf 'docker-enabled=%s\n' "${sysd:-unknown}"
+  for id in $(docker ps -q </dev/null 2>/dev/null); do
+    printf 'restart=%s\n' "$(docker inspect -f '{{.Name}} {{.HostConfig.RestartPolicy.Name}}' "$id" </dev/null 2>/dev/null)"
+  done
+  if [ -n "$old" ]; then
+    docker compose --project-directory "$old" ps --all --format 'old={{.Name}} {{.State}}' </dev/null 2>/dev/null
+  fi
+  print_state
+}
+
+step_preflight() {
+  local old=${1:-}
+  read_versions
+  if [ -z "$engine_v" ] || [ -z "$compose_v" ]; then
+    echo "refused: Docker did not answer, or Docker Compose is missing."
+    exit 1
+  fi
+  if [ "$(major_of "$engine_v")" -lt 26 ]; then
+    echo "refused: Docker Engine $engine_v is below 26.0."
+    exit 1
+  fi
+  if [ "$(major_of "$compose_v")" -lt 5 ]; then
+    echo "refused: Docker Compose $compose_v is below 5."
+    exit 1
+  fi
+  if [ -n "$old" ] && [ ! -d "$old" ]; then
+    echo "refused: the old project's folder does not exist on the host."
+    exit 1
+  fi
+  if [ -n "$old" ] && [ "$(compose_name "$old")" = "$project" ]; then
+    echo "refused: the old project and the new one share the Compose project name $project. Nothing was changed."
+    exit 1
+  fi
+  print_state
+  if [ "$st" = unclear ]; then
+    echo "refused: the host has a volume named ${vol}... and no instance container, so its state is unclear. Nothing was changed."
+    exit 1
+  fi
+  if [ "$st" = first ] && [ ! -f "$root/demo/deploy-host.sh" ] && [ ! -f "$root/demo/log/deploy.log" ] && [ -n "$(first_foreign "$root")" ]; then
+    echo "refused: the deploy folder already holds files that no deploy wrote, and the copy of the tree would remove them. Nothing was changed."
+    exit 1
+  fi
+}
+
+# first_foreign <folder>: the first path in the folder that the copy of the tree (rsync --delete) would remove, that is any path but
+# the host-owned .env, .env.*, demo/.env, demo/home, demo/state, demo/log and demo/dataset; empty when there is none.
+first_foreign() {
+  (cd -- "$1" 2>/dev/null && find . -mindepth 1 \( -path ./.env -o -path './.env.*' -o -path ./demo/.env -o -path ./demo/home -o -path ./demo/state -o -path ./demo/log -o -path ./demo/dataset \) -prune -o ! -path ./demo -print 2>/dev/null | head -n 1)
+}
+
+# --- configure ---
+
+step_configure() {
+  local line name value
+  local c_site="" c_aliases="" c_wup="" c_wpath="" c_hour="" c_min="" c_bind="" c_http="" c_https="" c_dataset="" c_wsource=""
+  local s_site=0 s_aliases=0 s_wup=0 s_wpath=0 s_hour=0 s_min=0 s_bind=0 s_http=0 s_https=0 s_dataset=0 s_wsource=0
+  local pw cookie rootpw cf
+  enter
+  while IFS= read -r line || [ -n "$line" ]; do
+    line=${line%$'\r'}
+    case $line in
+      '' | '#'*) continue ;;
+    esac
+    name=${line%%=*}
+    if [ "$name" = "$line" ]; then die "A configuration line has no =. Nothing was changed."; fi
+    value=${line#*=}
+    case $value in
+      *[!\ -~]* | *\$* | *\`* | *\"* | *\'* | *\\* | *\#*) die "The value of $name holds a character that is not allowed. Nothing was changed." ;;
+    esac
+    case $name in
+      DEMO_SITE) c_site=$value; s_site=1 ;;
+      DEMO_ALIASES) c_aliases=$value; s_aliases=1 ;;
+      DEMO_WEATHER_UPSTREAM) c_wup=$value; s_wup=1 ;;
+      DEMO_WEATHER_PATH) c_wpath=$value; s_wpath=1 ;;
+      DEMO_INSTALL_HOUR) c_hour=$value; s_hour=1 ;;
+      DEMO_MIN_FREE_MB) c_min=$value; s_min=1 ;;
+      DEMO_BIND) c_bind=$value; s_bind=1 ;;
+      DEMO_HTTP_PORT) c_http=$value; s_http=1 ;;
+      DEMO_HTTPS_PORT) c_https=$value; s_https=1 ;;
+      OCUDOCKET_DATASET) c_dataset=$value; s_dataset=1 ;;
+      OCUDOCKET_WEATHER_SOURCE) c_wsource=$value; s_wsource=1 ;;
+      *) die "The name $name is not one the deploy writes. Nothing was changed." ;;
+    esac
+  done
+
+  # The secrets: generated once, kept on every later run.
+  pw=$(env_last "$env_demo" DEMO_GATE_PASSWORD)
+  cookie=$(env_last "$env_demo" DEMO_GATE_COOKIE)
+  rootpw=$(env_last "$env_root" OCUDOCKET_PASSWORD)
+  if [ -z "$pw" ]; then pw=$(gen_secret 24) || die "A secret could not be generated."; env_set "$env_demo" DEMO_GATE_PASSWORD "$pw" || die "demo/.env could not be written."; fi
+  if [ -z "$cookie" ]; then cookie=$(gen_secret 40) || die "A secret could not be generated."; env_set "$env_demo" DEMO_GATE_COOKIE "$cookie" || die "demo/.env could not be written."; fi
+  if [ -z "$rootpw" ]; then rootpw=$(gen_secret 24) || die "A secret could not be generated."; env_set "$env_root" OCUDOCKET_PASSWORD "$rootpw" || die "The root .env could not be written."; fi
+  pw=""
+  cookie=""
+  rootpw=""
+
+  # The gate stays on: DEMO_GATE is written only when demo/.env has no such line.
+  if ! env_has "$env_demo" DEMO_GATE; then env_set "$env_demo" DEMO_GATE on || die "demo/.env could not be written."; fi
+
+  if [ "$s_site" = 1 ]; then env_set "$env_demo" DEMO_SITE "$c_site" || die "demo/.env could not be written."; fi
+  if [ "$s_aliases" = 1 ]; then env_set "$env_demo" DEMO_ALIASES "$c_aliases" || die "demo/.env could not be written."; fi
+  if [ "$s_wup" = 1 ]; then env_set "$env_demo" DEMO_WEATHER_UPSTREAM "$c_wup" || die "demo/.env could not be written."; fi
+  if [ "$s_wpath" = 1 ]; then env_set "$env_demo" DEMO_WEATHER_PATH "$c_wpath" || die "demo/.env could not be written."; fi
+  if [ "$s_hour" = 1 ]; then env_set "$env_demo" DEMO_INSTALL_HOUR "$c_hour" || die "demo/.env could not be written."; fi
+  if [ "$s_min" = 1 ]; then env_set "$env_demo" DEMO_MIN_FREE_MB "$c_min" || die "demo/.env could not be written."; fi
+
+  # The root .env: the config's value, else the default, for the four lines the demo always sets.
+  if [ -z "$c_bind" ]; then c_bind=0.0.0.0; fi
+  if [ -z "$c_http" ]; then c_http=80; fi
+  if [ -z "$c_https" ]; then c_https=443; fi
+  if [ -z "$c_dataset" ]; then c_dataset=supplied; fi
+  env_set "$env_root" DEMO_BIND "$c_bind" || die "The root .env could not be written."
+  env_set "$env_root" DEMO_HTTP_PORT "$c_http" || die "The root .env could not be written."
+  env_set "$env_root" DEMO_HTTPS_PORT "$c_https" || die "The root .env could not be written."
+  env_set "$env_root" OCUDOCKET_DATASET "$c_dataset" || die "The root .env could not be written."
+  if [ "$s_wsource" = 1 ] && [ -n "$c_wsource" ]; then env_set "$env_root" OCUDOCKET_WEATHER_SOURCE "$c_wsource" || die "The root .env could not be written."; fi
+  cf=$(env_last "$env_root" COMPOSE_FILE)
+  case $cf in
+    *demo/compose.yml*) ;;
+    *) env_set "$env_root" COMPOSE_FILE docker-compose.yml:demo/compose.yml || die "The root .env could not be written." ;;
+  esac
+  env_set "$env_root" OCUDOCKET_DEMO 1 || die "The root .env could not be written."
+  chmod 600 "$env_demo" "$env_root"
+  log configure "demo/.env and .env written; secrets generated when missing; the gate is $(env_last "$env_demo" DEMO_GATE)"
+}
+
+step_secret() {
+  case ${1:-} in
+    DEMO_GATE_PASSWORD | DEMO_GATE_COOKIE) ;;
+    *) die "Only DEMO_GATE_PASSWORD and DEMO_GATE_COOKIE can be read." ;;
+  esac
+  [ -f "$env_demo" ] || die "demo/.env does not exist."
+  printf '%s\n' "$(env_last "$env_demo" "$1")"
+}
+
+# --- home, dataset, validate ---
+
+step_home() {
+  local old=${1:-} f n=0
+  enter
+  [ -n "$old" ] || die "home needs the old project's folder."
+  if [ -f demo/home/index.html ]; then
+    log home "demo/home/index.html exists; nothing copied"
+    return 0
+  fi
+  [ -f "$old/site/index.html" ] || die "The old project has no site/index.html, so there is no page to keep at /. Nothing was changed."
+  for f in "$old"/site/*; do
+    [ -f "$f" ] && [ ! -L "$f" ] || continue
+    cp -- "$f" demo/home/ || die "A file of the old site could not be copied."
+    chmod 644 "demo/home/${f##*/}"
+    n=$((n + 1))
+  done
+  log home "$n files of the old project's site are in demo/home/"
+}
+
+dataset_id() {
+  local id
+  id=$(env_last "$env_root" OCUDOCKET_DATASET)
+  if [ -z "$id" ]; then id=supplied; fi
+  printf '%s' "$id"
+}
+
+step_dataset() {
+  local id out
+  enter
+  id=$(dataset_id)
+  out=$(python3 -I demo/dataset.py fetch "$id" </dev/null 2>&1) || { log dataset "fetch failed: $(printf '%s\n' "$out" | tail -n 1 | cut -c1-200)"; exit 1; }
+  out=$(python3 -I demo/dataset.py check "$id" </dev/null 2>&1) || { log dataset "check failed: $(printf '%s\n' "$out" | tail -n 1 | cut -c1-200)"; exit 1; }
+  log dataset "$(printf '%s\n' "$out" | tail -n 1 | cut -c1-200)"
+}
+
+step_validate() {
+  local vlog=demo/log/validate.log
+  enter
+  [ -f demo/.env ] || die "demo/.env does not exist: run configure first."
+  : > "$vlog" && chmod 600 "$vlog"
+  docker run --rm --env-file demo/.env -v "$root/demo/caddy:/etc/caddy:ro" "$caddy_image" caddy validate --config /etc/caddy/Caddyfile --adapter caddyfile </dev/null >> "$vlog" 2>&1 || {
+    log validate "the proxy's Caddyfile is not valid; caddy's output is in $vlog"
+    exit 1
+  }
+  docker run --rm --env-file demo/.env -v "$root/demo/gateway:/etc/caddy:ro" "$caddy_image" caddy validate --config /etc/caddy/Caddyfile --adapter caddyfile </dev/null >> "$vlog" 2>&1 || {
+    log validate "the gateway's Caddyfile is not valid; caddy's output is in $vlog"
+    exit 1
+  }
+  log validate "both Caddyfiles are valid"
+}
+
+# --- install ---
+
+created_volume=0
+old_dir=""
+
+# old_data_volume <old>: the volume mounted at /data in a container of the old project; empty when there is none.
+old_data_volume() {
+  local c v
+  for c in $(docker compose --project-directory "$1" ps --all -q </dev/null 2>/dev/null); do
+    v=$(docker inspect -f '{{range .Mounts}}{{if eq .Destination "/data"}}{{.Name}}{{end}}{{end}}' "$c" </dev/null 2>/dev/null)
+    if [ -n "$v" ]; then
+      printf '%s' "$v"
+      return 0
+    fi
+  done
+  return 0
+}
+
+# rollback <reason>: saves the iris log, takes the new project down, removes the durable volume this run created, starts the old
+# project again and exits 1.
+rollback() {
+  log rollback "$1"
+  : > demo/log/install-iris.log && chmod 600 demo/log/install-iris.log
+  docker compose logs --no-color iris </dev/null >> demo/log/install-iris.log 2>&1
+  docker compose down --remove-orphans </dev/null >/dev/null 2>&1 || log rollback "docker compose down failed; the new project may still hold the ports"
+  if [ "$created_volume" = 1 ]; then
+    if docker volume rm "$vol" </dev/null >/dev/null 2>&1; then log rollback "the volume $vol this run created is removed"; else log rollback "the volume $vol could not be removed"; fi
+  fi
+  if [ -n "$old_dir" ]; then
+    if docker compose --project-directory "$old_dir" start </dev/null >/dev/null 2>&1; then log rollback "the old project is started again"; else log rollback "the old project could not be started"; fi
+  fi
+  log rollback "the iris log is in demo/log/install-iris.log"
+  exit 1
+}
+
+# timed <name> <started>: prints one line with the seconds a step took.
+timed() { printf 'step %s %s s\n' "$1" "$((SECONDS - $2))"; }
+
+step_install() {
+  local old=${1:-} id t out oldvol rc=0
+  enter
+  [ -f "$env_demo" ] && [ -f "$env_root" ] || die "demo/.env or the root .env does not exist: run configure first."
+  read_state
+  [ "$st" = first ] || die "The host's state is $st, not first: the install needs a host with no instance. Nothing was changed."
+  id=$(dataset_id)
+  [ -d "demo/dataset/$id/upstream" ] || die "demo/dataset/$id/upstream does not exist: run dataset first."
+  # A dropped ssh session closes standard output. With SIGPIPE ignored, a write to it fails and this script, ./install.sh and the
+  # rollback go on to their end.
+  trap '' PIPE
+  trap 'rollback "the install was interrupted"' HUP INT TERM
+
+  t=$SECONDS
+  : > demo/log/install-build.log && chmod 600 demo/log/install-build.log
+  if ! docker compose build iris </dev/null >> demo/log/install-build.log 2>&1; then
+    log build "docker compose build iris failed; see demo/log/install-build.log"
+    exit 1
+  fi
+  log build "built the iris image"
+  timed build "$t"
+
+  t=$SECONDS
+  created_volume=1
+  : > demo/log/install-seed.log && chmod 600 demo/log/install-seed.log
+  DEMO_VOLUME=$vol docker compose run --rm --no-deps -T --name "${vol}_seed" -e "DEMO_DATASET_ID=$id" \
+    -v "$root/demo/dataset/$id/upstream:/opt/demo/upstream:ro" -v "$root/demo/seed-volume.sh:/opt/demo/seed-volume.sh:ro" \
+    iris --after /opt/demo/seed-volume.sh </dev/null >> demo/log/install-seed.log 2>&1 || rollback "the seed run ended with an error"
+  log seed "volume $vol is seeded from demo/dataset/$id/upstream"
+  timed seed "$t"
+
+  docker compose create </dev/null >/dev/null 2>&1 || rollback "docker compose create failed"
+  log create "the new project's containers are created"
+
+  t=$SECONDS
+  if [ -n "$old" ]; then
+    oldvol=$(old_data_volume "$old")
+    if [ -n "$oldvol" ]; then
+      out=$(docker run --rm -v "$oldvol:/from:ro" -v "$caddy_data:/to" "$caddy_image" sh -c 'if [ -n "$(find /to -type f | head -n 1)" ]; then echo kept; else cp -a /from/. /to/ && echo copied; fi' </dev/null 2>&1) || rollback "the certificate volume could not be copied"
+      case $out in
+        *copied*) log certs "the old project's /data volume is copied into $caddy_data" ;;
+        *kept*) log certs "$caddy_data is not empty; it is kept as it is" ;;
+        *) rollback "the certificate copy answered something else" ;;
+      esac
+    else
+      log certs "the old project has no /data volume; Caddy will issue its own certificates"
+    fi
+  else
+    log certs "no old project; Caddy will issue its own certificates"
+  fi
+  timed certs "$t"
+
+  if [ -n "$old" ]; then
+    old_dir=$old
+    docker compose --project-directory "$old" stop </dev/null >/dev/null 2>&1 || rollback "the old project could not be stopped"
+    log stop-old "the old project is stopped; its containers, volumes and folder are kept"
+  fi
+
+  t=$SECONDS
+  log install "./install.sh starts"
+  bash ./install.sh </dev/null
+  rc=$?
+  if [ "$rc" -ne 0 ]; then rollback "./install.sh exited with status $rc"; fi
+  trap - HUP INT TERM
+  log install "./install.sh exited 0"
+  timed install "$t"
+}
+
+step_update() {
+  enter
+  docker compose up -d caddy gateway </dev/null >/dev/null 2>&1 || { log update "docker compose up -d caddy gateway failed"; exit 1; }
+  docker compose restart caddy gateway </dev/null >/dev/null 2>&1 || { log update "docker compose restart caddy gateway failed"; exit 1; }
+  log update "the proxy and the gateway are up and restarted"
+}
+
+# --- postcheck, cron, minutes, label ---
+
+post_count() { grep -c ' post-check ' demo/log/host-check.log 2>/dev/null; }
+
+step_postcheck() {
+  local before after tries=0 key bad=""
+  enter
+  before=$(post_count)
+  : "${before:=0}"
+  : > demo/state/post-check.pending && chmod 600 demo/state/post-check.pending
+  while [ "$tries" -lt 3 ]; do
+    bash demo/host-check.sh </dev/null
+    after=$(post_count)
+    : "${after:=0}"
+    if [ "$after" -gt "$before" ]; then break; fi
+    tries=$((tries + 1))
+    if [ "$tries" -lt 3 ]; then sleep 20; fi
+  done
+  if [ "${after:-0}" -le "$before" ]; then
+    log postcheck "the host check logged no post-check in $tries runs"
+    exit 1
+  fi
+  for key in task items heartbeat start instance; do
+    if [ -f demo/state/alerts.active ] && grep -qx -- "$key" demo/state/alerts.active; then bad="$bad $key"; fi
+  done
+  if [ -n "$bad" ]; then
+    log postcheck "alerts active:$bad"
+    exit 1
+  fi
+  log postcheck "the host check ran and logged a post-check; no alert is active"
+}
+
+step_cron() {
+  local src line where current tmp cron_err
+  enter
+  src=demo/host-check.cron
+  [ -f "$src" ] || die "demo/host-check.cron does not exist."
+  line=$(grep -v '^[[:space:]]*#' "$src" | grep -v '^[[:space:]]*$' | head -n 1)
+  case $root in
+    "$HOME"/*) where="\$HOME/${root#"$HOME"/}" ;;
+    *) where=$root ;;
+  esac
+  line=${line//\$HOME\/OcuDocket/$where}
+  cron_err=$root/demo/state/crontab.err
+  if current=$(crontab -l 2>"$cron_err" </dev/null); then
+    :
+  elif grep -qi 'no crontab' "$cron_err"; then
+    current=""
+  else
+    log cron "crontab -l failed: $(head -n 1 "$cron_err" | tr -cd ' -~' | cut -c1-200)"
+    [ -n "$cron_err" ] && rm -f -- "$cron_err"
+    die "The crontab could not be read. Nothing was changed."
+  fi
+  [ -n "$cron_err" ] && rm -f -- "$cron_err"
+  if printf '%s\n' "$current" | grep -v '^[[:space:]]*#' | grep -F 'demo/host-check.sh' | grep -qF -e "cd \"$where\" &&" -e "cd \"$root\" &&"; then
+    log cron "the crontab already runs the host check for this folder"
+    return 0
+  fi
+  tmp=$root/demo/state/crontab.deploy.tmp
+  {
+    if [ -n "$current" ]; then printf '%s\n' "$current"; fi
+    printf '%s\n' "$line"
+  } > "$tmp" || die "The crontab file could not be written."
+  if crontab "$tmp" </dev/null; then
+    [ -n "$tmp" ] && rm -f -- "$tmp"
+    log cron "the host check's line is in the crontab for $where"
+  else
+    [ -n "$tmp" ] && rm -f -- "$tmp"
+    log cron "crontab refused the file"
+    exit 1
+  fi
+}
+
+step_minutes() {
+  local line secs n
+  enter
+  [ -f "$env_demo" ] || die "demo/.env does not exist."
+  line=$(grep -E '^[^ ]+ installed .*seconds=[0-9]+' demo/log/host-check.log 2>/dev/null | tail -n 1)
+  if [ -z "$line" ]; then
+    log minutes "demo/log/host-check.log has no installed line with seconds=; nothing changed"
+    exit 1
+  fi
+  secs=${line##*seconds=}
+  secs=${secs%%[!0-9]*}
+  if [ "${#secs}" -gt 9 ]; then secs=999999999; fi
+  n=$(((10#$secs + 59) / 60))
+  if [ "$n" -lt 2 ]; then n=2; fi
+  if [ "$n" -gt 99 ]; then n=99; fi
+  env_set "$env_demo" DEMO_INSTALL_MINUTES "$n" || die "demo/.env could not be written."
+  docker compose up -d caddy </dev/null >/dev/null 2>&1 || { log minutes "DEMO_INSTALL_MINUTES=$n is written, and docker compose up -d caddy failed"; exit 1; }
+  log minutes "DEMO_INSTALL_MINUTES=$n from $secs seconds"
+  printf 'DEMO_INSTALL_MINUTES=%s\n' "$n"
+}
+
+step_label() {
+  local label=${1:-} digest=${2:-} tmp
+  enter
+  case $label in
+    '' | *[!A-Za-z0-9._+-]*) die "The label is not a plain label." ;;
+  esac
+  case $digest in
+    '' | *[!0-9a-f]*) die "The digest is not a hex digest." ;;
+  esac
+  tmp=$label_file.tmp
+  printf 'label=%s\ntime=%s\ndigest=%s\n' "$label" "$(stamp)" "$digest" > "$tmp" && chmod 600 "$tmp" && mv -f -- "$tmp" "$label_file" || die "demo/state/deploy.label could not be written."
+  log label "$label $digest"
+}
+
+step_log() {
+  local action=${1:-note} text
+  if [ $# -gt 0 ]; then shift; fi
+  enter
+  case $action in
+    *[!a-z-]*) action=note ;;
+  esac
+  text=$(printf '%s ' "$@" | tr -cd ' -~')
+  log "$action" "$text"
+}
+
+main() {
+  case $step in
+    check) step_check "$@" ;;
+    preflight) step_preflight "$@" ;;
+    state)
+      cd -- "$root" 2>/dev/null || true
+      print_state
+      ;;
+    configure) step_configure ;;
+    secret) step_secret "$@" ;;
+    home) step_home "$@" ;;
+    dataset) step_dataset ;;
+    validate) step_validate ;;
+    install) step_install "$@" ;;
+    update) step_update ;;
+    postcheck) step_postcheck ;;
+    cron) step_cron ;;
+    minutes) step_minutes ;;
+    label) step_label "$@" ;;
+    log) step_log "$@" ;;
+    *)
+      echo "usage: bash demo/deploy-host.sh check|preflight|state|configure|secret|home|dataset|validate|install|update|postcheck|cron|minutes|label|log" >&2
+      exit 2
+      ;;
+  esac
+}
+main "$@"
+exit $?

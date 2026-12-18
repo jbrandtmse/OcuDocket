@@ -1,0 +1,228 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "OcuDocket API: kpis",
+    "version": "1.0.0"
+  },
+  "paths": {
+    "/v1/kpis": {
+      "get": {
+        "operationId": "listKpis",
+        "summary": "The KPIs at the install's as-of date, each with its figure, rows and definition.",
+        "x-codeSamples": [
+          {
+            "lang": "Shell",
+            "label": "HTTP Basic",
+            "source": "curl -s -u sam:ocudocket http://localhost:52773/ocudocket/api/v1/kpis"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The envelope around the payload.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "common.json#/components/schemas/Envelope"
+                    },
+                    {
+                      "type": "object",
+                      "required": ["data"],
+                      "properties": {
+                        "data": {
+                          "type": "array",
+                          "items": {
+                            "$ref": "#/components/schemas/Kpi"
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "common.json#/components/responses/Unauthorized"
+          },
+          "default": {
+            "$ref": "common.json#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/v1/kpis/task-checks": {
+      "get": {
+        "operationId": "listKpiTaskChecks",
+        "summary": "The task checks of the KPIs, one for each task.",
+        "x-codeSamples": [
+          {
+            "lang": "Shell",
+            "label": "HTTP Basic",
+            "source": "curl -s -u sam:ocudocket http://localhost:52773/ocudocket/api/v1/kpis/task-checks"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The envelope around the payload.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "common.json#/components/schemas/Envelope"
+                    },
+                    {
+                      "type": "object",
+                      "required": ["data"],
+                      "properties": {
+                        "data": {
+                          "type": "array",
+                          "items": {
+                            "$ref": "#/components/schemas/TaskCheck"
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "common.json#/components/responses/Unauthorized"
+          },
+          "default": {
+            "$ref": "common.json#/components/responses/Error"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Kpi": {
+        "type": "object",
+        "description": "One KPI: its figure, the rows behind it when it has some, and the three terms of its definition.",
+        "required": ["id", "name", "figure", "units", "definition"],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "figure": {
+            "$ref": "common.json#/components/schemas/Figure"
+          },
+          "units": {
+            "type": "string"
+          },
+          "setting": {
+            "type": "string"
+          },
+          "rows": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/KpiRow"
+            }
+          },
+          "definition": {
+            "$ref": "#/components/schemas/KpiDefinition"
+          }
+        }
+      },
+      "KpiRow": {
+        "type": "object",
+        "description": "One row of a KPI: a name, its value, and the share with its two counts when the row has them.",
+        "required": ["name", "value"],
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "value": {
+            "$ref": "common.json#/components/schemas/Figure"
+          },
+          "counts": {
+            "$ref": "humidity.json#/components/schemas/TwoCounts"
+          }
+        }
+      },
+      "KpiDefinition": {
+        "type": "object",
+        "description": "What a KPI counts, what it is counted against and what it leaves out.",
+        "required": ["counted", "against", "leftOut"],
+        "additionalProperties": false,
+        "properties": {
+          "counted": {
+            "type": "string"
+          },
+          "against": {
+            "type": "string"
+          },
+          "leftOut": {
+            "type": "string"
+          }
+        }
+      },
+      "TaskCheck": {
+        "type": "object",
+        "description": "The check of one task: what was checked, and, only when the check compared, the expected value and the mark of each row. notCompared is present only when compared is false.",
+        "required": ["task", "compared", "rows"],
+        "additionalProperties": false,
+        "properties": {
+          "task": {
+            "type": "integer"
+          },
+          "compared": {
+            "type": "boolean"
+          },
+          "notCompared": {
+            "type": "string"
+          },
+          "rows": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TaskCheckRow"
+            }
+          }
+        }
+      },
+      "TaskCheckRow": {
+        "type": "object",
+        "description": "One checked value. expected and mark are present only when the check compared.",
+        "required": ["checked", "now"],
+        "additionalProperties": false,
+        "properties": {
+          "checked": {
+            "type": "string"
+          },
+          "expected": {
+            "$ref": "#/components/schemas/TaskValue"
+          },
+          "now": {
+            "$ref": "#/components/schemas/TaskValue"
+          },
+          "mark": {
+            "type": "string",
+            "enum": ["matches", "changed", "differs"]
+          }
+        }
+      },
+      "TaskValue": {
+        "description": "A figure, or a clock time as an instant.",
+        "oneOf": [
+          {
+            "$ref": "common.json#/components/schemas/Figure"
+          },
+          {
+            "$ref": "common.json#/components/schemas/Instant"
+          }
+        ]
+      }
+    }
+  }
+}

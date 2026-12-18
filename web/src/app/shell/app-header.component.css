@@ -1,0 +1,68 @@
+/* The host is the sticky box: a sticky box stays inside its parent, so it is the element that is as tall as the page's column. */
+:host {
+  display: block;
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background-color: var(--color-header);
+  border-bottom: var(--spacing-hairline) solid var(--color-line);
+}
+
+/* Below 600 px the header wraps and scrolls with the page, so it never covers a phone's screen (U-236). Each group wraps too, so
+   the as-of readout keeps whole words instead of shrinking to a column of letters. */
+@media (width < 37.5rem) {
+  :host {
+    position: static;
+  }
+
+  .group {
+    flex-wrap: wrap;
+  }
+}
+
+.bar {
+  box-sizing: border-box;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  column-gap: var(--spacing-20);
+  max-width: var(--spacing-content-max);
+  min-height: var(--spacing-header-height);
+  margin-inline: auto;
+  padding-inline: var(--spacing-gutter);
+}
+
+.bar.wrapped {
+  padding-bottom: var(--spacing-12);
+}
+
+.group {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-20);
+}
+
+/* The brand keeps its own clear space; the link pulls it back over the gutter so the mark stands at the gutter's edge. */
+.home {
+  display: block;
+  margin-inline-start: calc(var(--spacing-20) * -1);
+  text-decoration: none;
+}
+
+.divider {
+  flex: none;
+  align-self: center;
+  width: var(--spacing-hairline);
+  height: var(--spacing-36);
+  background-color: var(--color-line);
+}
+
+.end {
+  margin-inline-start: auto;
+}
+
+/* The dataset id names the data on a printed page; the screen does not show it. */
+.dataset {
+  display: none;
+}

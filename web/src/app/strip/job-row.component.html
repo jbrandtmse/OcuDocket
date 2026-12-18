@@ -1,0 +1,43 @@
+<span class="kind">
+  <ocu-status-pill tone="neutral">{{ (job().list ? 'strip.pill.list' : 'strip.pill.job') | ocuText }}</ocu-status-pill>
+</span>
+<span class="title type-body-strong">
+  @if (marked()) {
+    <ocu-status-pill class="next-step" tone="guide">{{ 'decision-list.pill.next-step' | ocuText }}</ocu-status-pill>
+  }
+  <span>{{ job().title }}</span>
+</span>
+<span class="figures type-body">{{ job().figures }}</span>
+<ocu-status>
+  @if (press(); as shown) {
+    <ocu-confirm-notice class="press" [view]="shown" [retry]="retry()" />
+  }
+</ocu-status>
+@if (press()?.kind !== 'progress') {
+  <div class="action-line">
+    @if (failed()) {
+      @if (job().failure; as failure) {
+        <span class="type-body">{{ failure }}</span>
+      }
+    } @else {
+      @if (job().sentence; as sentence) {
+        <span class="sentence type-body">{{ sentence }}</span>
+      }
+      @if (link(); as rows) {
+        <ocu-figure-link [closedText]="rows.label" [openText]="rows.hideLabel" [controls]="region()" [(expanded)]="open" />
+      }
+    }
+    @if (failedPill()) {
+      <ocu-status-pill class="side" tone="warning">{{ 'decision-list.pill.failed' | ocuText }}</ocu-status-pill>
+    } @else if (confirmedPill()) {
+      <ocu-status-pill class="side" tone="success" [check]="true">{{ 'strip.pill.confirmed' | ocuText }}</ocu-status-pill>
+    } @else if (press()?.kind === 'no-answer') {
+      <!-- A press with no answer claims no outcome: nothing stands in Confirm's place until the strip is read again. -->
+    } @else if (confirmable()) {
+      <ocu-button-secondary class="side" tone="action" (press)="pressConfirm()">{{ 'strip.job.confirm' | ocuText }}</ocu-button-secondary>
+    }
+  </div>
+}
+@if (link(); as rows) {
+  <ocu-figure-rows class="opened-rows" [class.open]="open()" [link]="false" [bare]="true" [region]="region()" [(open)]="open" [label]="rows.label" [hideLabel]="rows.hideLabel" [load]="rowsLoad" />
+}

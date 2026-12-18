@@ -1,0 +1,27 @@
+{
+  "figures": {
+    "need.forecast.baskets": 9717,
+    "need.open-orders.baskets": 916,
+    "supply.part008.first-short-day": "2026-12-26",
+    "supply.part008.short": 9524,
+    "supply.part004.first-short-day": "2027-01-06",
+    "supply.part004.short": 4261,
+    "supply.covered.on-order.lines": 212,
+    "supply.covered.on-order.units": 57611,
+    "supply.covered.on-order.value": "415894.50",
+    "supply.expires-unused.21.units": 99724,
+    "supply.expires-unused.21.value": "574904.00",
+    "supply.expires-unused.14.units": 93949,
+    "supply.expires-unused.14.value": "543269.00",
+    "supply.expires-unused.7.units": 88455,
+    "supply.expires-unused.7.value": "514250.00",
+    "supply.expires-unused.0.units": 81849,
+    "supply.expires-unused.0.value": "479391.00",
+    "supply.saves.14.units": 5776,
+    "supply.saves.14.value": "31636.00",
+    "supply.saves.7.units": 11269,
+    "supply.saves.7.value": "60654.00",
+    "supply.saves.0.units": 17876,
+    "supply.saves.0.value": "95514.00"
+  }
+}

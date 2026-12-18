@@ -1,0 +1,57 @@
+# Test only: stands in for the weather source (the site on :8080), and, on :8081, for the National Weather Service. /zz-forecast answers a fixed JSON that echoes the request's URI and Host, and
+# /zz-forecast-down answers 503. The three paths of the National Weather Service feed (the grid point, its stations and a
+# station's latest observation) answer a fixed JSON that echoes the URI, the Host, the User-Agent and the Accept header.
+{
+	admin off
+	auto_https off
+}
+
+:8080 {
+	handle /zz-forecast-down {
+		respond "Unavailable" 503
+	}
+
+	handle /zz-forecast* {
+		header Content-Type application/json
+		respond `{"forecast":"fixed","uri":"{http.request.uri}","host":"{http.request.host}"}`
+	}
+
+	@nws path /gridpoints/CTP/109,38 /gridpoints/CTP/109,38/stations /stations/*/observations/latest
+	handle @nws {
+		header Content-Type application/geo+json
+		respond `{"nws":"fixed","uri":"{http.request.uri}","host":"{http.request.host}","agent":"{http.request.header.User-Agent}","accept":"{http.request.header.Accept}"}`
+	}
+
+	handle {
+		respond "Not found" 404
+	}
+}
+
+# The second site stands in for the National Weather Service: the feed's three paths answer service-shaped bodies, application/geo+json,
+# from the files of /etc/stub/nws (the test writes forecast.json, stations.json and observation.json there). Any other path is a 404.
+:8081 {
+	root * /etc/stub/nws
+	header Content-Type application/geo+json
+
+	@grid path /gridpoints/CTP/109,38
+	handle @grid {
+		rewrite * /forecast.json
+		file_server
+	}
+
+	@stations path /gridpoints/CTP/109,38/stations
+	handle @stations {
+		rewrite * /stations.json
+		file_server
+	}
+
+	@observation path_regexp station ^/stations/[A-Za-z0-9]{3,5}/observations/latest$
+	handle @observation {
+		rewrite * /observation.json
+		file_server
+	}
+
+	handle {
+		respond "Not found" 404
+	}
+}

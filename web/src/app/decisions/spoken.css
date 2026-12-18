@@ -1,0 +1,10 @@
+/* The same words for a screen reader as "from ... to ...", out of sight. */
+.spoken {
+  position: absolute;
+  inline-size: var(--spacing-hairline);
+  block-size: var(--spacing-hairline);
+  margin: calc(var(--spacing-hairline) * -1);
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

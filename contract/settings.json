@@ -1,0 +1,314 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "OcuDocket API: settings",
+    "version": "1.0.0"
+  },
+  "paths": {
+    "/v1/settings": {
+      "get": {
+        "operationId": "listSettings",
+        "summary": "The settings of the loaded steps, each with its value and the line on what it affects.",
+        "x-codeSamples": [
+          {
+            "lang": "Shell",
+            "label": "HTTP Basic",
+            "source": "curl -s -u sam:ocudocket http://localhost:52773/ocudocket/api/v1/settings"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The envelope around the payload.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "common.json#/components/schemas/Envelope"
+                    },
+                    {
+                      "type": "object",
+                      "required": ["data"],
+                      "properties": {
+                        "data": {
+                          "type": "array",
+                          "items": {
+                            "$ref": "#/components/schemas/Setting"
+                          }
+                        }
+                      }
+                    }
+                  ]
+                },
+                "examples": {
+                  "seven": {
+                    "summary": "The seven settings of the full plan, with the four values of the minimum days.",
+                    "value": {
+                      "asOf": "2026-12-11",
+                      "asOfText": "Friday, December 11, 2026",
+                      "dataset": "supplied",
+                      "stateVersion": "1-0",
+                      "data": [
+                        {
+                          "id": "minimum-days",
+                          "name": "Minimum days",
+                          "value": "21 days",
+                          "affects": "Shippable stock, the pack-first list, and every decision that depends on the minimum days",
+                          "changeable": true,
+                          "choices": [
+                            {
+                              "days": 21,
+                              "text": "21 days",
+                              "saves": "Nothing",
+                              "shelfLifeLeft": "17 days",
+                              "current": true
+                            },
+                            {
+                              "days": 14,
+                              "text": "14 days",
+                              "saves": "5,906 units, $31,661.00",
+                              "shelfLifeLeft": "10 days",
+                              "current": false
+                            },
+                            {
+                              "days": 7,
+                              "text": "7 days",
+                              "saves": "11,689 units, $61,855.00",
+                              "shelfLifeLeft": "3 days",
+                              "current": false
+                            },
+                            {
+                              "days": 0,
+                              "text": "0 days (pack until expiry)",
+                              "saves": "18,129 units, $96,135.00",
+                              "shelfLifeLeft": "None",
+                              "current": false
+                            }
+                          ]
+                        },
+                        {
+                          "id": "soft-goods-categories",
+                          "name": "Soft goods categories",
+                          "value": "Cookies and Candy",
+                          "affects": "The soft goods a storm warning counts",
+                          "changeable": false
+                        },
+                        {
+                          "id": "humidity-threshold",
+                          "name": "Humidity threshold",
+                          "value": "90% relative humidity",
+                          "affects": "The hours that count as humid",
+                          "changeable": false
+                        },
+                        {
+                          "id": "shortest-humid-period",
+                          "name": "Shortest humid period",
+                          "value": "12 hours in a row",
+                          "affects": "How long a humid period must last",
+                          "changeable": false
+                        },
+                        {
+                          "id": "storm-look-ahead",
+                          "name": "How far ahead a storm warning looks",
+                          "value": "48 hours",
+                          "affects": "How soon a humid period must start to raise a storm warning",
+                          "changeable": false
+                        },
+                        {
+                          "id": "large-amount",
+                          "name": "Large amount",
+                          "value": "$10,000.00",
+                          "affects": "The amounts that ask first",
+                          "changeable": false
+                        },
+                        {
+                          "id": "unreliable-share",
+                          "name": "On-time share below which a supplier is unreliable",
+                          "value": "75%",
+                          "affects": "The suppliers that count as unreliable",
+                          "changeable": false
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "common.json#/components/responses/Unauthorized"
+          },
+          "default": {
+            "$ref": "common.json#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/v1/settings/minimum-days": {
+      "put": {
+        "operationId": "changeMinimumDays",
+        "summary": "Change the minimum days, resting on the value the reader saw.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MinimumDaysChange"
+              },
+              "examples": {
+                "to-14": {
+                  "summary": "Change the minimum days from 21 to 14.",
+                  "value": {
+                    "oldValue": 21,
+                    "newValue": 14
+                  }
+                }
+              }
+            }
+          }
+        },
+        "x-codeSamples": [
+          {
+            "lang": "Shell",
+            "label": "HTTP Basic",
+            "source": "curl -s -u sam:ocudocket -X PUT -H \"Content-Type: application/json\" -d '{\"oldValue\":21,\"newValue\":14}' http://localhost:52773/ocudocket/api/v1/settings/minimum-days"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The envelope around the payload.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "common.json#/components/schemas/Envelope"
+                    },
+                    {
+                      "type": "object",
+                      "required": ["data"],
+                      "properties": {
+                        "data": {
+                          "$ref": "decisions.json#/components/schemas/PressAnswer"
+                        }
+                      }
+                    }
+                  ]
+                },
+                "examples": {
+                  "applied": {
+                    "summary": "The applied answer of changing the minimum days to 14.",
+                    "value": {
+                      "asOf": "2026-12-11",
+                      "asOfText": "Friday, December 11, 2026",
+                      "dataset": "supplied",
+                      "stateVersion": "1-6",
+                      "data": {
+                        "outcome": "applied",
+                        "sentence": "",
+                        "effect": [
+                          {
+                            "name": "Minimum days",
+                            "before": {
+                              "text": "21 days",
+                              "value": "21"
+                            },
+                            "after": {
+                              "text": "14 days",
+                              "value": "14"
+                            }
+                          }
+                        ],
+                        "moved": [],
+                        "remaining": "",
+                        "logEntry": "log-0006",
+                        "stateVersion": "1-6"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "common.json#/components/responses/Unauthorized"
+          },
+          "default": {
+            "$ref": "common.json#/components/responses/Error"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Setting": {
+        "type": "object",
+        "description": "One setting: its name, its value as shown, the line on what it affects, and whether it can be changed.",
+        "required": ["id", "name", "value", "affects", "changeable"],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "value": {
+            "type": "string"
+          },
+          "affects": {
+            "type": "string"
+          },
+          "changeable": {
+            "type": "boolean"
+          },
+          "choices": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MinimumDaysChoice"
+            },
+            "description": "The values the minimum days offers; on the minimum days setting only."
+          }
+        }
+      },
+      "MinimumDaysChoice": {
+        "type": "object",
+        "description": "One value of the minimum days: what it saves and the shelf life it leaves for stores.",
+        "required": ["days", "text", "saves", "shelfLifeLeft", "current"],
+        "additionalProperties": false,
+        "properties": {
+          "days": {
+            "type": "integer"
+          },
+          "text": {
+            "type": "string"
+          },
+          "saves": {
+            "type": "string"
+          },
+          "shelfLifeLeft": {
+            "type": "string"
+          },
+          "current": {
+            "type": "boolean"
+          }
+        }
+      },
+      "MinimumDaysChange": {
+        "type": "object",
+        "description": "What a change of the minimum days rests on: the value the reader saw and the value to change to.",
+        "required": ["oldValue", "newValue"],
+        "additionalProperties": false,
+        "properties": {
+          "oldValue": {
+            "type": "integer"
+          },
+          "newValue": {
+            "type": "integer"
+          }
+        }
+      }
+    }
+  }
+}

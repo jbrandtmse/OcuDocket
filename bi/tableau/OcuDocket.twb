@@ -1,0 +1,495 @@
+<?xml version='1.0' encoding='utf-8' ?>
+
+<!-- OcuDocket Tableau workbook: a JDBC connection to a local install for each of two read-only views, two tables and one supplier pick. -->
+<workbook original-version='18.1' source-build='2026.3.2 (20263.26.1120.1648)' source-platform='mac' version='18.1' xmlns:user='http://www.tableausoftware.com/xml/user'>
+  <document-format-change-manifest>
+    <AnimationOnByDefault />
+    <MarkAnimation />
+    <ObjectModelEncapsulateLegacy />
+    <ObjectModelTableType />
+    <SchemaViewerObjectModel />
+    <SetMembershipControl />
+    <SheetIdentifierTracking />
+    <WindowsPersistSimpleIdentifiers />
+  </document-format-change-manifest>
+  <preferences>
+    <preference name='ui.encoding.shelf.height' value='24' />
+    <preference name='ui.shelf.height' value='26' />
+  </preferences>
+  <style>
+    <style-rule element='animation'>
+      <format attr='animation-on' value='ao-off' />
+    </style-rule>
+  </style>
+  <datasources>
+    <datasource hasconnection='false' inline='true' name='Parameters' version='18.1'>
+      <aliases enabled='yes' />
+      <column caption='Supplier' datatype='string' name='[Parameter 1]' param-domain-type='list' role='measure' type='nominal' value='&quot;Golden Oven Bakery&quot;'>
+        <calculation class='tableau' formula='&quot;Golden Oven Bakery&quot;' />
+        <members>
+          <member value='&quot;Cocoa Ridge Chocolatiers&quot;' />
+          <member value='&quot;Golden Oven Bakery&quot;' />
+          <member value='&quot;Harvest Hollow Nut Co.&quot;' />
+          <member value='&quot;North Pole Confections&quot;' />
+          <member value='&quot;Prairie Crunch Snacks&quot;' />
+          <member value='&quot;Ribbon &amp; Box Packaging&quot;' />
+        </members>
+      </column>
+    </datasource>
+    <datasource caption='Late shipments' inline='true' name='federated.0c0d0l0a0t0e0s0h0i0p0m0e0n0t' version='18.1'>
+      <connection class='federated'>
+        <named-connections>
+          <named-connection caption='127.0.0.1' name='genericjdbc.0c0d0j0d0b0c0l0a0t0e0s0h0i0p'>
+            <connection class='genericjdbc' dbname='SC' dialect='genericjdbc' jdbcproperties='' jdbcurl='jdbc:IRIS://127.0.0.1:1972/SC' port='1972' schema='OcuDocket_BI_Tableau' server='127.0.0.1' username='ocudocket_tableau' warehouse=''>
+              <connection-customization class='genericjdbc' enabled='true' version='18.1'>
+                <vendor name='genericjdbc' />
+                <driver name='genericjdbc' />
+                <customizations>
+                  <customization name='CAP_QUERY_GROUP_BY_DEGREE' value='no' />
+                  <customization name='CAP_QUERY_TOPSTYLE_LIMIT' value='no' />
+                  <customization name='CAP_QUERY_TOPSTYLE_TOP' value='yes' />
+                </customizations>
+              </connection-customization>
+            </connection>
+          </named-connection>
+        </named-connections>
+        <relation connection='genericjdbc.0c0d0j0d0b0c0l0a0t0e0s0h0i0p' name='LateShipments' table='[OcuDocket_BI_Tableau].[LateShipments]' type='table' />
+        <metadata-records>
+          <metadata-record class='column'>
+            <remote-name>SupplierId</remote-name>
+            <remote-type>129</remote-type>
+            <local-name>[SupplierId]</local-name>
+            <parent-name>[LateShipments]</parent-name>
+            <remote-alias>SupplierId</remote-alias>
+            <ordinal>0</ordinal>
+            <local-type>string</local-type>
+            <aggregation>Count</aggregation>
+            <contains-null>true</contains-null>
+            <collation flag='0' name='binary' />
+            <attributes>
+              <attribute datatype='string' name='DebugRemoteType'>&quot;SQL_VARCHAR&quot;</attribute>
+            </attributes>
+            <object-id>[LateShipments_8d4e2b6a1f0c4739b5a8e1d2c6f70b34]</object-id>
+          </metadata-record>
+          <metadata-record class='column'>
+            <remote-name>SupplierName</remote-name>
+            <remote-type>129</remote-type>
+            <local-name>[SupplierName]</local-name>
+            <parent-name>[LateShipments]</parent-name>
+            <remote-alias>SupplierName</remote-alias>
+            <ordinal>1</ordinal>
+            <local-type>string</local-type>
+            <aggregation>Count</aggregation>
+            <contains-null>true</contains-null>
+            <collation flag='0' name='binary' />
+            <attributes>
+              <attribute datatype='string' name='DebugRemoteType'>&quot;SQL_VARCHAR&quot;</attribute>
+            </attributes>
+            <object-id>[LateShipments_8d4e2b6a1f0c4739b5a8e1d2c6f70b34]</object-id>
+          </metadata-record>
+          <metadata-record class='column'>
+            <remote-name>ShipmentId</remote-name>
+            <remote-type>129</remote-type>
+            <local-name>[ShipmentId]</local-name>
+            <parent-name>[LateShipments]</parent-name>
+            <remote-alias>ShipmentId</remote-alias>
+            <ordinal>2</ordinal>
+            <local-type>string</local-type>
+            <aggregation>Count</aggregation>
+            <contains-null>true</contains-null>
+            <collation flag='0' name='binary' />
+            <attributes>
+              <attribute datatype='string' name='DebugRemoteType'>&quot;SQL_VARCHAR&quot;</attribute>
+            </attributes>
+            <object-id>[LateShipments_8d4e2b6a1f0c4739b5a8e1d2c6f70b34]</object-id>
+          </metadata-record>
+          <metadata-record class='column'>
+            <remote-name>ExpectedDate</remote-name>
+            <remote-type>133</remote-type>
+            <local-name>[ExpectedDate]</local-name>
+            <parent-name>[LateShipments]</parent-name>
+            <remote-alias>ExpectedDate</remote-alias>
+            <ordinal>3</ordinal>
+            <local-type>date</local-type>
+            <aggregation>Count</aggregation>
+            <contains-null>true</contains-null>
+            <attributes>
+              <attribute datatype='string' name='DebugRemoteType'>&quot;SQL_TYPE_DATE&quot;</attribute>
+            </attributes>
+            <object-id>[LateShipments_8d4e2b6a1f0c4739b5a8e1d2c6f70b34]</object-id>
+          </metadata-record>
+          <metadata-record class='column'>
+            <remote-name>ActualDate</remote-name>
+            <remote-type>133</remote-type>
+            <local-name>[ActualDate]</local-name>
+            <parent-name>[LateShipments]</parent-name>
+            <remote-alias>ActualDate</remote-alias>
+            <ordinal>4</ordinal>
+            <local-type>date</local-type>
+            <aggregation>Count</aggregation>
+            <contains-null>true</contains-null>
+            <attributes>
+              <attribute datatype='string' name='DebugRemoteType'>&quot;SQL_TYPE_DATE&quot;</attribute>
+            </attributes>
+            <object-id>[LateShipments_8d4e2b6a1f0c4739b5a8e1d2c6f70b34]</object-id>
+          </metadata-record>
+          <metadata-record class='column'>
+            <remote-name>DaysLate</remote-name>
+            <remote-type>3</remote-type>
+            <local-name>[DaysLate]</local-name>
+            <parent-name>[LateShipments]</parent-name>
+            <remote-alias>DaysLate</remote-alias>
+            <ordinal>5</ordinal>
+            <local-type>integer</local-type>
+            <aggregation>Sum</aggregation>
+            <contains-null>true</contains-null>
+            <attributes>
+              <attribute datatype='string' name='DebugRemoteType'>&quot;SQL_INTEGER&quot;</attribute>
+            </attributes>
+            <object-id>[LateShipments_8d4e2b6a1f0c4739b5a8e1d2c6f70b34]</object-id>
+          </metadata-record>
+        </metadata-records>
+      </connection>
+      <aliases enabled='yes' />
+      <column caption='Arrival date' datatype='date' default-format='*dddd, mmmm d, yyyy' name='[ActualDate]' role='dimension' type='ordinal' />
+      <column caption='Is the picked supplier' datatype='boolean' name='[Calculation_3130000000000001]' role='dimension' type='nominal'>
+        <calculation class='tableau' formula='[SupplierName] = [Parameters].[Parameter 1]' />
+      </column>
+      <column caption='Days late' datatype='integer' name='[DaysLate]' role='dimension' type='ordinal' />
+      <column caption='Expected date' datatype='date' default-format='*dddd, mmmm d, yyyy' name='[ExpectedDate]' role='dimension' type='ordinal' />
+      <column caption='Shipment' datatype='string' name='[ShipmentId]' role='dimension' type='nominal' />
+      <column datatype='string' hidden='true' name='[SupplierId]' role='dimension' type='nominal' />
+      <column caption='Supplier' datatype='string' name='[SupplierName]' role='dimension' type='nominal' />
+      <column caption='LateShipments' datatype='table' name='[__tableau_internal_object_id__].[LateShipments_8d4e2b6a1f0c4739b5a8e1d2c6f70b34]' role='measure' type='quantitative' />
+      <layout dim-ordering='alphabetic' measure-ordering='alphabetic' show-structure='true' />
+      <semantic-values>
+        <semantic-value key='[Country].[Name]' value='&quot;United States&quot;' />
+      </semantic-values>
+      <object-graph>
+        <objects>
+          <object caption='LateShipments' id='LateShipments_8d4e2b6a1f0c4739b5a8e1d2c6f70b34'>
+            <properties context=''>
+              <relation connection='genericjdbc.0c0d0j0d0b0c0l0a0t0e0s0h0i0p' name='LateShipments' table='[OcuDocket_BI_Tableau].[LateShipments]' type='table' />
+            </properties>
+          </object>
+        </objects>
+      </object-graph>
+    </datasource>
+    <datasource caption='Sales orders at stake' inline='true' name='federated.0c0d0o0r0d0e0r0s0a0t0s0t0a0k' version='18.1'>
+      <connection class='federated'>
+        <named-connections>
+          <named-connection caption='127.0.0.1' name='genericjdbc.0c0d0j0d0b0c0o0r0d0e0r0s0a0t'>
+            <connection class='genericjdbc' dbname='SC' dialect='genericjdbc' jdbcproperties='' jdbcurl='jdbc:IRIS://127.0.0.1:1972/SC' port='1972' schema='OcuDocket_BI_Tableau' server='127.0.0.1' username='ocudocket_tableau' warehouse=''>
+              <connection-customization class='genericjdbc' enabled='true' version='18.1'>
+                <vendor name='genericjdbc' />
+                <driver name='genericjdbc' />
+                <customizations>
+                  <customization name='CAP_QUERY_GROUP_BY_DEGREE' value='no' />
+                  <customization name='CAP_QUERY_TOPSTYLE_LIMIT' value='no' />
+                  <customization name='CAP_QUERY_TOPSTYLE_TOP' value='yes' />
+                </customizations>
+              </connection-customization>
+            </connection>
+          </named-connection>
+        </named-connections>
+        <relation connection='genericjdbc.0c0d0j0d0b0c0o0r0d0e0r0s0a0t' name='OrdersAtStake' table='[OcuDocket_BI_Tableau].[OrdersAtStake]' type='table' />
+        <metadata-records>
+          <metadata-record class='column'>
+            <remote-name>SupplierId</remote-name>
+            <remote-type>129</remote-type>
+            <local-name>[SupplierId]</local-name>
+            <parent-name>[OrdersAtStake]</parent-name>
+            <remote-alias>SupplierId</remote-alias>
+            <ordinal>0</ordinal>
+            <local-type>string</local-type>
+            <aggregation>Count</aggregation>
+            <contains-null>true</contains-null>
+            <collation flag='0' name='binary' />
+            <attributes>
+              <attribute datatype='string' name='DebugRemoteType'>&quot;SQL_VARCHAR&quot;</attribute>
+            </attributes>
+            <object-id>[OrdersAtStake_3f7a9c1e5b2d4086a9c3e7f1b5d82a46]</object-id>
+          </metadata-record>
+          <metadata-record class='column'>
+            <remote-name>SupplierName</remote-name>
+            <remote-type>129</remote-type>
+            <local-name>[SupplierName]</local-name>
+            <parent-name>[OrdersAtStake]</parent-name>
+            <remote-alias>SupplierName</remote-alias>
+            <ordinal>1</ordinal>
+            <local-type>string</local-type>
+            <aggregation>Count</aggregation>
+            <contains-null>true</contains-null>
+            <collation flag='0' name='binary' />
+            <attributes>
+              <attribute datatype='string' name='DebugRemoteType'>&quot;SQL_VARCHAR&quot;</attribute>
+            </attributes>
+            <object-id>[OrdersAtStake_3f7a9c1e5b2d4086a9c3e7f1b5d82a46]</object-id>
+          </metadata-record>
+          <metadata-record class='column'>
+            <remote-name>SalesOrderId</remote-name>
+            <remote-type>129</remote-type>
+            <local-name>[SalesOrderId]</local-name>
+            <parent-name>[OrdersAtStake]</parent-name>
+            <remote-alias>SalesOrderId</remote-alias>
+            <ordinal>2</ordinal>
+            <local-type>string</local-type>
+            <aggregation>Count</aggregation>
+            <contains-null>true</contains-null>
+            <collation flag='0' name='binary' />
+            <attributes>
+              <attribute datatype='string' name='DebugRemoteType'>&quot;SQL_VARCHAR&quot;</attribute>
+            </attributes>
+            <object-id>[OrdersAtStake_3f7a9c1e5b2d4086a9c3e7f1b5d82a46]</object-id>
+          </metadata-record>
+          <metadata-record class='column'>
+            <remote-name>CustomerId</remote-name>
+            <remote-type>129</remote-type>
+            <local-name>[CustomerId]</local-name>
+            <parent-name>[OrdersAtStake]</parent-name>
+            <remote-alias>CustomerId</remote-alias>
+            <ordinal>3</ordinal>
+            <local-type>string</local-type>
+            <aggregation>Count</aggregation>
+            <contains-null>true</contains-null>
+            <collation flag='0' name='binary' />
+            <attributes>
+              <attribute datatype='string' name='DebugRemoteType'>&quot;SQL_VARCHAR&quot;</attribute>
+            </attributes>
+            <object-id>[OrdersAtStake_3f7a9c1e5b2d4086a9c3e7f1b5d82a46]</object-id>
+          </metadata-record>
+          <metadata-record class='column'>
+            <remote-name>RequestedShipDate</remote-name>
+            <remote-type>133</remote-type>
+            <local-name>[RequestedShipDate]</local-name>
+            <parent-name>[OrdersAtStake]</parent-name>
+            <remote-alias>RequestedShipDate</remote-alias>
+            <ordinal>4</ordinal>
+            <local-type>date</local-type>
+            <aggregation>Count</aggregation>
+            <contains-null>true</contains-null>
+            <attributes>
+              <attribute datatype='string' name='DebugRemoteType'>&quot;SQL_TYPE_DATE&quot;</attribute>
+            </attributes>
+            <object-id>[OrdersAtStake_3f7a9c1e5b2d4086a9c3e7f1b5d82a46]</object-id>
+          </metadata-record>
+        </metadata-records>
+      </connection>
+      <aliases enabled='yes' />
+      <column caption='Is the picked supplier' datatype='boolean' name='[Calculation_3130000000000002]' role='dimension' type='nominal'>
+        <calculation class='tableau' formula='[SupplierName] = [Parameters].[Parameter 1]' />
+      </column>
+      <column caption='Customer' datatype='string' name='[CustomerId]' role='dimension' type='nominal' />
+      <column caption='Requested ship date' datatype='date' default-format='*dddd, mmmm d, yyyy' name='[RequestedShipDate]' role='dimension' type='ordinal' />
+      <column caption='Sales order' datatype='string' name='[SalesOrderId]' role='dimension' type='nominal' />
+      <column datatype='string' hidden='true' name='[SupplierId]' role='dimension' type='nominal' />
+      <column caption='Supplier' datatype='string' name='[SupplierName]' role='dimension' type='nominal' />
+      <column caption='OrdersAtStake' datatype='table' name='[__tableau_internal_object_id__].[OrdersAtStake_3f7a9c1e5b2d4086a9c3e7f1b5d82a46]' role='measure' type='quantitative' />
+      <layout dim-ordering='alphabetic' measure-ordering='alphabetic' show-structure='true' />
+      <semantic-values>
+        <semantic-value key='[Country].[Name]' value='&quot;United States&quot;' />
+      </semantic-values>
+      <object-graph>
+        <objects>
+          <object caption='OrdersAtStake' id='OrdersAtStake_3f7a9c1e5b2d4086a9c3e7f1b5d82a46'>
+            <properties context=''>
+              <relation connection='genericjdbc.0c0d0j0d0b0c0o0r0d0e0r0s0a0t' name='OrdersAtStake' table='[OcuDocket_BI_Tableau].[OrdersAtStake]' type='table' />
+            </properties>
+          </object>
+        </objects>
+      </object-graph>
+    </datasource>
+  </datasources>
+  <worksheets>
+    <worksheet name='Late shipments'>
+      <table>
+        <view>
+          <datasources>
+            <datasource caption='Late shipments' name='federated.0c0d0l0a0t0e0s0h0i0p0m0e0n0t' />
+            <datasource name='Parameters' />
+          </datasources>
+          <datasource-dependencies datasource='Parameters'>
+            <column caption='Supplier' datatype='string' name='[Parameter 1]' param-domain-type='list' role='measure' type='nominal' value='&quot;Golden Oven Bakery&quot;'>
+              <calculation class='tableau' formula='&quot;Golden Oven Bakery&quot;' />
+            </column>
+          </datasource-dependencies>
+          <datasource-dependencies datasource='federated.0c0d0l0a0t0e0s0h0i0p0m0e0n0t'>
+            <column caption='Arrival date' datatype='date' default-format='*dddd, mmmm d, yyyy' name='[ActualDate]' role='dimension' type='ordinal' />
+            <column caption='Is the picked supplier' datatype='boolean' name='[Calculation_3130000000000001]' role='dimension' type='nominal'>
+              <calculation class='tableau' formula='[SupplierName] = [Parameters].[Parameter 1]' />
+            </column>
+            <column caption='Days late' datatype='integer' name='[DaysLate]' role='dimension' type='ordinal' />
+            <column caption='Expected date' datatype='date' default-format='*dddd, mmmm d, yyyy' name='[ExpectedDate]' role='dimension' type='ordinal' />
+            <column caption='Shipment' datatype='string' name='[ShipmentId]' role='dimension' type='nominal' />
+            <column caption='Supplier' datatype='string' name='[SupplierName]' role='dimension' type='nominal' />
+            <column-instance column='[ActualDate]' derivation='None' name='[none:ActualDate:ok]' pivot='key' type='ordinal' />
+            <column-instance column='[Calculation_3130000000000001]' derivation='None' name='[none:Calculation_3130000000000001:nk]' pivot='key' type='nominal' />
+            <column-instance column='[DaysLate]' derivation='None' name='[none:DaysLate:ok]' pivot='key' type='ordinal' />
+            <column-instance column='[ExpectedDate]' derivation='None' name='[none:ExpectedDate:ok]' pivot='key' type='ordinal' />
+            <column-instance column='[ShipmentId]' derivation='None' name='[none:ShipmentId:nk]' pivot='key' type='nominal' />
+          </datasource-dependencies>
+          <filter class='categorical' column='[federated.0c0d0l0a0t0e0s0h0i0p0m0e0n0t].[none:Calculation_3130000000000001:nk]'>
+            <groupfilter function='member' level='[none:Calculation_3130000000000001:nk]' member='true' user:ui-domain='database' user:ui-enumeration='inclusive' user:ui-marker='enumerate' />
+          </filter>
+          <slices>
+            <column>[federated.0c0d0l0a0t0e0s0h0i0p0m0e0n0t].[none:Calculation_3130000000000001:nk]</column>
+          </slices>
+          <aggregation value='true' />
+        </view>
+        <style />
+        <panes>
+          <pane selection-relaxation-option='selection-relaxation-allow'>
+            <view>
+              <breakdown value='auto' />
+            </view>
+            <mark class='Text' />
+          </pane>
+        </panes>
+        <rows>([federated.0c0d0l0a0t0e0s0h0i0p0m0e0n0t].[none:ShipmentId:nk] / ([federated.0c0d0l0a0t0e0s0h0i0p0m0e0n0t].[none:ExpectedDate:ok] / ([federated.0c0d0l0a0t0e0s0h0i0p0m0e0n0t].[none:ActualDate:ok] / [federated.0c0d0l0a0t0e0s0h0i0p0m0e0n0t].[none:DaysLate:ok])))</rows>
+        <cols />
+      </table>
+      <simple-id uuid='{6B1C4E20-3A5D-4F7E-9C18-2D0A7B5E4F31}' />
+    </worksheet>
+    <worksheet name='Sales orders at stake'>
+      <table>
+        <view>
+          <datasources>
+            <datasource caption='Sales orders at stake' name='federated.0c0d0o0r0d0e0r0s0a0t0s0t0a0k' />
+            <datasource name='Parameters' />
+          </datasources>
+          <datasource-dependencies datasource='Parameters'>
+            <column caption='Supplier' datatype='string' name='[Parameter 1]' param-domain-type='list' role='measure' type='nominal' value='&quot;Golden Oven Bakery&quot;'>
+              <calculation class='tableau' formula='&quot;Golden Oven Bakery&quot;' />
+            </column>
+          </datasource-dependencies>
+          <datasource-dependencies datasource='federated.0c0d0o0r0d0e0r0s0a0t0s0t0a0k'>
+            <column caption='Is the picked supplier' datatype='boolean' name='[Calculation_3130000000000002]' role='dimension' type='nominal'>
+              <calculation class='tableau' formula='[SupplierName] = [Parameters].[Parameter 1]' />
+            </column>
+            <column caption='Customer' datatype='string' name='[CustomerId]' role='dimension' type='nominal' />
+            <column caption='Requested ship date' datatype='date' default-format='*dddd, mmmm d, yyyy' name='[RequestedShipDate]' role='dimension' type='ordinal' />
+            <column caption='Sales order' datatype='string' name='[SalesOrderId]' role='dimension' type='nominal' />
+            <column caption='Supplier' datatype='string' name='[SupplierName]' role='dimension' type='nominal' />
+            <column-instance column='[Calculation_3130000000000002]' derivation='None' name='[none:Calculation_3130000000000002:nk]' pivot='key' type='nominal' />
+            <column-instance column='[CustomerId]' derivation='None' name='[none:CustomerId:nk]' pivot='key' type='nominal' />
+            <column-instance column='[RequestedShipDate]' derivation='None' name='[none:RequestedShipDate:ok]' pivot='key' type='ordinal' />
+            <column-instance column='[SalesOrderId]' derivation='None' name='[none:SalesOrderId:nk]' pivot='key' type='nominal' />
+          </datasource-dependencies>
+          <filter class='categorical' column='[federated.0c0d0o0r0d0e0r0s0a0t0s0t0a0k].[none:Calculation_3130000000000002:nk]'>
+            <groupfilter function='member' level='[none:Calculation_3130000000000002:nk]' member='true' user:ui-domain='database' user:ui-enumeration='inclusive' user:ui-marker='enumerate' />
+          </filter>
+          <slices>
+            <column>[federated.0c0d0o0r0d0e0r0s0a0t0s0t0a0k].[none:Calculation_3130000000000002:nk]</column>
+          </slices>
+          <aggregation value='true' />
+        </view>
+        <style />
+        <panes>
+          <pane selection-relaxation-option='selection-relaxation-allow'>
+            <view>
+              <breakdown value='auto' />
+            </view>
+            <mark class='Text' />
+          </pane>
+        </panes>
+        <rows>([federated.0c0d0o0r0d0e0r0s0a0t0s0t0a0k].[none:SalesOrderId:nk] / ([federated.0c0d0o0r0d0e0r0s0a0t0s0t0a0k].[none:CustomerId:nk] / [federated.0c0d0o0r0d0e0r0s0a0t0s0t0a0k].[none:RequestedShipDate:ok]))</rows>
+        <cols />
+      </table>
+      <simple-id uuid='{9E2D7A41-8B3C-4A60-B5F9-1C4E8D0A6B72}' />
+    </worksheet>
+  </worksheets>
+  <dashboards>
+    <dashboard name='Late shipments and the sales orders they hold up'>
+      <style />
+      <size maxheight='900' maxwidth='1400' minheight='900' minwidth='1400' />
+      <datasources>
+        <datasource name='Parameters' />
+      </datasources>
+      <datasource-dependencies datasource='Parameters'>
+        <column caption='Supplier' datatype='string' name='[Parameter 1]' param-domain-type='list' role='measure' type='nominal' value='&quot;Golden Oven Bakery&quot;'>
+          <calculation class='tableau' formula='&quot;Golden Oven Bakery&quot;' />
+          <members>
+            <member value='&quot;Cocoa Ridge Chocolatiers&quot;' />
+            <member value='&quot;Golden Oven Bakery&quot;' />
+            <member value='&quot;Harvest Hollow Nut Co.&quot;' />
+            <member value='&quot;North Pole Confections&quot;' />
+            <member value='&quot;Prairie Crunch Snacks&quot;' />
+            <member value='&quot;Ribbon &amp; Box Packaging&quot;' />
+          </members>
+        </column>
+      </datasource-dependencies>
+      <zones>
+        <zone h='100000' id='4' type-v2='layout-basic' w='100000' x='0' y='0'>
+          <zone h='100000' id='5' param='vert' type-v2='layout-flow' w='100000' x='0' y='0'>
+            <zone h='3778' id='6' type-v2='title' w='100000' x='0' y='0' />
+            <zone h='4889' id='7' mode='compact' param='[Parameters].[Parameter 1]' type-v2='paramctrl' w='100000' x='0' y='3778'>
+              <zone-style>
+                <format attr='border-color' value='#444444' />
+                <format attr='border-style' value='none' />
+                <format attr='border-width' value='0' />
+                <format attr='background-color' value='#ffffff' />
+              </zone-style>
+            </zone>
+            <zone h='45666' id='8' name='Late shipments' w='100000' x='0' y='8667'>
+              <layout-cache type-h='fixed' type-w='fixed' />
+            </zone>
+            <zone h='45667' id='9' name='Sales orders at stake' w='100000' x='0' y='54333'>
+              <layout-cache type-h='fixed' type-w='fixed' />
+            </zone>
+          </zone>
+        </zone>
+      </zones>
+      <simple-id uuid='{C4A8F1B3-5D2E-4C97-A0B6-7E3F9D1C2A58}' />
+    </dashboard>
+  </dashboards>
+  <windows source-height='30'>
+    <window class='worksheet' name='Late shipments'>
+      <cards>
+        <edge name='left'>
+          <strip size='160'>
+            <card type='pages' />
+            <card type='filters' />
+            <card type='marks' />
+          </strip>
+        </edge>
+        <edge name='top'>
+          <strip size='2147483647'>
+            <card type='columns' />
+          </strip>
+          <strip size='2147483647'>
+            <card type='rows' />
+          </strip>
+        </edge>
+      </cards>
+      <simple-id uuid='{2A7D5C18-9E3B-4F60-A1C4-8B0E6D2F5973}' />
+    </window>
+    <window class='worksheet' name='Sales orders at stake'>
+      <cards>
+        <edge name='left'>
+          <strip size='160'>
+            <card type='pages' />
+            <card type='filters' />
+            <card type='marks' />
+          </strip>
+        </edge>
+        <edge name='top'>
+          <strip size='2147483647'>
+            <card type='columns' />
+          </strip>
+          <strip size='2147483647'>
+            <card type='rows' />
+          </strip>
+        </edge>
+      </cards>
+      <simple-id uuid='{D5F08B32-1C7A-4E94-B6A3-0F9C2E7D8B15}' />
+    </window>
+    <window class='dashboard' maximized='true' name='Late shipments and the sales orders they hold up'>
+      <viewpoints>
+        <viewpoint name='Late shipments' />
+        <viewpoint name='Sales orders at stake' />
+      </viewpoints>
+      <active id='-1' />
+      <simple-id uuid='{E7B3A5C9-2F41-4D86-8C0A-5B9E1D3F7A24}' />
+    </window>
+  </windows>
+</workbook>

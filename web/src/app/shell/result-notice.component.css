@@ -1,0 +1,32 @@
+:host {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--spacing-12);
+  box-sizing: border-box;
+  padding: var(--spacing-16) var(--spacing-20);
+  border-left: var(--spacing-state-bar) solid var(--color-success-ink);
+  border-radius: var(--rounded-sm);
+  background-color: var(--color-success-soft);
+  color: var(--color-ink);
+}
+
+:host([data-tone='warning']) {
+  border-left-color: var(--color-warning-ink);
+  background-color: var(--color-warning-soft);
+}
+
+ocu-icon {
+  color: var(--color-success-ink);
+}
+
+:host([data-tone='warning']) ocu-icon {
+  color: var(--color-warning-ink);
+}
+
+.lead {
+  color: var(--color-success-ink);
+}
+
+:host([data-tone='warning']) .lead {
+  color: var(--color-warning-ink);
+}

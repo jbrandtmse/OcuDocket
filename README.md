@@ -1,0 +1,406 @@
+# OcuDocket
+
+## TL;DR
+
+OcuDocket is a Monday-morning decision list for Sam, the warehouse manager in the Holiday Rush scenario, built on InterSystems Supply Chain Orchestrator. Stated rules, which run as Embedded Python inside IRIS with no AI model, turn the warehouse's data into five kinds of decisions, each with its figures, options and deadline, plus three warehouse jobs and a storm warning. When Sam approves an option, OcuDocket makes the real change in the product's data. If a change fails, it puts back what it already changed (one limit is stated under "No Undo"). Every decision is logged with its effect before and after, and it stands until a reset: there is no Undo. It installs with one command in Docker or with IPM, and it has an online demo at https://demo.ocudocket.com/.
+
+![The decision list: the open decisions grouped by deadline under Today and This week, each with its deadline, money at risk and recommended option](https://github.com/jbrandtmse/OcuDocket/blob/main/docs/images/decision-list.png?raw=true)
+
+![One decision: the money at risk, the deadline and the facts behind them, with its options and the recommended option's reason](https://github.com/jbrandtmse/OcuDocket/blob/main/docs/images/decision-options.png?raw=true)
+
+![The decision log: each approved decision with its effect before and after](https://github.com/jbrandtmse/OcuDocket/blob/main/docs/images/decision-log.png?raw=true)
+
+## Five minutes as Sam
+
+Sam manages the warehouse. On a Monday morning in December, Sam opens OcuDocket, on the demo at https://demo.ocudocket.com/ocudocket/ or on a local install at http://localhost:52773/ocudocket/, to see what needs deciding.
+
+1. Sam signs in. The header shows the date the data is as of, and the guide says what to do next: "Open the largest decision: Stop buying parts that are already covered."
+2. Sam opens the decision marked "Next step" on the list. The decision says how much money is at risk and by when, and "See the lines" lists the purchase order lines that can still be stopped. The recommended option cancels them; the cautious option defers them until after the horizon.
+3. Sam reads the reason, presses "Approve" on the recommended option and agrees to the amount.
+4. Back on the home view, OcuDocket says "Done." with the value on order for the covered parts before and after, and the decision count shows "Changed": one decision fewer is open.
+5. Sam opens "See it in the decision log". The entry says what Sam chose, with its effect before and after. There is no Undo: the decision stands until a reset.
+6. Then one warehouse task: under "The four tasks", Sam opens "Warehouse dashboard" (https://demo.ocudocket.com/ocudocket/#/warehouse-dashboard, local: http://localhost:52773/ocudocket/#/warehouse-dashboard). Task check 4 sets this README's figure for each KPI of task 4 beside its figure now and marks any that changed since the last reset.
+
+## Why I built this
+
+The contest asks a simple question: would Sam use this on a Monday morning in December? I didn't think another dashboard would answer it. By Monday, Sam already knows something is wrong. What Sam needs is to know what to do about it, why, and by when.
+
+Supply Chain Orchestrator already has the machinery for that part: it raises issues, analyzes them and runs a workflow toward a decision. I wanted to build on it. OcuDocket turns the warehouse's data into a short list of decisions, each with its figures, its options and a deadline, and every recommendation shows the numbers and the reason behind it.
+
+I also wanted Approve to mean something. When Sam approves, OcuDocket makes the real change in the product's data. If a change fails, it puts back what it already changed, and every decision is logged with its effect before and after. There is no Undo, so the log matters.
+
+I chose stated rules over an AI model on purpose. A warehouse manager should be able to read why a recommendation was made and check it against the data. The rules run as Embedded Python inside IRIS, and the install needs no key or sign-up.
+
+## Bonus Table
+
+Each row is subject to the contest's published bonus definitions.
+
+| Bonus Title | Proof | Added |
+| --- | --- | --- |
+| Build Your Own Dataset | A second dataset in `data/second/`, made by OcuDocket's own dataset generator (`python/ocudocket_tools/generator.py`) from seed `1` and the snapshot date 2026-12-11. It has the supplied catalog with its own orders, stock, shipments, demand, prices and dates. It installs with `OCUDOCKET_DATASET=second` (see "A second dataset"), and its expected figures are in `expected/second/2026-12-11/`. Its expected figures were checked against the CSV files: most by an independent recompute, and the week-by-week simulation's results by a review. | + |
+| Business Intelligence Visualization | A Tableau Desktop workbook, `bi/tableau/OcuDocket.twb`, with the dashboard "Late shipments and the sales orders they hold up". Sam picks a supplier and sees its late shipments and the sales orders they hold up, to decide which supplier to call. It reads two of OcuDocket's three read-only SQL views over a read-only account (see "[Tableau](https://github.com/jbrandtmse/OcuDocket/blob/main/docs/details/16-tableau.md)"). | + |
+| Embedded Python | OcuDocket's rules (every decision, job and warning) are Python packages in `python/` that IRIS runs as Embedded Python through `OcuDocket.Rules.Bridge`. So do the weather feed and the dataset generator (`##class(OcuDocket.Ops.Generator).Run`). | + |
+| Docker Container Usage | `./install.sh` (or `docker compose up -d`) runs OcuDocket on the required Supply Chain Orchestrator Community Edition image. "Five minutes as Sam" walks one warehouse task after the install. | + |
+| Implement an InterSystems Community Idea | "[Data feed health](https://github.com/jbrandtmse/OcuDocket/blob/main/docs/details/59-feed-health.md)" implements the idea DPI-I-772, "Add an "error stats" visualizer (graph, dashboard or KPI) to production interface": https://ideas.intersystems.com/ideas/DPI-I-772. It counts the weather feed's attempts and errors by type, so Sam can tell whether a humidity reading that looks old comes from a failing feed. | + |
+| Find a Bug in Supply Chain Orchestrator | https://github.com/intersystems-community/sco-bug-reports/issues/7 and https://github.com/intersystems-community/sco-bug-reports/issues/8 | + |
+
+## A reviewer's three-minute tour
+
+What OcuDocket does, and where to see it:
+
+- Approve makes the real change in the product's data. If a write fails, OcuDocket puts back what it already changed (one limit is stated under "No Undo"). Step 3 approves a decision.
+- Every decision is logged with its effect before and after, and it stands until a reset: there is no Undo. Step 4 opens the log.
+- A decision that rests on the demand forecast says so and offers a "Cautious option". Step 2 opens one.
+- The back-test of the arrival estimates is published: see the section "The back-test of the arrival estimates".
+- An optional MCP server lets an MCP client read the list and approve a decision: see the section "MCP server".
+- Five kinds of decisions sit on one list, grouped by deadline. Step 1 opens it.
+
+The steps work on the online demo (press "Enter the demo") and on a local install (the account `sam`, the password `ocudocket`, and the port that `./install.sh` printed).
+
+1. **The decision list.** Open https://demo.ocudocket.com/ocudocket/ (local: http://localhost:52773/ocudocket/): the open decisions sit under "Today", "This week" and "Later". When a part is short today, its decision is which of the lines due now ship whole and which wait: an order counts as due on the date the store requested, because OcuDocket takes the requested dates as the promise to the store and does not use the dataset's committed dates.
+2. **One decision.** Open https://demo.ocudocket.com/ocudocket/#/decisions/stop-buying__all (local: http://localhost:52773/ocudocket/#/decisions/stop-buying__all), the decision the guide calls the largest. The main number of every decision opens the rows behind it: here "See the lines" opens the purchase order lines. The options include a "Cautious option", and the recommended option gives its reason. On the demo, if someone has already approved it, it is back once the list starts fresh (see "The online demo").
+3. **Approve.** Press "Approve" on the recommended option and agree to the amount. The home view says "Done." with the value on order for the covered parts before and after, and the decision count shows "Changed".
+4. **The decision log.** Open https://demo.ocudocket.com/ocudocket/#/log (local: http://localhost:52773/ocudocket/#/log): the approval is the newest entry, with its effect before and after.
+5. **The four task checks.** With the guide on, each task check sets the README's figures beside the figures now and marks each row "Matches the README", "Changed since the last reset" or "Differs from the README". The section "The four tasks" links all four.
+6. **Tableau.** On a local install with Tableau turned on, open `bi/tableau/OcuDocket.twb` in Tableau Desktop for the dashboard "Late shipments and the sales orders they hold up". See [Tableau](https://github.com/jbrandtmse/OcuDocket/blob/main/docs/details/16-tableau.md).
+
+## The four tasks
+
+With the guide on, each contest task has a task check under "The four tasks" on the home view, and each task has its own page with the figures it checks:
+
+- **Task 1, the on-time KPI.** Each supplier's on-time share is a KPI of the product's KPI framework. Task check: "Supplier performance KPI", https://demo.ocudocket.com/ocudocket/#/supplier-kpi (local: http://localhost:52773/ocudocket/#/supplier-kpi). Page: [Task 1: the supplier performance KPI](https://github.com/jbrandtmse/OcuDocket/blob/main/docs/details/51-on-time.md).
+- **Task 2, the next-lot API.** `GET /ocudocket/api/v1/lots/next-expiring` answers with the lot of a part that expires next and can still ship. Task check: "Next-expiring lot API", https://demo.ocudocket.com/ocudocket/#/next-expiring-lot (local: http://localhost:52773/ocudocket/#/next-expiring-lot). Page: [Task 2: the next-expiring-lot API](https://github.com/jbrandtmse/OcuDocket/blob/main/docs/details/52-lots.md).
+- **Task 3, the humidity issue.** OcuDocket reads the weather forecast for the warehouse, and the product's own KPI raises one issue for each humid period: the storm warning. Task check: "Humidity alerts", https://demo.ocudocket.com/ocudocket/#/humidity-alerts (local: http://localhost:52773/ocudocket/#/humidity-alerts). Page: [Task 3, humidity alerts: the storm warning](https://github.com/jbrandtmse/OcuDocket/blob/main/docs/details/53-humidity.md).
+- **Task 4, the warehouse dashboard.** The warehouse KPIs, each defined over a cube, are tiles under the decision list. Task check: "Warehouse dashboard", https://demo.ocudocket.com/ocudocket/#/warehouse-dashboard (local: http://localhost:52773/ocudocket/#/warehouse-dashboard). Page: [Warehouse KPIs](https://github.com/jbrandtmse/OcuDocket/blob/main/docs/details/58-warehouse-kpis.md).
+
+This command asks for Candy Canes (12 ct), part `PART001`:
+
+<!-- ci-run: api-next-expiring -->
+```sh
+curl -s -u sam:ocudocket "http://localhost:52773/ocudocket/api/v1/lots/next-expiring?part=PART001"
+```
+
+If `./install.sh` printed another port, use that port in the address.
+
+## The online demo
+
+On the online demo, `https://demo.ocudocket.com/`, some controls are switched off. In the IRIS BI portal, search is off, and so are a pivot's sorting and paging. In Superset, Refresh dashboard is off: reload the page instead. A local install has all of them.
+
+On the online demo, the list starts fresh 10 minutes after the last change; the header shows when.
+
+## Install
+
+OcuDocket runs only on InterSystems Supply Chain Orchestrator. You need Docker with Docker Compose, and a free host port. The install uses the Supply Chain Orchestrator Community Edition image `containers.intersystems.com/intersystems/supplychainorchestrator-community:2026.1-1.7.3`; Docker fetches it on the first install when it is not already there. The install needs internet access to github.com: it fetches the supplied dataset's 17 files from the contest's GitHub repository at a pinned commit (from github.com and raw.githubusercontent.com), and checks each file's SHA-256 against the dataset's manifest before it loads anything.
+
+Run this in the repository's folder:
+
+<!-- ci-run: install -->
+```sh
+./install.sh
+```
+
+The script checks that Docker runs, picks a free host port once (52773, or the next free one) and pins it in `.env`, starts OcuDocket, waits until it is healthy and prints the address, for example `http://localhost:52773/ocudocket/`. The first start restarts the container once, on purpose; the script keeps waiting.
+
+Sign in with the account `sam` and the password `ocudocket`. To use another account name, password, as-of date or port, create a file named `.env` in the repository's folder before you install, with the lines you want to change:
+
+```text
+OCUDOCKET_USER=sam
+OCUDOCKET_PASSWORD=ocudocket
+OCUDOCKET_AS_OF=2026-12-11
+#OCUDOCKET_WEB_PORT=52773
+```
+
+`.env.example` lists these values and more that you can set. The as-of date is set at install only; the default is Friday, December 11, 2026.
+
+An install with a later as-of date works from the same data: the dataset cannot know what arrived or shipped after its snapshot date, Friday, December 11, 2026.
+
+OcuDocket's live weather feed asks the US National Weather Service for the warehouse's forecast and latest readings every 10 minutes by default. To install without it, put the line `OCUDOCKET_WEATHER_SOURCE=` in `.env` before you install; the feed then makes no call.
+
+Windows through WSL 2 is not tested.
+
+### With no bash
+
+Where there is no bash, run this in the repository's folder:
+
+<!-- ci-run: no-bash -->
+```sh
+docker compose up -d
+```
+
+When `docker compose ps` shows the container as healthy, open `http://localhost:52773/ocudocket/`. This path uses port 52773 and does not pick another one.
+
+### Try a warehouse task
+
+Once you are signed in, try a warehouse task: with the guide on, open "Warehouse dashboard" under "The four tasks" on the home view. Task check 4 sets this README's figure for each KPI of task 4 beside its figure now. "Five minutes as Sam" walks the same task after a decision.
+
+## Install into your own instance with IPM
+
+If you run your own instance of the Supply Chain Orchestrator Community Edition image `containers.intersystems.com/intersystems/supplychainorchestrator-community:2026.1-1.7.3`, you can install OcuDocket into it with the InterSystems Package Manager (IPM) instead of Docker Compose. Use a clean instance of that image. It does not install on plain InterSystems IRIS.
+
+Copy this folder to `/tmp/ocudocket` on the machine that runs the instance. If the instance runs in a container, the folder must be visible inside it at that path.
+
+Open a terminal session in the `%SYS` namespace and run the next two lines. They load the package manager from this folder and map it into the `SC` namespace:
+
+<!-- ci-run: ipm-manager -->
+```objectscript
+Do $SYSTEM.OBJ.Load("/tmp/ocudocket/docker/ipm/zpm-0.10.10.xml", "ck-d")
+Do ##class(%IPM.Main).Shell("enable -map -ns SC -q")
+```
+
+Then open a terminal session in the `SC` namespace and run:
+
+<!-- ci-run: ipm-package -->
+```objectscript
+zpm "load /tmp/ocudocket"
+```
+
+The install needs internet access to github.com: it fetches the dataset's files at a pinned commit and checks each file's SHA-256 before it loads anything.
+
+The install loads the supplied dataset and the bill of materials, and checks every row count against the dataset's manifest. The terminal shows one line starting with `CHECK` for each of the 17 tables that matches. It compares the reference figures before it reports done: it works out each figure that the files under `expected/` give for the dataset and the as-of date, and the terminal shows one more line starting with `CHECK` for each figure that matches.
+
+On an instance that already holds the supplied dataset, or its main tables without the bill of materials, it loads only what is missing and replaces or deletes nothing. For example, if the product's own loader filled the main tables but not the bill of materials, it loads the bill of materials only.
+
+Any other state stops the install with this message, and nothing is installed:
+
+> This instance already holds data other than the supplied dataset, so OcuDocket was not installed. Install OcuDocket on a clean instance of the required image, containers.intersystems.com/intersystems/supplychainorchestrator-community:2026.1-1.7.3.
+
+The message names the first table that does not match. A table that differs from the manifest after the load also stops the install, with a message that names the table, its file and both row counts.
+
+If a file cannot be fetched, or differs from the manifest, the install stops with a message that names the file, and nothing is installed.
+
+A figure that differs from the files under `expected/` stops the install with a message that names the first figure that differs and says to install on a clean instance of the required image. An instance that held data before the install, with no reference figures to compare it with, stops in the same way.
+
+The install ends before OcuDocket is ready: one last step runs in the background after `zpm` returns, and until it has passed, every press is refused and changes nothing. To see whether it has passed, run `Write ##class(OcuDocket.Core.SavedCopy).IsReady()` in the `SC` namespace: it prints 1 once it has, and 0 while it has not. If it keeps printing 0, the install did not finish: install again on a clean instance of the image. `zw ^OcuDocket.Config("afterInstall")` shows `passed` or `failed` and the step's lines; after a failed step, install again on a clean instance of the image. Once it has passed, open `/ocudocket/` on the instance's web server, for example `http://localhost:52773/ocudocket/`, and sign in with the account `sam` and the password `ocudocket`.
+
+Once OcuDocket is ready, its live weather feed asks the US National Weather Service for the warehouse's forecast and latest readings every 10 minutes by default. The install reads the weather source from the environment variable `OCUDOCKET_WEATHER_SOURCE` of the session that runs `zpm`; with that variable set to an empty value, the feed makes no call.
+
+The IPM install has no saved copy and no reset. To start again, install on a clean instance of the image.
+
+The MCP server is a separate, optional piece that this package does not install.
+
+## Reset
+
+To return OcuDocket to its just-installed state, run this in the repository's folder:
+
+<!-- ci-run: reset -->
+```sh
+./reset.sh
+```
+
+A reset puts back the copy saved at the end of the install. It keeps the as-of date and clears everything done since: an account created after the install is gone, and so is every change made on the screen.
+
+It restarts the container, waits until OcuDocket is healthy and prints one line. The screen is usable again within 60 seconds. For those seconds the screen shows the failure notice with "Try again".
+
+If the reset cannot be done, for example because the volume is full, the script prints the reason and stops with exit code 1.
+
+## API
+
+Every call needs a sign-in, on every install. Sign in with the platform's own calls: `POST /ocudocket/api/login` (a name and a password), `POST /ocudocket/api/refresh` (with `grant_type` set to `refresh_token`) and `POST /ocudocket/api/logout`. HTTP Basic also works.
+
+This call reads the status of your instance:
+
+<!-- ci-run: api-status -->
+```sh
+curl -s -u sam:ocudocket http://localhost:52773/ocudocket/api/v1/status
+```
+
+If `./install.sh` printed another port, use that port in the address. The published contract is [`contract/ocudocket-api.json`](https://github.com/jbrandtmse/OcuDocket/blob/main/contract/ocudocket-api.json) (OpenAPI 3.1) in this repository.
+
+## The decision list, the strip and the decision log
+
+These calls read what OcuDocket lists. They change nothing, and each one needs the account the install creates. The published contract, `contract/ocudocket-api.json`, holds every field and every error.
+
+The decision list gives the open decisions grouped by deadline, with the count of the open ones and the failed ones marked:
+
+<!-- ci-run: api-decisions -->
+```sh
+curl -s -u sam:ocudocket "http://localhost:52773/ocudocket/api/v1/decisions"
+```
+
+If `./install.sh` printed another port, use that port in the address.
+
+One decision is read by the `uid` its row in the list carries. The uid below is the first kind's; use a uid from your list:
+
+<!-- ci-run: api-decision -->
+```sh
+curl -s -u sam:ocudocket "http://localhost:52773/ocudocket/api/v1/decisions/stop-buying__all"
+```
+
+If `./install.sh` printed another port, use that port in the address. A uid that is not on the list gets the error `not-found`.
+
+The strip gives the jobs, then the warnings, in a fixed order:
+
+<!-- ci-run: api-strip -->
+```sh
+curl -s -u sam:ocudocket "http://localhost:52773/ocudocket/api/v1/strip"
+```
+
+If `./install.sh` printed another port, use that port in the address.
+
+The decision log gives every decision that was made, newest first:
+
+<!-- ci-run: api-log -->
+```sh
+curl -s -u sam:ocudocket "http://localhost:52773/ocudocket/api/v1/log"
+```
+
+If `./install.sh` printed another port, use that port in the address.
+
+The rows behind a decision's or a job's main number open from the `rows.path` the decision or the job carries (`/v1/decisions/{uid}/rows` or `/v1/strip/{uid}/rows`). The rows are worked when that path is read, with the as-of date they were worked for.
+
+## No Undo
+
+There is no Undo. An approved decision stands until a reset.
+
+No call, command or screen of OcuDocket takes an action back. A decision you approved, including one you chose to leave as it is, and a job you confirmed stay as they are. So does a decision or a job that was withdrawn because the data no longer called for it, or that failed. None of them comes back to be decided again, even when the data calls for it again later.
+
+A reset is the only way back: `./reset.sh` (see "Reset") puts back the copy saved at the end of the install, with every decision and job as it was then.
+
+Approve has one limit: a write that times out and that the product commits late can leave one row changed.
+
+## MCP server
+
+OcuDocket has an optional MCP server, so that an MCP client can read the decision list and approve a decision. Its six tools are the decision list, one decision, the next-expiring lot for a part, the on-time share by supplier, the storm warning, and Approve. Each tool calls OcuDocket's API, so the client gets the same decisions, order and figures as Sam's screen. The tools that read return the API's answer as JSON, except that the on-time share tool keeps only the on-time share by supplier. The Approve tool applies nothing unless the request names one of the decision's options and repeats its amount (null for an option with no amount); when OcuDocket refuses the press because the decision is no longer open, the tool also returns the current decision list.
+
+The MCP server runs on your own machine and needs Node.js 26 and Python 3 there. The install does not start it, and the IPM package does not install it. It signs in to a running install of OcuDocket with an account of that install, which it reads from three environment variables:
+
+- `OCUDOCKET_MCP_URL`: the address of the install, for example `http://localhost:52773`.
+- `OCUDOCKET_MCP_USER`: the account's name, for example `sam`.
+- `OCUDOCKET_MCP_PASSWORD`: the account's password, for example `ocudocket`.
+
+### The canned request
+
+The canned request shows the MCP server working with one command, with no AI model and no API key. It starts the MCP server, lists its tools, calls the decision-list tool and prints the answer.
+
+Install the MCP server's packages once, in the repository's folder:
+
+<!-- ci-run: mcp-packages -->
+```sh
+cd mcp
+npm ci
+```
+
+Then run the canned request in the `mcp` folder, with OcuDocket installed and running:
+
+<!-- ci-run: mcp-canned -->
+```sh
+OCUDOCKET_MCP_URL=http://localhost:52773 OCUDOCKET_MCP_USER=sam OCUDOCKET_MCP_PASSWORD=ocudocket node canned-request.mjs
+```
+
+If your install uses another port, account or password, use yours.
+
+It prints `tools/list` and the names of the six tools, then `tools/call list_decisions` and the decision list in JSON, as the API serves it: the same decisions, in the same order, with the same figures and the same as-of date as Sam's screen.
+
+Each run also brings the API client that the MCP server uses up to date with the contract in `contract/`; that step needs Python 3. If the packages are not installed, the command says so and stops.
+
+### Connect an MCP client
+
+1. Install the packages and run the canned request once, as above. This writes the API client that the MCP server needs. Run `npm ci` and the canned request again after you update the repository.
+2. In your MCP client, add a server that the client starts over stdio, with:
+   - the command `node`;
+   - one argument: the full path of `mcp/src/server.ts` in the repository's folder;
+   - the three environment variables above, with the address and the account of your install.
+3. Start the client again. It lists the six tools of the MCP server.
+
+Keep the password in your client's own configuration on your machine, and do not commit it.
+
+## The back-test of the arrival estimates
+
+The back-test compares three arrival estimates with the actual delivery date over every delivered supplier shipment in the supplied dataset, as the mean absolute error in days.
+
+| Estimate | Mean absolute error in days |
+| --- | --- |
+| Ship date plus 3 days | <!-- expected: supplied/2026-12-11/backtest/backtest.ship-date-plus-3 -->1.43 |
+| ETA field | <!-- expected: supplied/2026-12-11/backtest/backtest.eta -->2.09 |
+| Requested delivery date | <!-- expected: supplied/2026-12-11/backtest/backtest.requested -->2.19 |
+
+The table covers <!-- expected: supplied/2026-12-11/backtest/backtest.delivered -->1,667 delivered shipments.
+
+To run it after the install, run this in the repository's folder:
+
+<!-- ci-run: backtest -->
+```sh
+docker compose exec -T iris iris session IRIS -U SC '##class(OcuDocket.Ops.Backtest).Run()'
+```
+
+It prints the number of shipments and the mean absolute error of each estimate.
+
+## A second dataset
+
+The repository holds a second dataset in `data/second/`. The dataset generator made it from seed `1` with the snapshot date `2026-12-11`. It has the same catalog of parts, baskets, recipes and suppliers as the supplied dataset, with its own orders, stock, shipments, demand, prices and dates. Its figures, worked by the same rules, are in `expected/second/2026-12-11/`. Its expected figures were checked against the CSV files: most by an independent recompute, and the week-by-week simulation's results by a review.
+
+### Install with it
+
+The second dataset installs by one setting. Put this line in a file named `.env` in the repository's folder before the first install:
+
+```text
+OCUDOCKET_DATASET=second
+```
+
+The install reads this setting only the first time. An instance that is already installed keeps its dataset: to change it, run `docker compose down -v`, which deletes the instance and all its data, then run `./install.sh` again.
+
+This setting is for the Docker install. The IPM install in the IPM part loads the supplied dataset.
+
+Then run `./install.sh` as in the install part. With this dataset the install fetches no dataset file from github.com and checks no SHA-256: it copies the 17 files of `data/second/` from the dataset's own folder. It prints a row-count line for each of its files. Then, as for the supplied dataset, it compares each figure of the steps switched on in `release/steps` with the figure in `expected/second/2026-12-11/`, prints one line for each figure that matches, and stops the install at the first figure that differs.
+
+The as-of date is the dataset's snapshot date, Friday, December 11, 2026. What the screen shows on it depends on the steps that `release/steps` switches on: the decision list shows the decisions that the same rules give on it for the decision kinds of steps `2a` and `3`, and the task checks of step `1` show their figures and compare nothing, because the README's answers are for the supplied dataset.
+
+### Generate a dataset on the host
+
+To make the second dataset again, run this in the repository's folder with Python 3.12:
+
+<!-- ci-run: generate-dataset -->
+```sh
+cd python && python3.12 -B -c 'from ocudocket_tools import generator; print(generator.main(["1", "2026-12-11", "../data/second"]))'
+```
+
+The folder it writes is byte for byte the one in `data/second/`. For another seed, change the seed and the folder in the same command, and keep the folder outside `data/`: the image carries the files of `data/second/` only.
+
+<!-- ci-run: generate-another-dataset -->
+```sh
+cd python && python3.12 -B -c 'from ocudocket_tools import generator; print(generator.main(["2", "2026-12-11", "../generated-2"]))'
+```
+
+### Generate a dataset in the instance
+
+After an install, run this in the repository's folder:
+
+<!-- ci-run: generate-in-instance -->
+```sh
+docker compose exec -T iris iris session IRIS -U SC '##class(OcuDocket.Ops.Generator).Run("1","2026-12-11")'
+docker compose cp iris:/tmp/ocudocket-generated/1-2026-12-11/. generated-1
+```
+
+The first line prints the folder the instance wrote and the number of rows in each file. The second copies the files of that folder out of the container into `generated-1`, which is then byte for byte `data/second/`; run again, it writes the same files over them.
+
+## More detail
+
+Each of these sections has its own page.
+
+The decision details:
+
+- [Remove expired stock](https://github.com/jbrandtmse/OcuDocket/blob/main/docs/details/37-remove-expired-stock.md)
+- [Stop buying parts that are already covered](https://github.com/jbrandtmse/OcuDocket/blob/main/docs/details/37-stop-buying.md)
+- [Short today: pack the lines due now](https://github.com/jbrandtmse/OcuDocket/blob/main/docs/details/38-short-today.md)
+- [Move suppliers: move late-prone orders to the supplier most often on time](https://github.com/jbrandtmse/OcuDocket/blob/main/docs/details/39-move-suppliers.md)
+- [Order short parts: order what will run short](https://github.com/jbrandtmse/OcuDocket/blob/main/docs/details/39-order-short-parts.md)
+
+What the data supports:
+
+- [What the data supports](https://github.com/jbrandtmse/OcuDocket/blob/main/docs/details/50-what-the-data-supports.md)
+- [Task 1: the supplier performance KPI](https://github.com/jbrandtmse/OcuDocket/blob/main/docs/details/51-on-time.md)
+- [Task 2: the next-expiring-lot API](https://github.com/jbrandtmse/OcuDocket/blob/main/docs/details/52-lots.md)
+- [Task 3, humidity alerts: the storm warning](https://github.com/jbrandtmse/OcuDocket/blob/main/docs/details/53-humidity.md)
+- [The pack-first list](https://github.com/jbrandtmse/OcuDocket/blob/main/docs/details/54-pack-first.md)
+- [The shipping rule decision](https://github.com/jbrandtmse/OcuDocket/blob/main/docs/details/55-shipping-rule.md)
+- [Chase overdue shipments](https://github.com/jbrandtmse/OcuDocket/blob/main/docs/details/56-chase-overdue-shipments.md)
+- [The storm warning's soft goods figure](https://github.com/jbrandtmse/OcuDocket/blob/main/docs/details/56-soft-goods.md)
+- [Warehouse KPIs](https://github.com/jbrandtmse/OcuDocket/blob/main/docs/details/58-warehouse-kpis.md)
+- [Data feed health](https://github.com/jbrandtmse/OcuDocket/blob/main/docs/details/59-feed-health.md)
+- [Shippable stock](https://github.com/jbrandtmse/OcuDocket/blob/main/docs/details/60-shippable-stock.md)
+
+Superset, Tableau and where the install was tested:
+
+- [Superset](https://github.com/jbrandtmse/OcuDocket/blob/main/docs/details/15-superset.md)
+- [Tableau](https://github.com/jbrandtmse/OcuDocket/blob/main/docs/details/16-tableau.md)
+- [Tested on](https://github.com/jbrandtmse/OcuDocket/blob/main/docs/details/41-tested-on.md)

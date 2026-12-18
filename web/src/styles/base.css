@@ -1,0 +1,74 @@
+/* Base rules of the screen: the ground and the text, the link style, the focus ring, and reduced motion. The root keeps the
+   browser's size, so every rem on the screen follows the reader's text size. */
+html,
+body {
+  margin: 0;
+  background-color: var(--color-canvas);
+  color: var(--color-ink);
+  /* Chromium keeps glyph widths exact (on Linux it otherwise rounds them to whole pixels), so a text is as wide on Linux as on
+     macOS. Form controls keep the browser's own `text-rendering: auto`. */
+  text-rendering: geometricPrecision;
+}
+
+body {
+  font-family: var(--font-inter);
+  font-size: var(--type-body-font-size);
+  font-weight: var(--type-body-font-weight);
+  line-height: var(--type-body-line-height);
+  /* Long text wraps: a word wider than its box breaks rather than spilling out of it. */
+  overflow-wrap: anywhere;
+}
+
+/* The link style, the one place anything is underlined: action-ink, the body-strong weight and a solid line 3 px off the text
+   (DESIGN gives the offset as a component key, which the generator does not emit). A control that opens content in place is a
+   button in this style. A link that stands alone takes the touch height; one inside a sentence keeps the sentence's line. */
+a,
+.link {
+  color: var(--color-action-ink);
+  font-weight: var(--type-body-strong-font-weight);
+  text-decoration-line: underline;
+  text-decoration-style: solid;
+  text-underline-offset: 0.1875rem;
+}
+
+/* No specificity, so the browser's button look is reset and a type class on the control still sets its type. */
+:where(button.link) {
+  padding: 0;
+  border: 0;
+  background-color: transparent;
+  font-family: inherit;
+  font-size: inherit;
+  line-height: inherit;
+  letter-spacing: inherit;
+  font-weight: var(--type-body-strong-font-weight);
+  text-align: start;
+}
+
+.link-standalone {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing-4);
+  min-height: var(--spacing-touch-min);
+}
+
+:focus-visible {
+  outline: var(--spacing-focus-ring) solid var(--color-focus);
+  outline-offset: var(--spacing-focus-offset);
+}
+
+/* A row in a clipping container draws its ring inside its own edge, so the container does not cut it. */
+.focus-inside:focus-visible {
+  outline-offset: calc(var(--spacing-focus-ring) * -1);
+}
+
+/* With reduced motion nothing animates or transitions and a scroll jumps. An animation is written so that, stopped, it shows its
+   resting state: a fade's fill lives only in its keyframes. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}

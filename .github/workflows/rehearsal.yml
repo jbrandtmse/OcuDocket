@@ -1,0 +1,170 @@
+name: rehearsal
+
+# The rehearsal of the README install on clean hosted runners (Story 30.15). It runs on a push to rehearsal/** and on nothing else:
+# the maintainers push a branch of that name to read one run, and the run is never started by a pull request, a schedule or a
+# button. Each job writes a JSON record and a job summary, and uploads its record; the records are read afterward (pass 2 of the
+# story). The tree under test is the release tree that ci/release-tree.sh assembles. The README's own blocks run word for word
+# through ci/install-tier.sh --rehearsal, which is the one place that starts an instance.
+on:
+  push:
+    branches: ["rehearsal/**"]
+
+permissions:
+  contents: read
+
+env:
+  # The build steps the rehearsal switches on. It is written into the unpacked release tree's own release/steps by the case, never
+  # into the repository's file, and the record carries the list and where it came from. It is the list the demo runs (OCUDOCKET_STEPS=
+  # 1,2a,health-view,3,soft-goods,back-test, with the baseline 0 first): second-dataset is left out because only the generator reads it.
+  OCD_REHEARSAL_STEPS: "0 1 2a health-view 3 soft-goods back-test"
+
+jobs:
+  release-tree:
+    runs-on: ubuntu-24.04
+    # 10 minutes, the limit of the release-tree job of ci.yml. The basis is inference until the run: that job is the same steps.
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 26.13.1
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - name: Assemble the release tree (builds the screen, runs the release check)
+        run: |
+          bash ci/release-tree.sh "$RUNNER_TEMP/release-tree"
+          tar -C "$RUNNER_TEMP/release-tree" -cf "$RUNNER_TEMP/release-tree.tar" .
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: release-tree
+          path: ${{ runner.temp }}/release-tree.tar
+          if-no-files-found: error
+          retention-days: 7
+
+  install:
+    needs: release-tree
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [ubuntu-24.04, ubuntu-24.04-arm]
+    runs-on: ${{ matrix.runner }}
+    # 90 minutes. The basis is inference until the run: the install job of ci.yml has 40 minutes for the install, the status call and
+    # the reset, with the Chromium system packages slow on a mirror (8.3 of its 9.4 setup minutes on one run); this job adds the
+    # two image pulls, the wait for a complete decision list, the guide route in Chromium and its two resets, so about 35 to 50
+    # minutes on each runner is expected, and the arm runner has no measured time at all.
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 26.13.1
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: release-tree
+          path: ${{ runner.temp }}/artifact
+      - name: Install the screen's packages for the browser check
+        working-directory: web
+        run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Install Chromium for the browser check
+        working-directory: web
+        run: npx playwright install --with-deps chromium
+      - name: Unpack the release tree
+        run: |
+          tree="$RUNNER_TEMP/ocd-rh-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
+          mkdir -p "$tree" "$RUNNER_TEMP/rehearsal"
+          tar -C "$tree" -xf "$RUNNER_TEMP/artifact/release-tree.tar"
+          echo "TREE=$tree" >> "$GITHUB_ENV"
+      - name: Rehearse the README install, from a clean runner
+        env:
+          OCD_REHEARSAL_RECORD: ${{ runner.temp }}/rehearsal/docker-${{ matrix.runner }}.json
+        run: bash ci/install-tier.sh --tree "$TREE" --rehearsal docker --down
+      - name: Upload the record
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: rehearsal-docker-${{ matrix.runner }}
+          path: ${{ runner.temp }}/rehearsal/
+          if-no-files-found: warn
+          retention-days: 30
+
+  ipm:
+    needs: release-tree
+    runs-on: ubuntu-24.04
+    # 60 minutes. The basis is inference until the run: one bare instance of the required image, the two README blocks of the IPM
+    # path with their network fetch of the dataset, and a wait of up to 600 s for the step after the install; about 25 minutes.
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: release-tree
+          path: ${{ runner.temp }}/artifact
+      - name: Unpack the release tree
+        run: |
+          tree="$RUNNER_TEMP/ocd-rh-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
+          mkdir -p "$tree" "$RUNNER_TEMP/rehearsal"
+          tar -C "$tree" -xf "$RUNNER_TEMP/artifact/release-tree.tar"
+          echo "TREE=$tree" >> "$GITHUB_ENV"
+      - name: Rehearse the IPM install, on a clean instance of the required image
+        env:
+          OCD_REHEARSAL_RECORD: ${{ runner.temp }}/rehearsal/ipm.json
+        run: bash ci/install-tier.sh --tree "$TREE" --rehearsal ipm --down
+      - name: Upload the record
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: rehearsal-ipm
+          path: ${{ runner.temp }}/rehearsal/
+          if-no-files-found: warn
+          retention-days: 30
+
+  capacity:
+    runs-on: ubuntu-24.04
+    # 45 minutes. The basis is inference until the run: the busy part of the capacity test on a stack of its own, alone on its
+    # runner, with the setup of the tier2 job of ci.yml; about 20 minutes.
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 26.13.1
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - name: Install the screen's packages
+        working-directory: web
+        run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Pull the image, outside the timed part
+        run: docker pull containers.intersystems.com/intersystems/supplychainorchestrator-community:2026.1-1.7.3
+      - name: Make the folder of the record
+        run: mkdir -p "$RUNNER_TEMP/rehearsal"
+      - name: The capacity test alone, busy part
+        shell: bash
+        run: bash demo/tests/capacity.test.sh busy 2>&1 | tee "$RUNNER_TEMP/rehearsal/capacity.txt"
+      - name: The PASS and FAIL lines in the summary
+        if: always()
+        shell: bash
+        run: |
+          {
+            echo "### Capacity test, busy part, alone on its runner"
+            echo ""
+            grep -E '^(PASS|FAIL) ' "$RUNNER_TEMP/rehearsal/capacity.txt" || echo "No PASS or FAIL line was written."
+          } >> "$GITHUB_STEP_SUMMARY"
+      - name: Upload the lines
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: rehearsal-capacity
+          path: ${{ runner.temp }}/rehearsal/
+          if-no-files-found: warn
+          retention-days: 30

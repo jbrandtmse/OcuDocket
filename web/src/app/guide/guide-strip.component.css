@@ -1,0 +1,150 @@
+/* A band on sunken with a line below; the full width carries the background, and its content is at most the content width. */
+:host {
+  display: block;
+  background-color: var(--color-sunken);
+  border-bottom: var(--spacing-hairline) solid var(--color-line);
+}
+
+.band {
+  box-sizing: border-box;
+  max-width: var(--spacing-content-max);
+  margin-inline: auto;
+  padding: var(--spacing-12) var(--spacing-gutter);
+}
+
+.intro {
+  margin: 0 0 var(--spacing-8);
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: var(--spacing-16);
+  row-gap: var(--spacing-8);
+  min-height: var(--spacing-row-height);
+}
+
+.tag {
+  flex: none;
+}
+
+.time {
+  flex: none;
+  color: var(--color-ink-muted);
+  white-space: nowrap;
+}
+
+/* The "Next" line after a line-strong rule. One line of body-strong makes the row 3 rem high, and a second line makes it taller by
+   one line. */
+.next {
+  display: flex;
+  align-items: baseline;
+  column-gap: var(--spacing-8);
+  margin: 0.6875rem 0;
+  padding-inline-start: var(--spacing-16);
+  border-inline-start: var(--spacing-hairline) solid var(--color-line-strong);
+}
+
+.next-label {
+  flex: none;
+  color: var(--color-ink-muted);
+}
+
+.next-words {
+  max-width: 25.5rem;
+}
+
+.push {
+  margin-inline-start: auto;
+}
+
+.part {
+  margin-top: var(--spacing-6);
+}
+
+.part-label {
+  color: var(--color-ink-muted);
+}
+
+.steps {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--spacing-4) var(--spacing-8);
+  margin: var(--spacing-4) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* A disc and the step's words, joined to the next step by a short dash. */
+.step {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-6);
+  color: var(--color-ink-muted);
+}
+
+.step + .step::before {
+  content: '';
+  flex: none;
+  width: var(--spacing-8);
+  height: var(--spacing-2);
+  background-color: var(--color-line-strong);
+}
+
+.disc {
+  display: grid;
+  place-items: center;
+  flex: none;
+  box-sizing: border-box;
+  width: 1.625rem;
+  height: 1.625rem;
+  border: var(--spacing-emphasis-border) solid var(--color-line-strong);
+  border-radius: var(--rounded-full);
+  color: var(--color-ink-muted);
+  line-height: 1;
+}
+
+.step.current {
+  color: var(--color-ink);
+}
+
+.step.current .disc {
+  border-color: var(--color-action);
+  background-color: var(--color-action);
+  color: var(--color-on-action);
+}
+
+.step.done .disc {
+  border-color: var(--color-success-ink);
+  background-color: var(--color-success-soft);
+  color: var(--color-success-ink);
+}
+
+/* The words of a step that opens a view keep the step's own weight; the press target reaches 9 px (0.5625 rem) above and below the line. */
+.opens {
+  position: relative;
+  font-weight: inherit;
+}
+
+.opens::after {
+  content: '';
+  position: absolute;
+  inset: -0.5625rem 0;
+}
+
+/* The state in words, for a screen reader only. */
+.state-words {
+  position: absolute;
+  width: var(--spacing-hairline);
+  height: var(--spacing-hairline);
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.summary {
+  margin: var(--spacing-8) 0 0;
+}

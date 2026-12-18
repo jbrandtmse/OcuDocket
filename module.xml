@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Export generator="Cache" version="25">
+  <Document name="ocudocket.ZPM">
+    <Module>
+      <Name>ocudocket</Name>
+      <Version>1.0.0</Version>
+      <Description>OcuDocket: a Monday-morning decision list for a warehouse manager, built on InterSystems Supply Chain Orchestrator.</Description>
+      <Packaging>module</Packaging>
+      <SourcesRoot>src</SourcesRoot>
+      <Resource Name="OcuDocket.PKG" FilenameExtension="cls"/>
+      <FileCopy Name="data/" Target="${mgrdir}ocudocket/data/"/>
+      <FileCopy Name="expected/" Target="${mgrdir}ocudocket/expected/"/>
+      <FileCopy Name="release/" Target="${mgrdir}ocudocket/release/"/>
+      <FileCopy Name="python/ocudocket/" Target="${mgrdir}python/ocudocket/"/>
+      <FileCopy Name="python/ocudocket_io/" Target="${mgrdir}python/ocudocket_io/"/>
+      <FileCopy Name="python/ocudocket_tools/" Target="${mgrdir}python/ocudocket_tools/"/>
+      <FileCopy Name="web/dist/" Target="${mgrdir}ocudocket/web/"/>
+      <Invoke Class="OcuDocket.Ops.Installer" Method="Roles" Phase="Compile" When="After" CheckStatus="true"/>
+      <WebApplication Name="/ocudocket/api"
+                      AutheEnabled="32"
+                      Description="OcuDocket REST API (password authentication, platform tokens, no server session)"
+                      DispatchClass="OcuDocket.Api.Router"
+                      Enabled="1"
+                      GroupById="%ISCMgtPortal"
+                      JWTAccessTokenTimeout="60"
+                      JWTAuthEnabled="1"
+                      JWTRefreshTokenTimeout="900"
+                      MatchRoles=":OcuDocket_App"
+                      Resource="OcuDocket_Api"
+                      ServeFiles="0"
+      />
+      <WebApplication Name="/ocudocket"
+                      AutheEnabled="64"
+                      Description="OcuDocket screen: the built bundle served as files, no sign-in"
+                      DispatchClass="OcuDocket.Api.ScreenFiles"
+                      Enabled="1"
+                      MatchRoles=":OcuDocket_Screen"
+                      ServeFiles="0"
+      />
+      <Invoke Class="OcuDocket.Ops.Installer" Method="Install" Phase="Activate" When="After" CheckStatus="true"/>
+    </Module>
+  </Document>
+</Export>

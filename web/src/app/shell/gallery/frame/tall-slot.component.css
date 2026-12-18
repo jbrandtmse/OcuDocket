@@ -1,0 +1,12 @@
+:host {
+  display: block;
+}
+
+.tall {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: var(--spacing-24);
+  min-height: 200rem;
+  padding-top: 100rem;
+}

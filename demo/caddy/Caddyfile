@@ -1,0 +1,474 @@
+# The demo's front door. Caddy ends TLS here; the instance sees plain HTTP on iris:52773 and is never published.
+# Order of the rules, and it matters: refusals, the proxy's own files, the gate's check, the home folder, then the
+# allow-list. Whatever the allow-list does not name answers 404 with X-OcuDocket-Proxy: refused, gate or no gate.
+# Behind the gate, three pages answer 503 with Cache-Control: no-store, at the asked-for address (never a redirect), from
+# demo/site/pages/: the short "starting fresh" page (X-OcuDocket-Proxy: fresh) for a page under /ocudocket/, not the API, when the
+# instance does not answer or answers 500, 502, 503 or 504; the long form (install) for every such page while the host's marker file
+# demo/state/daily-install exists (the instance is not asked); and the dashboards-busy page (busy) for a 403 or a 503 from a viewer path
+# (the platform answers a page session that needs a license unit when none is free with 503, and a sign-in form with 403).
+# An API path keeps the status it gets (a 500 included), and a 403 from any other path is unchanged.
+# The Superset report is the one other thing that passes: its page, the static files the page loads (each named in the list below, the
+# measured ones only), the three reads it makes by the report's own name and the chart-data call, each to the service superset:8088
+# alone and each only through the gate. The chart-data call passes only when its query string and its body are one of the report's own
+# recorded requests (demo/superset-queries.json), the supplier values being the one variable; any other chart-data query answers 404.
+# Every other Superset path answers 404 here, whether Superset would answer it or not, and no sign-in path of Superset
+# passes. Superset's own answers and a dial failure or a 5xx pass through bare: no proxy page.
+# Every passed POST path (the API, the viewer's broker and chart data) has a body cap (a larger body answers 413) and every request
+# body has 10 s to arrive (the server's read_body); a body that has not arrived by then is cut.
+# The proxy sets no per-client rate limit on any public read: the screen, the API, the viewer and the Superset report all share
+# the 90 s timeouts of their upstream, and none has a rate limit of its own here.
+# Values come from demo/.env: DEMO_SITE, DEMO_ALIASES, DEMO_GATE, DEMO_GATE_PASSWORD, DEMO_GATE_COOKIE, DEMO_INSTALL_MINUTES.
+# The proxy's own file /_demo/outside.json is the host's signal (demo/state/outside.json); it is served only with the gate cookie, gate on or off.
+# A secret is letters and digits only, so that env substitution and exact matching stay exact.
+{
+	admin off
+	servers {
+		timeouts {
+			read_body 10s
+		}
+	}
+}
+
+# The matcher of the viewer's broker (snippet brokerstates), generated from demo/broker-states.json.
+import broker-states.caddy
+
+# Every request that reaches the instance: the gate (unless DEMO_GATE is exactly off), the origin rewrite, then the block of the
+# import, which says how that kind of path reaches the instance (a page, the API, a viewer path).
+# Without the gate cookie a page gets the gate page at its own address, and anything else gets 403, so a 401 always comes
+# from the platform. An empty secret never matches.
+(pass) {
+	@open expression `'{$DEMO_GATE}' == 'off' || ({http.request.cookie.ocudocket_gate} == '{$DEMO_GATE_COOKIE}' && size('{$DEMO_GATE_COOKIE}') >= 32)`
+	@apicall path_regexp apicall ^/ocudocket/api(/|$)
+	@pagecall method GET HEAD
+
+	handle @open {
+		# TLS ends at the proxy, so the instance expects http. An Origin that is exactly this site's https address is
+		# written in its http form; any other Origin passes unchanged. What follows is the block of the import: how this
+		# kind of path reaches the instance.
+		@sameorigin header Origin https://{http.request.hostport}
+		request_header @sameorigin Origin http://{http.request.hostport}
+		{block}
+	}
+
+	handle @apicall {
+		import forbid
+	}
+
+	handle @pagecall {
+		root * /srv/demo
+		rewrite * /gate.html
+		header X-OcuDocket-Proxy gate
+		header Cache-Control no-cache
+		file_server
+	}
+
+	handle {
+		import forbid
+	}
+}
+
+# One of the three pages, served at the asked-for address with status 503: import page fresh | install | busy. A request that is not
+# a read (the viewer's broker takes POST) is answered as a GET, so that the page is served for it too.
+(page) {
+	root * /srv/demo
+	@notread not method GET HEAD
+	method @notread GET
+	rewrite * /pages/{args[0]}.html
+	header X-OcuDocket-Proxy {args[0]}
+	header Cache-Control no-store
+	file_server {
+		status 503
+	}
+}
+
+# A page path: the host's marker file (demo/state/daily-install, tested on every request) gives the long form and the instance
+# is not asked; otherwise the instance answers, and its 500, 502, 503 or 504 gives the short form.
+(pageupstream) {
+	@install file {
+		root /srv/state
+		try_files /daily-install
+	}
+	handle @install {
+		templates
+		import page install
+	}
+	handle {
+		reverse_proxy iris:52773 {
+			transport http {
+				response_header_timeout 90s
+				read_timeout 90s
+			}
+			@down status 500 502 503 504
+			handle_response @down {
+				import page fresh
+			}
+		}
+	}
+}
+
+# A viewer path: the platform's 403 or 503 (every license unit is taken) becomes the dashboards-busy page.
+(viewerupstream) {
+	reverse_proxy iris:52773 {
+		transport http {
+			response_header_timeout 90s
+			read_timeout 90s
+		}
+		@busy status 403 503
+		handle_response @busy {
+			import page busy
+		}
+	}
+}
+
+# A Superset path: the service on the network inside, and nothing else, with Superset's answer as it comes. The response-header and read
+# timeouts are the instance's 90 s.
+(supersetupstream) {
+	reverse_proxy superset:8088 {
+		transport http {
+			response_header_timeout 90s
+			read_timeout 90s
+		}
+	}
+}
+
+# The headers of every answer of the site, the error route's included.
+(siteheaders) {
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		X-Content-Type-Options "nosniff"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		-Server
+		defer
+	}
+}
+
+(forbid) {
+	header X-OcuDocket-Proxy refused
+	header Cache-Control no-store
+	respond "Forbidden" 403
+}
+
+(refuse) {
+	header X-OcuDocket-Proxy refused
+	header Cache-Control no-store
+	respond "Not found" 404
+}
+
+{$DEMO_SITE} {
+	encode zstd gzip
+
+	# The access log never holds a credential: the Authorization header, cookies and the gate's password header are removed.
+	log {
+		output file /data/access.log {
+			roll_size 20MiB
+			roll_keep 10
+		}
+		format filter {
+			request>headers>Authorization delete
+			request>headers>Cookie delete
+			request>headers>X-Ocudocket-Gate delete
+			resp_headers>Set-Cookie delete
+		}
+	}
+
+	import siteheaders
+
+	# The instance does not answer (the dial fails): a page path gets the short form. Every other error stays a bare status,
+	# the API's among them.
+	handle_errors {
+		import siteheaders
+		@screenerr {
+			method GET HEAD
+			path_regexp screenerr ^/ocudocket(/|$)
+			not path_regexp screenerrapi ^/ocudocket/api(/|$)
+			expression {http.error.status_code} in [502, 503, 504]
+		}
+		handle @screenerr {
+			import page fresh
+		}
+	}
+
+	# Refusals. A dot segment, a doubled slash, a backslash or a control character in the path as sent; a path that still
+	# holds a percent sign once decoded (two encodings), except the two platform paths that are named with one; the
+	# platform's password-change pages in any letter case; and a query key that is a platform sign-in or password field, or
+	# that holds a percent sign (an encoded letter).
+	@badpath expression `{http.request.uri.path}.matches(r'(^|/)\.\.?(/|$)|//|\\|[\x00-\x1f\x7f]')`
+	handle @badpath {
+		import refuse
+	}
+
+	@twice {
+		path_regexp twice %
+		not path_regexp twiceok ^/csp/sc/%(CSP\.Broker|ZEN\.SVGComponent\.svgPage)\.cls$
+	}
+	handle @twice {
+		import refuse
+	}
+
+	@passwordpage path_regexp passwordpage (?i)(passwordchange|changepassword)
+	handle @passwordpage {
+		import refuse
+	}
+
+	@passwordquery expression `{http.request.uri.query}.matches('(?i)(^|&)(iris|cache)[a-z0-9]*(password|username)[a-z0-9]*(=|&|$)|(^|&)[^=&]*%[^=&]*(=|&|$)')`
+	handle @passwordquery {
+		import refuse
+	}
+
+	# The proxy's own files (the gate page's styles, script, mark and fonts): no gate, GET and HEAD only.
+	handle_path /_demo/* {
+		@gatecheck {
+			method POST
+			path /gate
+		}
+		handle @gatecheck {
+			@right expression `{http.request.header.X-OcuDocket-Gate} == '{$DEMO_GATE_PASSWORD}' && size('{$DEMO_GATE_PASSWORD}') >= 20 && size('{$DEMO_GATE_COOKIE}') >= 32`
+			handle @right {
+				header Set-Cookie "ocudocket_gate={$DEMO_GATE_COOKIE}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=2592000"
+				header Cache-Control no-store
+				respond 204
+			}
+			handle {
+				import forbid
+			}
+		}
+
+		# The host signal: the one file of demo/state/ that is served, to a request that carries the gate cookie, whether the gate is
+		# on or off. Anything else asked for this name answers like an unknown file.
+		@outside {
+			method GET HEAD
+			path /outside.json
+			expression `{http.request.cookie.ocudocket_gate} == '{$DEMO_GATE_COOKIE}' && size('{$DEMO_GATE_COOKIE}') >= 32`
+		}
+		handle @outside {
+			root * /srv/state
+			rewrite * /outside.json
+			header Cache-Control no-store
+			file_server
+		}
+
+		@file {
+			method GET HEAD
+			path_regexp assetname ^/(fonts/)?[A-Za-z0-9_-][A-Za-z0-9._-]*\.(html|css|js|png|woff2|txt|ico)$
+			file {
+				root /srv/demo
+				try_files {path}
+			}
+		}
+		handle @file {
+			root * /srv/demo
+			header Cache-Control no-cache
+			file_server
+		}
+
+		handle {
+			import refuse
+		}
+	}
+
+	# The root. A host's home page (demo/home/index.html), when there is one, and the top-level files beside it are served
+	# with no gate; with none, the root goes to the screen.
+	@homeindex {
+		method GET HEAD
+		path / /index.html
+		file {
+			root /srv/home
+			try_files /index.html
+		}
+	}
+	handle @homeindex {
+		root * /srv/home
+		rewrite * /index.html
+		header Cache-Control no-cache
+		file_server
+	}
+
+	@homefile {
+		method GET HEAD
+		path_regexp homefile ^/[A-Za-z0-9_-][A-Za-z0-9._-]*$
+		file {
+			root /srv/home
+			try_files {path}
+		}
+	}
+	handle @homefile {
+		root * /srv/home
+		file_server
+	}
+
+	@root {
+		method GET HEAD
+		path /
+	}
+	handle @root {
+		redir * /ocudocket/ 302
+	}
+
+	# The allow-list. Page paths take GET and HEAD; POST goes to the API and the platform's broker only.
+	@screen {
+		method GET HEAD
+		path_regexp screen ^/ocudocket(/|$)
+		not path_regexp screenapi ^/ocudocket/api(/|$)
+	}
+	handle @screen {
+		import pass {
+			import pageupstream
+		}
+	}
+
+	@api path_regexp api ^/ocudocket/api(/|$)
+	# The API's request bodies are small (the largest the screen sends is a token refresh); the cap is 2 KiB. demo/tests/route.test.sh
+	# measures the largest body of the route and of the race in the browser and fails unless it is a quarter of the cap or less.
+	handle @api {
+		import pass {
+			request_body {
+				max_size 2KiB
+			}
+			reverse_proxy iris:52773 {
+				transport http {
+					response_header_timeout 90s
+					read_timeout 90s
+				}
+			}
+		}
+	}
+
+	@viewerpage {
+		method GET HEAD
+		path_regexp viewerpage ^/csp/sc/_DeepSee\.UserPortal\.(Home|DashboardViewer)\.zen$
+	}
+	handle @viewerpage {
+		import pass {
+			import viewerupstream
+		}
+	}
+
+	@viewersvg {
+		method GET HEAD
+		path_regexp viewersvg ^/csp/sc/%ZEN\.SVGComponent\.svgPage\.cls$
+	}
+	handle @viewersvg {
+		import pass {
+			import viewerupstream
+		}
+	}
+
+	@broker {
+		method POST
+		path_regexp broker ^/csp/sc/%CSP\.Broker\.cls$
+	}
+	# The broker's cap is 64 KiB; demo/tests/capacity.test.sh render measures the largest body of the dashboard in the browser and fails
+	# unless it is a quarter of the cap or less. A request passes only when it has no query string, its content type is exactly
+	# application/x-www-form-urlencoded and its whole body is one of the request states that the dashboards and the portal send (the matcher in
+	# broker-states.caddy, from demo/broker-states.json); each part of the state that is not a session token, a counter or a number is
+	# one of the recorded values. Anything else answers 404 and never reaches the instance. The body is read in full before any answer,
+	# a refusal included. The rule is pinned by ci/tests/demo-broker-query.test.sh.
+	handle @broker {
+		import pass {
+			request_body {
+				max_size 64KiB
+			}
+			import brokerstates
+			handle @ownquery {
+				import viewerupstream
+			}
+			handle {
+				import refuse
+			}
+		}
+	}
+
+	@viewerscript {
+		method GET HEAD
+		path_regexp viewerscript ^/csp/sc/[A-Za-z0-9_]+\.(js|css)$
+	}
+	handle @viewerscript {
+		import pass {
+			import viewerupstream
+		}
+	}
+
+	@viewerimage {
+		method GET HEAD
+		path_regexp viewerimage ^/csp/sc/(deepsee|images|portal)/[A-Za-z0-9_.-]+\.(png|gif|ico)$
+	}
+	handle @viewerimage {
+		import pass {
+			import viewerupstream
+		}
+	}
+
+	# The Superset report (Story 18.10). Each pass is measured in a browser run of the report through this proxy; the patterns are case
+	# sensitive and name the measured request, never a prefix. The static list has one alternative for each measured file: its directory
+	# and its file stem are fixed, and the only variable is the 20-character build hash of a numbered or named entry; a file whose whole
+	# name is its build hash is listed by that name. After these, whatever Superset serves answers 404 below.
+	@supersetpage {
+		method GET HEAD
+		path_regexp supersetpage ^/superset/dashboard/late-shipments/$
+	}
+	handle @supersetpage {
+		import pass {
+			import supersetupstream
+		}
+	}
+
+	@supersetstatic {
+		method GET HEAD
+		path_regexp supersetstatic ^(/static/appbuilder/css/flags/flags16\.css|/static/assets/1203\.[0-9a-f]{20}\.entry\.js|/static/assets/1541\.[0-9a-f]{20}\.entry\.js|/static/assets/180\.[0-9a-f]{20}\.entry\.js|/static/assets/2290\.[0-9a-f]{20}\.entry\.js|/static/assets/2795\.[0-9a-f]{20}\.entry\.js|/static/assets/3185\.[0-9a-f]{20}\.entry\.js|/static/assets/31de3dd70d56adf8a1ad\.chunk\.js|/static/assets/39693f6488f09dcac2f9\.chunk\.js|/static/assets/3d4a94c7fc0a382ba407\.chunk\.js|/static/assets/3dbc09f150c73665169c\.chunk\.js|/static/assets/4fb14b890c096e4948ee\.chunk\.js|/static/assets/5037\.[0-9a-f]{20}\.entry\.js|/static/assets/616\.[0-9a-f]{20}\.entry\.js|/static/assets/64278a6b5d79e06d59e7\.chunk\.js|/static/assets/6707\.[0-9a-f]{20}\.entry\.js|/static/assets/67f9b3d6b9840fdc21ac\.chunk\.js|/static/assets/6934\.[0-9a-f]{20}\.entry\.js|/static/assets/69a8d1d484967aba2389\.woff2|/static/assets/7634\.[0-9a-f]{20}\.entry\.js|/static/assets/7e6e5031a28b6756a45f\.chunk\.js|/static/assets/8085\.[0-9a-f]{20}\.entry\.js|/static/assets/8115\.[0-9a-f]{20}\.entry\.js|/static/assets/858a8ed0ab46cfe5187b\.chunk\.js|/static/assets/8706\.[0-9a-f]{20}\.entry\.css|/static/assets/8706\.[0-9a-f]{20}\.entry\.js|/static/assets/88\.[0-9a-f]{20}\.entry\.js|/static/assets/9059\.[0-9a-f]{20}\.entry\.js|/static/assets/952\.[0-9a-f]{20}\.entry\.js|/static/assets/99bc3e1652b09419e20c\.chunk\.js|/static/assets/9fdeaa1255418845236f\.chunk\.js|/static/assets/DashboardContainer\.[0-9a-f]{20}\.chunk\.css|/static/assets/acb30b4be955128a0919\.chunk\.js|/static/assets/ae41f571b493ba30512e\.chunk\.js|/static/assets/ae9cde3b59cfeaa1a0fa\.chunk\.js|/static/assets/b7c27c60f848f2083f45\.woff2|/static/assets/b948feda196ac28f26ed\.chunk\.js|/static/assets/bc912ed2d996d966bf33\.chunk\.js|/static/assets/d55a6a4d29b4d58b70bf\.chunk\.js|/static/assets/d83ba2b1e18c0367d0bc\.chunk\.js|/static/assets/da4cbff56cfb96f066e4\.chunk\.js|/static/assets/dcf461e9e129c345e980\.chunk\.js|/static/assets/ddaae12625f5b9aeb7e0\.chunk\.js|/static/assets/e5741290f2549a376f8e\.chunk\.js|/static/assets/e96f17ea0cf4e393f72f\.chunk\.js|/static/assets/eca1e21531598d5db58f\.woff2|/static/assets/images/superset-logo-horiz\.png|/static/assets/spa\.[0-9a-f]{20}\.entry\.js|/static/assets/theme\.[0-9a-f]{20}\.entry\.js|/static/assets/thumbnail\.[0-9a-f]{20}\.entry\.js|/static/assets/vendors\.[0-9a-f]{20}\.entry\.js)$
+	}
+	handle @supersetstatic {
+		import pass {
+			import supersetupstream
+		}
+	}
+
+	@supersetread {
+		method GET
+		path_regexp supersetread ^/api/v1/dashboard/late-shipments(/(charts|datasets))?$
+	}
+	handle @supersetread {
+		import pass {
+			import supersetupstream
+		}
+	}
+
+	@supersetdata {
+		method POST
+		path_regexp supersetdata ^/api/v1/chart/data$
+	}
+	# The one call with a body. The cap is 16 KiB (a larger body answers 413 from the proxy); demo/tests/superset.test.sh report measures
+	# the largest body of the report in the browser and fails unless it is a quarter of the cap or less. The call passes only when its query
+	# string and its body are exactly one of the requests recorded in demo/superset-queries.json (the chart ids and the dataset id are
+	# literals; the supplier values, a JSON array of JSON strings, are the one variable); anything else answers 404 and never reaches
+	# Superset. Each alternative tests the body first, so that the body is read in full before any answer, a refusal included.
+	handle @supersetdata {
+		import pass {
+			request_body {
+				max_size 16KiB
+			}
+			@recorded expression `
+			({http.request.body}.matches(r'^\{"datasource":\{"id":1,"type":"table"\},"force":false,"queries":\[\{"filters":\[\],"extras":\{"having":"","where":""\},"applied_time_extras":\{\},"columns":\["supplier"\],"metrics":\[\],"orderby":\[\["supplier",true\]\],"annotation_layers":\[\],"row_limit":1000,"series_limit":0,"group_others_when_limit_reached":false,"order_desc":true,"url_params":\{\},"custom_params":\{\},"custom_form_data":\{\}\}\],"form_data":\{"enableEmptyFilter":false,"defaultToFirstItem":false,"multiSelect":true,"searchAllOptions":false,"inverseSelection":false,"datasource":"1__table","groupby":\["supplier"\],"adhoc_filters":\[\],"extra_filters":\[\],"extra_form_data":\{\},"metrics":\["count"\],"row_limit":1000,"showSearch":true,"url_params":\{\},"inView":true,"viz_type":"filter_select","type":"NATIVE_FILTER","dashboardId":1,"native_filter_id":"NATIVE_FILTER-supplier","force":false,"result_format":"json","result_type":"full"\},"result_format":"json","result_type":"full"\}$') && {http.request.uri.query} == '')
+			|| ({http.request.body}.matches(r'^\{"datasource":\{"id":1,"type":"table"\},"force":false,"queries":\[\{"filters":\[\],"extras":\{"having":"","where":""\},"applied_time_extras":\{\},"columns":\[\{"columnType":"BASE_AXIS","sqlExpression":"supplier","label":"supplier","expressionType":"SQL","isColumnReference":true\}\],"metrics":\["Late shipments"\],"orderby":\[\["Late shipments",false\]\],"annotation_layers":\[\],"row_limit":10,"series_columns":\[\],"series_limit":0,"group_others_when_limit_reached":false,"order_desc":true,"url_params":\{\},"custom_params":\{\},"custom_form_data":\{\},"time_offsets":\[\],"post_processing":\[\{"operation":"pivot","options":\{"index":\["supplier"\],"columns":\[\],"aggregates":\{"Late shipments":\{"operator":"mean"\}\},"drop_missing_columns":false\}\},\{"operation":"sort","options":\{"by":"Late shipments","ascending":false\}\},\{"operation":"flatten"\}\]\}\],"form_data":\{"datasource":"1__table","viz_type":"echarts_timeseries_bar","slice_id":2,"url_params":\{\},"matrixify_enable":false,"matrixify_mode_columns":"disabled","matrixify_dimension_selection_mode_columns":"members","matrixify_dimension_columns":\{"dimension":"","values":\[\]\},"matrixify_topn_value_columns":10,"matrixify_all_sort_by_columns":"a_to_z","matrixify_topn_order_columns":true,"matrixify_show_column_headers":true,"matrixify_fit_columns_dynamically":true,"matrixify_mode_rows":"disabled","matrixify_dimension_selection_mode_rows":"members","matrixify_dimension_rows":\{"dimension":"","values":\[\]\},"matrixify_topn_value_rows":10,"matrixify_all_sort_by_rows":"a_to_z","matrixify_topn_order_rows":true,"matrixify_show_row_labels":true,"matrixify_row_height":300,"matrixify_charts_per_row":4,"matrixify_cell_title_template":"","x_axis":"supplier","xAxisForceCategorical":false,"x_axis_sort":"Late shipments","x_axis_sort_asc":false,"metrics":\["Late shipments"\],"groupby":\[\],"adhoc_filters":\[\],"group_others_when_limit_reached":false,"order_desc":true,"row_limit":10,"truncate_metric":true,"show_empty_columns":true,"comparison_type":"values","annotation_layers":\[\],"forecastEnabled":false,"forecastPeriods":10,"forecastInterval":0\.8,"orientation":"vertical","x_axis_title":"","x_axis_title_margin":0,"y_axis_title":"Late shipments","y_axis_title_margin":40,"y_axis_title_position":"Left","sort_series_type":"sum","sort_series_ascending":false,"color_scheme":"supersetColors","time_shift_color":true,"show_value":true,"stack":null,"only_total":true,"percentage_threshold":0,"color_by_primary_axis":false,"minorTicks":false,"zoomable":false,"show_legend":false,"legendType":"scroll","legendOrientation":"top","x_axis_time_format":"smart_date","x_axis_number_format":"~g","xAxisLabelRotation":45,"xAxisLabelInterval":0,"y_axis_format":"SMART_NUMBER","logAxis":false,"minorSplitLine":false,"truncateYAxis":false,"y_axis_bounds":\[null,null\],"truncateXAxis":true,"force_max_interval":false,"rich_tooltip":true,"showTooltipTotal":true,"showTooltipPercentage":false,"tooltipSortByMetric":false,"tooltipTimeFormat":"smart_date","echart_options":"\{\}","dashboards":\[\],"extra_form_data":\{\},"chart_id":2,"label_colors":\{\},"shared_label_colors":\[\],"map_label_colors":\{\},"own_color_scheme":"supersetColors","extra_filters":\[\],"dashboardId":1,"force":false,"result_format":"json","result_type":"full"\},"result_format":"json","result_type":"full"\}$') && {http.request.uri.query} == 'form_data=%7B%22slice_id%22%3A2%7D&dashboard_id=1')
+			|| ({http.request.body}.matches(r'^\{"datasource":\{"id":1,"type":"table"\},"force":false,"queries":\[\{"filters":\[\{"col":"delivered","op":"TEMPORAL_RANGE","val":"No filter"\}\],"extras":\{"time_grain_sqla":"P1W","having":"","where":""\},"applied_time_extras":\{\},"columns":\[\{"timeGrain":"P1W","columnType":"BASE_AXIS","sqlExpression":"delivered","label":"delivered","expressionType":"SQL","isColumnReference":true\}\],"metrics":\["Late shipments"\],"orderby":\[\["Late shipments",false\]\],"annotation_layers":\[\],"row_limit":10000,"series_columns":\[\],"series_limit":0,"group_others_when_limit_reached":false,"order_desc":true,"url_params":\{\},"custom_params":\{\},"custom_form_data":\{\},"time_offsets":\[\],"post_processing":\[\{"operation":"pivot","options":\{"index":\["delivered"\],"columns":\[\],"aggregates":\{"Late shipments":\{"operator":"mean"\}\},"drop_missing_columns":false\}\},\{"operation":"flatten"\}\]\}\],"form_data":\{"datasource":"1__table","viz_type":"echarts_timeseries_bar","slice_id":3,"url_params":\{\},"matrixify_enable":false,"matrixify_mode_columns":"disabled","matrixify_dimension_selection_mode_columns":"members","matrixify_dimension_columns":\{"dimension":"","values":\[\]\},"matrixify_topn_value_columns":10,"matrixify_all_sort_by_columns":"a_to_z","matrixify_topn_order_columns":true,"matrixify_show_column_headers":true,"matrixify_fit_columns_dynamically":true,"matrixify_mode_rows":"disabled","matrixify_dimension_selection_mode_rows":"members","matrixify_dimension_rows":\{"dimension":"","values":\[\]\},"matrixify_topn_value_rows":10,"matrixify_all_sort_by_rows":"a_to_z","matrixify_topn_order_rows":true,"matrixify_show_row_labels":true,"matrixify_row_height":300,"matrixify_charts_per_row":4,"matrixify_cell_title_template":"","x_axis":"delivered","time_grain_sqla":"P1W","xAxisForceCategorical":false,"x_axis_sort_asc":true,"metrics":\["Late shipments"\],"groupby":\[\],"adhoc_filters":\[\{"clause":"WHERE","comparator":"No filter","expressionType":"SIMPLE","isExtra":false,"operator":"TEMPORAL_RANGE","subject":"delivered"\}\],"group_others_when_limit_reached":false,"order_desc":true,"row_limit":10000,"truncate_metric":true,"show_empty_columns":true,"comparison_type":"values","annotation_layers":\[\],"forecastEnabled":false,"forecastPeriods":10,"forecastInterval":0\.8,"orientation":"vertical","x_axis_title":"","x_axis_title_margin":0,"y_axis_title":"Late shipments","y_axis_title_margin":40,"y_axis_title_position":"Left","sort_series_type":"sum","sort_series_ascending":false,"color_scheme":"supersetColors","time_shift_color":true,"show_value":false,"stack":null,"only_total":true,"percentage_threshold":0,"color_by_primary_axis":false,"minorTicks":false,"zoomable":false,"show_legend":false,"legendType":"scroll","legendOrientation":"top","x_axis_time_format":"%Y-%m-%d","x_axis_number_format":"~g","xAxisLabelRotation":0,"xAxisLabelInterval":"auto","y_axis_format":"SMART_NUMBER","logAxis":false,"minorSplitLine":false,"truncateYAxis":false,"y_axis_bounds":\[null,null\],"truncateXAxis":true,"force_max_interval":false,"rich_tooltip":true,"showTooltipTotal":true,"showTooltipPercentage":false,"tooltipSortByMetric":false,"tooltipTimeFormat":"smart_date","echart_options":"\{\}","dashboards":\[\],"extra_form_data":\{\},"chart_id":3,"label_colors":\{\},"shared_label_colors":\[\],"map_label_colors":\{\},"own_color_scheme":"supersetColors","extra_filters":\[\],"dashboardId":1,"force":false,"result_format":"json","result_type":"full"\},"result_format":"json","result_type":"full"\}$') && {http.request.uri.query} == 'form_data=%7B%22slice_id%22%3A3%7D&dashboard_id=1')
+			|| ({http.request.body}.matches(r'^\{"datasource":\{"id":1,"type":"table"\},"force":false,"queries":\[\{"filters":\[\],"extras":\{"having":"","where":""\},"applied_time_extras":\{\},"columns":\["supplier","purchaseOrder","requestedDelivery","delivered","daysLate"\],"orderby":\[\["daysLate",false\],\["delivered",false\]\],"annotation_layers":\[\],"row_limit":1000,"series_limit":0,"group_others_when_limit_reached":false,"order_desc":true,"url_params":\{\},"custom_params":\{\},"custom_form_data":\{\},"post_processing":\[\],"time_offsets":\[\]\}\],"form_data":\{"datasource":"1__table","viz_type":"table","slice_id":1,"url_params":\{\},"matrixify_enable":false,"matrixify_mode_columns":"disabled","matrixify_dimension_selection_mode_columns":"members","matrixify_dimension_columns":\{"dimension":"","values":\[\]\},"matrixify_topn_value_columns":10,"matrixify_all_sort_by_columns":"a_to_z","matrixify_topn_order_columns":true,"matrixify_show_column_headers":true,"matrixify_fit_columns_dynamically":true,"matrixify_mode_rows":"disabled","matrixify_dimension_selection_mode_rows":"members","matrixify_dimension_rows":\{"dimension":"","values":\[\]\},"matrixify_topn_value_rows":10,"matrixify_all_sort_by_rows":"a_to_z","matrixify_topn_order_rows":true,"matrixify_show_row_labels":true,"matrixify_row_height":300,"matrixify_charts_per_row":3,"matrixify_cell_title_template":"","query_mode":"raw","groupby":\[\],"temporal_columns_lookup":\{\},"metrics":\[\],"all_columns":\["supplier","purchaseOrder","requestedDelivery","delivered","daysLate"\],"percent_metrics":\[\],"adhoc_filters":\[\],"order_by_cols":\["\[\\"daysLate\\", false\]","\[\\"delivered\\", false\]"\],"order_desc":true,"server_pagination":false,"server_page_length":10,"row_limit":1000,"percent_metric_calculation":"row_limit","show_totals":false,"table_timestamp_format":"%Y-%m-%d","page_length":10,"include_search":false,"allow_rearrange_columns":false,"allow_render_html":false,"column_config":\{\},"show_cell_bars":false,"align_pn":false,"color_pn":false,"comparison_color_enabled":false,"comparison_color_scheme":"Green","comparison_type":"values","annotation_layers":\[\],"dashboards":\[\],"extra_form_data":\{\},"chart_id":1,"label_colors":\{\},"shared_label_colors":\[\],"map_label_colors":\{\},"extra_filters":\[\],"dashboardId":1,"force":false,"result_format":"json","result_type":"full","include_time":false\},"result_format":"json","result_type":"full"\}$') && {http.request.uri.query} == 'form_data=%7B%22slice_id%22%3A1%7D&dashboard_id=1')
+			|| ({http.request.body}.matches(r'^\{"datasource":\{"id":1,"type":"table"\},"force":false,"queries":\[\{"filters":\[\{"col":"supplier","op":"IN","val":\[("([^"\\\x27]|\\[^\x27])*"(,"([^"\\\x27]|\\[^\x27])*")*)\]\},\{"col":"delivered","op":"TEMPORAL_RANGE","val":"No filter"\}\],"extras":\{"time_grain_sqla":"P1W","having":"","where":""\},"applied_time_extras":\{\},"columns":\[\{"timeGrain":"P1W","columnType":"BASE_AXIS","sqlExpression":"delivered","label":"delivered","expressionType":"SQL","isColumnReference":true\}\],"metrics":\["Late shipments"\],"orderby":\[\["Late shipments",false\]\],"annotation_layers":\[\],"row_limit":10000,"series_columns":\[\],"series_limit":0,"group_others_when_limit_reached":false,"order_desc":true,"url_params":\{\},"custom_params":\{\},"custom_form_data":\{\},"time_offsets":\[\],"post_processing":\[\{"operation":"pivot","options":\{"index":\["delivered"\],"columns":\[\],"aggregates":\{"Late shipments":\{"operator":"mean"\}\},"drop_missing_columns":false\}\},\{"operation":"flatten"\}\]\}\],"form_data":\{"datasource":"1__table","viz_type":"echarts_timeseries_bar","slice_id":3,"url_params":\{\},"matrixify_enable":false,"matrixify_mode_columns":"disabled","matrixify_dimension_selection_mode_columns":"members","matrixify_dimension_columns":\{"dimension":"","values":\[\]\},"matrixify_topn_value_columns":10,"matrixify_all_sort_by_columns":"a_to_z","matrixify_topn_order_columns":true,"matrixify_show_column_headers":true,"matrixify_fit_columns_dynamically":true,"matrixify_mode_rows":"disabled","matrixify_dimension_selection_mode_rows":"members","matrixify_dimension_rows":\{"dimension":"","values":\[\]\},"matrixify_topn_value_rows":10,"matrixify_all_sort_by_rows":"a_to_z","matrixify_topn_order_rows":true,"matrixify_show_row_labels":true,"matrixify_row_height":300,"matrixify_charts_per_row":4,"matrixify_cell_title_template":"","x_axis":"delivered","time_grain_sqla":"P1W","xAxisForceCategorical":false,"x_axis_sort_asc":true,"metrics":\["Late shipments"\],"groupby":\[\],"adhoc_filters":\[\{"clause":"WHERE","comparator":"No filter","expressionType":"SIMPLE","isExtra":false,"operator":"TEMPORAL_RANGE","subject":"delivered"\}\],"group_others_when_limit_reached":false,"order_desc":true,"row_limit":10000,"truncate_metric":true,"show_empty_columns":true,"comparison_type":"values","annotation_layers":\[\],"forecastEnabled":false,"forecastPeriods":10,"forecastInterval":0\.8,"orientation":"vertical","x_axis_title":"","x_axis_title_margin":0,"y_axis_title":"Late shipments","y_axis_title_margin":40,"y_axis_title_position":"Left","sort_series_type":"sum","sort_series_ascending":false,"color_scheme":"supersetColors","time_shift_color":true,"show_value":false,"stack":null,"only_total":true,"percentage_threshold":0,"color_by_primary_axis":false,"minorTicks":false,"zoomable":false,"show_legend":false,"legendType":"scroll","legendOrientation":"top","x_axis_time_format":"%Y-%m-%d","x_axis_number_format":"~g","xAxisLabelRotation":0,"xAxisLabelInterval":"auto","y_axis_format":"SMART_NUMBER","logAxis":false,"minorSplitLine":false,"truncateYAxis":false,"y_axis_bounds":\[null,null\],"truncateXAxis":true,"force_max_interval":false,"rich_tooltip":true,"showTooltipTotal":true,"showTooltipPercentage":false,"tooltipSortByMetric":false,"tooltipTimeFormat":"smart_date","echart_options":"\{\}","dashboards":\[\],"extra_form_data":\{"filters":\[\{"col":"supplier","op":"IN","val":\[("([^"\\\x27]|\\[^\x27])*"(,"([^"\\\x27]|\\[^\x27])*")*)\]\}\]\},"chart_id":3,"label_colors":\{\},"shared_label_colors":\["Late shipments"\],"map_label_colors":\{\},"own_color_scheme":"supersetColors","extra_filters":\[\],"dashboardId":1,"force":false,"result_format":"json","result_type":"full"\},"result_format":"json","result_type":"full"\}$') && {http.request.uri.query} == 'form_data=%7B%22slice_id%22%3A3%7D&dashboard_id=1')
+			|| ({http.request.body}.matches(r'^\{"datasource":\{"id":1,"type":"table"\},"force":false,"queries":\[\{"filters":\[\{"col":"supplier","op":"IN","val":\[("([^"\\\x27]|\\[^\x27])*"(,"([^"\\\x27]|\\[^\x27])*")*)\]\}\],"extras":\{"having":"","where":""\},"applied_time_extras":\{\},"columns":\["supplier","purchaseOrder","requestedDelivery","delivered","daysLate"\],"orderby":\[\["daysLate",false\],\["delivered",false\]\],"annotation_layers":\[\],"row_limit":1000,"series_limit":0,"group_others_when_limit_reached":false,"order_desc":true,"url_params":\{\},"custom_params":\{\},"custom_form_data":\{\},"post_processing":\[\],"time_offsets":\[\]\}\],"form_data":\{"datasource":"1__table","viz_type":"table","slice_id":1,"url_params":\{\},"matrixify_enable":false,"matrixify_mode_columns":"disabled","matrixify_dimension_selection_mode_columns":"members","matrixify_dimension_columns":\{"dimension":"","values":\[\]\},"matrixify_topn_value_columns":10,"matrixify_all_sort_by_columns":"a_to_z","matrixify_topn_order_columns":true,"matrixify_show_column_headers":true,"matrixify_fit_columns_dynamically":true,"matrixify_mode_rows":"disabled","matrixify_dimension_selection_mode_rows":"members","matrixify_dimension_rows":\{"dimension":"","values":\[\]\},"matrixify_topn_value_rows":10,"matrixify_all_sort_by_rows":"a_to_z","matrixify_topn_order_rows":true,"matrixify_show_row_labels":true,"matrixify_row_height":300,"matrixify_charts_per_row":3,"matrixify_cell_title_template":"","query_mode":"raw","groupby":\[\],"temporal_columns_lookup":\{\},"metrics":\[\],"all_columns":\["supplier","purchaseOrder","requestedDelivery","delivered","daysLate"\],"percent_metrics":\[\],"adhoc_filters":\[\],"order_by_cols":\["\[\\"daysLate\\", false\]","\[\\"delivered\\", false\]"\],"order_desc":true,"server_pagination":false,"server_page_length":10,"row_limit":1000,"percent_metric_calculation":"row_limit","show_totals":false,"table_timestamp_format":"%Y-%m-%d","page_length":10,"include_search":false,"allow_rearrange_columns":false,"allow_render_html":false,"column_config":\{\},"show_cell_bars":false,"align_pn":false,"color_pn":false,"comparison_color_enabled":false,"comparison_color_scheme":"Green","comparison_type":"values","annotation_layers":\[\],"dashboards":\[\],"extra_form_data":\{"filters":\[\{"col":"supplier","op":"IN","val":\[("([^"\\\x27]|\\[^\x27])*"(,"([^"\\\x27]|\\[^\x27])*")*)\]\}\]\},"chart_id":1,"label_colors":\{\},"shared_label_colors":\["Late shipments"\],"map_label_colors":\{\},"extra_filters":\[\],"dashboardId":1,"force":false,"result_format":"json","result_type":"full","include_time":false\},"result_format":"json","result_type":"full"\}$') && {http.request.uri.query} == 'form_data=%7B%22slice_id%22%3A1%7D&dashboard_id=1')
+		`
+			handle @recorded {
+				import supersetupstream
+			}
+			handle {
+				import refuse
+			}
+		}
+	}
+
+	handle {
+		import refuse
+	}
+}
+
+# The other names of the site go to its main address.
+{$DEMO_ALIASES:alias.localhost} {
+	redir https://{$DEMO_SITE}{uri} 302
+}

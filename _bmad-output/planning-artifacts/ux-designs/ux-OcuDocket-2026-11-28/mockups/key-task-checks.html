@@ -1,0 +1,662 @@
+<!doctype html>
+<!--
+  OcuDocket key-screen mock: the task checks and the guide's finish (mockups/key-task-checks.html)
+
+  The documents are the contract; this file illustrates them.
+
+  GOVERNED BY ../EXPERIENCE.md
+    - The Guide: what the guide strip holds; the eight steps (steps 5 to 8, and what completes
+      each); mechanics (the button, the "Next" line, the "Next step" marker, latching); on the
+      shared online demo; the finish state
+    - Voice and Tone: the rules (a sentence is one plain string; a clock time is never inside a
+      sentence; recorded data never reads as now; no internal identifiers, with the one exception
+      of the full response in task check 2); the number, date and time formats
+    - Component Patterns: Frame and controls (app-header, demo-reset-info, status-pill,
+      button-primary, button-secondary, back-link); the guide strip and its steps; the decision
+      list; how long a result-notice stays; KPIs and the four tasks (kpi-definition, task-check, and the tables of
+      what each check holds and what the reader can do in it)
+    - State Patterns: the whole screen and the header (the as-of date, the next reset, color
+      mode); the decision count and the decision list; "The task checks (S12
+      to S15) and the dashboard (S25)": the three marks, task 2, task 3, task 4
+    - Online Demo and Local Install: the line about a fresh list, signing out, the IRIS BI
+      dashboard
+    - Key Flows: the judge's route, steps 5 to 8 and the finish; UJ-3
+    - Open items, Gaps, 1 and 7: the recorded sample's values; the texts of the KPI definitions
+
+  GOVERNED BY ../DESIGN.md
+    - Layout & Spacing: the first view rule and "Measured at 1024" (section 6); Grids
+      (task-check); Views, laptop width, long text and empty states (the view frame)
+    - Components: Header and guide (app-header, demo-reset-info, guide-strip and its finish state,
+      guide-step); KPIs, tasks and entries (task-check, kpi-definition); Decision list; Marks,
+      controls and sign-in
+      (status-pill and its tones, button-primary, button-secondary, back-link)
+    - Typography (code, for raw text from the API); Colors (both modes); Brand & Style (the logo;
+      color modes)
+
+  FIGURES: the PRD (../../../prds/prd-OcuDocket-2026-11-28/prd.md, FR-22, FR-24 to FR-29) and its
+  addendum (addendum.md, sections 1.1 to 1.4), and ../.working/source-extract.md (sections 4 and 5B).
+
+  SCENARIO: the supplied dataset on the default as-of date, the online demo, the guide on. The
+  reader is in Eastern Time. Task 3's issue was raised on Monday, December 21, 2026, 10:00 AM EST.
+  The story is one, the same in all four key-screen mockups. The reader approved "Stop buying
+  parts that are already covered" on Monday, December 21, 2026, 10:14 AM EST, and then confirmed
+  "Remove expired stock" on Monday, December 21, 2026, 10:16 AM EST. No other visitor acts. Every
+  section comes after that Confirm, so every header gives the time 5 minutes after it, 10:21 AM EST,
+  under "List starts fresh".
+
+  SECTIONS: 1 to 6 and 8. Section 7 was removed on 2026-11-30 and its number is not reused, because
+  the documents link to the sections by number.
+
+  Styles: ocudocket.css. The first <style> block holds the mock page's own chrome. The second holds
+  the rules the shared stylesheet lacks.
+  No script. No network request.
+-->
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<title>OcuDocket mock: the task checks and the guide’s finish</title>
+<link rel="stylesheet" href="ocudocket.css">
+<style>
+/* MOCK PAGE ONLY: the page title, the mark of a stand-in and a mock note. None of it is part of
+   the design. The classes and the outline color are those of key-home.html. */
+.mock-title{margin:0 0 8px;font-size:30px;line-height:1.25;font-weight:700}
+.mock-intro{max-width:920px;margin:0 0 8px;color:#474747}
+.mock-caption code{font-size:0.9em}
+.mock-standin{outline:2px dashed #9A1FB8;outline-offset:2px}
+.mock-standin-block{display:inline-block}
+.mock-key{display:inline-block;padding:0 6px;outline:2px dashed #9A1FB8;outline-offset:-2px}
+.mock-tag{margin:0 0 6px;font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;font-size:14px;line-height:1.4;font-weight:700;color:#9A1FB8}
+</style>
+<style>
+/* Rules the shared stylesheet lacks */
+/* 1, 2. A definition that belongs to one check (task check 4). DESIGN.md, task-check: its link
+   stands under the mark, at the left, and it opens under the link across the check's width.
+   Placement only: no color, size or font. */
+.task-check__check>.kpi-tile__link{grid-column:1 / -1;justify-self:start}
+.task-check__check>.kpi-definition{grid-column:1 / -1}
+/* 3. "Sign out", last in the header (DESIGN.md, app-header). A link that stands alone
+   (.figure-link), so it has the full touch height; like the row's other items it keeps its width
+   and stays on one line. key-home.html and key-decision.html add the same rule. */
+.app-header__sign-out{flex:none;white-space:nowrap}
+/* 4. Lines of a task check that belong together: a sentence, the clock times under it and its
+   link, or the command and the line under it. A clock time is a label (.label) over its date and
+   time, on a line of its own. */
+.task-check__group>*+*{margin-top:var(--space-8)}
+</style>
+</head>
+<body class="mock-page">
+<svg class="icon-sprite" aria-hidden="true">
+<symbol id="i-chevron-right" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol>
+<symbol id="i-chevron-left" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></symbol>
+<symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></symbol>
+<symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+<symbol id="i-triangle-alert" viewBox="0 0 24 24"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></symbol>
+</svg>
+<h1 class="mock-title">OcuDocket key screens: the task checks and the guide’s finish</h1>
+<p class="mock-intro">The four task checks that a judge reaches from guide steps 5 to 8, and the guide’s finish state: the supplied dataset as of Friday, December 11, 2026, on the online demo, with the guide on. A task check has one form and exists with the guide on only.</p>
+<p class="mock-intro">The story, for a reader in Eastern Time. The issue of task 3 was raised on Monday, December 21, 2026, 10:00 AM EST. The reader approved “Stop buying parts that are already covered” on Monday, December 21, 2026, 10:14 AM EST, and then confirmed “Remove expired stock” on Monday, December 21, 2026, 10:16 AM EST. No other visitor acts, and the story is the same in the other three mockups. Every section here comes after that Confirm, so every header reads “List starts fresh” over “10:21 AM EST”, the one place where a clock time shows without its date.</p>
+<p class="mock-intro">The sections are numbered 1 to 6 and 8. Section 7 was removed, and its number is not reused, because the documents link to the sections by number.</p>
+<p class="mock-intro"><span class="mock-key">A dashed outline</span> marks a stand-in: a value or a wording that no source gives. Each section’s caption lists its stand-ins.</p>
+<h2 class="mock-heading">1. Task check 1, the supplier performance KPI, 1024 wide</h2>
+<p class="mock-caption">The reader pressed “Open it” at guide step 5. The check has loaded, which is what completes step 5, so the strip already shows step 6 as current with its button. All six suppliers, each with its on-time share to one decimal place and, in brackets, its on-time count of its delivered count (PRD-Add §1.2). The README’s answer stands beside the figure now, and every row carries the mark “Matches the README” with its sentence, “This figure is the README’s.” The definition of the on-time share is shown without a tap, under the rows. The header is the one that every section draws: “Data as of” as plain text, the guide switch, “List starts fresh” over its time, and “Sign out” last. <b>Stand-ins, outlined with dashes:</b> the three lines of the definition, which are to be the README’s words. The first column heading is the KPI’s name; EXPERIENCE.md gives no wording for it. <i>EXPERIENCE.md:</i> The Guide (The eight steps; Mechanics); Voice and Tone (formats: shares); Component Patterns (Frame and controls: <code>app-header</code>, <code>demo-reset-info</code>, <code>status-pill</code>, <code>back-link</code>; KPIs and the four tasks: <code>task-check</code>, <code>kpi-definition</code>); State Patterns (The whole screen and the header; The task checks: the three marks); Key Flows (The judge’s route, step 5). <i>DESIGN.md:</i> Layout &amp; Spacing (Grids: <code>task-check</code>; Views, laptop width, long text and empty states); Components (Header and guide: <code>app-header</code>, <code>demo-reset-info</code>, <code>guide-strip</code>, <code>guide-step</code>; KPIs, tasks and entries: <code>task-check</code>, <code>kpi-definition</code>; Marks, controls and sign-in: <code>status-pill</code>, <code>back-link</code>).</p>
+<div class="frame-1024"><div class="od-screen">
+<header class="app-header">
+  <a class="app-header__skip" href="#main-1">Skip to the decision list</a>
+  <a class="app-header__home" href="#" aria-label="OcuDocket, home">
+    <img class="app-header__mark app-header__mark--light" src="../../../../../logo/web/OcuDocket-Mark-light.png" alt="" width="56" height="36"><img class="app-header__mark app-header__mark--dark" src="../../../../../logo/web/OcuDocket-Mark-dark.png" alt="" width="55" height="36">
+    <span class="app-header__wordmark">Ocu<span class="app-header__docket">Docket</span></span>
+  </a>
+  <span class="app-header__divider"></span>
+  <div class="readout"><span class="readout__label">Data as of</span><span class="readout__value">Friday, December 11, 2026</span></div>
+  <span class="app-header__spacer"></span>
+  <button type="button" class="app-header__switch" role="switch" aria-checked="true"><span>Guide</span><span class="app-header__switch-track"><span class="app-header__switch-knob"></span></span><span class="app-header__switch-state">On</span></button>
+  <span class="app-header__divider"></span>
+  <div class="readout demo-reset-info"><span class="readout__label">List starts fresh</span><span class="readout__value">10:21 AM EST</span></div>
+  <a class="figure-link app-header__sign-out" href="#">Sign out</a>
+</header>
+<section class="guide-strip" aria-label="Guide">
+  <p class="guide-strip__intro">You are Sam, a warehouse manager, on the morning of Friday, December 11, 2026. These are the decisions your data needs from you.</p>
+  <div class="guide-strip__row">
+    <span class="guide-strip__tag">Guide</span>
+    <span class="guide-strip__time">About 5 minutes</span>
+    <p class="guide-strip__next"><span class="guide-strip__next-label">Next:</span><span class="guide-strip__next-words">Check task 2: next-expiring lot API.</span></p>
+    <button type="button" class="button-primary">Open it</button>
+    <span class="guide-strip__spacer"></span>
+    <button type="button" class="button-secondary">Hide guide</button>
+  </div>
+  <div class="guide-strip__part">
+    <div class="guide-strip__part-label">Try a decision · about 2 minutes</div>
+    <ol class="guide-strip__steps">
+      <li class="guide-step is-done"><span class="guide-step__disc"><svg class="icon"><use href="#i-check"/></svg></span><span>Open the largest decision</span><span class="sr-only"> (done)</span></li>
+      <li class="guide-step is-done"><span class="guide-step__disc"><svg class="icon"><use href="#i-check"/></svg></span><span>Read the recommended option</span><span class="sr-only"> (done)</span></li>
+      <li class="guide-step is-done"><span class="guide-step__disc"><svg class="icon"><use href="#i-check"/></svg></span><span>Approve it</span><span class="sr-only"> (done)</span></li>
+      <li class="guide-step is-done"><span class="guide-step__disc"><svg class="icon"><use href="#i-check"/></svg></span><a class="guide-step__link" href="#">Open the decision log</a><span class="sr-only"> (done)</span></li>
+    </ol>
+  </div>
+  <div class="guide-strip__part">
+    <div class="guide-strip__part-label">Check the four tasks · about 3 minutes</div>
+    <ol class="guide-strip__steps">
+      <li class="guide-step is-done"><span class="guide-step__disc"><svg class="icon"><use href="#i-check"/></svg></span><a class="guide-step__link" href="#">Supplier performance KPI</a><span class="sr-only"> (done)</span></li>
+      <li class="guide-step is-current"><span class="guide-step__disc">6</span><a class="guide-step__link" href="#">Next-expiring lot API</a><span class="sr-only"> (current)</span></li>
+      <li class="guide-step"><span class="guide-step__disc">7</span><a class="guide-step__link" href="#">Humidity alerts</a></li>
+      <li class="guide-step"><span class="guide-step__disc">8</span><a class="guide-step__link" href="#">Warehouse dashboard</a></li>
+    </ol>
+  </div>
+</section>
+<main class="main-column" id="main-1">
+  <a class="back-link" href="#"><svg class="icon"><use href="#i-chevron-left"/></svg>Decision list</a>
+  <h1 class="view-title">Task 1: Supplier performance KPI</h1>
+  <div class="task-check">
+    <p>The contest asks for each supplier’s on-time share, as a KPI over a cube that brings in purchase orders and supplier shipments.</p>
+    <div class="task-check__table">
+      <div class="task-check__head"><span>On-time share by supplier</span><span>README</span><span>Now</span></div>
+      <div class="task-check__check">
+        <span class="task-check__what">North Pole Confections</span>
+        <span class="task-check__answer" data-label="README">94.4% (287 of 304)</span>
+        <span class="task-check__answer" data-label="Now">94.4% (287 of 304)</span>
+        <div class="task-check__mark"><span class="status-pill is-success"><svg class="icon"><use href="#i-check"/></svg>Matches the README</span><p>This figure is the README’s.</p></div>
+      </div>
+      <div class="task-check__check">
+        <span class="task-check__what">Golden Oven Bakery</span>
+        <span class="task-check__answer" data-label="README">63.7% (186 of 292)</span>
+        <span class="task-check__answer" data-label="Now">63.7% (186 of 292)</span>
+        <div class="task-check__mark"><span class="status-pill is-success"><svg class="icon"><use href="#i-check"/></svg>Matches the README</span><p>This figure is the README’s.</p></div>
+      </div>
+      <div class="task-check__check">
+        <span class="task-check__what">Cocoa Ridge Chocolatiers</span>
+        <span class="task-check__answer" data-label="README">89.5% (247 of 276)</span>
+        <span class="task-check__answer" data-label="Now">89.5% (247 of 276)</span>
+        <div class="task-check__mark"><span class="status-pill is-success"><svg class="icon"><use href="#i-check"/></svg>Matches the README</span><p>This figure is the README’s.</p></div>
+      </div>
+      <div class="task-check__check">
+        <span class="task-check__what">Harvest Hollow Nut Co.</span>
+        <span class="task-check__answer" data-label="README">92.7% (240 of 259)</span>
+        <span class="task-check__answer" data-label="Now">92.7% (240 of 259)</span>
+        <div class="task-check__mark"><span class="status-pill is-success"><svg class="icon"><use href="#i-check"/></svg>Matches the README</span><p>This figure is the README’s.</p></div>
+      </div>
+      <div class="task-check__check">
+        <span class="task-check__what">Prairie Crunch Snacks</span>
+        <span class="task-check__answer" data-label="README">59.6% (159 of 267)</span>
+        <span class="task-check__answer" data-label="Now">59.6% (159 of 267)</span>
+        <div class="task-check__mark"><span class="status-pill is-success"><svg class="icon"><use href="#i-check"/></svg>Matches the README</span><p>This figure is the README’s.</p></div>
+      </div>
+      <div class="task-check__check">
+        <span class="task-check__what">Ribbon &amp; Box Packaging</span>
+        <span class="task-check__answer" data-label="README">97.4% (262 of 269)</span>
+        <span class="task-check__answer" data-label="Now">97.4% (262 of 269)</span>
+        <div class="task-check__mark"><span class="status-pill is-success"><svg class="icon"><use href="#i-check"/></svg>Matches the README</span><p>This figure is the README’s.</p></div>
+      </div>
+    </div>
+    <div class="kpi-definition">
+      <p class="kpi-definition__name">On-time share by supplier</p>
+      <dl class="kpi-definition__terms"><dt>What is counted</dt><dd><span class="mock-standin">Delivered shipments, and those of them delivered on time or early.</span></dd><dt>Against which date</dt><dd><span class="mock-standin">The requested delivery date.</span></dd><dt>What is left out</dt><dd><span class="mock-standin">Shipments on the way.</span></dd></dl>
+    </div>
+  </div>
+</main>
+</div></div>
+<h2 class="mock-heading">2. Task check 2, the next-expiring-lot API, before the run, 1024 wide</h2>
+<p class="mock-caption">Step 6 is current and its check is open, so the “Next” line reads “Run the example.” with no button in the strip. Nothing stands before “Run the example”: the “Next step” marker shows only before the title of the row the guide names, on the home view, and never inside an open view. Above the button: the example request in plain words, and the full command in the raw-text box with the control that copies it. This is the online demo, where the shared account is public by design, so the check shows the command with that account in place of the bare address, on the condition that EXPERIENCE.md states. The command is text to copy, never a link, and its address has the path the architecture names, <code>/ocudocket/api/v1/lots/next-expiring</code>. Under it one muted line says that the address opened by itself in a browser is refused with status 401, because the call needs the account (PRD FR-25, FR-48). A local install shows the bare address with “Copy the address”, and its line points to the README’s full command. “Run the example” works here because the reader is signed in. <b>Stand-ins, outlined with dashes:</b> the command’s account, its host and its query, which no source gives yet. <i>EXPERIENCE.md:</i> The Guide (The eight steps, step 6; Mechanics: the button, the “Next step” marker); Component Patterns (Frame and controls: <code>button-primary</code>, <code>button-secondary</code>; KPIs and the four tasks: <code>task-check</code>, and what task check 2 holds); State Patterns (The task checks: Task 2, not run). <i>DESIGN.md:</i> Components (KPIs, tasks and entries: <code>task-check</code>, raw text and its copy control; the “Next step” marker).</p>
+<div class="frame-1024"><div class="od-screen">
+<header class="app-header">
+  <a class="app-header__skip" href="#main-2">Skip to the decision list</a>
+  <a class="app-header__home" href="#" aria-label="OcuDocket, home">
+    <img class="app-header__mark app-header__mark--light" src="../../../../../logo/web/OcuDocket-Mark-light.png" alt="" width="56" height="36"><img class="app-header__mark app-header__mark--dark" src="../../../../../logo/web/OcuDocket-Mark-dark.png" alt="" width="55" height="36">
+    <span class="app-header__wordmark">Ocu<span class="app-header__docket">Docket</span></span>
+  </a>
+  <span class="app-header__divider"></span>
+  <div class="readout"><span class="readout__label">Data as of</span><span class="readout__value">Friday, December 11, 2026</span></div>
+  <span class="app-header__spacer"></span>
+  <button type="button" class="app-header__switch" role="switch" aria-checked="true"><span>Guide</span><span class="app-header__switch-track"><span class="app-header__switch-knob"></span></span><span class="app-header__switch-state">On</span></button>
+  <span class="app-header__divider"></span>
+  <div class="readout demo-reset-info"><span class="readout__label">List starts fresh</span><span class="readout__value">10:21 AM EST</span></div>
+  <a class="figure-link app-header__sign-out" href="#">Sign out</a>
+</header>
+<section class="guide-strip" aria-label="Guide">
+  <p class="guide-strip__intro">You are Sam, a warehouse manager, on the morning of Friday, December 11, 2026. These are the decisions your data needs from you.</p>
+  <div class="guide-strip__row">
+    <span class="guide-strip__tag">Guide</span>
+    <span class="guide-strip__time">About 5 minutes</span>
+    <p class="guide-strip__next"><span class="guide-strip__next-label">Next:</span><span class="guide-strip__next-words">Run the example.</span></p>
+    <span class="guide-strip__spacer"></span>
+    <button type="button" class="button-secondary">Hide guide</button>
+  </div>
+  <div class="guide-strip__part">
+    <div class="guide-strip__part-label">Try a decision · about 2 minutes</div>
+    <ol class="guide-strip__steps">
+      <li class="guide-step is-done"><span class="guide-step__disc"><svg class="icon"><use href="#i-check"/></svg></span><span>Open the largest decision</span><span class="sr-only"> (done)</span></li>
+      <li class="guide-step is-done"><span class="guide-step__disc"><svg class="icon"><use href="#i-check"/></svg></span><span>Read the recommended option</span><span class="sr-only"> (done)</span></li>
+      <li class="guide-step is-done"><span class="guide-step__disc"><svg class="icon"><use href="#i-check"/></svg></span><span>Approve it</span><span class="sr-only"> (done)</span></li>
+      <li class="guide-step is-done"><span class="guide-step__disc"><svg class="icon"><use href="#i-check"/></svg></span><a class="guide-step__link" href="#">Open the decision log</a><span class="sr-only"> (done)</span></li>
+    </ol>
+  </div>
+  <div class="guide-strip__part">
+    <div class="guide-strip__part-label">Check the four tasks · about 3 minutes</div>
+    <ol class="guide-strip__steps">
+      <li class="guide-step is-done"><span class="guide-step__disc"><svg class="icon"><use href="#i-check"/></svg></span><a class="guide-step__link" href="#">Supplier performance KPI</a><span class="sr-only"> (done)</span></li>
+      <li class="guide-step is-current"><span class="guide-step__disc">6</span><a class="guide-step__link" href="#">Next-expiring lot API</a><span class="sr-only"> (current)</span></li>
+      <li class="guide-step"><span class="guide-step__disc">7</span><a class="guide-step__link" href="#">Humidity alerts</a></li>
+      <li class="guide-step"><span class="guide-step__disc">8</span><a class="guide-step__link" href="#">Warehouse dashboard</a></li>
+    </ol>
+  </div>
+</section>
+<main class="main-column" id="main-2">
+  <a class="back-link" href="#"><svg class="icon"><use href="#i-chevron-left"/></svg>Decision list</a>
+  <h1 class="view-title">Task 2: Next-expiring lot API</h1>
+  <div class="task-check">
+    <p>The contest asks for an API that returns the in-stock lot of a part that expires next, skipping expired stock and lots that expire too soon to ship.</p>
+    <p>The example asks for the next-expiring lot of Candy Canes (12 ct). It gives no minimum days, so the call uses 21, as the contest states the rule.</p>
+    <div class="task-check__group">
+      <div class="task-check__raw-row"><pre class="task-check__raw">curl -u "<span class="mock-standin">demo:demo-password</span>" "<span class="mock-standin">https://demo.example</span>/ocudocket/api/v1/lots/next-expiring<span class="mock-standin">?part=Candy%20Canes</span>"</pre><button type="button" class="button-secondary">Copy the command</button></div>
+      <p class="muted">This is the full command, with the demo’s shared account. Opened by itself in a browser, the address is refused with status 401, because the call needs the account.</p>
+    </div>
+    <p><button type="button" class="button-primary">Run the example</button></p>
+  </div>
+</main>
+</div></div>
+<h2 class="mock-heading">3. Task check 2 after the run, 1024 wide</h2>
+<p class="mock-caption">The call has returned: step 6 is done and step 7 is current. “Run the example” stays after the call. Under it stands the answer in plain words, as one plain sentence, with the as-of date and the minimum days the call used. Under that, one check row: the README’s expected answer beside the figure now, with its mark. Then the full response, opened in place, with its control now reading “Hide the full response”. It is the one place on Sam’s screen that may show an internal identifier. <b>Stand-ins, outlined with dashes:</b> the expiry date (the sources give only the year, 2028); the account, the host and the query of the command; the whole full response, whose <b>format is illustrative</b>: no source gives the response’s fields yet, and the box holds only the facts PRD FR-25 names (the lot’s quantity and expiry date, the as-of date and the minimum days the call used, and the product’s identifier of the inventory row). The row’s name and its column heading are composed; EXPERIENCE.md gives no wording for them. <i>EXPERIENCE.md:</i> Voice and Tone (Rules: a sentence is one plain string; no internal identifiers, and the one exception; formats); Component Patterns (KPIs and the four tasks: <code>task-check</code>, what task check 2 holds and what the reader can do in it); State Patterns (The task checks: the three marks; Task 2, answered); Key Flows (The judge’s route, step 6). <i>DESIGN.md:</i> Typography (<code>code</code>); Components (KPIs, tasks and entries: <code>task-check</code>).</p>
+<div class="frame-1024"><div class="od-screen">
+<header class="app-header">
+  <a class="app-header__skip" href="#main-3">Skip to the decision list</a>
+  <a class="app-header__home" href="#" aria-label="OcuDocket, home">
+    <img class="app-header__mark app-header__mark--light" src="../../../../../logo/web/OcuDocket-Mark-light.png" alt="" width="56" height="36"><img class="app-header__mark app-header__mark--dark" src="../../../../../logo/web/OcuDocket-Mark-dark.png" alt="" width="55" height="36">
+    <span class="app-header__wordmark">Ocu<span class="app-header__docket">Docket</span></span>
+  </a>
+  <span class="app-header__divider"></span>
+  <div class="readout"><span class="readout__label">Data as of</span><span class="readout__value">Friday, December 11, 2026</span></div>
+  <span class="app-header__spacer"></span>
+  <button type="button" class="app-header__switch" role="switch" aria-checked="true"><span>Guide</span><span class="app-header__switch-track"><span class="app-header__switch-knob"></span></span><span class="app-header__switch-state">On</span></button>
+  <span class="app-header__divider"></span>
+  <div class="readout demo-reset-info"><span class="readout__label">List starts fresh</span><span class="readout__value">10:21 AM EST</span></div>
+  <a class="figure-link app-header__sign-out" href="#">Sign out</a>
+</header>
+<section class="guide-strip" aria-label="Guide">
+  <p class="guide-strip__intro">You are Sam, a warehouse manager, on the morning of Friday, December 11, 2026. These are the decisions your data needs from you.</p>
+  <div class="guide-strip__row">
+    <span class="guide-strip__tag">Guide</span>
+    <span class="guide-strip__time">About 5 minutes</span>
+    <p class="guide-strip__next"><span class="guide-strip__next-label">Next:</span><span class="guide-strip__next-words">Check task 3: humidity alerts.</span></p>
+    <button type="button" class="button-primary">Open it</button>
+    <span class="guide-strip__spacer"></span>
+    <button type="button" class="button-secondary">Hide guide</button>
+  </div>
+  <div class="guide-strip__part">
+    <div class="guide-strip__part-label">Try a decision · about 2 minutes</div>
+    <ol class="guide-strip__steps">
+      <li class="guide-step is-done"><span class="guide-step__disc"><svg class="icon"><use href="#i-check"/></svg></span><span>Open the largest decision</span><span class="sr-only"> (done)</span></li>
+      <li class="guide-step is-done"><span class="guide-step__disc"><svg class="icon"><use href="#i-check"/></svg></span><span>Read the recommended option</span><span class="sr-only"> (done)</span></li>
+      <li class="guide-step is-done"><span class="guide-step__disc"><svg class="icon"><use href="#i-check"/></svg></span><span>Approve it</span><span class="sr-only"> (done)</span></li>
+      <li class="guide-step is-done"><span class="guide-step__disc"><svg class="icon"><use href="#i-check"/></svg></span><a class="guide-step__link" href="#">Open the decision log</a><span class="sr-only"> (done)</span></li>
+    </ol>
+  </div>
+  <div class="guide-strip__part">
+    <div class="guide-strip__part-label">Check the four tasks · about 3 minutes</div>
+    <ol class="guide-strip__steps">
+      <li class="guide-step is-done"><span class="guide-step__disc"><svg class="icon"><use href="#i-check"/></svg></span><a class="guide-step__link" href="#">Supplier performance KPI</a><span class="sr-only"> (done)</span></li>
+      <li class="guide-step is-done"><span class="guide-step__disc"><svg class="icon"><use href="#i-check"/></svg></span><a class="guide-step__link" href="#">Next-expiring lot API</a><span class="sr-only"> (done)</span></li>
+      <li class="guide-step is-current"><span class="guide-step__disc">7</span><a class="guide-step__link" href="#">Humidity alerts</a><span class="sr-only"> (current)</span></li>
+      <li class="guide-step"><span class="guide-step__disc">8</span><a class="guide-step__link" href="#">Warehouse dashboard</a></li>
+    </ol>
+  </div>
+</section>
+<main class="main-column" id="main-3">
+  <a class="back-link" href="#"><svg class="icon"><use href="#i-chevron-left"/></svg>Decision list</a>
+  <h1 class="view-title">Task 2: Next-expiring lot API</h1>
+  <div class="task-check">
+    <p>The contest asks for an API that returns the in-stock lot of a part that expires next, skipping expired stock and lots that expire too soon to ship.</p>
+    <p>The example asks for the next-expiring lot of Candy Canes (12 ct). It gives no minimum days, so the call uses 21, as the contest states the rule.</p>
+    <div class="task-check__group">
+      <div class="task-check__raw-row"><pre class="task-check__raw">curl -u "<span class="mock-standin">demo:demo-password</span>" "<span class="mock-standin">https://demo.example</span>/ocudocket/api/v1/lots/next-expiring<span class="mock-standin">?part=Candy%20Canes</span>"</pre><button type="button" class="button-secondary">Copy the command</button></div>
+      <p class="muted">This is the full command, with the demo’s shared account. Opened by itself in a browser, the address is refused with status 401, because the call needs the account.</p>
+    </div>
+    <p><button type="button" class="button-primary">Run the example</button></p>
+    <p>Lot of 10 units, expires <span class="mock-standin">Tuesday, March 14, 2028</span>. As-of date used: Friday, December 11, 2026. Minimum days used: 21.</p>
+    <div class="task-check__table">
+      <div class="task-check__head"><span>The example call</span><span>README</span><span>Now</span></div>
+      <div class="task-check__check">
+        <span class="task-check__what">Next-expiring lot of Candy Canes (12 ct)</span>
+        <span class="task-check__answer" data-label="README">10 units, expires <span class="mock-standin">Tuesday, March 14, 2028</span></span>
+        <span class="task-check__answer" data-label="Now">10 units, expires <span class="mock-standin">Tuesday, March 14, 2028</span></span>
+        <div class="task-check__mark"><span class="status-pill is-success"><svg class="icon"><use href="#i-check"/></svg>Matches the README</span><p>This figure is the README’s.</p></div>
+      </div>
+    </div>
+    <div>
+      <a class="figure-link" href="#">Hide the full response</a>
+      <p class="mock-tag">Mock note: an illustrative format. No source gives the real one yet.</p>
+      <pre class="task-check__raw"><span class="mock-standin mock-standin-block">{
+  "quantity": 10,
+  "expiryDate": "2028-03-14",
+  "asOfDate": "2026-12-11",
+  "minimumDays": 21,
+  "inventoryId": "(the product’s identifier of the inventory row)"
+}</span></pre>
+    </div>
+  </div>
+</main>
+</div></div>
+<h2 class="mock-heading">4. Task check 4, the warehouse dashboard, with changed rows, 1024 wide</h2>
+<p class="mock-caption">The five KPIs whose figures PRD FR-27 states, each with its “Definition” link under its mark; the definition of late sales orders is open on arrival. Earlier in the story the reader confirmed “Remove expired stock”, which removed 7 of the 8 expired lots, 3,325 units, and left out the one packaging lot (Gift Basket &amp; Wrap Set, 1,766 units). <b>Two rows carry the mark “Changed since the last reset”, and three match.</b> The changed mark is in the neutral tone, with no icon and no warning color, and its sentence gives the reason and names no fault. Each changed row shows the README’s answer and, under “Now”, the figure on the screen. “Expired stock” reads 8 lots holding 5,091 units in the README and 1 lot holding 1,766 units now: 5,091 less 3,325. The same removal lowers stock on hand from 122,783 to 119,458 units, so “Stock expiring within 3 weeks” moves as well, from 52.6% to 54.1%: 64,569 of 119,458 units, worked here from PRD-Add §1.1 and stated in no source. Both rows still count as matches, because neither reads “Differs from the README”. This is the last check of the route, so loading it completes step 8, and the strip shows its finish state above the check, as in section 6. Under the rows: the link that opens the named dashboard in a new tab, at the full touch height, and its one sentence, muted. No line about an account shows; one shows only if the dashboard has to ask for a sign-in of its own. <b>Stand-ins, outlined with dashes:</b> the dashboard’s name; the three lines of the open definition, which are to be the README’s words. The first column heading is composed, and so is “Hide the definition”, by the rule of <code>figure-link</code>; EXPERIENCE.md gives no wording for either. <b>Not drawn:</b> the mark “Differs from the README”, which takes the warning tone with a triangle; the line that replaces all marks on other data. <i>EXPERIENCE.md:</i> The Guide (On the shared online demo; The finish state); Component Patterns (KPIs and the four tasks: <code>task-check</code>, <code>kpi-definition</code>, what task check 4 holds); State Patterns (The task checks: the three marks, and the rule for a task that counts as matching; Task 4, the dashboard); Online Demo and Local Install (the IRIS BI dashboard). <i>DESIGN.md:</i> Components (KPIs, tasks and entries: <code>task-check</code>, <code>kpi-definition</code>; Marks, controls and sign-in: the tones of <code>status-pill</code>; Header and guide: the finish state of <code>guide-strip</code>).</p>
+<div class="frame-1024"><div class="od-screen">
+<header class="app-header">
+  <a class="app-header__skip" href="#main-4">Skip to the decision list</a>
+  <a class="app-header__home" href="#" aria-label="OcuDocket, home">
+    <img class="app-header__mark app-header__mark--light" src="../../../../../logo/web/OcuDocket-Mark-light.png" alt="" width="56" height="36"><img class="app-header__mark app-header__mark--dark" src="../../../../../logo/web/OcuDocket-Mark-dark.png" alt="" width="55" height="36">
+    <span class="app-header__wordmark">Ocu<span class="app-header__docket">Docket</span></span>
+  </a>
+  <span class="app-header__divider"></span>
+  <div class="readout"><span class="readout__label">Data as of</span><span class="readout__value">Friday, December 11, 2026</span></div>
+  <span class="app-header__spacer"></span>
+  <button type="button" class="app-header__switch" role="switch" aria-checked="true"><span>Guide</span><span class="app-header__switch-track"><span class="app-header__switch-knob"></span></span><span class="app-header__switch-state">On</span></button>
+  <span class="app-header__divider"></span>
+  <div class="readout demo-reset-info"><span class="readout__label">List starts fresh</span><span class="readout__value">10:21 AM EST</span></div>
+  <a class="figure-link app-header__sign-out" href="#">Sign out</a>
+</header>
+<section class="guide-strip is-finished" aria-label="Guide">
+  <div class="guide-strip__row">
+    <span class="guide-strip__tag">Guide</span>
+    <span class="status-pill is-success"><svg class="icon"><use href="#i-check"/></svg>Done</span>
+    <span class="guide-strip__spacer"></span>
+    <button type="button" class="button-secondary">Run again</button>
+    <button type="button" class="button-secondary">Hide guide</button>
+  </div>
+  <p class="guide-strip__summary">You approved “Stop buying parts that are already covered”. Value on order for covered parts went from $415,894.50 to $72,437.00. The choice is in the decision log. Task checks: 4 of 4 match the README. Every recommendation here comes from stated rules, with no AI model. There is more under “Other views”, below the decision list.</p>
+</section>
+<main class="main-column" id="main-4">
+  <a class="back-link" href="#"><svg class="icon"><use href="#i-chevron-left"/></svg>Decision list</a>
+  <h1 class="view-title">Task 4: Warehouse dashboard</h1>
+  <div class="task-check">
+    <p>The contest asks for the warehouse KPIs, each defined over a cube, and a dashboard over the same cubes.</p>
+    <div class="task-check__table">
+      <div class="task-check__head"><span>Warehouse KPI</span><span>README</span><span>Now</span></div>
+      <div class="task-check__check">
+        <span class="task-check__what">Stock expiring within 3 weeks</span>
+        <span class="task-check__answer" data-label="README">52.6% of stock on hand</span>
+        <span class="task-check__answer" data-label="Now">54.1% of stock on hand</span>
+        <div class="task-check__mark"><span class="status-pill">Changed since the last reset</span><p>A decision, a job or a change in Settings has changed the data since the list was last fresh. The README’s answer is for a fresh list.</p></div>
+        <a class="kpi-tile__link" href="#">Definition</a>
+      </div>
+      <div class="task-check__check">
+        <span class="task-check__what">Expired stock</span>
+        <span class="task-check__answer" data-label="README">8 lots holding 5,091 units</span>
+        <span class="task-check__answer" data-label="Now">1 lot holding 1,766 units</span>
+        <div class="task-check__mark"><span class="status-pill">Changed since the last reset</span><p>A decision, a job or a change in Settings has changed the data since the list was last fresh. The README’s answer is for a fresh list.</p></div>
+        <a class="kpi-tile__link" href="#">Definition</a>
+      </div>
+      <div class="task-check__check">
+        <span class="task-check__what">Late sales orders</span>
+        <span class="task-check__answer" data-label="README">94</span>
+        <span class="task-check__answer" data-label="Now">94</span>
+        <div class="task-check__mark"><span class="status-pill is-success"><svg class="icon"><use href="#i-check"/></svg>Matches the README</span><p>This figure is the README’s.</p></div>
+        <a class="kpi-tile__link" href="#">Hide the definition</a>
+        <div class="kpi-definition">
+          <p class="kpi-definition__name">Late sales orders</p>
+          <dl class="kpi-definition__terms"><dt>What is counted</dt><dd><span class="mock-standin">Sales orders that are not fully shipped.</span></dd><dt>Against which date</dt><dd><span class="mock-standin">The requested ship date is before the as-of date.</span></dd><dt>What is left out</dt><dd><span class="mock-standin">Sales orders due on the as-of date itself: counting them gives 113. Sales shipment lines of quantity 0.</span></dd></dl>
+        </div>
+      </div>
+      <div class="task-check__check">
+        <span class="task-check__what">Overdue shipments</span>
+        <span class="task-check__answer" data-label="README">18</span>
+        <span class="task-check__answer" data-label="Now">18</span>
+        <div class="task-check__mark"><span class="status-pill is-success"><svg class="icon"><use href="#i-check"/></svg>Matches the README</span><p>This figure is the README’s.</p></div>
+        <a class="kpi-tile__link" href="#">Definition</a>
+      </div>
+      <div class="task-check__check">
+        <span class="task-check__what">Revenue by basket</span>
+        <span class="task-check__answer" data-label="README">$361,968.39 in all</span>
+        <span class="task-check__answer" data-label="Now">$361,968.39 in all</span>
+        <div class="task-check__mark"><span class="status-pill is-success"><svg class="icon"><use href="#i-check"/></svg>Matches the README</span><p>This figure is the README’s.</p></div>
+        <a class="kpi-tile__link" href="#">Definition</a>
+      </div>
+    </div>
+    <p class="task-check__dashboard"><a class="figure-link" href="#" target="_blank"><span>Open the dashboard “<span class="mock-standin">Warehouse KPIs</span>”</span></a><span class="muted">The dashboard shows these figures as charts. This screen shows what to decide about them.</span></p>
+  </div>
+</main>
+</div></div>
+<h2 class="mock-heading">5. Task check 3, the storm warning from the recorded sample, 1024 wide</h2>
+<p class="mock-caption">The check has one state for its issue: the storm warning raised from the recorded sample is there whenever the check opens, because the install waits until the issue is there. Step 7 is done and step 8 is current. The title is the fixed one, “Task 3, humidity alerts: the storm warning”. Above the rows stand the “recorded” pill and the source line as the strip on the home view gives it: “Recorded sample”, then the label “Recorded” with the sample’s date and time. The rows give when the humid period starts, how long it lasts, its highest forecast humidity and the soft goods exposed, each beside the README’s answer. Under the rows: the rule that raised the issue, with the two settings’ values; the label “Raised” with its date and time, as a field of its own; and the link to the warning’s row in “To do and watch”. Below that, the latest live reading in the humidity tile’s words, with its two times as fields after their labels, each with its date. No sentence holds a clock time. <b>Stand-ins, outlined with dashes:</b> everything the recorded sample would give: its humid period’s start, length and peak, and the time it was recorded (EXPERIENCE.md, Gaps, 1); and the live reading, its forecast peak and their two times. The exposed stock is real: 16,823 units of Cookies and Candy worth $91,446.00 (PRD-Add §1.4), and so are the rule’s two values, 90% and 12 hours (PRD FR-33). The time under “Raised” is the story’s, and is not outlined. The first column heading is composed, and so is the line of the live reading, from the humidity tile’s words; EXPERIENCE.md gives no wording of its own for either. Each clock time is a label with its date and time, on a line of its own, as DESIGN.md gives it for a check; the label stands over its value, as in the strip on the home view and in the humidity tile. <b>Not drawn:</b> the line that shows while the weather source has not answered. <i>EXPERIENCE.md:</i> The Guide (The eight steps, step 7); Voice and Tone (Rules: a clock time is never inside a sentence; recorded data never reads as now; formats: clock times); Component Patterns (KPIs and the four tasks: <code>task-check</code>, what task check 3 holds; Frame and controls: <code>status-pill</code>); State Patterns (“To do and watch”: Storm warning, live; recorded; Warehouse KPIs: Humidity, live; The task checks: Task 3, raised; Task 3, the live reading); Open items (Gaps, 1). <i>DESIGN.md:</i> Components (KPIs, tasks and entries: <code>task-check</code>, a clock time in a check; Marks, controls and sign-in: <code>status-pill</code>).</p>
+<div class="frame-1024"><div class="od-screen">
+<header class="app-header">
+  <a class="app-header__skip" href="#main-5">Skip to the decision list</a>
+  <a class="app-header__home" href="#" aria-label="OcuDocket, home">
+    <img class="app-header__mark app-header__mark--light" src="../../../../../logo/web/OcuDocket-Mark-light.png" alt="" width="56" height="36"><img class="app-header__mark app-header__mark--dark" src="../../../../../logo/web/OcuDocket-Mark-dark.png" alt="" width="55" height="36">
+    <span class="app-header__wordmark">Ocu<span class="app-header__docket">Docket</span></span>
+  </a>
+  <span class="app-header__divider"></span>
+  <div class="readout"><span class="readout__label">Data as of</span><span class="readout__value">Friday, December 11, 2026</span></div>
+  <span class="app-header__spacer"></span>
+  <button type="button" class="app-header__switch" role="switch" aria-checked="true"><span>Guide</span><span class="app-header__switch-track"><span class="app-header__switch-knob"></span></span><span class="app-header__switch-state">On</span></button>
+  <span class="app-header__divider"></span>
+  <div class="readout demo-reset-info"><span class="readout__label">List starts fresh</span><span class="readout__value">10:21 AM EST</span></div>
+  <a class="figure-link app-header__sign-out" href="#">Sign out</a>
+</header>
+<section class="guide-strip" aria-label="Guide">
+  <p class="guide-strip__intro">You are Sam, a warehouse manager, on the morning of Friday, December 11, 2026. These are the decisions your data needs from you.</p>
+  <div class="guide-strip__row">
+    <span class="guide-strip__tag">Guide</span>
+    <span class="guide-strip__time">About 5 minutes</span>
+    <p class="guide-strip__next"><span class="guide-strip__next-label">Next:</span><span class="guide-strip__next-words">Check task 4: warehouse dashboard.</span></p>
+    <button type="button" class="button-primary">Open it</button>
+    <span class="guide-strip__spacer"></span>
+    <button type="button" class="button-secondary">Hide guide</button>
+  </div>
+  <div class="guide-strip__part">
+    <div class="guide-strip__part-label">Try a decision · about 2 minutes</div>
+    <ol class="guide-strip__steps">
+      <li class="guide-step is-done"><span class="guide-step__disc"><svg class="icon"><use href="#i-check"/></svg></span><span>Open the largest decision</span><span class="sr-only"> (done)</span></li>
+      <li class="guide-step is-done"><span class="guide-step__disc"><svg class="icon"><use href="#i-check"/></svg></span><span>Read the recommended option</span><span class="sr-only"> (done)</span></li>
+      <li class="guide-step is-done"><span class="guide-step__disc"><svg class="icon"><use href="#i-check"/></svg></span><span>Approve it</span><span class="sr-only"> (done)</span></li>
+      <li class="guide-step is-done"><span class="guide-step__disc"><svg class="icon"><use href="#i-check"/></svg></span><a class="guide-step__link" href="#">Open the decision log</a><span class="sr-only"> (done)</span></li>
+    </ol>
+  </div>
+  <div class="guide-strip__part">
+    <div class="guide-strip__part-label">Check the four tasks · about 3 minutes</div>
+    <ol class="guide-strip__steps">
+      <li class="guide-step is-done"><span class="guide-step__disc"><svg class="icon"><use href="#i-check"/></svg></span><a class="guide-step__link" href="#">Supplier performance KPI</a><span class="sr-only"> (done)</span></li>
+      <li class="guide-step is-done"><span class="guide-step__disc"><svg class="icon"><use href="#i-check"/></svg></span><a class="guide-step__link" href="#">Next-expiring lot API</a><span class="sr-only"> (done)</span></li>
+      <li class="guide-step is-done"><span class="guide-step__disc"><svg class="icon"><use href="#i-check"/></svg></span><a class="guide-step__link" href="#">Humidity alerts</a><span class="sr-only"> (done)</span></li>
+      <li class="guide-step is-current"><span class="guide-step__disc">8</span><a class="guide-step__link" href="#">Warehouse dashboard</a><span class="sr-only"> (current)</span></li>
+    </ol>
+  </div>
+</section>
+<main class="main-column" id="main-5">
+  <a class="back-link" href="#"><svg class="icon"><use href="#i-chevron-left"/></svg>Decision list</a>
+  <h1 class="view-title">Task 3, humidity alerts: the storm warning</h1>
+  <div class="task-check">
+    <p>The contest asks for humidity data taken in from a weather source, and an issue raised when humidity is high.</p>
+    <div class="task-check__group">
+      <p><span class="status-pill">recorded</span> Recorded sample</p>
+      <p><span class="label">Recorded</span><span class="mock-standin">Tuesday, November 24, 2026, 6:00 AM EST</span></p>
+    </div>
+    <div class="task-check__table">
+      <div class="task-check__head"><span>Storm warning</span><span>README</span><span>Now</span></div>
+      <div class="task-check__check">
+        <span class="task-check__what">Humid period starts</span>
+        <span class="task-check__answer" data-label="README"><span class="mock-standin">Wednesday, November 25, 2026, 5:00 AM EST</span></span>
+        <span class="task-check__answer" data-label="Now"><span class="mock-standin">Wednesday, November 25, 2026, 5:00 AM EST</span></span>
+        <div class="task-check__mark"><span class="status-pill is-success"><svg class="icon"><use href="#i-check"/></svg>Matches the README</span><p>This figure is the README’s.</p></div>
+      </div>
+      <div class="task-check__check">
+        <span class="task-check__what">Humid period lasts</span>
+        <span class="task-check__answer" data-label="README"><span class="mock-standin">14 hours</span></span>
+        <span class="task-check__answer" data-label="Now"><span class="mock-standin">14 hours</span></span>
+        <div class="task-check__mark"><span class="status-pill is-success"><svg class="icon"><use href="#i-check"/></svg>Matches the README</span><p>This figure is the README’s.</p></div>
+      </div>
+      <div class="task-check__check">
+        <span class="task-check__what">Highest forecast humidity</span>
+        <span class="task-check__answer" data-label="README"><span class="mock-standin">93%</span></span>
+        <span class="task-check__answer" data-label="Now"><span class="mock-standin">93%</span></span>
+        <div class="task-check__mark"><span class="status-pill is-success"><svg class="icon"><use href="#i-check"/></svg>Matches the README</span><p>This figure is the README’s.</p></div>
+      </div>
+      <div class="task-check__check">
+        <span class="task-check__what">Cookies and Candy exposed</span>
+        <span class="task-check__answer" data-label="README">16,823 units worth $91,446.00</span>
+        <span class="task-check__answer" data-label="Now">16,823 units worth $91,446.00</span>
+        <div class="task-check__mark"><span class="status-pill is-success"><svg class="icon"><use href="#i-check"/></svg>Matches the README</span><p>This figure is the README’s.</p></div>
+      </div>
+    </div>
+    <div class="task-check__group">
+      <p>Raised by the rule: 90% or more for 12 hours in a row.</p>
+      <p><span class="label">Raised</span>Monday, December 21, 2026, 10:00 AM EST</p>
+      <a class="figure-link" href="#">See it in To do and watch</a>
+    </div>
+    <div class="task-check__group">
+      <p><span class="mock-standin">64%</span> now. Forecast peak: <span class="mock-standin">88%</span>.</p>
+      <p><span class="label">Peak</span><span class="mock-standin">Tuesday, December 22, 2026, 5:00 AM EST</span></p>
+      <p><span class="label">Weather source</span><span class="mock-standin">Monday, December 21, 2026, 10:00 AM EST</span></p>
+      <p>No humid period in the live forecast for the next 48 hours.</p>
+    </div>
+  </div>
+</main>
+</div></div>
+<h2 class="mock-heading">6. The guide’s finish state, 1024 by 768</h2>
+<p class="mock-caption">All eight steps are done, and the reader has gone back to the home view. The strip is in its finish state: “Guide”, “Done”, “Run again” and “Hide guide”; then one paragraph of plain sentences, with no figure set apart. It says what the reader approved and which figure moved (the value on order for covered parts, from $415,894.50 to $72,437.00); that the choice is in the decision log; “Task checks: 4 of 4 match the README.”; that recommendations come from stated rules; and last the one fixed sentence that points to “Other views”, whose inner quotation marks show on the screen. Under the strip, the home view as it then stands, with four decisions. The Approve’s notice and the “Changed” pill on the count are gone, because the reader’s Confirm of “Remove expired stock” was the next action; that job’s own notice stands in its row, below the fold. Every amount shows its cents, and the deadlines in the rows use their short form, with no year. No “Next step” marker shows, because no step is current. <b>Measured in Chrome at 1024 wide: the strip is 185 px high, and the first decision row ends at 475 px,</b> well above the fold. The short form of each recommended option is EXPERIENCE.md’s. <i>EXPERIENCE.md:</i> The Guide (The finish state; Mechanics: latching, the “Next step” marker); Voice and Tone (Rules: a sentence is one plain string; Words never used: “AI”; formats: dollars, dates, before and after); Component Patterns (The guide strip and its steps; The decision list: <code>decision-count</code>, <code>deadline-group</code>, <code>decision-row</code>; Asking, progress and results: how long a <code>result-notice</code> stays); State Patterns (The decision count and the decision list); Key Flows (The judge’s route, finish). <i>DESIGN.md:</i> Layout &amp; Spacing (The first view rule; Measured at 1024); Components (Header and guide: the finish state of <code>guide-strip</code>; Decision list).</p>
+<div class="frame-1024x768"><div class="od-screen">
+<header class="app-header">
+  <a class="app-header__skip" href="#main-6">Skip to the decision list</a>
+  <a class="app-header__home" href="#" aria-label="OcuDocket, home">
+    <img class="app-header__mark app-header__mark--light" src="../../../../../logo/web/OcuDocket-Mark-light.png" alt="" width="56" height="36"><img class="app-header__mark app-header__mark--dark" src="../../../../../logo/web/OcuDocket-Mark-dark.png" alt="" width="55" height="36">
+    <span class="app-header__wordmark">Ocu<span class="app-header__docket">Docket</span></span>
+  </a>
+  <span class="app-header__divider"></span>
+  <div class="readout"><span class="readout__label">Data as of</span><span class="readout__value">Friday, December 11, 2026</span></div>
+  <span class="app-header__spacer"></span>
+  <button type="button" class="app-header__switch" role="switch" aria-checked="true"><span>Guide</span><span class="app-header__switch-track"><span class="app-header__switch-knob"></span></span><span class="app-header__switch-state">On</span></button>
+  <span class="app-header__divider"></span>
+  <div class="readout demo-reset-info"><span class="readout__label">List starts fresh</span><span class="readout__value">10:21 AM EST</span></div>
+  <a class="figure-link app-header__sign-out" href="#">Sign out</a>
+</header>
+<section class="guide-strip is-finished" aria-label="Guide">
+  <div class="guide-strip__row">
+    <span class="guide-strip__tag">Guide</span>
+    <span class="status-pill is-success"><svg class="icon"><use href="#i-check"/></svg>Done</span>
+    <span class="guide-strip__spacer"></span>
+    <button type="button" class="button-secondary">Run again</button>
+    <button type="button" class="button-secondary">Hide guide</button>
+  </div>
+  <p class="guide-strip__summary">You approved “Stop buying parts that are already covered”. Value on order for covered parts went from $415,894.50 to $72,437.00. The choice is in the decision log. Task checks: 4 of 4 match the README. Every recommendation here comes from stated rules, with no AI model. There is more under “Other views”, below the decision list.</p>
+</section>
+<main class="main-column" id="main-6">
+  <div class="decision-count">
+    <h1 class="decision-count__count">4 decisions</h1>
+    <p class="decision-count__sentence">You decide everything. Nothing changes until you say so.</p>
+  </div>
+  <div class="decision-list">
+    <div class="deadline-group is-today">
+      <h2 class="deadline-group__name"><svg class="icon"><use href="#i-clock"/></svg>Today</h2>
+      <span class="deadline-group__col">Deadline</span><span class="deadline-group__col is-money">Money at risk</span><span></span>
+    </div>
+    <a class="decision-row is-today" href="#">
+      <span class="decision-row__title">Candy canes are short today</span>
+      <span class="decision-row__deadline" data-label="Deadline">Today, December 11</span>
+      <span class="decision-row__money" data-label="Money at risk">$499.90</span>
+      <span class="decision-row__option"><span class="decision-row__option-label">Recommended option</span><span>Pack first the orders that earn the most per candy cane: 131 lines ship, 8 wait</span></span>
+      <span class="decision-row__chevron"><svg class="icon"><use href="#i-chevron-right"/></svg></span>
+    </a>
+    <div class="deadline-group">
+      <h2 class="deadline-group__name">This week</h2>
+      <span class="deadline-group__col">Deadline</span><span class="deadline-group__col is-money">Money at risk</span><span></span>
+    </div>
+    <a class="decision-row" href="#">
+      <span class="decision-row__title">Order the parts that will run short</span>
+      <span class="decision-row__deadline" data-label="Deadline">Monday, December 14</span>
+      <span class="decision-row__money" data-label="Money at risk">$145,315.20</span>
+      <span class="decision-row__option"><span class="decision-row__option-label">Recommended option</span><span>Order the full shortfall: $55,322.50</span></span>
+      <span class="decision-row__chevron"><svg class="icon"><use href="#i-chevron-right"/></svg></span>
+    </a>
+    <a class="decision-row" href="#">
+      <span class="decision-row__title">Move orders away from unreliable suppliers</span>
+      <span class="decision-row__deadline" data-label="Deadline">Saturday, December 12</span>
+      <span class="decision-row__money" data-label="Money at risk">$131,166.50</span>
+      <span class="decision-row__option"><span class="decision-row__option-label">Recommended option</span><span>Move 12 lines: $8,233.00</span></span>
+      <span class="decision-row__chevron"><svg class="icon"><use href="#i-chevron-right"/></svg></span>
+    </a>
+    <a class="decision-row" href="#">
+      <span class="decision-row__title">Keep or relax the 3-week shipping rule</span>
+      <span class="decision-row__deadline" data-label="Deadline">Saturday, December 12</span>
+      <span class="decision-row__money" data-label="Money at risk">$96,135.00</span>
+      <span class="decision-row__option"><span class="decision-row__option-label">Recommended option</span><span>Keep the 3-week rule</span></span>
+      <span class="decision-row__chevron"><svg class="icon"><use href="#i-chevron-right"/></svg></span>
+    </a>
+  </div>
+</main>
+</div></div>
+<h2 class="mock-heading">8. Task check 4, dark mode, 1024 wide</h2>
+<p class="mock-caption">Section 4 in dark mode, with the same two changed rows: the finish state of the strip, the success and neutral tones of <code>status-pill</code>, the open definition on <code>canvas</code>, and the links in <code>action-ink</code>. The screen follows the device’s light or dark setting and has no control for it; this frame draws the screen on a device set to dark. <b>Stand-ins, outlined with dashes:</b> the dashboard’s name; the three lines of the open definition. <i>EXPERIENCE.md:</i> State Patterns (The whole screen and the header: Color mode); the parts named under section 4. <i>DESIGN.md:</i> Colors (the dark values; Contrast); Brand &amp; Style (The logo; Family, voice, color modes and UI system); the parts named under section 4.</p>
+<div class="frame-1024" data-theme="dark"><div class="od-screen">
+<header class="app-header">
+  <a class="app-header__skip" href="#main-8">Skip to the decision list</a>
+  <a class="app-header__home" href="#" aria-label="OcuDocket, home">
+    <img class="app-header__mark app-header__mark--light" src="../../../../../logo/web/OcuDocket-Mark-light.png" alt="" width="56" height="36"><img class="app-header__mark app-header__mark--dark" src="../../../../../logo/web/OcuDocket-Mark-dark.png" alt="" width="55" height="36">
+    <span class="app-header__wordmark">Ocu<span class="app-header__docket">Docket</span></span>
+  </a>
+  <span class="app-header__divider"></span>
+  <div class="readout"><span class="readout__label">Data as of</span><span class="readout__value">Friday, December 11, 2026</span></div>
+  <span class="app-header__spacer"></span>
+  <button type="button" class="app-header__switch" role="switch" aria-checked="true"><span>Guide</span><span class="app-header__switch-track"><span class="app-header__switch-knob"></span></span><span class="app-header__switch-state">On</span></button>
+  <span class="app-header__divider"></span>
+  <div class="readout demo-reset-info"><span class="readout__label">List starts fresh</span><span class="readout__value">10:21 AM EST</span></div>
+  <a class="figure-link app-header__sign-out" href="#">Sign out</a>
+</header>
+<section class="guide-strip is-finished" aria-label="Guide">
+  <div class="guide-strip__row">
+    <span class="guide-strip__tag">Guide</span>
+    <span class="status-pill is-success"><svg class="icon"><use href="#i-check"/></svg>Done</span>
+    <span class="guide-strip__spacer"></span>
+    <button type="button" class="button-secondary">Run again</button>
+    <button type="button" class="button-secondary">Hide guide</button>
+  </div>
+  <p class="guide-strip__summary">You approved “Stop buying parts that are already covered”. Value on order for covered parts went from $415,894.50 to $72,437.00. The choice is in the decision log. Task checks: 4 of 4 match the README. Every recommendation here comes from stated rules, with no AI model. There is more under “Other views”, below the decision list.</p>
+</section>
+<main class="main-column" id="main-8">
+  <a class="back-link" href="#"><svg class="icon"><use href="#i-chevron-left"/></svg>Decision list</a>
+  <h1 class="view-title">Task 4: Warehouse dashboard</h1>
+  <div class="task-check">
+    <p>The contest asks for the warehouse KPIs, each defined over a cube, and a dashboard over the same cubes.</p>
+    <div class="task-check__table">
+      <div class="task-check__head"><span>Warehouse KPI</span><span>README</span><span>Now</span></div>
+      <div class="task-check__check">
+        <span class="task-check__what">Stock expiring within 3 weeks</span>
+        <span class="task-check__answer" data-label="README">52.6% of stock on hand</span>
+        <span class="task-check__answer" data-label="Now">54.1% of stock on hand</span>
+        <div class="task-check__mark"><span class="status-pill">Changed since the last reset</span><p>A decision, a job or a change in Settings has changed the data since the list was last fresh. The README’s answer is for a fresh list.</p></div>
+        <a class="kpi-tile__link" href="#">Definition</a>
+      </div>
+      <div class="task-check__check">
+        <span class="task-check__what">Expired stock</span>
+        <span class="task-check__answer" data-label="README">8 lots holding 5,091 units</span>
+        <span class="task-check__answer" data-label="Now">1 lot holding 1,766 units</span>
+        <div class="task-check__mark"><span class="status-pill">Changed since the last reset</span><p>A decision, a job or a change in Settings has changed the data since the list was last fresh. The README’s answer is for a fresh list.</p></div>
+        <a class="kpi-tile__link" href="#">Definition</a>
+      </div>
+      <div class="task-check__check">
+        <span class="task-check__what">Late sales orders</span>
+        <span class="task-check__answer" data-label="README">94</span>
+        <span class="task-check__answer" data-label="Now">94</span>
+        <div class="task-check__mark"><span class="status-pill is-success"><svg class="icon"><use href="#i-check"/></svg>Matches the README</span><p>This figure is the README’s.</p></div>
+        <a class="kpi-tile__link" href="#">Hide the definition</a>
+        <div class="kpi-definition">
+          <p class="kpi-definition__name">Late sales orders</p>
+          <dl class="kpi-definition__terms"><dt>What is counted</dt><dd><span class="mock-standin">Sales orders that are not fully shipped.</span></dd><dt>Against which date</dt><dd><span class="mock-standin">The requested ship date is before the as-of date.</span></dd><dt>What is left out</dt><dd><span class="mock-standin">Sales orders due on the as-of date itself: counting them gives 113. Sales shipment lines of quantity 0.</span></dd></dl>
+        </div>
+      </div>
+      <div class="task-check__check">
+        <span class="task-check__what">Overdue shipments</span>
+        <span class="task-check__answer" data-label="README">18</span>
+        <span class="task-check__answer" data-label="Now">18</span>
+        <div class="task-check__mark"><span class="status-pill is-success"><svg class="icon"><use href="#i-check"/></svg>Matches the README</span><p>This figure is the README’s.</p></div>
+        <a class="kpi-tile__link" href="#">Definition</a>
+      </div>
+      <div class="task-check__check">
+        <span class="task-check__what">Revenue by basket</span>
+        <span class="task-check__answer" data-label="README">$361,968.39 in all</span>
+        <span class="task-check__answer" data-label="Now">$361,968.39 in all</span>
+        <div class="task-check__mark"><span class="status-pill is-success"><svg class="icon"><use href="#i-check"/></svg>Matches the README</span><p>This figure is the README’s.</p></div>
+        <a class="kpi-tile__link" href="#">Definition</a>
+      </div>
+    </div>
+    <p class="task-check__dashboard"><a class="figure-link" href="#" target="_blank"><span>Open the dashboard “<span class="mock-standin">Warehouse KPIs</span>”</span></a><span class="muted">The dashboard shows these figures as charts. This screen shows what to decide about them.</span></p>
+  </div>
+</main>
+</div></div>
+</body>
+</html>

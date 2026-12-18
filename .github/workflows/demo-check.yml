@@ -1,0 +1,34 @@
+# The outside check of the online demo. Every 15 minutes it asks the demo from outside the server (demo/outside-check.py): the
+# gate, the page, the shared account's sign-in, the status call, the saved copy's age, the host's signal and the weather
+# source's answers, and, with the shared account's token, the figures: the four task checks (a row that differs, or a check that
+# did not compare), the count of open decisions against the expected files while nothing is due, and the age of the live weather
+# reading (checks task-checks, decisions and reading). A failed check fails the run, and GitHub's notice of a failed scheduled run is
+# the owner's alert channel.
+# It needs the repository secret DEMO_GATE_PASSWORD (the demo's gate password), and it writes nothing: read-only permission,
+# no issue, no comment. A scheduled workflow runs only from the default branch.
+name: demo-check
+
+on:
+  schedule:
+    - cron: "4,19,34,49 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: demo-check
+  cancel-in-progress: false
+
+jobs:
+  outside:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Check the demo from outside
+        env:
+          DEMO_GATE_PASSWORD: ${{ secrets.DEMO_GATE_PASSWORD }}
+        run: python3 -I demo/outside-check.py https://demo.ocudocket.com

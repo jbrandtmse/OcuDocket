@@ -1,0 +1,11 @@
+ID,Name,Type,Status,PrimaryLocation
+CUST001,Lark Mercantile,ecommerce,Active,LOC-CUST-1
+CUST002,Jasper Emporium,retailer,Active,LOC-CUST-2
+CUST003,Birch Grocers,retailer,Active,LOC-CUST-3
+CUST004,Hollow Grocers,retailer,Active,LOC-CUST-4
+CUST005,Marlow Mercantile,retailer,Active,LOC-CUST-5
+CUST006,Elm Outfitters,retailer,Active,LOC-CUST-6
+CUST007,Ironwood Grocers,retailer,Active,LOC-CUST-7
+CUST008,Birch Outfitters,retailer,Active,LOC-CUST-8
+CUST009,Kettle Grocers,retailer,Active,LOC-CUST-9
+CUST010,Elm Bazaar,retailer,Active,LOC-CUST-10

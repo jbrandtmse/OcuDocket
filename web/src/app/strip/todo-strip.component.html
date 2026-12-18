@@ -1,0 +1,52 @@
+<section class="strip">
+  <h2 class="heading type-display">{{ 'strip.todo.title' | ocuText }}</h2>
+  <div class="rows">
+    <ocu-status>
+      @if (state() === 'failed') {
+        <ocu-failure-notice class="state" [read]="reload" />
+      } @else if (state() !== 'ready') {
+        <div class="state"><ocu-progress-line text="shell.frame.loading" /></div>
+      } @else if (orphan(); as alone) {
+        <ocu-confirm-notice [mode]="'spoken'" [view]="alone.view" [retry]="retry" />
+      }
+    </ocu-status>
+    @if (state() === 'ready') {
+      @if (strip(); as answer) {
+        @for (job of answer.jobs; track job.uid; let place = $index) {
+          @if (orphan(); as alone) {
+            @if (alone.index === place) {
+              <ocu-confirm-notice class="alone" [mode]="'alone'" [view]="alone.view" [retry]="retry" />
+            }
+          }
+          <ocu-job-row
+            [job]="job"
+            [press]="shownFor(job)"
+            [busy]="lock.busy()"
+            [retry]="retry"
+            (confirm)="press.confirm($event.job, $event.rowsOpen, place)"
+          />
+        }
+        @if (orphan(); as alone) {
+          @if (alone.index >= answer.jobs.length) {
+            <ocu-confirm-notice class="alone" [mode]="'alone'" [view]="alone.view" [retry]="retry" />
+          }
+        }
+        @for (warning of answer.warnings; track warning.uid) {
+          <ocu-warning-row [warning]="warning" />
+        }
+      }
+    }
+  </div>
+</section>
+@if (press.asking(); as asking) {
+  <ocu-large-amount-step
+    [open]="true"
+    [name]="asking.job.title"
+    [amount]="asking.job.amount?.text ?? ''"
+    [agree]="asking.job.agreeLabel ?? ''"
+    (agreed)="press.agree()"
+    (wentBack)="press.back()"
+  >
+    <ocu-status-pill pills tone="neutral">{{ 'strip.pill.job' | ocuText }}</ocu-status-pill>
+  </ocu-large-amount-step>
+}

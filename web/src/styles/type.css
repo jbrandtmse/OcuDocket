@@ -1,0 +1,90 @@
+/* The type scale: the three font stacks of DESIGN's Typography section and one class per typography token. A class reads the
+   generated --type-<token>-* properties, so the sizes are rem from the browser's root size. The two figure tokens set tabular
+   numerals; a figure set in another token takes them from its component's own rule, and running text never does. */
+:root {
+  --font-inter: Inter, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-montserrat: Montserrat, "Avenir Next", Avenir, "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+
+.type-wordmark {
+  font-family: var(--font-montserrat);
+  font-size: var(--type-wordmark-font-size);
+  font-weight: var(--type-wordmark-font-weight);
+  line-height: var(--type-wordmark-line-height);
+  letter-spacing: var(--type-wordmark-letter-spacing);
+}
+
+.type-display-lg {
+  font-family: var(--font-montserrat);
+  font-size: var(--type-display-lg-font-size);
+  font-weight: var(--type-display-lg-font-weight);
+  line-height: var(--type-display-lg-line-height);
+  letter-spacing: var(--type-display-lg-letter-spacing);
+}
+
+.type-display {
+  font-family: var(--font-montserrat);
+  font-size: var(--type-display-font-size);
+  font-weight: var(--type-display-font-weight);
+  line-height: var(--type-display-line-height);
+  letter-spacing: var(--type-display-letter-spacing);
+}
+
+.type-figure-lg {
+  font-family: var(--font-inter);
+  font-size: var(--type-figure-lg-font-size);
+  font-weight: var(--type-figure-lg-font-weight);
+  line-height: var(--type-figure-lg-line-height);
+  letter-spacing: var(--type-figure-lg-letter-spacing);
+  font-variant-numeric: tabular-nums;
+}
+
+.type-figure {
+  font-family: var(--font-inter);
+  font-size: var(--type-figure-font-size);
+  font-weight: var(--type-figure-font-weight);
+  line-height: var(--type-figure-line-height);
+  letter-spacing: normal;
+  font-variant-numeric: tabular-nums;
+}
+
+.type-title {
+  font-family: var(--font-inter);
+  font-size: var(--type-title-font-size);
+  font-weight: var(--type-title-font-weight);
+  line-height: var(--type-title-line-height);
+  letter-spacing: normal;
+}
+
+.type-body-strong {
+  font-family: var(--font-inter);
+  font-size: var(--type-body-strong-font-size);
+  font-weight: var(--type-body-strong-font-weight);
+  line-height: var(--type-body-strong-line-height);
+  letter-spacing: normal;
+}
+
+.type-body {
+  font-family: var(--font-inter);
+  font-size: var(--type-body-font-size);
+  font-weight: var(--type-body-font-weight);
+  line-height: var(--type-body-line-height);
+  letter-spacing: normal;
+}
+
+.type-label {
+  font-family: var(--font-inter);
+  font-size: var(--type-label-font-size);
+  font-weight: var(--type-label-font-weight);
+  line-height: var(--type-label-line-height);
+  letter-spacing: normal;
+}
+
+.type-code {
+  font-family: var(--font-mono);
+  font-size: var(--type-code-font-size);
+  font-weight: var(--type-code-font-weight);
+  line-height: var(--type-code-line-height);
+  letter-spacing: normal;
+}

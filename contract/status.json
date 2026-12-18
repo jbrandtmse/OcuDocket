@@ -1,0 +1,114 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "OcuDocket API: status",
+    "version": "1.0.0"
+  },
+  "paths": {
+    "/v1/status": {
+      "get": {
+        "operationId": "getStatus",
+        "summary": "The state version, the saved copy's times, the next fresh start, whether changes are stopped, the server time and the features present.",
+        "x-codeSamples": [
+          {
+            "lang": "Shell",
+            "label": "HTTP Basic",
+            "source": "curl -s -u sam:ocudocket http://localhost:52773/ocudocket/api/v1/status"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The envelope around the status payload.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "common.json#/components/schemas/Envelope"
+                    },
+                    {
+                      "type": "object",
+                      "required": ["data"],
+                      "properties": {
+                        "data": {
+                          "$ref": "#/components/schemas/StatusPayload"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "common.json#/components/responses/Unauthorized"
+          },
+          "default": {
+            "$ref": "common.json#/components/responses/Error"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "StatusPayload": {
+        "type": "object",
+        "required": ["stateVersion", "capturedAt", "resetNumber", "restoredAt", "startsFreshAt", "changesStopped", "serverTime", "features"],
+        "additionalProperties": false,
+        "properties": {
+          "stateVersion": {
+            "type": "string"
+          },
+          "capturedAt": {
+            "oneOf": [
+              {
+                "$ref": "common.json#/components/schemas/Instant"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "resetNumber": {
+            "type": "integer"
+          },
+          "restoredAt": {
+            "oneOf": [
+              {
+                "$ref": "common.json#/components/schemas/Instant"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "startsFreshAt": {
+            "description": "The instant the list next starts fresh, or null when nothing is due.",
+            "oneOf": [
+              {
+                "$ref": "common.json#/components/schemas/Instant"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "changesStopped": {
+            "type": "boolean"
+          },
+          "serverTime": {
+            "$ref": "common.json#/components/schemas/Instant"
+          },
+          "features": {
+            "type": "array",
+            "description": "The features present: area prefixes, and later kind, job and warning ids and soft-goods.",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    }
+  }
+}

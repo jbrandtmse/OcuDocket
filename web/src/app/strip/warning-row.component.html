@@ -1,0 +1,29 @@
+<div class="kind">
+  <ocu-status-pill tone="warning">{{ 'strip.pill.warning' | ocuText }}</ocu-status-pill>
+  @if (recorded()) {
+    <ocu-status-pill tone="neutral">{{ 'strip.pill.recorded' | ocuText }}</ocu-status-pill>
+  }
+  @if (failed()) {
+    <ocu-status-pill tone="warning">{{ 'decision-list.pill.failed' | ocuText }}</ocu-status-pill>
+  }
+</div>
+<p class="title type-body-strong">{{ warning().title }}</p>
+<div class="body">
+  @if (failed()) {
+    <p class="type-body">{{ 'strip.warning.failed' | ocuText }}</p>
+  }
+  @if (starts(); as at) {
+    <ocu-clock-time label="strip.warning.starts" [instant]="at" />
+  }
+  @if (warning().softGoods; as goods) {
+    <p class="type-body">{{ goods.sentence }}</p>
+    <p class="type-body">{{ groups() }}</p>
+  }
+  @if (recorded()) {
+    <p class="source type-body">{{ 'strip.warning.recorded-sample' | ocuText }}</p>
+    <ocu-clock-time label="strip.warning.recorded" [instant]="warning().dataTime" />
+  } @else {
+    <ocu-clock-time label="strip.warning.weather-source" [instant]="warning().dataTime" />
+  }
+</div>
+<ocu-assumption-note class="note" [text]="warning().assumption" />

@@ -1,0 +1,49 @@
+<div #band class="band" tabindex="-1">
+  @if (finished()) {
+    <div class="row">
+      <span class="tag type-body-strong">{{ 'shell.frame.guide' | ocuText }}</span>
+      <ocu-status-pill tone="success" [check]="true">{{ 'guide.state.done' | ocuText }}</ocu-status-pill>
+      <ocu-button-secondary class="push" (press)="again()">{{ 'guide.finish.again' | ocuText }}</ocu-button-secondary>
+      <ocu-button-secondary (press)="hide()">{{ 'guide.strip.hide' | ocuText }}</ocu-button-secondary>
+    </div>
+    <p class="summary type-body">{{ summary() }}</p>
+  } @else {
+    <p class="intro type-body">{{ 'guide.strip.intro' | ocuText: { date: asOf() } }}</p>
+    <div class="row">
+      <span class="tag type-body-strong">{{ 'shell.frame.guide' | ocuText }}</span>
+      <span class="time type-body">{{ 'guide.strip.time' | ocuText }}</span>
+      <p class="next">
+        <span class="next-label type-body">{{ 'guide.strip.next' | ocuText }}</span>
+        <span class="next-words type-body-strong">{{ nextWords() }}@if (startsFresh(); as time) {&ngsp;{{ 'shell.header.starts-fresh' | ocuText }}&ngsp;{{ time }}}</span>
+      </p>
+      @if (opens() !== null) {
+        <ocu-button-primary (press)="open()">{{ 'guide.strip.open' | ocuText }}</ocu-button-primary>
+      }
+      <ocu-button-secondary class="push" (press)="hide()">{{ 'guide.strip.hide' | ocuText }}</ocu-button-secondary>
+    </div>
+    @for (part of parts(); track part.part) {
+      <div class="part">
+        <div class="part-label type-label">{{ part.label | ocuText }}</div>
+        <ol class="steps" role="list">
+          @for (step of part.steps; track step.id) {
+            <li class="step" [class.done]="stateOf(step) === 'done'" [class.current]="stateOf(step) === 'current'" [class.type-body-strong]="stateOf(step) === 'current'" [class.type-body]="stateOf(step) !== 'current'" [attr.aria-current]="stateOf(step) === 'current' ? 'step' : null">
+              <span class="disc type-label">
+                @if (stateOf(step) === 'done') {
+                  <ocu-icon name="check" size="sm" />
+                } @else {
+                  {{ step.number }}
+                }
+              </span>
+              @if (step.opens) {
+                <a class="opens" [routerLink]="step.opens">{{ step.label | ocuText }}</a>
+              } @else {
+                <span>{{ step.label | ocuText }}</span>
+              }
+              <span class="state-words">{{ stateWords[stateOf(step)] | ocuText }}</span>
+            </li>
+          }
+        </ol>
+      </div>
+    }
+  }
+</div>

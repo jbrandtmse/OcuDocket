@@ -1,0 +1,67 @@
+# The online demo's overlay: the same install as a local one, behind a proxy, on an internal network, with one way out.
+# It is switched on by this line in the root .env (install.sh and reset.sh then work unchanged):
+#   COMPOSE_FILE=docker-compose.yml:demo/compose.yml
+# Secrets live in demo/.env (mode 600), which only the proxy and the gateway load. See demo/.env.example.
+# The proxy tests for the file demo/state/daily-install on every request: while it exists, every page under /ocudocket/ gets the
+# long "installed again" page and the instance is not asked. The folder is mounted read-only, and the host's daily install sets
+# and clears the file.
+# The host check (demo/host-check.sh) reaches the instance from inside the caddy service, on the network inside.
+# The demo runs Superset too (the compose profile bi, which the host's root .env turns on with COMPOSE_PROFILES=bi): it sits on the
+# network inside only, publishes no port, reads the instance on 1972 and is reached by the proxy on superset:8088. It has no way out.
+# The instance's volume is named by DEMO_VOLUME (a line of the root .env, written by the host check's daily install, or a
+# variable of its Compose calls); with none, it is named <project>_durable, as the base file names it.
+services:
+  iris:
+    ports: !reset []
+    networks:
+      - inside
+
+  superset:
+    ports: !reset []
+    networks:
+      - inside
+
+  caddy:
+    image: caddy:2.11.9
+    restart: unless-stopped
+    env_file:
+      - path: demo/.env
+        required: true
+    ports:
+      - "${DEMO_BIND:-0.0.0.0}:${DEMO_HTTP_PORT:-80}:80"
+      - "${DEMO_BIND:-0.0.0.0}:${DEMO_HTTPS_PORT:-443}:443"
+      - "${DEMO_BIND:-0.0.0.0}:${DEMO_HTTPS_PORT:-443}:443/udp"
+    volumes:
+      - ./demo/caddy:/etc/caddy:ro
+      - ./demo/site:/srv/demo:ro
+      - ./demo/home:/srv/home:ro
+      - ./demo/state:/srv/state:ro
+      - caddy-data:/data
+      - caddy-config:/config
+    networks:
+      - outside
+      - inside
+
+  gateway:
+    image: caddy:2.11.9
+    restart: unless-stopped
+    env_file:
+      - path: demo/.env
+        required: true
+    volumes:
+      - ./demo/gateway:/etc/caddy:ro
+    networks:
+      - inside
+      - egress
+
+networks:
+  inside:
+    internal: true
+  outside: {}
+  egress: {}
+
+volumes:
+  caddy-data:
+  caddy-config:
+  durable:
+    name: ${DEMO_VOLUME:-${COMPOSE_PROJECT_NAME}_durable}

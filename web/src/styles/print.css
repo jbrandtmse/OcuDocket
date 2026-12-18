@@ -1,0 +1,180 @@
+/* The printed decision list and the printed pack list: the decision count and the list, or the log with the entries whose pack list is
+   open and that list as a table, black on white, with the as-of date and the dataset at the top of every page and the page number at
+   the bottom. Everything that is only for working on the screen is left off the page. The colors are keywords, forced over the tokens
+   in light and dark. */
+@page {
+  margin: 2rem 1.5rem;
+
+  @bottom-right {
+    content: counter(page);
+    color: black;
+    font-size: 0.75rem;
+  }
+}
+
+@media print {
+  /* Controls, notices and the home slots that are not the list. */
+  a.skip,
+  ocu-app-header .group.end,
+  ocu-app-header a.home,
+  ocu-app-header .divider,
+  ocu-banner,
+  section.guide,
+  div.column.notice,
+  ocu-todo-strip,
+  ocu-kpi-grid,
+  ocu-task-ways,
+  ocu-view-entries,
+  ocu-home p.narrow,
+  ocu-approve-notice,
+  ocu-decision-row ocu-icon.chevron,
+  ocu-decision-row ocu-status-pill[data-tone='guide'],
+  ocu-job-row ocu-status-pill[data-tone='guide'],
+  ocu-decision-log ocu-back-link,
+  ocu-pack-list ocu-figure-link,
+  ocu-log-entry .links > a {
+    display: none !important;
+  }
+
+  /* Black on white, whatever the color scheme. */
+  html,
+  body {
+    background-color: white !important;
+  }
+
+  *,
+  *::before,
+  *::after {
+    color: black !important;
+    background-color: transparent !important;
+    border-color: black !important;
+  }
+
+  /* The header keeps only its readout. It is fixed, so it repeats at the top of every page; the dataset id shows with it. */
+  ocu-app-header {
+    position: static !important;
+    border-bottom: 0 !important;
+  }
+
+  ocu-app-header .bar {
+    min-height: 0 !important;
+    padding: 0 !important;
+  }
+
+  ocu-app-header .readout {
+    position: fixed;
+    top: 0;
+    left: 0;
+  }
+
+  ocu-app-header .readout .dataset {
+    display: block !important;
+  }
+
+  /* The page area keeps clear of the fixed readout on every page: the top padding repeats on each page the area runs over. */
+  main {
+    padding-top: 5rem !important;
+    box-decoration-break: clone;
+  }
+
+  ocu-decision-list .list {
+    overflow: visible !important;
+  }
+
+  /* A row is read as text: no control look, and it never splits across two pages. */
+  ocu-decision-row button.row {
+    border: 0;
+    cursor: auto;
+  }
+
+  ocu-decision-row,
+  ocu-deadline-group .heading {
+    break-inside: avoid;
+  }
+
+  ocu-deadline-group .heading {
+    break-after: avoid;
+  }
+
+  ocu-decision-row .money,
+  ocu-deadline-group .money {
+    text-align: right;
+  }
+
+  /* The log view with a pack list open prints only the entries whose list is open, on one column so that the table takes the page. With
+     no list open, the log prints whole. */
+  ocu-decision-log .box:has(ocu-pack-list .region) > ocu-log-entry:not(:has(ocu-pack-list .region)) {
+    display: none !important;
+  }
+
+  ocu-log-entry {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+
+  /* The pack list is the table form at any page width, whatever the width of its container: the head row (repeated on every page the
+     table runs over), each group's heading row, then the lines with their cell labels left off, a rule above each line and the store
+     in the body weight. A line and a group heading row never split across two pages. */
+  ocu-pack-list .box {
+    overflow: visible !important;
+  }
+
+  ocu-pack-list .box,
+  ocu-pack-list .box * {
+    font-size: 0.75rem !important;
+    line-height: 1.3 !important;
+  }
+
+  ocu-pack-list .table {
+    display: table !important;
+  }
+
+  ocu-pack-list thead {
+    display: table-header-group !important;
+  }
+
+  ocu-pack-list tbody {
+    display: table-row-group !important;
+  }
+
+  ocu-pack-list tr {
+    display: table-row !important;
+    min-height: 0 !important;
+    padding: 0 !important;
+  }
+
+  ocu-pack-list th,
+  ocu-pack-list td {
+    display: table-cell !important;
+    padding: 0.25rem 0.5rem !important;
+    text-align: left !important;
+  }
+
+  ocu-pack-list .label {
+    display: none !important;
+  }
+
+  ocu-pack-list .value {
+    margin-left: 0 !important;
+  }
+
+  ocu-pack-list .cell.first .value {
+    font-weight: var(--type-body-font-weight) !important;
+  }
+
+  ocu-pack-list .line td {
+    border-top: var(--spacing-hairline) solid black !important;
+  }
+
+  ocu-pack-list tr.line,
+  ocu-pack-list tr.group-head {
+    break-inside: avoid;
+  }
+
+  ocu-pack-list tr.group-head {
+    break-after: avoid;
+  }
+
+  ocu-pack-list .num {
+    text-align: right !important;
+  }
+}

@@ -1,0 +1,25 @@
+ID,Name,Type,Brand,Category,Family,ImageUrl
+PROD001,Classic Holiday Cookie Basket,Product,Cedar Crest,Gift Basket,Cookies,images/prod001.png
+PROD002,Peppermint Lovers Basket,Product,Cedar Crest,Gift Basket,Chocolate,images/prod002.png
+PROD003,Chocolate Deluxe Basket,Product,Cedar Crest,Gift Basket,Candy,images/prod003.png
+PROD004,Gingerbread House Kit Basket,Product,Cedar Crest,Gift Basket,Candy,images/prod004.png
+PROD005,Nutcracker Nut Sampler,Product,Cedar Crest,Gift Basket,Cookies,images/prod005.png
+PROD006,Fireside Snack Box,Product,Cedar Crest,Gift Basket,Chocolate,images/prod006.png
+PROD007,Winter Wonderland Grand Basket,Product,Cedar Crest,Gift Basket,Cookies,images/prod007.png
+PROD008,Office Party Sharing Tray,Product,Cedar Crest,Gift Basket,Cookies,images/prod008.png
+PART001,Candy Canes (12 ct),Part,,Candy,Peppermint,images/part001.png
+PART002,Peppermint Bark (8 oz),Part,,Candy,Peppermint,images/part002.png
+PART003,Butter Sugar Cookies (12 ct),Part,,Cookies,Baked,images/part003.png
+PART004,Gingerbread Cookies (10 ct),Part,,Cookies,Baked,images/part004.png
+PART005,Gingerbread House Kit,Part,,Cookies,Baked,images/part005.png
+PART006,Shortbread Tin,Part,,Cookies,Baked,images/part006.png
+PART007,Milk Chocolate Truffles (12 ct),Part,,Chocolate,Confection,images/part007.png
+PART008,Dark Chocolate Santas,Part,,Chocolate,Confection,images/part008.png
+PART009,Hot Cocoa Mix (6 pk),Part,,Beverage,Cocoa,images/part009.png
+PART010,Roasted Cinnamon Almonds (8 oz),Part,,Nuts,Roasted,images/part010.png
+PART011,Honey Roasted Cashews (8 oz),Part,,Nuts,Roasted,images/part011.png
+PART012,Mixed Holiday Nuts (16 oz),Part,,Nuts,Roasted,images/part012.png
+PART013,Caramel Popcorn Tin,Part,,Snacks,Popcorn,images/part013.png
+PART014,Cranberry Granola Bars (6 ct),Part,,Snacks,Bars,images/part014.png
+PART015,Chocolate Covered Pretzels (8 oz),Part,,Snacks,Pretzels,images/part015.png
+PART016,Gift Basket & Wrap Set,Part,,Packaging,Packaging,images/part016.png

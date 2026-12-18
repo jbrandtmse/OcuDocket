@@ -1,0 +1,14 @@
+:host {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: var(--spacing-12);
+}
+
+.code-box {
+  flex: 1 1 20rem;
+}
+
+.tall {
+  min-height: 7rem;
+}

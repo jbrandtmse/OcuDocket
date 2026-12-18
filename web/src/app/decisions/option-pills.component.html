@@ -1,0 +1,3 @@
+@for (pill of pills(); track pill.key) {
+  <ocu-status-pill [attr.id]="pill.id" [tone]="pill.tone">{{ pill.key | ocuText }}</ocu-status-pill>
+}

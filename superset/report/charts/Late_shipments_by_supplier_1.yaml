@@ -1,0 +1,50 @@
+slice_name: Late shipments by supplier
+description: null
+certified_by: null
+certification_details: null
+viz_type: echarts_timeseries_bar
+params:
+  datasource: 1__table
+  adhoc_filters: []
+  extra_form_data: {}
+  dashboards: []
+  viz_type: echarts_timeseries_bar
+  x_axis: supplier
+  x_axis_sort: Late shipments
+  x_axis_sort_asc: false
+  metrics:
+  - Late shipments
+  groupby: []
+  row_limit: 10
+  orientation: vertical
+  show_legend: false
+  show_value: true
+  color_scheme: supersetColors
+  x_axis_title: ''
+  y_axis_title: Late shipments
+  x_axis_title_margin: 0
+  y_axis_title_margin: 40
+  truncate_metric: true
+  rich_tooltip: true
+  stack: null
+  order_desc: true
+  xAxisLabelRotation: 45
+  xAxisLabelInterval: 0
+query_context: '{"datasource": {"id": 1, "type": "table"}, "force": false, "queries":
+  [{"filters": [], "extras": {"having": "", "where": ""}, "applied_time_extras": {},
+  "annotation_layers": [], "series_limit": 0, "order_desc": true, "url_params": {},
+  "custom_params": {}, "custom_form_data": {}, "columns": [{"columnType": "BASE_AXIS",
+  "sqlExpression": "supplier", "label": "supplier", "expressionType": "SQL"}], "metrics":
+  ["Late shipments"], "orderby": [["Late shipments", false]], "row_limit": 10, "series_columns":
+  []}], "form_data": {"datasource": "1__table", "adhoc_filters": [], "extra_form_data":
+  {}, "dashboards": [], "viz_type": "echarts_timeseries_bar", "x_axis": "supplier",
+  "x_axis_sort": "Late shipments", "x_axis_sort_asc": false, "metrics": ["Late shipments"],
+  "groupby": [], "row_limit": 10, "orientation": "vertical", "show_legend": false,
+  "show_value": true, "color_scheme": "supersetColors", "x_axis_title": "", "y_axis_title":
+  "Late shipments", "x_axis_title_margin": 0, "y_axis_title_margin": 40, "truncate_metric":
+  true, "rich_tooltip": true, "stack": null, "order_desc": true, "xAxisLabelRotation":
+  45, "xAxisLabelInterval": 0}, "result_format": "json", "result_type": "full"}'
+cache_timeout: null
+uuid: cc6ac019-50d1-4ac8-a08c-ef08c4201715
+version: 1.0.0
+dataset_uuid: ab33d121-ba47-4953-ab2f-0154a259dd66

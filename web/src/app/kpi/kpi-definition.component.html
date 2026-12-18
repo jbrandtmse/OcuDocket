@@ -1,0 +1,17 @@
+<div class="box">
+  <p class="name type-body-strong">{{ name() }}</p>
+  <dl class="terms" [class.stacked]="stacked()">
+    <div class="term">
+      <dt class="type-label">{{ 'kpis.definition.counted' | ocuText }}</dt>
+      <dd class="type-body">{{ definition().counted }}</dd>
+    </div>
+    <div class="term">
+      <dt class="type-label">{{ 'kpis.definition.against' | ocuText }}</dt>
+      <dd class="type-body">{{ definition().against }}</dd>
+    </div>
+    <div class="term">
+      <dt class="type-label">{{ 'kpis.definition.left-out' | ocuText }}</dt>
+      <dd class="type-body">{{ definition().leftOut }}</dd>
+    </div>
+  </dl>
+</div>

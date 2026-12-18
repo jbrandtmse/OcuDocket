@@ -1,0 +1,13 @@
+@if (ways().length > 0) {
+  <section class="section">
+    <h2 id="ocu-task-ways-heading" class="heading type-label">{{ 'checks.ways.heading' | ocuText }}</h2>
+    <nav class="list" aria-labelledby="ocu-task-ways-heading">
+      @for (way of ways(); track way.id) {
+        <a class="way type-body-strong" [routerLink]="way.opens">
+          <span>{{ way.label | ocuText }}</span>
+          <ocu-icon class="mark" name="chevron-right" size="lg" />
+        </a>
+      }
+    </nav>
+  </section>
+}

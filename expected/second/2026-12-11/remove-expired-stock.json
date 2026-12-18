@@ -1,0 +1,13 @@
+{
+  "figures": {
+    "listed.lots": 11,
+    "listed.units": 999,
+    "listed.value": "4424.80",
+    "removed.lots": 10,
+    "removed.units": 804,
+    "removed.value": "3976.30",
+    "left-out.lots": 1,
+    "left-out.units": 195,
+    "left-out.value": "448.50"
+  }
+}

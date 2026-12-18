@@ -1,0 +1,43 @@
+:host {
+  display: contents;
+}
+
+/* A box on the surface, centered by the browser over the backdrop, with the one shadow. */
+.step {
+  box-sizing: border-box;
+  width: min(var(--spacing-dialog-width), 100% - 2rem);
+  max-height: calc(100% - 2rem);
+  margin: auto;
+  padding: var(--spacing-24) var(--spacing-28);
+  border: 0;
+  border-radius: var(--rounded-xl);
+  background-color: var(--color-surface);
+  color: var(--color-ink);
+  box-shadow: 0 var(--spacing-12) var(--spacing-32) var(--color-shadow);
+}
+
+.step::backdrop {
+  background-color: var(--color-scrim);
+}
+
+.pills:empty {
+  display: none;
+}
+
+.name {
+  margin: var(--spacing-12) 0 0;
+  overflow-wrap: anywhere;
+}
+
+.amount {
+  margin: var(--spacing-2) 0 0;
+}
+
+.rule {
+  margin: var(--spacing-8) 0 0;
+  color: var(--color-ink-muted);
+}
+
+.buttons {
+  margin-top: var(--spacing-20);
+}

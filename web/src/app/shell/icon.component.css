@@ -1,0 +1,23 @@
+:host {
+  display: inline-flex;
+  flex: none;
+}
+
+svg {
+  flex: none;
+}
+
+.sm {
+  width: var(--spacing-icon-sm);
+  height: var(--spacing-icon-sm);
+}
+
+.md {
+  width: var(--spacing-icon-md);
+  height: var(--spacing-icon-md);
+}
+
+.lg {
+  width: var(--spacing-icon-lg);
+  height: var(--spacing-icon-lg);
+}

@@ -1,0 +1,43 @@
+@if (session.signedIn()) {
+  <a class="skip link type-body-strong" href="#ocu-main" (click)="skip($event)">{{ 'shell.frame.skip' | ocuText }}</a>
+  <ocu-app-header (signOut)="signOut()" />
+  @switch (frame.banner()) {
+    @case (1) {
+      <ocu-banner tone="warning"><span lead>{{ 'shell.banner.stopped-lead' | ocuText }}</span>{{ (frame.savedCopy() ? 'shell.banner.stopped' : 'shell.banner.stopped-no-reset') | ocuText }}</ocu-banner>
+    }
+    @case (2) {
+      <ocu-banner>{{ 'shell.banner.fresh' | ocuText }}</ocu-banner>
+    }
+    @case (3) {
+      <ocu-banner [closable]="true" (close)="frame.closeBanner()">{{ 'shell.banner.not-available' | ocuText }}</ocu-banner>
+    }
+  }
+  @if (guideStrip && frame.guidePresent() && frame.guideOn()) {
+    <section class="guide" [attr.aria-label]="'shell.frame.guide' | ocuText"><ng-container *ngComponentOutlet="guideStrip" /></section>
+  }
+  <ocu-status>
+    @if (frame.noAnswer()) {
+      <div class="column notice"><ocu-failure-notice [read]="frame.refresh" /></div>
+    }
+    @if (bannerSpoken(); as words) {
+      <span class="spoken">{{ words }}</span>
+    }
+  </ocu-status>
+  <main #main id="ocu-main" class="column" tabindex="-1">
+    <ocu-status>
+      @if (frame.phase() === 'failed') {
+        <ocu-failure-notice [read]="frame.refresh" />
+      } @else if (frame.phase() !== 'ready') {
+        <ocu-progress-line text="shell.frame.loading" />
+      }
+      @if (homeSpoken(); as words) {
+        <span class="spoken">{{ words }}</span>
+      }
+    </ocu-status>
+    @if (frame.phase() === 'ready') {
+      <router-outlet />
+    }
+  </main>
+} @else {
+  <ocu-sign-in />
+}

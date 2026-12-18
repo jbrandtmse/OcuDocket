@@ -1,0 +1,52 @@
+:host {
+  display: block;
+  padding: var(--spacing-24);
+}
+
+.block {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: var(--spacing-16);
+  margin-bottom: var(--spacing-20);
+}
+
+.press {
+  width: 24rem;
+}
+
+.view {
+  display: flow-root;
+  margin-bottom: var(--spacing-20);
+}
+
+.flow {
+  margin-bottom: var(--spacing-20);
+}
+
+.after {
+  min-height: var(--spacing-8);
+}
+
+.column {
+  width: 24rem;
+}
+
+.narrow {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--spacing-12);
+  width: 14rem;
+}
+
+.narrow > * {
+  max-width: 100%;
+}
+
+.narrow ocu-progress-line,
+.narrow ocu-result-notice,
+.narrow ocu-banner,
+.narrow ocu-empty-state {
+  align-self: stretch;
+}

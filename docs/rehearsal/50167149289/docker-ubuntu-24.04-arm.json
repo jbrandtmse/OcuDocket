@@ -1,0 +1,375 @@
+{
+  "mode": "docker",
+  "runner": {
+    "ImageOS": "ubuntu24-arm64",
+    "ImageVersion": "20261213.212.1",
+    "RUNNER_ARCH": "ARM64",
+    "uname_m": "aarch64",
+    "cpu_model": "Neoverse-V3",
+    "vcpus": 2,
+    "memory_bytes": 8290013184
+  },
+  "steps": "0 1 2a health-view 3 soft-goods back-test",
+  "steps_from": "OCD_REHEARSAL_STEPS, written into the tree's release/steps",
+  "rows": [
+    {
+      "status": "PASS",
+      "text": "pull: containers.intersystems.com/intersystems/supplychainorchestrator-community:2026.1-1.7.3 pulled in 64 s"
+    },
+    {
+      "status": "PASS",
+      "text": "pull: apache/superset:6.1.0@sha256:16b50bbef6648912a79e3293d418fefa743ce555d36c5af6b85d859119ed7f88 pulled in 17 s"
+    },
+    {
+      "status": "PASS",
+      "text": "decision list: complete 138.6 s after the command started (got 5, want 5)"
+    },
+    {
+      "status": "PASS",
+      "text": "install: the README command ran, 138 s with the images present"
+    },
+    {
+      "status": "PASS",
+      "text": "install: the Open: address printed is http://localhost:52773/ocudocket/, the port pinned in .env"
+    },
+    {
+      "status": "PASS",
+      "text": "install: the account sam is printed"
+    },
+    {
+      "status": "PASS",
+      "text": "target: the decision list was complete 138.6 s after the command started, within 300 s"
+    },
+    {
+      "status": "PASS",
+      "text": "jordan: a token sign-in as sam"
+    },
+    {
+      "status": "PASS",
+      "text": "jordan: the status call answers 200 with the features chase-overdue-shipments decisions feeds humidity kpis log lots/next-expiring move-suppliers order-short-parts pack-first-list remove-expired-stock settings shipping-rule short-today soft-goods status stop-buying storm-warning strip"
+    },
+    {
+      "status": "PASS",
+      "text": "task 1 check: 6 rows, compared, every row matches"
+    },
+    {
+      "status": "PASS",
+      "text": "task 4 check: 5 rows, compared, every row matches"
+    },
+    {
+      "status": "PASS",
+      "text": "task 2 check: 1 rows, compared, every row matches"
+    },
+    {
+      "status": "PASS",
+      "text": "task 3 check: 4 rows, compared, every row matches"
+    },
+    {
+      "status": "PASS",
+      "text": "jordan: task checks: tasks 1, 2, 3, 4 seen"
+    },
+    {
+      "status": "PASS",
+      "text": "jordan: README block api-next-expiring: lot 179458b8-4e8d-4c9a-9d5d-e45fe68c8012 is the lot task check 2 gives, and its sentence says \"Lot of 10 units\" and \"2028\""
+    },
+    {
+      "status": "PASS",
+      "text": "jordan: README block api-decision: the answer is the decision stop-buying__all the block names"
+    },
+    {
+      "status": "PASS",
+      "text": "jordan: guide-route-clean.spec.ts passes on the tree (guide steps 5 to 8 and the finish)"
+    },
+    {
+      "status": "PASS",
+      "text": "reset: the README command ran"
+    },
+    {
+      "status": "PASS",
+      "text": "reset: the status call answers and the screen's index is served again"
+    },
+    {
+      "status": "PASS",
+      "text": "target: reset to a usable screen took 13 s, within 60 s"
+    }
+  ],
+  "images": [
+    {
+      "image": "containers.intersystems.com/intersystems/supplychainorchestrator-community:2026.1-1.7.3",
+      "platform": "linux/arm64",
+      "pull_seconds": 64,
+      "download_bytes": 1805217952,
+      "disk_bytes": 4521171877,
+      "present_before": false
+    },
+    {
+      "image": "apache/superset:6.1.0@sha256:16b50bbef6648912a79e3293d418fefa743ce555d36c5af6b85d859119ed7f88",
+      "platform": "linux/arm64",
+      "pull_seconds": 17,
+      "download_bytes": 315631416,
+      "disk_bytes": 877409144,
+      "present_before": false
+    }
+  ],
+  "weather_source": "https://weather-source.invalid",
+  "decision_list_seconds": 138.6,
+  "decision_list_from": "the command started",
+  "decision_list_got": 5,
+  "decision_list_want": 5,
+  "decision_list_complete": true,
+  "install_seconds": 138,
+  "port": "52773",
+  "minus219_count": "0",
+  "language_server_running": "0",
+  "language_step": "STEP language-server answered after 1 s (try 1, budget 150 s)",
+  "budget": {
+    "first_install_begins": "2026-12-17T21:59:36Z",
+    "installed_capture_requested": "2026-12-17T22:01:12Z",
+    "ready": "2026-12-17T22:01:24Z",
+    "step_lines": [
+      "STEP ipm installed 0.10.10",
+      "STEP ipm-map mapped into SC",
+      "STEP language-server answered after 1 s (try 1, budget 150 s)",
+      "STEP package loaded 1.0.0",
+      "STEP changes started",
+      "STEP kpi-reader started",
+      "STEP analysis started",
+      "STEP reconciler started",
+      "STEP production up to date",
+      "STEP install-commands sent OcuDocket.Flow.Recompute applied",
+      "STEP install-commands sent OcuDocket.Flow.Reconcile applied",
+      "STEP listed every candidate is listed",
+      "STEP weather started"
+    ],
+    "item_starts": [
+      {
+        "time": "2026-10-01 13:41:41.569",
+        "text": "ConfigItem 'Bulk Upload Process Job' (Ens.Actor) started in job 899"
+      },
+      {
+        "time": "2026-10-01 13:41:41.569",
+        "text": "ConfigItem 'Ens.Actor' started in job 902"
+      },
+      {
+        "time": "2026-10-01 13:41:41.569",
+        "text": "ConfigItem 'Ens.Alarm' started in job 903"
+      },
+      {
+        "time": "2026-10-01 13:41:41.57",
+        "text": "ConfigItem 'Ens.Actor' started in job 901"
+      },
+      {
+        "time": "2026-10-01 13:41:41.57",
+        "text": "ConfigItem 'Bulk Upload Process Job' (Ens.Actor) started in job 898"
+      },
+      {
+        "time": "2026-10-01 13:41:41.57",
+        "text": "ConfigItem 'Ens.ScheduleHandler' (Ens.Actor) started in job 905"
+      },
+      {
+        "time": "2026-10-01 13:41:41.571",
+        "text": "ConfigItem 'Run Scenario Analysis' (Ens.Actor) started in job 909"
+      },
+      {
+        "time": "2026-10-01 13:41:41.571",
+        "text": "ConfigItem 'Run Issue Analysis' (Ens.Actor) started in job 908"
+      },
+      {
+        "time": "2026-10-01 13:41:41.605",
+        "text": "ConfigItem 'Bulk Upload Queue Uploads' (SC.Core.BP.Service.QueueUploads) started in job 900"
+      },
+      {
+        "time": "2026-10-01 13:41:41.605",
+        "text": "ConfigItem 'Queue Issue Analysis' (SC.Core.BP.Service.QueueIssueAnalysis) started in job 906"
+      },
+      {
+        "time": "2026-10-01 13:41:41.606",
+        "text": "ConfigItem 'Queue Scenario Analysis' (SC.Core.BP.Service.QueueScenarioAnalysis) started in job 907"
+      },
+      {
+        "time": "2026-10-01 13:41:41.763",
+        "text": "ConfigItem 'Ens.MonitorService' started in job 904"
+      },
+      {
+        "time": "2026-12-17 21:59:36.225",
+        "text": "ConfigItem 'Bulk Upload Process Job' (Ens.Actor) started in job 1901"
+      },
+      {
+        "time": "2026-12-17 21:59:36.225",
+        "text": "ConfigItem 'Bulk Upload Process Job' (Ens.Actor) started in job 1902"
+      },
+      {
+        "time": "2026-12-17 21:59:36.226",
+        "text": "ConfigItem 'Ens.Actor' started in job 1904"
+      },
+      {
+        "time": "2026-12-17 21:59:36.23",
+        "text": "ConfigItem 'Ens.Alarm' started in job 1906"
+      },
+      {
+        "time": "2026-12-17 21:59:36.231",
+        "text": "ConfigItem 'Ens.Actor' started in job 1905"
+      },
+      {
+        "time": "2026-12-17 21:59:36.246",
+        "text": "ConfigItem 'Ens.ScheduleHandler' (Ens.Actor) started in job 1908"
+      },
+      {
+        "time": "2026-12-17 21:59:36.264",
+        "text": "ConfigItem 'Run Issue Analysis' (Ens.Actor) started in job 1911"
+      },
+      {
+        "time": "2026-12-17 21:59:36.271",
+        "text": "ConfigItem 'Queue Scenario Analysis' (SC.Core.BP.Service.QueueScenarioAnalysis) started in job 1910"
+      },
+      {
+        "time": "2026-12-17 21:59:36.271",
+        "text": "ConfigItem 'Bulk Upload Queue Uploads' (SC.Core.BP.Service.QueueUploads) started in job 1903"
+      },
+      {
+        "time": "2026-12-17 21:59:36.271",
+        "text": "ConfigItem 'Queue Issue Analysis' (SC.Core.BP.Service.QueueIssueAnalysis) started in job 1909"
+      },
+      {
+        "time": "2026-12-17 21:59:36.278",
+        "text": "ConfigItem 'Run Scenario Analysis' (Ens.Actor) started in job 1912"
+      },
+      {
+        "time": "2026-12-17 21:59:36.495",
+        "text": "ConfigItem 'Ens.MonitorService' started in job 1907"
+      },
+      {
+        "time": "2026-12-17 22:00:39.247",
+        "text": "ConfigItem 'OcuDocket Changes' (OcuDocket.Flow.Changes) started in job 2539"
+      },
+      {
+        "time": "2026-12-17 22:00:39.249",
+        "text": "ConfigItem 'Queue Issue Analysis' (SC.Core.BP.Service.QueueIssueAnalysis) started in job 2541"
+      },
+      {
+        "time": "2026-12-17 22:00:39.249",
+        "text": "ConfigItem 'OcuDocket Workflow' (EnsLib.Workflow.Operation) started in job 2540"
+      },
+      {
+        "time": "2026-12-17 22:00:39.253",
+        "text": "ConfigItem 'OcuDocket Kpi Reader' (OcuDocket.Product.KpiReader) started in job 2542"
+      },
+      {
+        "time": "2026-12-17 22:00:39.256",
+        "text": "ConfigItem 'OcuDocket Kpi Reader' (OcuDocket.Product.KpiReader) started in job 2543"
+      },
+      {
+        "time": "2026-12-17 22:00:39.266",
+        "text": "ConfigItem 'OcuDocket Analysis' (Ens.Actor) started in job 2544"
+      },
+      {
+        "time": "2026-12-17 22:00:40.276",
+        "text": "ConfigItem 'OcuDocket Reconciler' (OcuDocket.Flow.Reconciler) started in job 2545"
+      },
+      {
+        "time": "2026-12-17 22:01:11.625",
+        "text": "ConfigItem 'OcuDocket Weather' (OcuDocket.Flow.Weather) started in job 2653"
+      },
+      {
+        "time": "2026-12-17 22:01:24.585",
+        "text": "ConfigItem 'Bulk Upload Process Job' (Ens.Actor) started in job 1102"
+      },
+      {
+        "time": "2026-12-17 22:01:24.601",
+        "text": "ConfigItem 'Ens.Alarm' started in job 1107"
+      },
+      {
+        "time": "2026-12-17 22:01:24.602",
+        "text": "ConfigItem 'Bulk Upload Process Job' (Ens.Actor) started in job 1103"
+      },
+      {
+        "time": "2026-12-17 22:01:24.603",
+        "text": "ConfigItem 'Ens.Actor' started in job 1106"
+      },
+      {
+        "time": "2026-12-17 22:01:24.603",
+        "text": "ConfigItem 'Ens.ScheduleHandler' (Ens.Actor) started in job 1109"
+      },
+      {
+        "time": "2026-12-17 22:01:24.603",
+        "text": "ConfigItem 'Ens.Actor' started in job 1105"
+      },
+      {
+        "time": "2026-12-17 22:01:24.604",
+        "text": "ConfigItem 'Run Issue Analysis' (Ens.Actor) started in job 1119"
+      },
+      {
+        "time": "2026-12-17 22:01:24.604",
+        "text": "ConfigItem 'Run Scenario Analysis' (Ens.Actor) started in job 1120"
+      },
+      {
+        "time": "2026-12-17 22:01:24.605",
+        "text": "ConfigItem 'OcuDocket Analysis' (Ens.Actor) started in job 1110"
+      },
+      {
+        "time": "2026-12-17 22:01:24.621",
+        "text": "ConfigItem 'Bulk Upload Queue Uploads' (SC.Core.BP.Service.QueueUploads) started in job 1104"
+      },
+      {
+        "time": "2026-12-17 22:01:24.621",
+        "text": "ConfigItem 'Queue Scenario Analysis' (SC.Core.BP.Service.QueueScenarioAnalysis) started in job 1118"
+      },
+      {
+        "time": "2026-12-17 22:01:24.621",
+        "text": "ConfigItem 'Queue Issue Analysis' (SC.Core.BP.Service.QueueIssueAnalysis) started in job 1117"
+      },
+      {
+        "time": "2026-12-17 22:01:24.622",
+        "text": "ConfigItem 'OcuDocket Reconciler' (OcuDocket.Flow.Reconciler) started in job 1114"
+      },
+      {
+        "time": "2026-12-17 22:01:24.622",
+        "text": "ConfigItem 'OcuDocket Weather' (OcuDocket.Flow.Weather) started in job 1115"
+      },
+      {
+        "time": "2026-12-17 22:01:24.622",
+        "text": "ConfigItem 'OcuDocket Kpi Reader' (OcuDocket.Product.KpiReader) started in job 1112"
+      },
+      {
+        "time": "2026-12-17 22:01:24.622",
+        "text": "ConfigItem 'OcuDocket Kpi Reader' (OcuDocket.Product.KpiReader) started in job 1113"
+      },
+      {
+        "time": "2026-12-17 22:01:24.622",
+        "text": "ConfigItem 'OcuDocket Workflow' (EnsLib.Workflow.Operation) started in job 1116"
+      },
+      {
+        "time": "2026-12-17 22:01:24.622",
+        "text": "ConfigItem 'OcuDocket Changes' (OcuDocket.Flow.Changes) started in job 1111"
+      },
+      {
+        "time": "2026-12-17 22:01:24.705",
+        "text": "ConfigItem 'Ens.MonitorService' started in job 1108"
+      }
+    ]
+  },
+  "features": [
+    "chase-overdue-shipments",
+    "decisions",
+    "feeds",
+    "humidity",
+    "kpis",
+    "log",
+    "lots/next-expiring",
+    "move-suppliers",
+    "order-short-parts",
+    "pack-first-list",
+    "remove-expired-stock",
+    "settings",
+    "shipping-rule",
+    "short-today",
+    "soft-goods",
+    "status",
+    "stop-buying",
+    "storm-warning",
+    "strip"
+  ],
+  "reset_seconds": 13,
+  "fails": 0,
+  "result": "pass"
+}

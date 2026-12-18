@@ -1,0 +1,62 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "ErrorCode",
+  "description": "Every code an error answer can carry. A later story adds its code here with a common.error.<code> entry in the text catalog.",
+  "oneOf": [
+    {
+      "const": "not-found",
+      "description": "No call at that path and method, or an item that is unknown or withdrawn.",
+      "x-http-status": 404
+    },
+    {
+      "const": "not-open",
+      "description": "A press that is no longer as the reader saw it: a decision or job that is not open, an amount shown that no longer holds, or a setting changed elsewhere first. The screen shows the refusal message.",
+      "x-http-status": 409
+    },
+    {
+      "const": "changes-stopped",
+      "description": "A press while changes are stopped. The screen shows the changes-stopped banner.",
+      "x-http-status": 409
+    },
+    {
+      "const": "not-ready",
+      "description": "A press while OcuDocket is not ready (OcuDocket.Core.SavedCopy, IsReady): on an IPM install, before the step after the install has passed; on Docker, before the ready marker of a start. The press is refused before its record is written and changes nothing. The screen shows the not-ready message.",
+      "x-http-status": 409
+    },
+    {
+      "const": "unknown-part",
+      "description": "A part that is absent, empty or not in the dataset.",
+      "x-http-status": 404
+    },
+    {
+      "const": "invalid-date",
+      "description": "A date that is not written YYYY-MM-DD or is not a real date.",
+      "x-http-status": 400
+    },
+    {
+      "const": "invalid-minimum-days",
+      "description": "A minimum days that is not a whole number of 0 or more, or, for the minimum days setting, one other than 21, 14, 7 and 0.",
+      "x-http-status": 400
+    },
+    {
+      "const": "not-built",
+      "description": "A call the contract lists that no task has filled yet.",
+      "x-http-status": 501
+    },
+    {
+      "const": "internal",
+      "description": "Anything else. The screen shows the failure notice.",
+      "x-http-status": 500
+    },
+    {
+      "const": "no-outcome",
+      "description": "A press whose command was not sent, or had not finished when the press deadline of 50 seconds passed (OcuDocket.Flow.Press, Deadline), which is at least 10 seconds under the web gateway's 60 seconds. The press may still be applied: the decision log shows whether it was. The message and the screen say that the outcome is not known yet.",
+      "x-http-status": 503
+    },
+    {
+      "const": "invalid-request",
+      "description": "A request body that is not the contract's shape, or an option id the decision does not have.",
+      "x-http-status": 400
+    }
+  ]
+}

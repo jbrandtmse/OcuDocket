@@ -1,0 +1,6 @@
+# The demo host's check, one line for the deploy user's crontab (Story 18.4).
+# Install it as the deploy user, who is in the docker group, never root:  crontab -e
+# The folder is the demo's clone of the repository, under the deploy user's home folder; change the path if the clone is elsewhere.
+# Each run writes demo/log/host-check.log and demo/log/alerts.log; this line sends stdout nowhere and stderr to the run log.
+# To stop the check, remove the line with crontab -e.
+* * * * * cd "$HOME/OcuDocket" && bash demo/host-check.sh >/dev/null 2>>demo/log/host-check.log

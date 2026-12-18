@@ -1,0 +1,75 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-2);
+  box-sizing: border-box;
+  min-width: 0;
+  padding: var(--spacing-16) var(--spacing-20) var(--spacing-4);
+  background-color: var(--color-surface);
+  color: var(--color-ink);
+}
+
+p {
+  margin: 0;
+}
+
+.name,
+.setting {
+  color: var(--color-ink-muted);
+}
+
+/* The figure, its unit words and the pill stand on one line and wrap to the next only when the tile is too narrow. */
+.figure-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 var(--spacing-8);
+}
+
+.rows {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  column-gap: var(--spacing-16);
+  align-items: baseline;
+}
+
+.row {
+  display: contents;
+}
+
+.row-value {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 var(--spacing-8);
+}
+
+.row-counts {
+  color: var(--color-ink-muted);
+}
+
+/* The changed look: a highlight fill behind the figure alone, reaching past its text without moving it, that fades out. The fill
+   lives only in the keyframes, so with reduced motion (animation: none) none of it shows. */
+.kpi-tile-changed {
+  margin: calc(var(--spacing-2) * -1) calc(var(--spacing-6) * -1);
+  padding: var(--spacing-2) var(--spacing-6);
+  border-radius: var(--rounded-sm);
+  animation: kpi-tile-fade 2s ease-out;
+}
+
+@keyframes kpi-tile-fade {
+  from {
+    background-color: var(--color-highlight);
+  }
+
+  to {
+    background-color: transparent;
+  }
+}
+
+/* The definition control sits at the bottom of the tile, whatever the height of its row. The grid clips to its rounded corners, so
+   the control keeps the room that its focus ring (offset and width) needs beyond the tile's 4 px of bottom padding. */
+.definition {
+  margin-top: auto;
+  margin-bottom: var(--spacing-2);
+}

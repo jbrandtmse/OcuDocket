@@ -1,0 +1,132 @@
+<section class="block" data-probe="pills">
+  <ocu-status-pill data-probe="pill-neutral">{{ 'shell.sign-in.enter-demo' | ocuText }}</ocu-status-pill>
+  <ocu-status-pill data-probe="pill-recommended" tone="recommended">{{ 'shell.sign-in.enter-demo' | ocuText }}</ocu-status-pill>
+  <ocu-status-pill data-probe="pill-success" tone="success">{{ 'shell.sign-in.enter-demo' | ocuText }}</ocu-status-pill>
+  <ocu-status-pill data-probe="pill-success-check" tone="success" [check]="true">{{ 'shell.sign-in.enter-demo' | ocuText }}</ocu-status-pill>
+  <ocu-status-pill data-probe="pill-warning" tone="warning">{{ 'shell.sign-in.enter-demo' | ocuText }}</ocu-status-pill>
+  <ocu-status-pill data-probe="pill-guide" tone="guide">{{ 'shell.sign-in.enter-demo' | ocuText }}</ocu-status-pill>
+</section>
+
+<section class="block" data-probe="buttons">
+  <ocu-button-primary data-probe="primary">{{ 'shell.sign-in.enter-demo' | ocuText }}</ocu-button-primary>
+  <ocu-button-primary data-probe="primary-large" [large]="true">{{ 'shell.sign-in.enter-demo' | ocuText }}</ocu-button-primary>
+  <ocu-button-primary data-probe="primary-unavailable" [unavailable]="{ reason: 'shell.failure.no-answer' }">{{ 'shell.sign-in.enter-demo' | ocuText }}</ocu-button-primary>
+  <ocu-button-secondary data-probe="secondary">{{ 'shell.failure.try-again' | ocuText }}</ocu-button-secondary>
+  <ocu-button-secondary data-probe="secondary-large" [large]="true">{{ 'shell.failure.try-again' | ocuText }}</ocu-button-secondary>
+  <ocu-button-secondary data-probe="secondary-action" tone="action">{{ 'shell.failure.try-again' | ocuText }}</ocu-button-secondary>
+  <ocu-button-pair data-probe="pair">
+    <ocu-button-primary act>{{ 'shell.sign-in.enter-demo' | ocuText }}</ocu-button-primary>
+    <ocu-button-secondary safe>{{ 'shell.failure.try-again' | ocuText }}</ocu-button-secondary>
+  </ocu-button-pair>
+</section>
+
+<section class="block" data-probe="presses">
+  <div class="press" data-probe="press-primary" [attr.data-presses]="primaryPresses()">
+    <ocu-button-primary [progress]="primaryProgress()" (press)="pressPrimary()">{{ 'shell.sign-in.enter-demo' | ocuText }}</ocu-button-primary>
+  </div>
+  <div class="press" data-probe="press-secondary" [attr.data-presses]="secondaryPresses()">
+    <ocu-button-secondary [progress]="secondaryProgress()" (press)="pressSecondary()">{{ 'shell.failure.try-again' | ocuText }}</ocu-button-secondary>
+  </div>
+</section>
+
+<section class="block" id="gallery-links" data-probe="links">
+  <a class="link-standalone" data-probe="link-standalone" href="#/">{{ 'shell.failure.open-log' | ocuText }}</a>
+  <ocu-figure-link data-probe="figure-link" closed="shell.failure.open-log" open="shell.failure.try-again" icon="external-link" controls="gallery-links" />
+  <p class="type-body" data-probe="sentence-link">{{ 'shell.failure.no-answer' | ocuText }} <a href="#/">{{ 'shell.failure.open-log' | ocuText }}</a></p>
+  <p class="type-body" data-probe="sentence-plain">{{ 'shell.failure.no-answer' | ocuText }} {{ 'shell.failure.open-log' | ocuText }}</p>
+</section>
+
+<section class="view" data-probe="view">
+  <ocu-back-link data-probe="back-link" text="shell.failure.try-again" to="/" />
+  <h1 class="type-display-lg" data-probe="view-title">{{ 'shell.brand.ocu' | ocuText }}</h1>
+</section>
+
+<section class="block" data-probe="progress-block">
+  <ocu-status>
+    <ocu-progress-line data-probe="progress" [text]="waiting.text" [later]="waiting.later" />
+  </ocu-status>
+</section>
+
+<section class="block" data-probe="notices">
+  <ocu-status>
+    <ocu-result-notice data-probe="notice-success">
+      <span lead>{{ 'shell.brand.ocu' | ocuText }}</span>
+      {{ 'shell.failure.no-answer' | ocuText }}
+    </ocu-result-notice>
+    <ocu-result-notice data-probe="notice-warning" tone="warning">
+      <span lead>{{ 'shell.brand.docket' | ocuText }}</span>
+      {{ 'shell.failure.no-answer' | ocuText }}
+    </ocu-result-notice>
+    <div data-probe="failure" [attr.data-reads]="reads()">
+      <ocu-failure-notice [read]="read" />
+    </div>
+    <div data-probe="failure-log">
+      <ocu-failure-notice [read]="read" decisionLog="/" />
+    </div>
+  </ocu-status>
+</section>
+
+<section class="flow" data-probe="banners">
+  <ocu-banner data-probe="banner-neutral">{{ 'shell.failure.no-answer' | ocuText }}</ocu-banner>
+  <ocu-banner data-probe="banner-warning" tone="warning">
+    <span lead>{{ 'shell.brand.docket' | ocuText }}</span>
+    {{ 'shell.failure.no-answer' | ocuText }}
+  </ocu-banner>
+  <ocu-banner data-probe="banner-neutral-closable" [closable]="true">{{ 'shell.failure.no-answer' | ocuText }}</ocu-banner>
+  <div data-probe="banner-closable" [attr.data-closes]="closes()">
+    <ocu-banner tone="warning" [closable]="true" (close)="closes.set(closes() + 1)">{{ 'shell.failure.no-answer' | ocuText }}</ocu-banner>
+  </div>
+  <div class="after" data-probe="banner-after"></div>
+</section>
+
+<section class="block" data-probe="empty-block">
+  <ocu-empty-state data-probe="empty">{{ 'common.error.not-open' | ocuText }}</ocu-empty-state>
+</section>
+
+<section class="block" data-probe="clocks">
+  <ocu-clock-time data-probe="clock" label="shell.demo.visitor-name" [instant]="instant" />
+  <ocu-clock-time data-probe="clock-fresh" label="shell.demo.visitor-name" [instant]="freshInstant" [startsFresh]="true" />
+</section>
+
+<section class="block" data-probe="in-places">
+  <div class="column">
+    <div [attr.data-loads]="loadsA()" data-probe="in-place-a-block">
+      <ocu-in-place data-probe="in-place-a" closed="shell.failure.open-log" open="shell.failure.try-again" [load]="loadA">
+        <ng-template let-value><p>{{ value }}</p></ng-template>
+      </ocu-in-place>
+    </div>
+    <div class="after" data-probe="after-a"></div>
+  </div>
+  <div class="column">
+    <div [attr.data-loads]="loadsB()" data-probe="in-place-b-block">
+      <ocu-in-place data-probe="in-place-b" closed="shell.failure.open-log" open="shell.failure.try-again" [load]="loadB">
+        <ng-template let-value><p data-probe="in-place-b-content">{{ value }}</p></ng-template>
+      </ocu-in-place>
+    </div>
+    <div class="after" data-probe="after-b"></div>
+  </div>
+</section>
+
+<section class="block" data-probe="icons">
+  <ocu-icon data-probe="icon-sm" name="check" size="sm" />
+  <ocu-icon data-probe="icon-md" name="check" size="md" />
+  <ocu-icon data-probe="icon-lg" name="check" size="lg" />
+</section>
+
+<section class="narrow" id="gallery-narrow" data-probe="narrow">
+  <ocu-status-pill data-long data-probe="wrap-pill">{{ 'common.error.not-open' | ocuText }}</ocu-status-pill>
+  <ocu-button-primary data-probe="wrap-primary"><span data-long>{{ 'common.error.not-open' | ocuText }}</span></ocu-button-primary>
+  <ocu-button-secondary data-probe="wrap-secondary"><span data-long>{{ 'common.error.not-open' | ocuText }}</span></ocu-button-secondary>
+  <ocu-figure-link data-probe="wrap-figure-link" closed="common.error.not-open" open="common.error.not-open" controls="gallery-narrow" />
+  <ocu-back-link data-probe="wrap-back-link" text="common.error.not-open" to="/" />
+  <ocu-status><ocu-progress-line data-probe="wrap-progress" text="common.error.not-open" /></ocu-status>
+  <ocu-status><ocu-result-notice data-probe="wrap-notice"><span data-long>{{ 'common.error.not-open' | ocuText }}</span></ocu-result-notice></ocu-status>
+  <ocu-empty-state data-probe="wrap-empty"><span data-long>{{ 'common.error.not-open' | ocuText }}</span></ocu-empty-state>
+  <ocu-banner data-probe="wrap-banner"><span data-long>{{ 'common.error.not-open' | ocuText }}</span></ocu-banner>
+  <ocu-clock-time data-probe="wrap-clock" label="common.error.not-open" [instant]="instant" />
+  <ocu-status-pill data-probe="wrap-word-pill">{{ longWord }}</ocu-status-pill>
+  <ocu-button-primary data-probe="wrap-word-primary"><span data-long>{{ longWord }}</span></ocu-button-primary>
+  <ocu-status><ocu-result-notice data-probe="wrap-word-notice"><span data-long>{{ longWord }}</span></ocu-result-notice></ocu-status>
+  <ocu-empty-state data-probe="wrap-word-empty"><span data-long>{{ longWord }}</span></ocu-empty-state>
+  <ocu-banner data-probe="wrap-word-banner"><span data-long>{{ longWord }}</span></ocu-banner>
+</section>

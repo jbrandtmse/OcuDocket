@@ -1,0 +1,7 @@
+:host {
+  display: block;
+}
+
+.region {
+  padding-top: var(--spacing-8);
+}

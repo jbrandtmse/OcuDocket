@@ -1,0 +1,113 @@
+{
+  "name": "Generated dataset, seed 1",
+  "snapshotDate": "2026-12-11",
+  "horizon": "2027-01-31",
+  "generator": {
+    "tool": "ocudocket_tools.generator",
+    "seed": "1"
+  },
+  "files": [
+    {
+      "file": "carriers.csv",
+      "table": "SC_Data.Carrier",
+      "rows": 3,
+      "loader": "LoadData"
+    },
+    {
+      "file": "customers.csv",
+      "table": "SC_Data.Customer",
+      "rows": 10,
+      "loader": "LoadData"
+    },
+    {
+      "file": "demandPlan.csv",
+      "table": "SC_Data.DemandPlan",
+      "rows": 48,
+      "loader": "LoadData"
+    },
+    {
+      "file": "inventoryThresholds.csv",
+      "table": "SC_Data.InventoryThreshold",
+      "rows": 16,
+      "loader": "LoadData"
+    },
+    {
+      "file": "locations.csv",
+      "table": "SC_Data.Location",
+      "rows": 17,
+      "loader": "LoadData"
+    },
+    {
+      "file": "productInventory.csv",
+      "table": "SC_Data.ProductInventory",
+      "rows": 87,
+      "loader": "LoadData"
+    },
+    {
+      "file": "products.csv",
+      "table": "SC_Data.Product",
+      "rows": 24,
+      "loader": "LoadData"
+    },
+    {
+      "file": "purchaseOrderLines.csv",
+      "table": "SC_Data.PurchaseOrderLine",
+      "rows": 984,
+      "loader": "LoadData"
+    },
+    {
+      "file": "purchaseOrders.csv",
+      "table": "SC_Data.PurchaseOrder",
+      "rows": 595,
+      "loader": "LoadData"
+    },
+    {
+      "file": "salesOrderLines.csv",
+      "table": "SC_Data.SalesOrderLine",
+      "rows": 2658,
+      "loader": "LoadData"
+    },
+    {
+      "file": "salesOrders.csv",
+      "table": "SC_Data.SalesOrder",
+      "rows": 1335,
+      "loader": "LoadData"
+    },
+    {
+      "file": "salesShipmentLines.csv",
+      "table": "SC_Data.SalesShipmentLine",
+      "rows": 2289,
+      "loader": "LoadData"
+    },
+    {
+      "file": "salesShipments.csv",
+      "table": "SC_Data.SalesShipment",
+      "rows": 1160,
+      "loader": "LoadData"
+    },
+    {
+      "file": "suppliers.csv",
+      "table": "SC_Data.Supplier",
+      "rows": 6,
+      "loader": "LoadData"
+    },
+    {
+      "file": "supplyShipmentLines.csv",
+      "table": "SC_Data.SupplyShipmentLine",
+      "rows": 909,
+      "loader": "LoadData"
+    },
+    {
+      "file": "supplyShipments.csv",
+      "table": "SC_Data.SupplyShipment",
+      "rows": 548,
+      "loader": "LoadData"
+    },
+    {
+      "file": "bom.csv",
+      "table": "SC_Data.BOM",
+      "rows": 39,
+      "loader": "LoadBOM"
+    }
+  ]
+}

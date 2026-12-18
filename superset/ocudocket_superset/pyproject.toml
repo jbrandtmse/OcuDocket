@@ -1,0 +1,19 @@
+[build-system]
+requires = ["setuptools"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ocudocket-superset"
+version = "0.1.0"
+description = "OcuDocket's Superset engine spec for InterSystems IRIS"
+requires-python = ">=3.10"
+dependencies = []
+
+[project.entry-points."superset.db_engine_specs"]
+iris = "ocudocket_superset:IRISEngineSpec"
+
+[tool.setuptools]
+packages = ["ocudocket_superset"]
+
+[tool.setuptools.package-dir]
+ocudocket_superset = "."

@@ -1,0 +1,27 @@
+:host {
+  display: block;
+  min-width: 0;
+}
+
+/* The muted line stands under the title, in the title's block gap. */
+.zone {
+  margin: 0;
+  color: var(--color-ink-muted);
+}
+
+/* One container on the surface with a line border; the page scrolls as one, so nothing here scrolls or hides. */
+.box {
+  min-width: 0;
+  border: var(--spacing-hairline) solid var(--color-line);
+  border-radius: var(--rounded-lg);
+  background-color: var(--color-surface);
+}
+
+/* The empty sentence stands in the container with the inset of the decision list's empty line. */
+ocu-empty-state {
+  padding: var(--spacing-16) var(--spacing-20);
+}
+
+ocu-log-entry + ocu-log-entry {
+  border-top: var(--spacing-hairline) solid var(--color-line);
+}

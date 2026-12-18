@@ -1,0 +1,63 @@
+<div class="block" (click)="clicked($event)">
+  @if (!readOnly()) {
+    <input class="radio" type="radio" [name]="group()" [value]="option().id" [checked]="selected()" [attr.aria-labelledby]="labelledBy()" (change)="choose()" />
+  }
+  <div class="main">
+    <div class="head">
+      @if (chosen()) {
+        <ocu-status-pill tone="success" [check]="true">{{ 'decision-detail.option.chosen' | ocuText }}</ocu-status-pill>
+      }
+      <ocu-option-pills [option]="option()" [idPrefix]="nameId" />
+      <span class="name type-title" [id]="nameId">{{ option().name }}</span>
+    </div>
+    @if (option().effect.length > 0) {
+      <dl class="terms">
+        <dt class="type-label">{{ 'decision-detail.option.effect' | ocuText }}</dt>
+        @for (line of option().effect; track $index) {
+          <dd class="type-body">
+            <span class="shown" aria-hidden="true">{{ 'decision-detail.effect.shown' | ocuText: { name: line.name, before: line.before.text, after: line.after.text } }}</span>
+            <span class="spoken">{{ 'decision-detail.effect.spoken' | ocuText: { name: line.name, before: line.before.text, after: line.after.text } }}</span>
+          </dd>
+        }
+      </dl>
+    }
+  </div>
+  @for (note of option().notes; track $index) {
+    <ocu-assumption-note [text]="note" />
+  }
+  @if (option().reason; as reason) {
+    <dl class="terms reason">
+      <dt class="type-label">{{ 'decision-detail.option.reason' | ocuText }}</dt>
+      <dd class="type-body">{{ reason }}</dd>
+    </dl>
+  }
+  <ocu-status>
+    @switch (press()?.kind) {
+      @case ('failed') {
+        <div class="actions"><ocu-failure-notice [read]="retry()" /></div>
+      }
+      @case ('no-answer') {
+        <div class="actions"><ocu-failure-notice [read]="retry()" [decisionLog]="logPath()" /></div>
+      }
+      @case ('no-answer-yet') {
+        <div class="actions"><ocu-result-notice tone="warning">{{ 'press.notice.no-answer-yet' | ocuText }}</ocu-result-notice></div>
+      }
+      @case ('no-outcome') {
+        <div class="actions">
+          <ocu-result-notice tone="warning">
+            <p class="sentence">{{ 'press.notice.no-outcome' | ocuText }}</p>
+            @if (logPath(); as path) {
+              <p class="sentence">{{ 'shell.failure.no-answer' | ocuText }}</p>
+              <a class="link link-standalone" [routerLink]="path">{{ 'shell.failure.open-log' | ocuText }}</a>
+            }
+          </ocu-result-notice>
+        </div>
+      }
+    }
+  </ocu-status>
+  @if (showsApprove()) {
+    <div class="actions">
+      <ocu-button-primary [large]="true" [progress]="progress()" (press)="pressApprove()">{{ 'decision-detail.option.approve' | ocuText }}</ocu-button-primary>
+    </div>
+  }
+</div>

@@ -1,0 +1,5 @@
+<button class="switch" type="button" role="switch" [attr.aria-checked]="on()" (click)="toggle()">
+  <span class="type-body-strong">{{ 'shell.frame.guide' | ocuText }}</span>
+  <span class="track" aria-hidden="true"><span class="knob"></span></span>
+  <span class="state type-body" aria-hidden="true">{{ stateWords() | ocuText }}</span>
+</button>

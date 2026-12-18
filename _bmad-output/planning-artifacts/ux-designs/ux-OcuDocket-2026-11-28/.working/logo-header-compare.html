@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>OcuDocket: the header mark, three ways</title>
+<link rel="stylesheet" href="../mockups/ocudocket.css">
+<style>
+  body { margin: 0; background: #e3e3e3; color: #1c1c1c; font: 16px/1.5 -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+  main { padding: 32px 40px 64px; }
+  h1 { font-size: 26px; margin: 0 0 6px; }
+  h2 { font-size: 19px; margin: 36px 0 4px; }
+  p.cap { margin: 0 0 10px; color: #474747; max-width: 100ch; }
+  .pair { display: grid; gap: 12px; }
+  /* B: the transparent mark in the same 40 px box */
+  .v-b .app-header__mark { width: 40px; height: auto; border-radius: 0; }
+  /* C: the transparent mark at 36 px high */
+  .v-c .app-header__mark { width: auto; height: 36px; border-radius: 0; }
+</style>
+</head>
+<body>
+<main>
+<h1>The header mark, three ways</h1>
+<p class="cap">Each pair shows the header at 1024 pixels wide on the online demo, in light mode and in dark mode, on the snapshot date. Only the mark changes.</p>
+
+<h2>A. As the mockups have it: the app icon on its navy square</h2>
+<p class="cap">The same opaque file in both modes, 40 by 40 pixels. The eye inside the square is about 37 by 24 pixels. In dark mode the square matches the header, so only the eye shows.</p>
+<div class="pair v-a">
+  <div class="frame-1024"><div class="od-screen"><header class="app-header" data-v="A light">
+    <a class="app-header__home" href="#"><img class="app-header__mark" src="../../../../../logo/web/icon-192.png" alt="" width="40" height="40"><span class="app-header__wordmark">Ocu<span class="app-header__docket">Docket</span></span></a>
+    <span class="app-header__divider"></span>
+    <a class="readout" href="#"><span class="readout__label">Data as of<span class="date-switch__link">Change date</span></span><span class="readout__value">Friday, December 11, 2026</span></a>
+    <span class="app-header__spacer"></span>
+    <button type="button" class="app-header__switch" role="switch" aria-checked="true"><span>Guide</span><span class="app-header__switch-track"><span class="app-header__switch-knob"></span></span><span class="app-header__switch-state">On</span></button>
+    <span class="app-header__divider"></span>
+    <div class="readout demo-reset-info"><span class="readout__label">Next reset 10:30 AM EST</span><span class="readout__value">in 16 min</span></div>
+    <div class="theme-control"><button type="button" class="theme-control__button" aria-label="Color mode"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="14" x="2" y="3" rx="2"/><line x1="8" x2="16" y1="21" y2="21"/><line x1="12" x2="12" y1="17" y2="21"/></svg></button></div>
+  </header></div></div>
+  <div class="frame-1024" data-theme="dark"><div class="od-screen"><header class="app-header" data-v="A dark">
+    <a class="app-header__home" href="#"><img class="app-header__mark" src="../../../../../logo/web/icon-192.png" alt="" width="40" height="40"><span class="app-header__wordmark">Ocu<span class="app-header__docket">Docket</span></span></a>
+    <span class="app-header__divider"></span>
+    <a class="readout" href="#"><span class="readout__label">Data as of<span class="date-switch__link">Change date</span></span><span class="readout__value">Friday, December 11, 2026</span></a>
+    <span class="app-header__spacer"></span>
+    <button type="button" class="app-header__switch" role="switch" aria-checked="true"><span>Guide</span><span class="app-header__switch-track"><span class="app-header__switch-knob"></span></span><span class="app-header__switch-state">On</span></button>
+    <span class="app-header__divider"></span>
+    <div class="readout demo-reset-info"><span class="readout__label">Next reset 10:30 AM EST</span><span class="readout__value">in 16 min</span></div>
+    <div class="theme-control"><button type="button" class="theme-control__button" aria-label="Color mode"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="14" x="2" y="3" rx="2"/><line x1="8" x2="16" y1="21" y2="21"/><line x1="12" x2="12" y1="17" y2="21"/></svg></button></div>
+  </header></div></div>
+</div>
+
+<h2>B. The eye alone, in the same 40-pixel width</h2>
+<p class="cap">The transparent marks: the light one in light mode, the dark one in dark mode. 40 pixels wide, so about 26 pixels high. No square. The header's width is unchanged.</p>
+<div class="pair v-b">
+  <div class="frame-1024"><div class="od-screen"><header class="app-header" data-v="B light">
+    <a class="app-header__home" href="#"><img class="app-header__mark" src="../../../../../logo/web/OcuDocket-Mark-light.png" alt=""><span class="app-header__wordmark">Ocu<span class="app-header__docket">Docket</span></span></a>
+    <span class="app-header__divider"></span>
+    <a class="readout" href="#"><span class="readout__label">Data as of<span class="date-switch__link">Change date</span></span><span class="readout__value">Friday, December 11, 2026</span></a>
+    <span class="app-header__spacer"></span>
+    <button type="button" class="app-header__switch" role="switch" aria-checked="true"><span>Guide</span><span class="app-header__switch-track"><span class="app-header__switch-knob"></span></span><span class="app-header__switch-state">On</span></button>
+    <span class="app-header__divider"></span>
+    <div class="readout demo-reset-info"><span class="readout__label">Next reset 10:30 AM EST</span><span class="readout__value">in 16 min</span></div>
+    <div class="theme-control"><button type="button" class="theme-control__button" aria-label="Color mode"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="14" x="2" y="3" rx="2"/><line x1="8" x2="16" y1="21" y2="21"/><line x1="12" x2="12" y1="17" y2="21"/></svg></button></div>
+  </header></div></div>
+  <div class="frame-1024" data-theme="dark"><div class="od-screen"><header class="app-header" data-v="B dark">
+    <a class="app-header__home" href="#"><img class="app-header__mark" src="../../../../../logo/web/OcuDocket-Mark-dark.png" alt=""><span class="app-header__wordmark">Ocu<span class="app-header__docket">Docket</span></span></a>
+    <span class="app-header__divider"></span>
+    <a class="readout" href="#"><span class="readout__label">Data as of<span class="date-switch__link">Change date</span></span><span class="readout__value">Friday, December 11, 2026</span></a>
+    <span class="app-header__spacer"></span>
+    <button type="button" class="app-header__switch" role="switch" aria-checked="true"><span>Guide</span><span class="app-header__switch-track"><span class="app-header__switch-knob"></span></span><span class="app-header__switch-state">On</span></button>
+    <span class="app-header__divider"></span>
+    <div class="readout demo-reset-info"><span class="readout__label">Next reset 10:30 AM EST</span><span class="readout__value">in 16 min</span></div>
+    <div class="theme-control"><button type="button" class="theme-control__button" aria-label="Color mode"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="14" x="2" y="3" rx="2"/><line x1="8" x2="16" y1="21" y2="21"/><line x1="12" x2="12" y1="17" y2="21"/></svg></button></div>
+  </header></div></div>
+</div>
+
+<h2>C. The eye alone, larger: 36 pixels high</h2>
+<p class="cap">The transparent marks at 36 pixels high, so about 56 pixels wide. The eye is half again as large as inside the square, and takes 16 pixels more of the header's width.</p>
+<div class="pair v-c">
+  <div class="frame-1024"><div class="od-screen"><header class="app-header" data-v="C light">
+    <a class="app-header__home" href="#"><img class="app-header__mark" src="../../../../../logo/web/OcuDocket-Mark-light.png" alt=""><span class="app-header__wordmark">Ocu<span class="app-header__docket">Docket</span></span></a>
+    <span class="app-header__divider"></span>
+    <a class="readout" href="#"><span class="readout__label">Data as of<span class="date-switch__link">Change date</span></span><span class="readout__value">Friday, December 11, 2026</span></a>
+    <span class="app-header__spacer"></span>
+    <button type="button" class="app-header__switch" role="switch" aria-checked="true"><span>Guide</span><span class="app-header__switch-track"><span class="app-header__switch-knob"></span></span><span class="app-header__switch-state">On</span></button>
+    <span class="app-header__divider"></span>
+    <div class="readout demo-reset-info"><span class="readout__label">Next reset 10:30 AM EST</span><span class="readout__value">in 16 min</span></div>
+    <div class="theme-control"><button type="button" class="theme-control__button" aria-label="Color mode"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="14" x="2" y="3" rx="2"/><line x1="8" x2="16" y1="21" y2="21"/><line x1="12" x2="12" y1="17" y2="21"/></svg></button></div>
+  </header></div></div>
+  <div class="frame-1024" data-theme="dark"><div class="od-screen"><header class="app-header" data-v="C dark">
+    <a class="app-header__home" href="#"><img class="app-header__mark" src="../../../../../logo/web/OcuDocket-Mark-dark.png" alt=""><span class="app-header__wordmark">Ocu<span class="app-header__docket">Docket</span></span></a>
+    <span class="app-header__divider"></span>
+    <a class="readout" href="#"><span class="readout__label">Data as of<span class="date-switch__link">Change date</span></span><span class="readout__value">Friday, December 11, 2026</span></a>
+    <span class="app-header__spacer"></span>
+    <button type="button" class="app-header__switch" role="switch" aria-checked="true"><span>Guide</span><span class="app-header__switch-track"><span class="app-header__switch-knob"></span></span><span class="app-header__switch-state">On</span></button>
+    <span class="app-header__divider"></span>
+    <div class="readout demo-reset-info"><span class="readout__label">Next reset 10:30 AM EST</span><span class="readout__value">in 16 min</span></div>
+    <div class="theme-control"><button type="button" class="theme-control__button" aria-label="Color mode"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="14" x="2" y="3" rx="2"/><line x1="8" x2="16" y1="21" y2="21"/><line x1="12" x2="12" y1="17" y2="21"/></svg></button></div>
+  </header></div></div>
+</div>
+</main>
+</body>
+</html>

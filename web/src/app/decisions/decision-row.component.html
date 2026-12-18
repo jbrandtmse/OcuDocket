@@ -1,0 +1,18 @@
+<button type="button" class="row focus-inside" [class.today]="row().dueToday" (click)="open()">
+  <span class="title type-title">
+    @if (marked()) {
+      <ocu-status-pill class="pill" tone="guide">{{ 'decision-list.pill.next-step' | ocuText }}</ocu-status-pill>
+    }
+    @if (failed()) {
+      <ocu-status-pill class="pill" tone="warning">{{ 'decision-list.pill.failed' | ocuText }}</ocu-status-pill>
+    }
+    <span class="text">{{ row().title }}</span>
+  </span>
+  <span class="deadline" [class.type-body]="!row().dueToday" [class.type-body-strong]="row().dueToday">{{ row().deadlineText }}</span>
+  <span class="money type-title">{{ row().moneyAtRisk.text }}</span>
+  <span class="option">
+    <span class="option-label type-label">{{ 'decision-list.row.recommended' | ocuText }}</span>
+    <span class="type-body">{{ row().recommended }}</span>
+  </span>
+  <ocu-icon class="chevron" name="chevron-right" size="lg" />
+</button>

@@ -1,0 +1,15 @@
+.button {
+  border-color: var(--color-line-strong);
+  background-color: transparent;
+  color: var(--color-ink);
+}
+
+.button.action {
+  border-color: var(--color-action);
+  background-color: var(--color-surface);
+  color: var(--color-action-ink);
+}
+
+.button:hover {
+  background-color: var(--color-action-soft);
+}

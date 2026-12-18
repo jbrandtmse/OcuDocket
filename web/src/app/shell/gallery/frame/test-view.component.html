@@ -1,0 +1,10 @@
+<ocu-view>
+  <span ocu-title>{{ 'shell.frame.guide' | ocuText }}</span>
+  <p class="type-body" data-probe="view-loads">{{ loads() }}</p>
+  <p class="type-body" data-probe="in-place-loads">{{ inPlaceLoads() }}</p>
+  <button class="link type-body-strong" type="button" data-probe="view-button">{{ 'shell.view.home' | ocuText }}</button>
+  <ocu-in-place data-probe="view-in-place" closed="shell.failure.open-log" open="shell.failure.try-again" [load]="load">
+    <ng-template let-value><p class="type-body" data-probe="in-place-content">{{ value }}</p></ng-template>
+  </ocu-in-place>
+  <div class="tall" data-probe="view-tall"></div>
+</ocu-view>

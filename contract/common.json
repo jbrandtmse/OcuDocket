@@ -1,0 +1,247 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "OcuDocket API",
+    "version": "1.0.0",
+    "description": "The calls every area shares: the platform's three sign-in calls, the envelope, the error shape and the channel header."
+  },
+  "servers": [
+    {
+      "url": "/ocudocket/api"
+    }
+  ],
+  "security": [
+    {
+      "token": []
+    },
+    {
+      "basic": []
+    }
+  ],
+  "paths": {
+    "/login": {
+      "x-platform": true,
+      "post": {
+        "operationId": "login",
+        "summary": "Sign in with a name and a password and receive a token pair.",
+        "security": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["user", "password"],
+                "properties": {
+                  "user": {
+                    "type": "string"
+                  },
+                  "password": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The access token and the refresh token.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TokenPair"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          }
+        }
+      }
+    },
+    "/refresh": {
+      "x-platform": true,
+      "post": {
+        "operationId": "refresh",
+        "summary": "Exchange a refresh token for a new token pair.",
+        "security": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["grant_type", "refresh_token"],
+                "properties": {
+                  "grant_type": {
+                    "type": "string",
+                    "enum": ["refresh_token"]
+                  },
+                  "refresh_token": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "A new access token and refresh token.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TokenPair"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          }
+        }
+      }
+    },
+    "/logout": {
+      "x-platform": true,
+      "post": {
+        "operationId": "logout",
+        "summary": "End the sign-in: the access token, sent as a Bearer token, stops working.",
+        "security": [
+          {
+            "token": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Signed out. The body is empty."
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "token": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT"
+      },
+      "basic": {
+        "type": "http",
+        "scheme": "basic"
+      }
+    },
+    "parameters": {
+      "Channel": {
+        "name": "X-OcuDocket-Channel",
+        "in": "header",
+        "required": false,
+        "description": "The channel a press came through. Without it the press is recorded as API.",
+        "schema": {
+          "type": "string",
+          "enum": ["screen", "mcp"]
+        }
+      }
+    },
+    "schemas": {
+      "Envelope": {
+        "type": "object",
+        "description": "Every answer that carries figures: the as-of date raw and as display text, the dataset, the state version and the payload.",
+        "required": ["asOf", "asOfText", "dataset", "stateVersion", "data"],
+        "additionalProperties": false,
+        "properties": {
+          "asOf": {
+            "type": "string",
+            "format": "date"
+          },
+          "asOfText": {
+            "type": "string"
+          },
+          "dataset": {
+            "type": "string"
+          },
+          "stateVersion": {
+            "type": "string"
+          },
+          "data": {}
+        }
+      },
+      "Error": {
+        "type": "object",
+        "description": "The one error shape: a code from the code list and a message in plain words.",
+        "required": ["code", "message"],
+        "additionalProperties": false,
+        "properties": {
+          "code": {
+            "$ref": "codes.json"
+          },
+          "message": {
+            "type": "string"
+          }
+        }
+      },
+      "Figure": {
+        "type": "object",
+        "description": "A figure that stands out: its display text and its raw value.",
+        "required": ["text", "value"],
+        "additionalProperties": false,
+        "properties": {
+          "text": {
+            "type": "string"
+          },
+          "value": {
+            "type": "string"
+          }
+        }
+      },
+      "Instant": {
+        "type": "string",
+        "description": "A moment in time, ISO 8601 in UTC with a trailing Z.",
+        "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$"
+      },
+      "TokenPair": {
+        "type": "object",
+        "x-platform": true,
+        "required": ["access_token", "refresh_token", "sub", "iat", "exp"],
+        "properties": {
+          "access_token": {
+            "type": "string"
+          },
+          "refresh_token": {
+            "type": "string"
+          },
+          "sub": {
+            "type": "string"
+          },
+          "iat": {
+            "type": "integer"
+          },
+          "exp": {
+            "type": "integer"
+          }
+        }
+      }
+    },
+    "responses": {
+      "Unauthorized": {
+        "description": "A refused sign-in or a missing token. The platform's bare 401: the body is empty."
+      },
+      "Error": {
+        "description": "The error shape.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      }
+    }
+  }
+}

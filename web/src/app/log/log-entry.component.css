@@ -1,0 +1,68 @@
+:host {
+  display: grid;
+  grid-template-columns: var(--spacing-deadline-column) minmax(0, 1fr);
+  column-gap: var(--spacing-16);
+  row-gap: var(--spacing-8);
+  box-sizing: border-box;
+  min-height: var(--spacing-row-min-height);
+  padding: var(--spacing-12) var(--spacing-20);
+  /* An entry scrolled to (the one whose pack list a navigation carries) stands below the sticky header, not under it. */
+  scroll-margin-top: calc(var(--spacing-header-height) + var(--spacing-8));
+}
+
+@media (max-width: 40rem) {
+  :host {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.when,
+.what {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.what {
+  gap: var(--spacing-4);
+}
+
+p {
+  margin: 0;
+}
+
+.as-of {
+  color: var(--color-ink-muted);
+}
+
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--spacing-8);
+}
+
+/* The effect, its figure lines and the by-line state what was done and by whom: muted, below the option chosen. */
+.effect,
+.figures,
+.by {
+  color: var(--color-ink-muted);
+}
+
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: var(--spacing-16);
+}
+
+.pack-list:empty {
+  display: none;
+}
+
+/* An open or closed pack list takes a full line of the links. */
+.pack-list:not(:empty) {
+  flex: 1 1 100%;
+  min-width: 0;
+}

@@ -1,0 +1,44 @@
+services:
+  iris:
+    build: .
+    restart: unless-stopped
+    stop_grace_period: 60s
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      SUPERSET_SECRET_KEY: ""
+      SUPERSET_ADMIN_PASSWORD: ""
+    ports:
+      - "127.0.0.1:${OCUDOCKET_WEB_PORT:-52773}:52773"
+    volumes:
+      - durable:/durable
+    healthcheck:
+      test: ["CMD", "/opt/ocudocket/docker/healthcheck.sh"]
+      interval: 5s
+      timeout: 5s
+      retries: 3
+      start_period: 600s
+
+  superset:
+    profiles: ["bi"]
+    build: superset
+    restart: unless-stopped
+    environment:
+      SUPERSET_SECRET_KEY: ${SUPERSET_SECRET_KEY:-}
+      SUPERSET_ADMIN_PASSWORD: ${SUPERSET_ADMIN_PASSWORD:-}
+      OCUDOCKET_BI_PASSWORD: ${OCUDOCKET_BI_PASSWORD:-}
+    ports:
+      - "127.0.0.1:${OCUDOCKET_BI_PORT:-8088}:8088"
+    volumes:
+      - superset_home:/app/superset_home
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8088/health"]
+      interval: 5s
+      timeout: 5s
+      retries: 3
+      start_period: 600s
+
+volumes:
+  durable:
+  superset_home:

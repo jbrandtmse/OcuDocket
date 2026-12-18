@@ -1,0 +1,13 @@
+:host {
+  display: block;
+  min-width: 0;
+}
+
+:host(.words-only) {
+  display: contents;
+}
+
+/* The sentences of the no-outcome notice stand one under another with no margin of their own. */
+.sentence {
+  margin: 0;
+}

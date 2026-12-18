@@ -1,0 +1,19 @@
+PASS stack demo188b is up with the demo setting on (210 s)
+tr: write error: Broken pipe
+tr: write error: Broken pipe
+PASS docker compose up -d with the overlay recreates the instance, and it is healthy
+PASS the proxy answers
+PASS a token from the sign-in answers the status call ten times in a row through the proxy
+PASS gate 1
+RESULT baseline units=1 settled=yes
+RESULT busy-wait account_units_cleared_after=0
+FAIL busy the hold command did not print HELD
+FAIL screen-when-full no control
+FAIL units-back no control
+failed=3
+FAIL capacity-test.py busy: exit 1
+PASS gate passed
+FAIL busy did not pass
+FAIL screen-when-full did not pass
+PASS teardown: no container, volume or network of ocd-ocudocket-demo188b remains
+PASS ci/stack.sh ls shows no demo188b

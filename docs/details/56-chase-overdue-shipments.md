@@ -1,0 +1,15 @@
+## Chase overdue shipments
+
+[Back to the README](https://github.com/jbrandtmse/OcuDocket/blob/main/README.md)
+
+Step 3 also adds the job "Chase overdue shipments" to the strip. It lists every supplier shipment that is overdue and not yet chased, so that Sam knows which suppliers to call. A shipment is overdue when it has been on the way at least as long as the longest delivery on record, which is <!-- expected: supplied/2026-12-11/step-1-engine/delivery.longest-days -->7 days in the supplied data, and it has no delivery date. The overdue rule is the one the warehouse KPI and the short today decision use, so the three never disagree.
+
+Each row shows the supplier, the short part on the shipment, that part's units, the number of parts, the units, the value, the days on the way and the estimated arrival. A shipment that carries a short part or a part short today comes first and names the part. A shipment that is on the way and not overdue has an estimated arrival: its ship date plus 3 days, and never before the as-of date. An overdue shipment has none, and its row says "<!-- definition: chase-overdue-shipments chase-overdue-shipments.row.overdue -->At least as long as the longest delivery on record<!-- /definition -->" in place of a date.
+
+With the as-of date December 11, 2026, <!-- expected: supplied/2026-12-11/step-1-engine/shipments.on-the-way.shipments -->110 shipments are on the way, and the job lists <!-- expected: supplied/2026-12-11/chase-overdue-shipments/listed.shipments -->18 of them: <!-- expected: supplied/2026-12-11/chase-overdue-shipments/listed.units -->9,507 units, worth <!-- expected: supplied/2026-12-11/chase-overdue-shipments/listed.value -->$50,882.50. With the as-of date Monday, December 14, 2026, it lists <!-- expected: supplied/2026-12-14/chase-overdue-shipments/listed.shipments -->41 shipments: <!-- expected: supplied/2026-12-14/chase-overdue-shipments/listed.units -->20,884 units, worth <!-- expected: supplied/2026-12-14/chase-overdue-shipments/listed.value -->$117,745.00.
+
+### Confirm marks every listed shipment as chased
+
+Confirm marks each listed shipment as chased, with the time of the confirmation, and marks no other shipment. Marking a shipment as chased orders, cancels, moves and removes nothing, so the job has no amount: Confirm asks for no amount and no agreement, whatever the large-amount setting is. The marks are written all together or not at all: if one fails, none stays, and the log entry says it failed. Confirm has one limit: a write that times out and that the product commits late can leave one shipment marked. The log entry reads "Confirmed" with the number of shipments, and once the job is confirmed it leaves the strip.
+
+A chased shipment leaves this job's list, and the short today decision's list of shipments shows it as "chased" with its date and time. With the as-of date December 11, approving short today first has the same effect on one shipment: the short today decision marks a late shipment of Candy Canes (12 ct) as chased, so the job then lists one shipment fewer. A reset removes every chased mark, and the job returns with the figures above.

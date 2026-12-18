@@ -1,0 +1,10 @@
+<dialog #dialog class="step" [attr.aria-labelledby]="nameId" [attr.aria-describedby]="describedBy" (cancel)="escaped($event)">
+  <div class="pills"><ng-content select="[pills]" /></div>
+  <h2 class="name type-title" [id]="nameId">{{ name() }}</h2>
+  <p class="amount type-figure-lg" [id]="amountId">{{ amount() }}</p>
+  <p class="rule type-body" [id]="ruleId">{{ 'press.step.rule' | ocuText }}</p>
+  <ocu-button-pair class="buttons">
+    <ocu-button-secondary safe [large]="true" (press)="goBack()">{{ 'press.step.back' | ocuText }}</ocu-button-secondary>
+    <ocu-button-primary act [large]="true" (press)="confirm()">{{ agree() }}</ocu-button-primary>
+  </ocu-button-pair>
+</dialog>

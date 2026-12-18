@@ -1,0 +1,5 @@
+<ocu-icon [name]="tone() === 'warning' ? 'triangle-alert' : 'info'" size="lg" />
+<div class="text type-body"><span class="lead type-body-strong"><ng-content select="[lead]" /></span>&ngsp;<ng-content /></div>
+@if (closable()) {
+  <ocu-button-secondary class="close" (press)="close.emit()">{{ 'shell.banner.close' | ocuText }}</ocu-button-secondary>
+}

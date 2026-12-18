@@ -1,0 +1,59 @@
+slice_name: Late shipments by week of delivery
+description: null
+certified_by: null
+certification_details: null
+viz_type: echarts_timeseries_bar
+params:
+  datasource: 1__table
+  adhoc_filters:
+  - expressionType: SIMPLE
+    subject: delivered
+    operator: TEMPORAL_RANGE
+    comparator: No filter
+    clause: WHERE
+    isExtra: false
+  extra_form_data: {}
+  dashboards: []
+  viz_type: echarts_timeseries_bar
+  x_axis: delivered
+  time_grain_sqla: P1W
+  metrics:
+  - Late shipments
+  groupby: []
+  row_limit: 10000
+  orientation: vertical
+  show_legend: false
+  show_value: false
+  color_scheme: supersetColors
+  x_axis_title: ''
+  y_axis_title: Late shipments
+  x_axis_title_margin: 0
+  y_axis_title_margin: 40
+  truncate_metric: true
+  rich_tooltip: true
+  stack: null
+  order_desc: true
+  xAxisLabelRotation: 0
+  xAxisLabelInterval: auto
+  x_axis_time_format: '%Y-%m-%d'
+query_context: '{"datasource": {"id": 1, "type": "table"}, "force": false, "queries":
+  [{"filters": [{"col": "delivered", "op": "TEMPORAL_RANGE", "val": "No filter"}],
+  "extras": {"having": "", "where": ""}, "applied_time_extras": {}, "annotation_layers":
+  [], "series_limit": 0, "order_desc": true, "url_params": {}, "custom_params": {},
+  "custom_form_data": {}, "columns": [{"timeGrain": "P1W", "columnType": "BASE_AXIS",
+  "sqlExpression": "delivered", "label": "delivered", "expressionType": "SQL"}], "metrics":
+  ["Late shipments"], "orderby": [], "row_limit": 10000, "series_columns": []}], "form_data":
+  {"datasource": "1__table", "adhoc_filters": [{"expressionType": "SIMPLE", "subject":
+  "delivered", "operator": "TEMPORAL_RANGE", "comparator": "No filter", "clause":
+  "WHERE", "isExtra": false}], "extra_form_data": {}, "dashboards": [], "viz_type":
+  "echarts_timeseries_bar", "x_axis": "delivered", "time_grain_sqla": "P1W", "metrics":
+  ["Late shipments"], "groupby": [], "row_limit": 10000, "orientation": "vertical",
+  "show_legend": false, "show_value": false, "color_scheme": "supersetColors", "x_axis_title":
+  "", "y_axis_title": "Late shipments", "x_axis_title_margin": 0,
+  "y_axis_title_margin": 40, "truncate_metric": true, "rich_tooltip": true, "stack":
+  null, "order_desc": true, "xAxisLabelRotation": 0, "xAxisLabelInterval": "auto",
+  "x_axis_time_format": "%Y-%m-%d"}, "result_format": "json", "result_type": "full"}'
+cache_timeout: null
+uuid: f8fe6148-8d53-4319-af22-112bc09c2c53
+version: 1.0.0
+dataset_uuid: ab33d121-ba47-4953-ab2f-0154a259dd66

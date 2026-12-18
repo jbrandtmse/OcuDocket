@@ -1,0 +1,204 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "OcuDocket API: feeds",
+    "version": "1.0.0"
+  },
+  "paths": {
+    "/v1/feeds": {
+      "get": {
+        "operationId": "getFeeds",
+        "summary": "The weather feed's attempts and errors since the latest restore, or since the install where there has been none.",
+        "x-codeSamples": [
+          {
+            "lang": "Shell",
+            "label": "HTTP Basic",
+            "source": "curl -s -u sam:ocudocket http://localhost:52773/ocudocket/api/v1/feeds"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The envelope around the payload.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "common.json#/components/schemas/Envelope"
+                    },
+                    {
+                      "type": "object",
+                      "required": ["data"],
+                      "properties": {
+                        "data": {
+                          "$ref": "#/components/schemas/FeedHealth"
+                        }
+                      }
+                    }
+                  ]
+                },
+                "examples": {
+                  "no-attempt": {
+                    "summary": "No attempt has been made yet.",
+                    "value": {
+                      "asOf": "2026-12-11",
+                      "asOfText": "Friday, December 11, 2026",
+                      "dataset": "supplied",
+                      "stateVersion": "1-0",
+                      "data": {
+                        "name": "Weather feed",
+                        "countingSince": "2026-12-11T08:00:00Z",
+                        "attempts": {
+                          "text": "0",
+                          "value": "0"
+                        },
+                        "errors": {
+                          "text": "0",
+                          "value": "0"
+                        },
+                        "types": [],
+                        "emptyLine": "No attempt has been made yet."
+                      }
+                    }
+                  },
+                  "no-error": {
+                    "summary": "Attempts have been made and none has failed.",
+                    "value": {
+                      "asOf": "2026-12-11",
+                      "asOfText": "Friday, December 11, 2026",
+                      "dataset": "supplied",
+                      "stateVersion": "1-3",
+                      "data": {
+                        "name": "Weather feed",
+                        "countingSince": "2026-12-11T08:00:00Z",
+                        "attempts": {
+                          "text": "1,234",
+                          "value": "1234"
+                        },
+                        "errors": {
+                          "text": "0",
+                          "value": "0"
+                        },
+                        "types": [],
+                        "emptyLine": "No attempt has failed."
+                      }
+                    }
+                  },
+                  "with-errors": {
+                    "summary": "Some attempts failed: the types that have any, in the order of the feed command's outcomes.",
+                    "value": {
+                      "asOf": "2026-12-11",
+                      "asOfText": "Friday, December 11, 2026",
+                      "dataset": "supplied",
+                      "stateVersion": "1-5",
+                      "data": {
+                        "name": "Weather feed",
+                        "countingSince": "2026-12-11T08:00:00Z",
+                        "attempts": {
+                          "text": "1,234",
+                          "value": "1234"
+                        },
+                        "errors": {
+                          "text": "3",
+                          "value": "3"
+                        },
+                        "types": [
+                          {
+                            "type": "no-answer",
+                            "name": "No answer",
+                            "count": {
+                              "text": "2",
+                              "value": "2"
+                            }
+                          },
+                          {
+                            "type": "unreadable-answer",
+                            "name": "Answer that could not be read",
+                            "count": {
+                              "text": "1",
+                              "value": "1"
+                            }
+                          }
+                        ],
+                        "emptyLine": null
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "common.json#/components/responses/Unauthorized"
+          },
+          "default": {
+            "$ref": "common.json#/components/responses/Error"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "FeedHealth": {
+        "type": "object",
+        "description": "The health of the weather feed: its plain name, since when it counts, its attempts and errors as counts (never a share), and the errors by type.",
+        "required": ["name", "countingSince", "attempts", "errors", "types", "emptyLine"],
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "The plain name of the feed: \"Weather feed\"."
+          },
+          "countingSince": {
+            "$ref": "common.json#/components/schemas/Instant",
+            "description": "The instant the counts start from: the latest restore, or the install when there has been none, and never later than the oldest attempt the counts hold."
+          },
+          "attempts": {
+            "$ref": "common.json#/components/schemas/Figure"
+          },
+          "errors": {
+            "$ref": "common.json#/components/schemas/Figure"
+          },
+          "types": {
+            "type": "array",
+            "description": "One entry for each type of error that has any, in the order of the feed command's outcomes. Empty whenever emptyLine is a sentence.",
+            "items": {
+              "$ref": "#/components/schemas/FeedErrorType"
+            }
+          },
+          "emptyLine": {
+            "description": "The one line that takes the place of the types: \"No attempt has been made yet.\" when there is no attempt, \"The live weather feed is switched off.\" in its place when there is no attempt and the weather source is set empty,\"No attempt has failed.\" when there are attempts and no error, else null.",
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        }
+      },
+      "FeedErrorType": {
+        "type": "object",
+        "description": "A type of error of the weather feed and the number of attempts that failed that way.",
+        "required": ["type", "name", "count"],
+        "additionalProperties": false,
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": ["no-answer", "refused-connection", "unreadable-answer"]
+          },
+          "name": {
+            "type": "string",
+            "description": "The plain name of the type: \"No answer\", \"Connection refused\" or \"Answer that could not be read\"."
+          },
+          "count": {
+            "$ref": "common.json#/components/schemas/Figure"
+          }
+        }
+      }
+    }
+  }
+}

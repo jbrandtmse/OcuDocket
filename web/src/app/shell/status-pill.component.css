@@ -1,0 +1,32 @@
+:host {
+  display: inline-flex;
+  align-items: center;
+  box-sizing: border-box;
+  max-width: 100%;
+  min-height: var(--spacing-28);
+  padding: 0 var(--spacing-12);
+  gap: var(--spacing-6);
+  border-radius: var(--rounded-full);
+  background-color: var(--color-neutral-soft);
+  color: var(--color-ink);
+}
+
+:host([data-tone='recommended']) {
+  background-color: var(--color-ink);
+  color: var(--color-surface);
+}
+
+:host([data-tone='success']) {
+  background-color: var(--color-success-soft);
+  color: var(--color-success-ink);
+}
+
+:host([data-tone='warning']) {
+  background-color: var(--color-warning-soft);
+  color: var(--color-warning-ink);
+}
+
+:host([data-tone='guide']) {
+  background-color: var(--color-action);
+  color: var(--color-on-action);
+}

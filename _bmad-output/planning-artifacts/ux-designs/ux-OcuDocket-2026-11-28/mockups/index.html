@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OcuDocket mockups</title>
+<style>
+  :root { --bg:#f4f5f7; --card:#ffffff; --ink:#102840; --muted:#44576e; --line:#d1dae3; --link:#1b696a; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#0d2033; --card:#122d44; --ink:#f1f4f8; --muted:#aebbcb; --line:#284259; --link:#5fc8ca; }
+  }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font:18px/1.5 -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+  main { max-width: 980px; margin: 0 auto; padding: 40px 16px 64px; }
+  h1 { font-size: 30px; line-height:1.2; margin: 0 0 8px; }
+  h2 { font-size: 21px; margin: 40px 0 12px; }
+  p { margin: 0 0 14px; }
+  .lede { color: var(--muted); max-width: 70ch; }
+  .grid { display:grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap:16px; margin-top: 24px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:20px; display:flex; flex-direction:column; }
+  .card h3 { margin:0 0 6px; font-size:22px; }
+  .card ol { margin: 0 0 12px; padding-left: 22px; color: var(--muted); }
+  .card li { margin-bottom: 4px; }
+  .card a { margin-top:auto; display:inline-block; font-weight:600; color:var(--link); padding:12px 0; }
+  ul { padding-left: 22px; margin: 0 0 14px; }
+  li { margin-bottom: 6px; }
+  a { color: var(--link); }
+</style>
+</head>
+<body>
+<main>
+  <h1>OcuDocket mockups</h1>
+  <p class="lede">Full-size mockups of Sam's screen in the chosen look, drawn from DESIGN.md and EXPERIENCE.md with the real typefaces (Inter and Montserrat) and one shared stylesheet. The two documents are the contract; where a mockup and a document disagree, the document wins.</p>
+  <p class="lede">A section keeps its number, because the two documents cite the sections by number. A section that is no longer drawn leaves its number unused, so the lists below have gaps.</p>
+
+  <div class="grid">
+    <section class="card">
+      <h3>Home</h3>
+      <ol>
+        <li value="1">First view, full plan, 1024 by 768</li>
+        <li value="2">The whole home view, full plan</li>
+        <li value="3">First view, must-ship state</li>
+        <li value="6">First view, dark mode</li>
+        <li value="7">Guide hidden: the screen as Sam sees it</li>
+        <li value="8">The sign-in on the online demo</li>
+      </ol>
+      <a href="key-home.html">Open the home mockups</a>
+    </section>
+
+    <section class="card">
+      <h3>The decision route</h3>
+      <ol>
+        <li value="1">"Stop buying" opened</li>
+        <li value="2">The large-amount step</li>
+        <li value="3">While the action runs</li>
+        <li value="4">Home after Approve, with the changed count highlighted</li>
+        <li value="5">The KPI figures that changed</li>
+        <li value="6">The decision log; 6b, an entry for an action that failed</li>
+        <li value="7">A settled decision, read-only</li>
+        <li value="9">The decision opened, dark mode</li>
+      </ol>
+      <a href="key-decision.html">Open the decision mockups</a>
+    </section>
+
+    <section class="card">
+      <h3>Task checks and the finish</h3>
+      <ol>
+        <li value="1">Task check 1: the supplier performance KPI</li>
+        <li value="2">Task check 2 before "Run the example"</li>
+        <li value="3">Task check 2 after the run, with the full response</li>
+        <li value="4">Task check 4, with rows changed since the last reset</li>
+        <li value="5">Task check 3: the storm warning from the recorded sample</li>
+        <li value="6">The guide's finish state</li>
+        <li value="8">Task check 4, dark mode</li>
+      </ol>
+      <a href="key-task-checks.html">Open the task check mockups</a>
+    </section>
+
+    <section class="card">
+      <h3>To do and watch, and Settings</h3>
+      <ol>
+        <li value="1">"To do and watch", closed</li>
+        <li value="2">A job opened: "Remove expired stock"</li>
+        <li value="3">Its large-amount step</li>
+        <li value="4">The job done: 4a in progress, 4b done, 4c the strip as it then stands</li>
+        <li value="5">A refused Confirm: 5c</li>
+        <li value="6">Settings</li>
+        <li value="7">Changing the minimum days: 7b the result notice, 7c the entry in the decision log</li>
+        <li value="8">Data feed health</li>
+        <li value="9">The banner after a reset: 9d</li>
+        <li value="11">Settings, dark mode</li>
+      </ol>
+      <a href="key-todo-settings.html">Open these mockups</a>
+    </section>
+  </div>
+
+  <h2>How to read them</h2>
+  <ul>
+    <li>Each section's caption says which state is shown and which parts of the two documents govern it.</li>
+    <li>A dashed outline marks a stand-in: a value or sentence the planning documents do not give yet (for example the recorded humidity sample's values, the API's response format, and some definition texts). Stand-ins are not decisions.</li>
+    <li>Frames marked 1024 by 768 are cut at the fold, so what shows is what a tablet on its side shows without scrolling.</li>
+  </ul>
+
+  <h2>Also here</h2>
+  <ul>
+    <li><a href="direction-ocu-family.html">The look direction as first picked</a>, in system fonts, before the logo colors and typefaces were final. Kept as the record of the pick.</li>
+    <li><code>ocudocket.css</code> and <code>STYLESHEET.md</code>: the shared stylesheet built from DESIGN.md, and its guide. Both are of 2026-11-29 and still hold rules for things that have gone; each mockup carries a short style block of the rules the stylesheet lacks.</li>
+  </ul>
+</main>
+</body>
+</html>

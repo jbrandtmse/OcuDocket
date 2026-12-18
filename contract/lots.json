@@ -1,0 +1,236 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "OcuDocket API: lots",
+    "version": "1.0.0"
+  },
+  "paths": {
+    "/v1/lots/next-expiring": {
+      "get": {
+        "operationId": "getNextExpiringLot",
+        "summary": "The part's next lot to expire that can ship, with the lots left out.",
+        "parameters": [
+          {
+            "name": "part",
+            "in": "query",
+            "required": true,
+            "description": "The part to look up.",
+            "schema": {
+              "type": "string",
+              "examples": ["PART003"]
+            }
+          },
+          {
+            "name": "asOf",
+            "in": "query",
+            "required": false,
+            "description": "The date to work from; the install's as-of date when it is left out.",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "minimumDays",
+            "in": "query",
+            "required": false,
+            "description": "The days a lot must still last; 21 when it is left out.",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "x-codeSamples": [
+          {
+            "lang": "Shell",
+            "label": "HTTP Basic",
+            "source": "curl -s -u sam:ocudocket \"http://localhost:52773/ocudocket/api/v1/lots/next-expiring?part=PART003\""
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The envelope around the payload.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "common.json#/components/schemas/Envelope"
+                    },
+                    {
+                      "type": "object",
+                      "required": ["data"],
+                      "properties": {
+                        "data": {
+                          "$ref": "#/components/schemas/NextExpiringLot"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "common.json#/components/responses/Unauthorized"
+          },
+          "default": {
+            "$ref": "common.json#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/v1/lots/next-expiring/task-check": {
+      "get": {
+        "operationId": "getNextExpiringTaskCheck",
+        "summary": "The check of the next-expiring-lot task.",
+        "x-codeSamples": [
+          {
+            "lang": "Shell",
+            "label": "HTTP Basic",
+            "source": "curl -s -u sam:ocudocket http://localhost:52773/ocudocket/api/v1/lots/next-expiring/task-check"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The envelope around the payload.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "common.json#/components/schemas/Envelope"
+                    },
+                    {
+                      "type": "object",
+                      "required": ["data"],
+                      "properties": {
+                        "data": {
+                          "$ref": "kpis.json#/components/schemas/TaskCheck"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "common.json#/components/responses/Unauthorized"
+          },
+          "default": {
+            "$ref": "common.json#/components/responses/Error"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "NextExpiringLot": {
+        "type": "object",
+        "description": "The part's next lot to expire that can ship, or none, with the lots left out and the sentence that says so.",
+        "required": ["part", "lot", "asOf", "minimumDays", "cutoff", "skipped", "skippedLots", "sentence"],
+        "additionalProperties": false,
+        "properties": {
+          "part": {
+            "type": "string"
+          },
+          "lot": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/Lot"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "asOf": {
+            "type": "string",
+            "format": "date"
+          },
+          "minimumDays": {
+            "type": "integer"
+          },
+          "currentSetting": {
+            "type": "integer"
+          },
+          "cutoff": {
+            "type": "string",
+            "format": "date"
+          },
+          "skipped": {
+            "$ref": "#/components/schemas/SkippedCounts"
+          },
+          "skippedLots": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SkippedLot"
+            }
+          },
+          "sentence": {
+            "type": "string"
+          }
+        }
+      },
+      "Lot": {
+        "type": "object",
+        "description": "A lot: its uid, its units and its expiry date.",
+        "required": ["uid", "units", "expiry"],
+        "additionalProperties": false,
+        "properties": {
+          "uid": {
+            "type": "string"
+          },
+          "units": {
+            "type": "integer"
+          },
+          "expiry": {
+            "type": "string",
+            "format": "date"
+          }
+        }
+      },
+      "SkippedLot": {
+        "type": "object",
+        "description": "A lot left out, and why.",
+        "required": ["uid", "units", "expiry", "reason"],
+        "additionalProperties": false,
+        "properties": {
+          "uid": {
+            "type": "string"
+          },
+          "units": {
+            "type": "integer"
+          },
+          "expiry": {
+            "type": "string",
+            "format": "date"
+          },
+          "reason": {
+            "type": "string",
+            "enum": ["expired", "too-soon", "empty"]
+          }
+        }
+      },
+      "SkippedCounts": {
+        "type": "object",
+        "description": "How many lots were left out for each reason.",
+        "required": ["expired", "tooSoon", "empty"],
+        "additionalProperties": false,
+        "properties": {
+          "expired": {
+            "type": "integer"
+          },
+          "tooSoon": {
+            "type": "integer"
+          },
+          "empty": {
+            "type": "integer"
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,855 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<title>OcuDocket mock: To do and watch, Settings and messages</title>
+<!--
+  OcuDocket key-screen mock 4 of 4: "To do and watch", Settings and the messages.
+  File: mockups/key-todo-settings.html. Stylesheet: ocudocket.css (shared, not edited here).
+  The two UX documents are the contract; this file illustrates them.
+
+  SECTIONS
+    1    "To do and watch", closed
+    2    A job opened: "Remove expired stock"
+    3    Confirm with a large amount: the large-amount step
+    4    The job done: 4a in progress; 4b done; 4c the strip as it then stands
+    5    A refused Confirm: 5c a job confirmed in another session first
+    6    Settings
+    7    Changing the minimum days: 7b the result notice; 7c the new entry in the decision log
+    8    Data feed health
+    9    The banner after a reset: 9d
+    11   Settings, dark mode
+  Other documents cite these sections by number, so a number never changes. A section that is no
+  longer drawn leaves its number unused.
+
+  GOVERNING SECTIONS
+
+  EXPERIENCE.md
+    Voice and Tone ................ every string; Rules (a sentence is one plain string; a clock
+                                    time is never inside a sentence; recorded data never reads as
+                                    now); Number, date and time formats
+    Information Architecture ...... surfaces S2, S3, S7, S16, S17, S18, S20, S21, S24; view, in
+                                    place, over the screen
+    The Guide ..................... the guide strip at step 1; Other states of the "Next" line
+    Component Patterns ............ Frame and controls (app-header, demo-reset-info, banner,
+                                    status-pill, button-primary, button-secondary, back-link); An
+                                    opened decision (assumption-note, figure-link, figure-rows);
+                                    Asking, progress and results (large-amount-step and its agree
+                                    labels, progress-line, result-notice, the refusal message);
+                                    "To do and watch" (todo-strip, job-row, warning-row, Confirm
+                                    in a job-row, what each row lists); The record, the settings
+                                    and the feeds (decision-log, log-entry, settings-panel,
+                                    health-view)
+    State Patterns ................ The whole screen and the header (S2); The banner slot (S3); An
+                                    opened decision (S11) and the large-amount step (S24); "To do
+                                    and watch" (S7, S21); The decision log (S16) and the pack list
+                                    (S23); Settings (S17) and the health view (S18)
+    Online Demo and Local Install . the online demo: "Demo visitor", the line about a fresh list,
+                                    "Sign out"
+    Key Flows ..................... UJ-1 step 10; UJ-2; "Sam returns to 21 days"
+    Open items .................... Gaps, item 1 (the recorded sample's values) and item 6 (the
+                                    expired lots' values and expiry dates)
+
+  DESIGN.md
+    Layout & Spacing .............. Grids (job-row, warning-row, log-entry); Views, laptop width,
+                                    long text and empty states (a view; one layout)
+    Typography .................... a clock time shows its date
+    Components .................... Header and guide (app-header, demo-reset-info, banner,
+                                    guide-strip, guide-step); Opened decision (assumption-note,
+                                    figure-rows, large-amount-step); After an action
+                                    (progress-line, result-notice, where the two stand); To do and
+                                    watch (todo-strip, job-row, warning-row); Log, settings and
+                                    health (decision-log, log-entry, settings-panel, health-view);
+                                    Marks, controls and sign-in (status-pill and its tones,
+                                    button-primary, button-secondary, figure-link, back-link)
+    Colors ........................ both modes (section 11 is dark)
+    Elevation & Depth ............. the one shadow, over scrim (section 3)
+
+  PRD and addendum
+    prd.md FR-9, FR-13, FR-18 to FR-23, FR-31, FR-33, FR-34, FR-37; addendum.md sections 1.1,
+    1.4, 2.4 and 3
+
+  SCENARIO
+    The supplied dataset, "Data as of Friday, December 11, 2026", the online demo, the full plan,
+    the guide on, with step 1 current wherever its strip is drawn. Where a drawing needs the day
+    and the time of a press, they are Monday, December 21, 2026, 10:14 AM EST.
+-->
+<link rel="stylesheet" href="ocudocket.css">
+<style>
+/* MOCK PAGE ONLY: the page title, the labels of states, the mark of a stand-in and a scroll
+   offset. None of it is part of the design. */
+.mock-title{margin:0 0 8px;font-size:30px;line-height:1.25;font-weight:700}
+.mock-intro{max-width:920px;margin:0 0 8px;color:#474747}
+.mock-governs{font-size:16px}
+.mock-state{max-width:920px;margin:24px 0 4px;font-size:18px;line-height:1.4;font-weight:700}
+.mock-standin{outline:2px dashed #9A1FB8;outline-offset:2px}
+.mock-key{display:inline-block;padding:0 6px;outline:2px dashed #9A1FB8;outline-offset:-2px}
+.mock-scrolled{margin-top:-24px}
+</style>
+<style>
+/* Rules the shared stylesheet lacks */
+
+/* app-header: "Sign out", last in the header (DESIGN.md, app-header). A link that stands alone
+   (.figure-link), so it has the full touch height; like the row's other items it keeps its width
+   and stays on one line. The other three key-screen mockups add the same rule. */
+.app-header__sign-out{flex:none;white-space:nowrap}
+
+/* figure-rows: an assumption-note that belongs to one row (PRD FR-19: the lot of packaging). It
+   takes a row of its own directly under the row it belongs to, with no line between the two, at
+   the note column's width at the right (DESIGN.md, figure-rows). */
+.figure-rows__table tr.figure-rows__note td{height:auto;padding-top:0;padding-bottom:var(--space-12);border-top:0}
+.figure-rows__table tr.figure-rows__note .assumption-note{width:var(--note-column);max-width:100%;margin-inline-start:auto}
+/* figure-rows: the "Left out" pill after the part's name, one pill gap away. */
+.figure-rows__table td>.status-pill{margin-inline-start:var(--space-8)}
+
+/* large-amount-step: a native dialog (DESIGN.md, large-amount-step). A page that runs no script
+   cannot open one as a modal, so the dialog is drawn open in place and .large-amount-step stands
+   for its backdrop. This takes off what the browser gives an open dialog: its place, its margin,
+   its border and its text color. */
+dialog.large-amount-step__panel{position:static;margin:0;border:0;color:var(--ink)}
+
+/* log-entry: two columns, the time and the entry's lines (DESIGN.md, Grids). */
+.log-entry{grid-template-columns:var(--deadline-column) minmax(0,1fr)}
+
+/* todo-strip: the notice of a job that has left the strip (DESIGN.md, After an action). It stands
+   alone in the strip, in the place the row had, with the padding and the dividing line of a row. */
+.todo-strip__notice{padding:var(--space-12) var(--space-16) var(--space-12) var(--space-20);border-bottom:var(--hairline) solid var(--line)}
+.todo-strip__notice:last-child{border-bottom:0}
+</style>
+</head>
+<body class="mock-page">
+<svg class="icon-sprite" aria-hidden="true">
+<symbol id="i-chevron-right" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol>
+<symbol id="i-chevron-left" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></symbol>
+<symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+<symbol id="i-triangle-alert" viewBox="0 0 24 24"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></symbol>
+<symbol id="i-loader-circle" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-6.219-8.56"/></symbol>
+<symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></symbol>
+</svg>
+<h1 class="mock-title">OcuDocket key screens: “To do and watch”, Settings and the messages</h1>
+<p class="mock-intro">The jobs, the pack-first list and the storm warning, one job from its list to its result, a refused Confirm, the Settings view with the change of the minimum days, the Data feed health view and the banner after a reset: the supplied dataset as of Friday, December 11, 2026, on the online demo with the full plan, the guide on. Each part of this file tells its own short story, apart from the one story of the other three mockups, in which the visitor approves “stop buying” and then confirms “Remove expired stock”: here the job is confirmed on a fresh list, a Confirm is refused, and the minimum days is changed on a fresh list. Where one of these stories needs the day and the time of a press, they are Monday, December 21, 2026, 10:14 AM EST.</p>
+<p class="mock-intro"><span class="mock-key">A dashed outline</span> marks a stand-in: a value or a wording that no source gives. Each section’s caption lists its stand-ins.</p>
+<p class="mock-intro">The section numbers have gaps. Other documents cite these sections by number, so a number never changes, and a section that is no longer drawn leaves its number unused.</p>
+<h2 class="mock-heading">1. “To do and watch”, closed, 1024 wide</h2>
+<p class="mock-caption">The part as a fresh install of the full plan shows it, below the decision list on the home view; the header, the guide strip and the decision list are left out. The job “Remove expired stock”, the pack-first list and the job “Chase overdue shipments”, in the fixed order, then the storm warning from the recorded sample. A job’s figures state what Confirm acts on, and Confirm acts on the job’s whole list: “Remove expired stock” reads 7 lots, 3,325 units, $19,302.50, and one sentence in its row says that the lot of packaging is left out. That sentence is muted and starts the action line, before the link. The pack-first list carries the “List” pill and has nothing to confirm. Its action line holds one muted sentence, on how many of its units this week’s need is expected to use (308, PRD-Add §3), and its link. The warning carries the “Warning” and “recorded” pills, its line, the start of the humid period as a field after its label, its exposure in total and by category, its source with the time it was recorded as a field after its label, and its assumption note beside them. <b>Stand-ins:</b> the recorded sample’s humid period (its start, its length and its highest forecast humidity) and the time it was recorded. No source gives them (EXPERIENCE.md, Open items, Gaps, item 1); the values are the ones the home view mock uses. In the warning’s line the second outline takes in the period that follows the value, so that the outline does not cover it. Each time stands under its label, as the home view mock draws it: beside its label it does not fit the column at this width.</p>
+<p class="mock-caption mock-governs"><b>EXPERIENCE.md:</b> Component Patterns, “To do and watch” (todo-strip, job-row, warning-row, Confirm in a job-row, what each row lists); State Patterns, “To do and watch” (Fresh; Left out by rule; The pack-first list; Storm warning, recorded); Voice and Tone (Rules; Number, date and time formats). <b>DESIGN.md:</b> Components, To do and watch (todo-strip; job-row: Left out by rule, The pack-first list; warning-row); Opened decision (assumption-note); Marks, controls and sign-in (status-pill, button-secondary in its action tone, figure-link); Typography (a clock time shows its date); Layout &amp; Spacing, Grids.</p>
+<div class="frame-1024"><div class="od-screen">
+<main class="main-column">
+<section class="todo-strip">
+  <h2 class="todo-strip__title">To do and watch</h2>
+  <div class="todo-strip__rows">
+<div class="job-row">
+  <span class="status-pill">Job</span>
+  <span class="job-row__title">Remove expired stock</span>
+  <span class="job-row__figures">7 lots · 3,325 units · $19,302.50</span>
+  <div class="job-row__action">
+    <span class="muted">1 packaging lot is left out.</span>
+    <a class="figure-link" href="#">See the lots</a>
+    <span class="job-row__confirm"><button type="button" class="button-secondary is-action">Confirm</button></span>
+  </div>
+</div>
+<div class="job-row">
+  <span class="status-pill">List</span>
+  <span class="job-row__title">Pack these lots first this week</span>
+  <span class="job-row__figures">5 lots · 4,457 units · $28,178.00</span>
+  <div class="job-row__action">
+    <span class="muted">This week’s need is expected to use 308 of these units.</span>
+    <a class="figure-link" href="#">See the lots</a>
+  </div>
+</div>
+<div class="job-row">
+  <span class="status-pill">Job</span>
+  <span class="job-row__title">Chase overdue shipments</span>
+  <span class="job-row__figures">18 shipments · 9,507 units · $50,882.50</span>
+  <div class="job-row__action">
+    <a class="figure-link" href="#">See the shipments</a>
+    <span class="job-row__confirm"><button type="button" class="button-secondary is-action">Confirm</button></span>
+  </div>
+</div>
+<div class="warning-row">
+  <span class="warning-row__kind"><span class="status-pill is-warning"><svg class="icon"><use href="#i-triangle-alert"/></svg>Warning</span><span class="status-pill">recorded</span></span>
+  <span class="warning-row__title">Storm warning: high humidity for <span class="mock-standin">14</span> hours, up to <span class="mock-standin">93%.</span></span>
+  <div class="warning-row__body">
+    <p><span class="label">Starts</span><span class="mock-standin">Wednesday, November 25, 2026, 5:00 AM EST</span></p>
+    <p>16,823 units of Cookies and Candy worth $91,446.00 are exposed.</p>
+    <p>Cookies: 12,783 units, $67,451.00. Candy: 4,040 units, $23,995.00.</p>
+    <p class="warning-row__source">Recorded sample</p>
+    <p class="warning-row__source"><span class="label">Recorded</span><span class="mock-standin">Tuesday, November 24, 2026, 6:00 AM EST</span></p>
+  </div>
+  <div class="assumption-note"><span class="assumption-note__heading">Assumption note</span><p>The forecast is for outdoor air. The data has no reading from inside the warehouse.</p></div>
+</div>
+  </div>
+</section>
+</main>
+</div></div>
+<h2 class="mock-heading">2. A job opened: “Remove expired stock”, 1024 wide</h2>
+<p class="mock-caption">The row opened in place: its lots under the action line, the total line first, and the rows below pushed down. The total line counts the seven lots that Confirm removes, and those seven rows follow it. The lot of packaging is left out by the job’s rule: it stays in the list with the “Left out” pill in its first cell, after the part’s name, its assumption note stands in a row of its own directly under it, and the total line does not count it. A row is text only. <b>The arithmetic:</b> the expired stock is 8 lots, 5,091 units, $24,600.50; less the lot of packaging (1 lot, 1,766 units, $5,298.00) that leaves 7 lots, 3,325 units, $19,302.50, which the row’s figures and the total line state and Confirm acts on. <b>Stand-ins:</b> the addendum (section 1.1) lists all eight lots by part and units, and section 3 gives one value, the $5,298.00. No source gives the other seven values or any lot’s expiry date, so those 15 cells hold marked placeholders (EXPERIENCE.md, Open items, Gaps, item 6). EXPERIENCE.md does not word the column headings; they use PRD FR-19’s words. The row that is left out stands last, after the rows the total line counts. The note’s row and the gap before the pill are rules this file adds to the stylesheet.</p>
+<p class="mock-caption mock-governs"><b>EXPERIENCE.md:</b> Component Patterns, “To do and watch” (job-row, Confirm in a job-row, what each row lists) and An opened decision (figure-link, figure-rows, assumption-note); State Patterns, “To do and watch” (Left out by rule). <b>DESIGN.md:</b> Components, To do and watch (job-row: Open, Left out by rule); Opened decision (figure-rows, assumption-note); Marks, controls and sign-in (status-pill, figure-link).</p>
+<div class="frame-1024"><div class="od-screen">
+<main class="main-column">
+<section class="todo-strip">
+  <h2 class="todo-strip__title">To do and watch</h2>
+  <div class="todo-strip__rows">
+<div class="job-row is-open">
+  <span class="status-pill">Job</span>
+  <span class="job-row__title">Remove expired stock</span>
+  <span class="job-row__figures">7 lots · 3,325 units · $19,302.50</span>
+  <div class="job-row__action">
+    <span class="muted">1 packaging lot is left out.</span>
+    <a class="figure-link" href="#">Hide the lots</a>
+    <span class="job-row__confirm"><button type="button" class="button-secondary is-action">Confirm</button></span>
+  </div>
+  <div class="figure-rows is-bare">
+    <p class="figure-rows__as-of">Data as of Friday, December 11, 2026</p>
+    <div class="figure-rows__box">
+      <table class="figure-rows__table">
+        <thead><tr><th>Part</th><th>Expiry date</th><th class="is-num">Units</th><th class="is-num">Value</th></tr></thead>
+        <tbody>
+        <tr class="figure-rows__total"><td>7 lots</td><td></td><td class="is-num">3,325</td><td class="is-num">$19,302.50</td></tr>
+        <tr><td>Chocolate Pretzels</td><td><span class="mock-standin">{expiry date}</span></td><td class="is-num">230</td><td class="is-num"><span class="mock-standin">{value}</span></td></tr>
+        <tr><td>Milk Chocolate Truffles</td><td><span class="mock-standin">{expiry date}</span></td><td class="is-num">340</td><td class="is-num"><span class="mock-standin">{value}</span></td></tr>
+        <tr><td>Gingerbread Cookies</td><td><span class="mock-standin">{expiry date}</span></td><td class="is-num">320</td><td class="is-num"><span class="mock-standin">{value}</span></td></tr>
+        <tr><td>Caramel Popcorn Tin</td><td><span class="mock-standin">{expiry date}</span></td><td class="is-num">1,725</td><td class="is-num"><span class="mock-standin">{value}</span></td></tr>
+        <tr><td>Caramel Popcorn Tin</td><td><span class="mock-standin">{expiry date}</span></td><td class="is-num">90</td><td class="is-num"><span class="mock-standin">{value}</span></td></tr>
+        <tr><td>Dark Chocolate Santas</td><td><span class="mock-standin">{expiry date}</span></td><td class="is-num">350</td><td class="is-num"><span class="mock-standin">{value}</span></td></tr>
+        <tr><td>Granola Bars</td><td><span class="mock-standin">{expiry date}</span></td><td class="is-num">270</td><td class="is-num"><span class="mock-standin">{value}</span></td></tr>
+        <tr><td>Gift Basket &amp; Wrap Set<span class="status-pill">Left out</span></td><td><span class="mock-standin">{expiry date}</span></td><td class="is-num">1,766</td><td class="is-num">$5,298.00</td></tr>
+        <tr class="figure-rows__note"><td colspan="4"><div class="assumption-note"><span class="assumption-note__heading">Assumption note</span><p>Packaging with an expiry date may be a data error.</p></div></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+<div class="job-row">
+  <span class="status-pill">List</span>
+  <span class="job-row__title">Pack these lots first this week</span>
+  <span class="job-row__figures">5 lots · 4,457 units · $28,178.00</span>
+  <div class="job-row__action">
+    <span class="muted">This week’s need is expected to use 308 of these units.</span>
+    <a class="figure-link" href="#">See the lots</a>
+  </div>
+</div>
+<div class="job-row">
+  <span class="status-pill">Job</span>
+  <span class="job-row__title">Chase overdue shipments</span>
+  <span class="job-row__figures">18 shipments · 9,507 units · $50,882.50</span>
+  <div class="job-row__action">
+    <a class="figure-link" href="#">See the shipments</a>
+    <span class="job-row__confirm"><button type="button" class="button-secondary is-action">Confirm</button></span>
+  </div>
+</div>
+<div class="warning-row">
+  <span class="warning-row__kind"><span class="status-pill is-warning"><svg class="icon"><use href="#i-triangle-alert"/></svg>Warning</span><span class="status-pill">recorded</span></span>
+  <span class="warning-row__title">Storm warning: high humidity for <span class="mock-standin">14</span> hours, up to <span class="mock-standin">93%.</span></span>
+  <div class="warning-row__body">
+    <p><span class="label">Starts</span><span class="mock-standin">Wednesday, November 25, 2026, 5:00 AM EST</span></p>
+    <p>16,823 units of Cookies and Candy worth $91,446.00 are exposed.</p>
+    <p>Cookies: 12,783 units, $67,451.00. Candy: 4,040 units, $23,995.00.</p>
+    <p class="warning-row__source">Recorded sample</p>
+    <p class="warning-row__source"><span class="label">Recorded</span><span class="mock-standin">Tuesday, November 24, 2026, 6:00 AM EST</span></p>
+  </div>
+  <div class="assumption-note"><span class="assumption-note__heading">Assumption note</span><p>The forecast is for outdoor air. The data has no reading from inside the warehouse.</p></div>
+</div>
+  </div>
+</section>
+</main>
+</div></div>
+<h2 class="mock-heading">3. Confirm with a large amount, 1024 by 768</h2>
+<p class="mock-caption">The exact frame after Confirm on the job of section 2. Confirm would remove $19,302.50, which is above the large amount of $10,000.00, so the large-amount step asks first. It is a native dialog, centered over its backdrop: the “Job” pill, the job’s title, the amount, the line about the setting, “Go back” first, and the agree button in the wording for a Confirm. Behind the backdrop the home view is scrolled to “To do and watch”, so the guide strip is out of view; the header stays at the top. This is the job’s own story, on a fresh list: nothing has been changed yet, so the header’s readout “List starts fresh” reads “Not due”. In the story of the other three mockups the same job is confirmed after an Approve. A page that runs no script cannot open a dialog as a modal, so here the dialog is drawn open in place and a wrapper stands for its backdrop. No stand-in but those of section 2, behind the backdrop.</p>
+<p class="mock-caption mock-governs"><b>EXPERIENCE.md:</b> Component Patterns, Asking, progress and results (large-amount-step, the table of its name and its agree button) and Frame and controls (app-header, demo-reset-info); State Patterns, “To do and watch” (Risky action) and The whole screen and the header (The next reset); The Guide, Other states of the “Next” line. <b>DESIGN.md:</b> Components, Opened decision (large-amount-step); Header and guide (app-header, demo-reset-info); Marks, controls and sign-in (button-primary and button-secondary, large); Elevation &amp; Depth (the one shadow).</p>
+<div class="frame-1024x768"><div class="od-screen">
+<header class="app-header">
+  <a class="app-header__skip" href="#">Skip to the decision list</a>
+  <a class="app-header__home" href="#" aria-label="OcuDocket, home">
+    <img class="app-header__mark app-header__mark--light" src="../../../../../logo/web/OcuDocket-Mark-light.png" alt="" width="56" height="36"><img class="app-header__mark app-header__mark--dark" src="../../../../../logo/web/OcuDocket-Mark-dark.png" alt="" width="55" height="36">
+    <span class="app-header__wordmark">Ocu<span class="app-header__docket">Docket</span></span>
+  </a>
+  <span class="app-header__divider"></span>
+  <div class="readout"><span class="readout__label">Data as of</span><span class="readout__value">Friday, December 11, 2026</span></div>
+  <span class="app-header__spacer"></span>
+  <button type="button" class="app-header__switch" role="switch" aria-checked="true"><span>Guide</span><span class="app-header__switch-track"><span class="app-header__switch-knob"></span></span><span class="app-header__switch-state">On</span></button>
+  <span class="app-header__divider"></span>
+  <div class="readout demo-reset-info"><span class="readout__label">List starts fresh</span><span class="readout__value">Not due</span></div>
+  <a class="figure-link app-header__sign-out" href="#">Sign out</a>
+</header>
+<div class="mock-scrolled">
+<main class="main-column">
+<section class="todo-strip">
+  <h2 class="todo-strip__title">To do and watch</h2>
+  <div class="todo-strip__rows">
+<div class="job-row is-open">
+  <span class="status-pill">Job</span>
+  <span class="job-row__title">Remove expired stock</span>
+  <span class="job-row__figures">7 lots · 3,325 units · $19,302.50</span>
+  <div class="job-row__action">
+    <span class="muted">1 packaging lot is left out.</span>
+    <a class="figure-link" href="#">Hide the lots</a>
+    <span class="job-row__confirm"><button type="button" class="button-secondary is-action">Confirm</button></span>
+  </div>
+  <div class="figure-rows is-bare">
+    <p class="figure-rows__as-of">Data as of Friday, December 11, 2026</p>
+    <div class="figure-rows__box">
+      <table class="figure-rows__table">
+        <thead><tr><th>Part</th><th>Expiry date</th><th class="is-num">Units</th><th class="is-num">Value</th></tr></thead>
+        <tbody>
+        <tr class="figure-rows__total"><td>7 lots</td><td></td><td class="is-num">3,325</td><td class="is-num">$19,302.50</td></tr>
+        <tr><td>Chocolate Pretzels</td><td><span class="mock-standin">{expiry date}</span></td><td class="is-num">230</td><td class="is-num"><span class="mock-standin">{value}</span></td></tr>
+        <tr><td>Milk Chocolate Truffles</td><td><span class="mock-standin">{expiry date}</span></td><td class="is-num">340</td><td class="is-num"><span class="mock-standin">{value}</span></td></tr>
+        <tr><td>Gingerbread Cookies</td><td><span class="mock-standin">{expiry date}</span></td><td class="is-num">320</td><td class="is-num"><span class="mock-standin">{value}</span></td></tr>
+        <tr><td>Caramel Popcorn Tin</td><td><span class="mock-standin">{expiry date}</span></td><td class="is-num">1,725</td><td class="is-num"><span class="mock-standin">{value}</span></td></tr>
+        <tr><td>Caramel Popcorn Tin</td><td><span class="mock-standin">{expiry date}</span></td><td class="is-num">90</td><td class="is-num"><span class="mock-standin">{value}</span></td></tr>
+        <tr><td>Dark Chocolate Santas</td><td><span class="mock-standin">{expiry date}</span></td><td class="is-num">350</td><td class="is-num"><span class="mock-standin">{value}</span></td></tr>
+        <tr><td>Granola Bars</td><td><span class="mock-standin">{expiry date}</span></td><td class="is-num">270</td><td class="is-num"><span class="mock-standin">{value}</span></td></tr>
+        <tr><td>Gift Basket &amp; Wrap Set<span class="status-pill">Left out</span></td><td><span class="mock-standin">{expiry date}</span></td><td class="is-num">1,766</td><td class="is-num">$5,298.00</td></tr>
+        <tr class="figure-rows__note"><td colspan="4"><div class="assumption-note"><span class="assumption-note__heading">Assumption note</span><p>Packaging with an expiry date may be a data error.</p></div></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+<div class="job-row">
+  <span class="status-pill">List</span>
+  <span class="job-row__title">Pack these lots first this week</span>
+  <span class="job-row__figures">5 lots · 4,457 units · $28,178.00</span>
+  <div class="job-row__action">
+    <span class="muted">This week’s need is expected to use 308 of these units.</span>
+    <a class="figure-link" href="#">See the lots</a>
+  </div>
+</div>
+<div class="job-row">
+  <span class="status-pill">Job</span>
+  <span class="job-row__title">Chase overdue shipments</span>
+  <span class="job-row__figures">18 shipments · 9,507 units · $50,882.50</span>
+  <div class="job-row__action">
+    <a class="figure-link" href="#">See the shipments</a>
+    <span class="job-row__confirm"><button type="button" class="button-secondary is-action">Confirm</button></span>
+  </div>
+</div>
+<div class="warning-row">
+  <span class="warning-row__kind"><span class="status-pill is-warning"><svg class="icon"><use href="#i-triangle-alert"/></svg>Warning</span><span class="status-pill">recorded</span></span>
+  <span class="warning-row__title">Storm warning: high humidity for <span class="mock-standin">14</span> hours, up to <span class="mock-standin">93%.</span></span>
+  <div class="warning-row__body">
+    <p><span class="label">Starts</span><span class="mock-standin">Wednesday, November 25, 2026, 5:00 AM EST</span></p>
+    <p>16,823 units of Cookies and Candy worth $91,446.00 are exposed.</p>
+    <p>Cookies: 12,783 units, $67,451.00. Candy: 4,040 units, $23,995.00.</p>
+    <p class="warning-row__source">Recorded sample</p>
+    <p class="warning-row__source"><span class="label">Recorded</span><span class="mock-standin">Tuesday, November 24, 2026, 6:00 AM EST</span></p>
+  </div>
+  <div class="assumption-note"><span class="assumption-note__heading">Assumption note</span><p>The forecast is for outdoor air. The data has no reading from inside the warehouse.</p></div>
+</div>
+  </div>
+</section>
+</main>
+</div>
+<div class="large-amount-step">
+  <dialog class="large-amount-step__panel" open aria-label="Remove expired stock">
+    <span class="status-pill">Job</span>
+    <span class="large-amount-step__name">Remove expired stock</span>
+    <span class="large-amount-step__amount">$19,302.50</span>
+    <p class="large-amount-step__line">Amounts of $10,000.00 or more ask first.</p>
+    <div class="large-amount-step__buttons">
+      <button type="button" class="button-secondary is-large">Go back</button>
+      <button type="button" class="button-primary is-large">Agree to remove $19,302.50</button>
+    </div>
+  </dialog>
+</div>
+</div></div>
+<h2 class="mock-heading">4. The job done, 1024 wide</h2>
+<p class="mock-caption">After “Agree to remove $19,302.50”, in three drawings. The stand-ins are those of section 2.</p>
+<p class="mock-caption mock-governs"><b>EXPERIENCE.md:</b> Component Patterns, Asking, progress and results (progress-line, result-notice, where a notice shows) and “To do and watch” (job-row, Confirm in a job-row, what follows a Confirm); State Patterns, “To do and watch” (In progress; Done; Confirmed). <b>DESIGN.md:</b> Components, After an action (progress-line, result-notice, where the two stand); To do and watch (job-row: In progress, Done, Confirmed); Marks, controls and sign-in (status-pill, success tone).</p>
+<h3 class="mock-state">4a. In progress</h3>
+<p class="mock-caption">The progress line takes the whole action line of the row, and the lots stay listed under it. Its mark is drawn at rest.</p>
+<div class="frame-1024"><div class="od-screen">
+<main class="main-column">
+<div class="todo-strip__rows">
+<div class="job-row is-open">
+  <span class="status-pill">Job</span>
+  <span class="job-row__title">Remove expired stock</span>
+  <span class="job-row__figures">7 lots · 3,325 units · $19,302.50</span>
+  <div class="progress-line" role="status">
+    <svg class="icon progress-line__spinner"><use href="#i-loader-circle"/></svg>
+    <span class="progress-line__words">Removing 7 lots…</span>
+    <span class="progress-line__track"><span class="progress-line__bar"></span></span>
+  </div>
+  <div class="figure-rows is-bare">
+    <p class="figure-rows__as-of">Data as of Friday, December 11, 2026</p>
+    <div class="figure-rows__box">
+      <table class="figure-rows__table">
+        <thead><tr><th>Part</th><th>Expiry date</th><th class="is-num">Units</th><th class="is-num">Value</th></tr></thead>
+        <tbody>
+        <tr class="figure-rows__total"><td>7 lots</td><td></td><td class="is-num">3,325</td><td class="is-num">$19,302.50</td></tr>
+        <tr><td>Chocolate Pretzels</td><td><span class="mock-standin">{expiry date}</span></td><td class="is-num">230</td><td class="is-num"><span class="mock-standin">{value}</span></td></tr>
+        <tr><td>Milk Chocolate Truffles</td><td><span class="mock-standin">{expiry date}</span></td><td class="is-num">340</td><td class="is-num"><span class="mock-standin">{value}</span></td></tr>
+        <tr><td>Gingerbread Cookies</td><td><span class="mock-standin">{expiry date}</span></td><td class="is-num">320</td><td class="is-num"><span class="mock-standin">{value}</span></td></tr>
+        <tr><td>Caramel Popcorn Tin</td><td><span class="mock-standin">{expiry date}</span></td><td class="is-num">1,725</td><td class="is-num"><span class="mock-standin">{value}</span></td></tr>
+        <tr><td>Caramel Popcorn Tin</td><td><span class="mock-standin">{expiry date}</span></td><td class="is-num">90</td><td class="is-num"><span class="mock-standin">{value}</span></td></tr>
+        <tr><td>Dark Chocolate Santas</td><td><span class="mock-standin">{expiry date}</span></td><td class="is-num">350</td><td class="is-num"><span class="mock-standin">{value}</span></td></tr>
+        <tr><td>Granola Bars</td><td><span class="mock-standin">{expiry date}</span></td><td class="is-num">270</td><td class="is-num"><span class="mock-standin">{value}</span></td></tr>
+        <tr><td>Gift Basket &amp; Wrap Set<span class="status-pill">Left out</span></td><td><span class="mock-standin">{expiry date}</span></td><td class="is-num">1,766</td><td class="is-num">$5,298.00</td></tr>
+        <tr class="figure-rows__note"><td colspan="4"><div class="assumption-note"><span class="assumption-note__heading">Assumption note</span><p>Packaging with an expiry date may be a data error.</p></div></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+</div>
+</main>
+</div></div>
+<h3 class="mock-state">4b. Done</h3>
+<p class="mock-caption">The result notice stands where the progress line was. It names the job, gives the expired stock before and after in units (5,091 less 3,325 is 1,766), and ends with the link to the decision log. The action line is back under it, with the “confirmed” pill in Confirm’s place. The seven lots are removed, so the job’s figures read “0 lots”. The lot of packaging stays listed, with its pill and its note, outside the total line. The total line of the confirmed job reads “0 lots” too, with zeros for the units and the value.</p>
+<div class="frame-1024"><div class="od-screen">
+<main class="main-column">
+<div class="todo-strip__rows">
+<div class="job-row is-open">
+  <span class="status-pill">Job</span>
+  <span class="job-row__title">Remove expired stock</span>
+  <span class="job-row__figures">0 lots</span>
+  <div class="result-notice" role="status">
+    <svg class="icon"><use href="#i-check"/></svg>
+    <div class="result-notice__body"><p><span class="result-notice__lead">Done.</span> You confirmed “Remove expired stock”. Expired stock: 5,091 units&nbsp;→&nbsp;1,766 units. <a class="link" href="#">See it in the decision log</a></p></div>
+  </div>
+  <div class="job-row__action">
+    <span class="muted">1 packaging lot is left out.</span>
+    <a class="figure-link" href="#">Hide the lots</a>
+    <span class="job-row__confirm"><span class="status-pill is-success"><svg class="icon"><use href="#i-check"/></svg>confirmed</span></span>
+  </div>
+  <div class="figure-rows is-bare">
+    <p class="figure-rows__as-of">Data as of Friday, December 11, 2026</p>
+    <div class="figure-rows__box">
+      <table class="figure-rows__table">
+        <thead><tr><th>Part</th><th>Expiry date</th><th class="is-num">Units</th><th class="is-num">Value</th></tr></thead>
+        <tbody>
+        <tr class="figure-rows__total"><td>0 lots</td><td></td><td class="is-num">0</td><td class="is-num">$0.00</td></tr>
+        <tr><td>Gift Basket &amp; Wrap Set<span class="status-pill">Left out</span></td><td><span class="mock-standin">{expiry date}</span></td><td class="is-num">1,766</td><td class="is-num">$5,298.00</td></tr>
+        <tr class="figure-rows__note"><td colspan="4"><div class="assumption-note"><span class="assumption-note__heading">Assumption note</span><p>Packaging with an expiry date may be a data error.</p></div></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+</div>
+</main>
+</div></div>
+<h3 class="mock-state">4c. The strip as it then stands</h3>
+<p class="mock-caption">Once the notice has gone, at the next action or a reload. The job stays in the strip until a reset, marked “confirmed”, with its sentence and its link and with no Confirm.</p>
+<div class="frame-1024"><div class="od-screen">
+<main class="main-column">
+<section class="todo-strip">
+  <h2 class="todo-strip__title">To do and watch</h2>
+  <div class="todo-strip__rows">
+<div class="job-row">
+  <span class="status-pill">Job</span>
+  <span class="job-row__title">Remove expired stock</span>
+  <span class="job-row__figures">0 lots</span>
+  <div class="job-row__action">
+    <span class="muted">1 packaging lot is left out.</span>
+    <a class="figure-link" href="#">See the lots</a>
+    <span class="job-row__confirm"><span class="status-pill is-success"><svg class="icon"><use href="#i-check"/></svg>confirmed</span></span>
+  </div>
+</div>
+<div class="job-row">
+  <span class="status-pill">List</span>
+  <span class="job-row__title">Pack these lots first this week</span>
+  <span class="job-row__figures">5 lots · 4,457 units · $28,178.00</span>
+  <div class="job-row__action">
+    <span class="muted">This week’s need is expected to use 308 of these units.</span>
+    <a class="figure-link" href="#">See the lots</a>
+  </div>
+</div>
+<div class="job-row">
+  <span class="status-pill">Job</span>
+  <span class="job-row__title">Chase overdue shipments</span>
+  <span class="job-row__figures">18 shipments · 9,507 units · $50,882.50</span>
+  <div class="job-row__action">
+    <a class="figure-link" href="#">See the shipments</a>
+    <span class="job-row__confirm"><button type="button" class="button-secondary is-action">Confirm</button></span>
+  </div>
+</div>
+<div class="warning-row">
+  <span class="warning-row__kind"><span class="status-pill is-warning"><svg class="icon"><use href="#i-triangle-alert"/></svg>Warning</span><span class="status-pill">recorded</span></span>
+  <span class="warning-row__title">Storm warning: high humidity for <span class="mock-standin">14</span> hours, up to <span class="mock-standin">93%.</span></span>
+  <div class="warning-row__body">
+    <p><span class="label">Starts</span><span class="mock-standin">Wednesday, November 25, 2026, 5:00 AM EST</span></p>
+    <p>16,823 units of Cookies and Candy worth $91,446.00 are exposed.</p>
+    <p>Cookies: 12,783 units, $67,451.00. Candy: 4,040 units, $23,995.00.</p>
+    <p class="warning-row__source">Recorded sample</p>
+    <p class="warning-row__source"><span class="label">Recorded</span><span class="mock-standin">Tuesday, November 24, 2026, 6:00 AM EST</span></p>
+  </div>
+  <div class="assumption-note"><span class="assumption-note__heading">Assumption note</span><p>The forecast is for outdoor air. The data has no reading from inside the warehouse.</p></div>
+</div>
+  </div>
+</section>
+</main>
+</div></div>
+<h2 class="mock-heading">5. A refused Confirm, 1024 wide</h2>
+<p class="mock-caption">One state, in a story of its own. No stand-ins.</p>
+<p class="mock-caption mock-governs"><b>EXPERIENCE.md:</b> Component Patterns, Asking, progress and results (result-notice, where a notice shows, the refusal message) and “To do and watch” (job-row); State Patterns, “To do and watch” (Conflict). <b>DESIGN.md:</b> Components, After an action (result-notice, warning tone; where the two stand); To do and watch (job-row: The pack-first list).</p>
+<h3 class="mock-state">5c. A job confirmed in another session first</h3>
+<p class="mock-caption">The reader pressed Confirm on “Chase overdue shipments” after another session had confirmed it. That Confirm marked every listed shipment as chased, so no overdue shipment is left unchased and the job has left the strip (PRD FR-21). The one refusal message stands alone in the strip, in the place the row had, as a notice in the warning tone, with no row under it. It stays until the next action starts. The row above it is the pack-first list, as in section 1; the job “Remove expired stock” above that and the storm warning below are left out. The block that gives the notice the padding of a row is a rule this file adds to the stylesheet.</p>
+<div class="frame-1024"><div class="od-screen">
+<main class="main-column">
+<div class="todo-strip__rows">
+<div class="job-row">
+  <span class="status-pill">List</span>
+  <span class="job-row__title">Pack these lots first this week</span>
+  <span class="job-row__figures">5 lots · 4,457 units · $28,178.00</span>
+  <div class="job-row__action">
+    <span class="muted">This week’s need is expected to use 308 of these units.</span>
+    <a class="figure-link" href="#">See the lots</a>
+  </div>
+</div>
+<div class="todo-strip__notice">
+  <div class="result-notice is-warning" role="status">
+    <svg class="icon"><use href="#i-triangle-alert"/></svg>
+    <div class="result-notice__body"><p><span class="result-notice__lead">Not applied.</span> Something changed before your press arrived, so your press changed nothing. This screen is up to date now.</p></div>
+  </div>
+</div>
+</div>
+</main>
+</div></div>
+<h2 class="mock-heading">6. Settings, 1024 wide</h2>
+<p class="mock-caption">The Settings view, opened from “Settings” in Other views on the home view, at its natural height, with the frame it sits in: the header of the online demo, with “Data as of” as plain text, the readout “List starts fresh” over “Not due”, because nothing has been changed, and “Sign out” last; then the guide strip at step 1. The seven settings of PRD FR-33 in the PRD’s order, each with its value and one line on what it affects, in EXPERIENCE.md’s words. Six say “Set at install”. The minimum days is 21 and carries its choice of four values, each with what it saves and the shelf life it leaves for stores. 14 is chosen, which changes nothing until “Change to 14 days” is pressed. No stand-ins.</p>
+<p class="mock-caption mock-governs"><b>EXPERIENCE.md:</b> Component Patterns, The record, the settings and the feeds (settings-panel, what each row says, the minimum days) and Frame and controls (app-header, demo-reset-info, back-link, button-primary); State Patterns, Settings (S17) and The whole screen and the header (The as-of date; The next reset). <b>DESIGN.md:</b> Components, Log, settings and health (settings-panel); Header and guide (app-header, demo-reset-info, guide-strip); Marks, controls and sign-in (button-primary, back-link); Layout &amp; Spacing, Views, laptop width, long text and empty states (a view).</p>
+<div class="frame-1024"><div class="od-screen">
+<header class="app-header">
+  <a class="app-header__skip" href="#">Skip to the decision list</a>
+  <a class="app-header__home" href="#" aria-label="OcuDocket, home">
+    <img class="app-header__mark app-header__mark--light" src="../../../../../logo/web/OcuDocket-Mark-light.png" alt="" width="56" height="36"><img class="app-header__mark app-header__mark--dark" src="../../../../../logo/web/OcuDocket-Mark-dark.png" alt="" width="55" height="36">
+    <span class="app-header__wordmark">Ocu<span class="app-header__docket">Docket</span></span>
+  </a>
+  <span class="app-header__divider"></span>
+  <div class="readout"><span class="readout__label">Data as of</span><span class="readout__value">Friday, December 11, 2026</span></div>
+  <span class="app-header__spacer"></span>
+  <button type="button" class="app-header__switch" role="switch" aria-checked="true"><span>Guide</span><span class="app-header__switch-track"><span class="app-header__switch-knob"></span></span><span class="app-header__switch-state">On</span></button>
+  <span class="app-header__divider"></span>
+  <div class="readout demo-reset-info"><span class="readout__label">List starts fresh</span><span class="readout__value">Not due</span></div>
+  <a class="figure-link app-header__sign-out" href="#">Sign out</a>
+</header>
+<section class="guide-strip" aria-label="Guide">
+  <p class="guide-strip__intro">You are Sam, a warehouse manager, on the morning of Friday, December 11, 2026. These are the decisions your data needs from you.</p>
+  <div class="guide-strip__row">
+    <span class="guide-strip__tag">Guide</span>
+    <span class="guide-strip__time">About 5 minutes</span>
+    <p class="guide-strip__next"><span class="guide-strip__next-label">Next:</span><span class="guide-strip__next-words">Open the largest decision: Stop buying parts that are already covered.</span></p>
+    <span class="guide-strip__spacer"></span>
+    <button type="button" class="button-secondary">Hide guide</button>
+  </div>
+  <div class="guide-strip__part">
+    <div class="guide-strip__part-label">Try a decision · about 2 minutes</div>
+    <ol class="guide-strip__steps">
+      <li class="guide-step is-current"><span class="guide-step__disc">1</span><span>Open the largest decision</span></li>
+      <li class="guide-step"><span class="guide-step__disc">2</span><span>Read the recommended option</span></li>
+      <li class="guide-step"><span class="guide-step__disc">3</span><span>Approve it</span></li>
+      <li class="guide-step"><span class="guide-step__disc">4</span><a class="guide-step__link" href="#">Open the decision log</a></li>
+    </ol>
+  </div>
+  <div class="guide-strip__part">
+    <div class="guide-strip__part-label">Check the four tasks · about 3 minutes</div>
+    <ol class="guide-strip__steps">
+      <li class="guide-step"><span class="guide-step__disc">5</span><a class="guide-step__link" href="#">Supplier performance KPI</a></li>
+      <li class="guide-step"><span class="guide-step__disc">6</span><a class="guide-step__link" href="#">Next-expiring lot API</a></li>
+      <li class="guide-step"><span class="guide-step__disc">7</span><a class="guide-step__link" href="#">Humidity alerts</a></li>
+      <li class="guide-step"><span class="guide-step__disc">8</span><a class="guide-step__link" href="#">Warehouse dashboard</a></li>
+    </ol>
+  </div>
+</section>
+<main class="main-column">
+<a class="back-link" href="#"><svg class="icon"><use href="#i-chevron-left"/></svg>Decision list</a>
+<h1 class="view-title">Settings</h1>
+<div class="settings-panel">
+  <div class="settings-panel__row">
+    <div><p class="settings-panel__name">Minimum days</p><p class="settings-panel__affects">Shippable stock, the pack-first list, and every decision that depends on the minimum days</p></div>
+    <div><p class="settings-panel__value">21 days</p></div>
+    <div class="settings-panel__control">
+      <div class="settings-panel__segments" role="radiogroup" aria-label="Minimum days">
+        <button type="button" class="settings-panel__segment" role="radio" aria-checked="false">21</button>
+        <button type="button" class="settings-panel__segment is-chosen" role="radio" aria-checked="true"><svg class="icon"><use href="#i-check"/></svg>14</button>
+        <button type="button" class="settings-panel__segment" role="radio" aria-checked="false">7</button>
+        <button type="button" class="settings-panel__segment" role="radio" aria-checked="false">0 (pack until expiry)</button>
+      </div>
+      <div class="settings-panel__effects">
+        <div class="settings-panel__effect"><span class="label">Saves</span>Nothing<span class="label">Shelf life left for stores</span>17 days</div>
+        <div class="settings-panel__effect"><span class="label">Saves</span>5,906 units, $31,661.00<span class="label">Shelf life left for stores</span>10 days</div>
+        <div class="settings-panel__effect"><span class="label">Saves</span>11,689 units, $61,855.00<span class="label">Shelf life left for stores</span>3 days</div>
+        <div class="settings-panel__effect"><span class="label">Saves</span>18,129 units, $96,135.00<span class="label">Shelf life left for stores</span>None</div>
+      </div>
+      <button type="button" class="button-primary">Change to 14 days</button>
+    </div>
+  </div>
+  <div class="settings-panel__row">
+    <div><p class="settings-panel__name">Soft goods categories</p><p class="settings-panel__affects">The soft goods a storm warning counts</p></div>
+    <div><p class="settings-panel__value">Cookies and Candy</p><p class="settings-panel__origin">Set at install</p></div>
+  </div>
+  <div class="settings-panel__row">
+    <div><p class="settings-panel__name">Humidity threshold</p><p class="settings-panel__affects">The hours that count as humid</p></div>
+    <div><p class="settings-panel__value">90% relative humidity</p><p class="settings-panel__origin">Set at install</p></div>
+  </div>
+  <div class="settings-panel__row">
+    <div><p class="settings-panel__name">Shortest humid period</p><p class="settings-panel__affects">How long a humid period must last</p></div>
+    <div><p class="settings-panel__value">12 hours in a row</p><p class="settings-panel__origin">Set at install</p></div>
+  </div>
+  <div class="settings-panel__row">
+    <div><p class="settings-panel__name">How far ahead a storm warning looks</p><p class="settings-panel__affects">How soon a humid period must start to raise a storm warning</p></div>
+    <div><p class="settings-panel__value">48 hours</p><p class="settings-panel__origin">Set at install</p></div>
+  </div>
+  <div class="settings-panel__row">
+    <div><p class="settings-panel__name">Large amount</p><p class="settings-panel__affects">The amounts that ask first</p></div>
+    <div><p class="settings-panel__value">$10,000.00</p><p class="settings-panel__origin">Set at install</p></div>
+  </div>
+  <div class="settings-panel__row">
+    <div><p class="settings-panel__name">On-time share below which a supplier is unreliable</p><p class="settings-panel__affects">The suppliers that count as unreliable</p></div>
+    <div><p class="settings-panel__value">75%</p><p class="settings-panel__origin">Set at install</p></div>
+  </div>
+</div>
+</main>
+</div></div>
+<h2 class="mock-heading">7. Changing the minimum days, 1024 wide</h2>
+<p class="mock-caption">After “Change to 14 days” in the view of section 6. The press asks nothing, whatever the change moves: a progress line follows it, then the result notice and a new entry in the decision log. This is a story of its own, on a fresh list: the press is made on Monday, December 21, 2026, 10:14 AM EST, so from then on the header’s readout, which these two drawings leave out, reads “List starts fresh” over “10:19 AM EST”.</p>
+<p class="mock-caption mock-governs"><b>EXPERIENCE.md:</b> Component Patterns, The record, the settings and the feeds (settings-panel, the minimum days, decision-log, log-entry and its words for a change in Settings) and Asking, progress and results (result-notice); State Patterns, Settings (S17) and The decision log (S16); Key Flows, “Sam returns to 21 days”. <b>DESIGN.md:</b> Components, After an action (result-notice, where the two stand); Log, settings and health (settings-panel, decision-log, log-entry); Typography (a clock time shows its date); Layout &amp; Spacing, Grids (log-entry).</p>
+<h3 class="mock-state">7b. Changed: the result notice in the panel</h3>
+<p class="mock-caption">The notice stands where the button was, with the two figures before and after and the link to the decision log. The value now reads 14 days. The main column alone; the guide strip is as in section 6. No stand-ins.</p>
+<div class="frame-1024"><div class="od-screen">
+<main class="main-column">
+<a class="back-link" href="#"><svg class="icon"><use href="#i-chevron-left"/></svg>Decision list</a>
+<h1 class="view-title">Settings</h1>
+<div class="settings-panel">
+  <div class="settings-panel__row">
+    <div><p class="settings-panel__name">Minimum days</p><p class="settings-panel__affects">Shippable stock, the pack-first list, and every decision that depends on the minimum days</p></div>
+    <div><p class="settings-panel__value">14 days</p></div>
+    <div class="settings-panel__control">
+      <div class="settings-panel__segments" role="radiogroup" aria-label="Minimum days">
+        <button type="button" class="settings-panel__segment" role="radio" aria-checked="false">21</button>
+        <button type="button" class="settings-panel__segment is-chosen" role="radio" aria-checked="true"><svg class="icon"><use href="#i-check"/></svg>14</button>
+        <button type="button" class="settings-panel__segment" role="radio" aria-checked="false">7</button>
+        <button type="button" class="settings-panel__segment" role="radio" aria-checked="false">0 (pack until expiry)</button>
+      </div>
+      <div class="settings-panel__effects">
+        <div class="settings-panel__effect"><span class="label">Saves</span>Nothing<span class="label">Shelf life left for stores</span>17 days</div>
+        <div class="settings-panel__effect"><span class="label">Saves</span>5,906 units, $31,661.00<span class="label">Shelf life left for stores</span>10 days</div>
+        <div class="settings-panel__effect"><span class="label">Saves</span>11,689 units, $61,855.00<span class="label">Shelf life left for stores</span>3 days</div>
+        <div class="settings-panel__effect"><span class="label">Saves</span>18,129 units, $96,135.00<span class="label">Shelf life left for stores</span>None</div>
+      </div>
+      <div class="result-notice" role="status">
+        <svg class="icon"><use href="#i-check"/></svg>
+        <div class="result-notice__body"><p><span class="result-notice__lead">Done.</span> Minimum days: 21&nbsp;→&nbsp;14. Shippable stock: 53,123 units&nbsp;→&nbsp;70,248 units. <a class="link" href="#">See it in the decision log</a></p></div>
+      </div>
+    </div>
+  </div>
+  <div class="settings-panel__row">
+    <div><p class="settings-panel__name">Soft goods categories</p><p class="settings-panel__affects">The soft goods a storm warning counts</p></div>
+    <div><p class="settings-panel__value">Cookies and Candy</p><p class="settings-panel__origin">Set at install</p></div>
+  </div>
+  <div class="settings-panel__row">
+    <div><p class="settings-panel__name">Humidity threshold</p><p class="settings-panel__affects">The hours that count as humid</p></div>
+    <div><p class="settings-panel__value">90% relative humidity</p><p class="settings-panel__origin">Set at install</p></div>
+  </div>
+  <div class="settings-panel__row">
+    <div><p class="settings-panel__name">Shortest humid period</p><p class="settings-panel__affects">How long a humid period must last</p></div>
+    <div><p class="settings-panel__value">12 hours in a row</p><p class="settings-panel__origin">Set at install</p></div>
+  </div>
+  <div class="settings-panel__row">
+    <div><p class="settings-panel__name">How far ahead a storm warning looks</p><p class="settings-panel__affects">How soon a humid period must start to raise a storm warning</p></div>
+    <div><p class="settings-panel__value">48 hours</p><p class="settings-panel__origin">Set at install</p></div>
+  </div>
+  <div class="settings-panel__row">
+    <div><p class="settings-panel__name">Large amount</p><p class="settings-panel__affects">The amounts that ask first</p></div>
+    <div><p class="settings-panel__value">$10,000.00</p><p class="settings-panel__origin">Set at install</p></div>
+  </div>
+  <div class="settings-panel__row">
+    <div><p class="settings-panel__name">On-time share below which a supplier is unreliable</p><p class="settings-panel__affects">The suppliers that count as unreliable</p></div>
+    <div><p class="settings-panel__value">75%</p><p class="settings-panel__origin">Set at install</p></div>
+  </div>
+</div>
+</main>
+</div></div>
+<h3 class="mock-state">7c. Changed: the new entry in the decision log</h3>
+<p class="mock-caption">The Decision log view, main column alone. The entry holds the time with its date, over the as-of date; the “Done” pill and the title; in the place of the option chosen, what was changed; its effect as stated at the time; and one line for who decided and the channel. On the online demo who decided reads “Demo visitor”. The title, the option and the effect are EXPERIENCE.md’s words for a change in Settings. No stand-ins. The entry’s two columns are a rule this file adds to the stylesheet.</p>
+<div class="frame-1024"><div class="od-screen">
+<main class="main-column">
+<a class="back-link" href="#"><svg class="icon"><use href="#i-chevron-left"/></svg>Decision list</a>
+<h1 class="view-title">Decision log</h1>
+<p class="view-line muted">Times are in your time zone (EST).</p>
+<div class="decision-log">
+  <div class="log-entry">
+    <div class="log-entry__when"><span class="log-entry__time">Monday, December 21, 2026, 10:14 AM EST</span><span class="log-entry__as-of">Data as of Friday, December 11, 2026</span></div>
+    <div class="log-entry__body">
+      <p class="log-entry__what"><span class="status-pill is-success"><svg class="icon"><use href="#i-check"/></svg>Done</span><span class="log-entry__title">Minimum days</span></p>
+      <p>Change to 14 days</p>
+      <p class="log-entry__effect">Minimum days: 21&nbsp;→&nbsp;14. Shippable stock: 53,123 units&nbsp;→&nbsp;70,248 units.</p>
+      <p class="log-entry__effect">By Demo visitor. Channel: Sam's screen.</p>
+    </div>
+  </div>
+</div>
+</main>
+</div></div>
+<h2 class="mock-heading">8. Data feed health, 1024 wide</h2>
+<p class="mock-caption">The health view, opened from “Data feed health” in Other views, with the frame it sits in. One block, for the weather feed, as labels over values: since when it counts, which is the latest reset or the install; the attempts; the errors; then one count for each type of error that has any. Here two attempts have been made and one got no answer. Each value is a count or a time with its date. The time and the counts are this mock’s example. No stand-ins.</p>
+<p class="mock-caption mock-governs"><b>EXPERIENCE.md:</b> Component Patterns, The record, the settings and the feeds (health-view); State Patterns, Settings (S17) and the health view (S18); Key Flows, UJ-2 (the failure path). <b>DESIGN.md:</b> Components, Log, settings and health (health-view); Header and guide (app-header, demo-reset-info, guide-strip).</p>
+<div class="frame-1024"><div class="od-screen">
+<header class="app-header">
+  <a class="app-header__skip" href="#">Skip to the decision list</a>
+  <a class="app-header__home" href="#" aria-label="OcuDocket, home">
+    <img class="app-header__mark app-header__mark--light" src="../../../../../logo/web/OcuDocket-Mark-light.png" alt="" width="56" height="36"><img class="app-header__mark app-header__mark--dark" src="../../../../../logo/web/OcuDocket-Mark-dark.png" alt="" width="55" height="36">
+    <span class="app-header__wordmark">Ocu<span class="app-header__docket">Docket</span></span>
+  </a>
+  <span class="app-header__divider"></span>
+  <div class="readout"><span class="readout__label">Data as of</span><span class="readout__value">Friday, December 11, 2026</span></div>
+  <span class="app-header__spacer"></span>
+  <button type="button" class="app-header__switch" role="switch" aria-checked="true"><span>Guide</span><span class="app-header__switch-track"><span class="app-header__switch-knob"></span></span><span class="app-header__switch-state">On</span></button>
+  <span class="app-header__divider"></span>
+  <div class="readout demo-reset-info"><span class="readout__label">List starts fresh</span><span class="readout__value">Not due</span></div>
+  <a class="figure-link app-header__sign-out" href="#">Sign out</a>
+</header>
+<section class="guide-strip" aria-label="Guide">
+  <p class="guide-strip__intro">You are Sam, a warehouse manager, on the morning of Friday, December 11, 2026. These are the decisions your data needs from you.</p>
+  <div class="guide-strip__row">
+    <span class="guide-strip__tag">Guide</span>
+    <span class="guide-strip__time">About 5 minutes</span>
+    <p class="guide-strip__next"><span class="guide-strip__next-label">Next:</span><span class="guide-strip__next-words">Open the largest decision: Stop buying parts that are already covered.</span></p>
+    <span class="guide-strip__spacer"></span>
+    <button type="button" class="button-secondary">Hide guide</button>
+  </div>
+  <div class="guide-strip__part">
+    <div class="guide-strip__part-label">Try a decision · about 2 minutes</div>
+    <ol class="guide-strip__steps">
+      <li class="guide-step is-current"><span class="guide-step__disc">1</span><span>Open the largest decision</span></li>
+      <li class="guide-step"><span class="guide-step__disc">2</span><span>Read the recommended option</span></li>
+      <li class="guide-step"><span class="guide-step__disc">3</span><span>Approve it</span></li>
+      <li class="guide-step"><span class="guide-step__disc">4</span><a class="guide-step__link" href="#">Open the decision log</a></li>
+    </ol>
+  </div>
+  <div class="guide-strip__part">
+    <div class="guide-strip__part-label">Check the four tasks · about 3 minutes</div>
+    <ol class="guide-strip__steps">
+      <li class="guide-step"><span class="guide-step__disc">5</span><a class="guide-step__link" href="#">Supplier performance KPI</a></li>
+      <li class="guide-step"><span class="guide-step__disc">6</span><a class="guide-step__link" href="#">Next-expiring lot API</a></li>
+      <li class="guide-step"><span class="guide-step__disc">7</span><a class="guide-step__link" href="#">Humidity alerts</a></li>
+      <li class="guide-step"><span class="guide-step__disc">8</span><a class="guide-step__link" href="#">Warehouse dashboard</a></li>
+    </ol>
+  </div>
+</section>
+<main class="main-column">
+<a class="back-link" href="#"><svg class="icon"><use href="#i-chevron-left"/></svg>Decision list</a>
+<h1 class="view-title">Data feed health</h1>
+<div class="health-view">
+  <div class="health-view__feed">
+    <p class="health-view__name">Weather feed</p>
+    <div class="health-view__readings">
+      <div><span class="label">Counting since</span>Monday, December 21, 2026, 10:00 AM EST</div>
+      <div><span class="label">Attempts</span>2</div>
+      <div><span class="label">Errors</span>1</div>
+      <div><span class="label">No answer</span>1</div>
+    </div>
+  </div>
+</div>
+</main>
+</div></div>
+<h2 class="mock-heading">9. The banner after a reset, 1024 wide</h2>
+<p class="mock-caption">One message, alone in the banner slot, which sits under the header and pushes the page down. It is one line long at 1024 wide. No stand-ins. Not drawn here: the other two messages of the banner table, the one in the warning tone for changes that are stopped and the one for an address that no longer leads anywhere.</p>
+<p class="mock-caption mock-governs"><b>EXPERIENCE.md:</b> State Patterns, The banner slot (S3) and The whole screen and the header (A reset under an open screen); Component Patterns, Frame and controls (banner); Online Demo and Local Install. <b>DESIGN.md:</b> Components, Header and guide (banner, neutral tone).</p>
+<h3 class="mock-state">9d. The list has started fresh</h3>
+<p class="mock-caption">This tab had the screen open before a reset and sees it again after one. The banner shows once, however many resets lie between, and never in a tab that opens the screen for the first time, on the online demo and on a local install alike. Neutral tone: something happened and nothing is asked. It has no button, and goes away by itself at the reader’s next change.</p>
+<div class="frame-1024"><div class="od-screen">
+<div class="banner" role="status">
+  <svg class="icon"><use href="#i-info"/></svg>
+  <p class="banner__text">The list has started fresh. Earlier decisions and the decision log are cleared.</p>
+</div>
+</div></div>
+<h2 class="mock-heading">11. Settings, dark mode, 1024 wide</h2>
+<p class="mock-caption">Section 6 in dark mode, from the same markup. The screen follows the device’s light or dark setting and has no control for it; this page sets the mode on the frame, to draw it beside the light sections. No stand-ins.</p>
+<p class="mock-caption mock-governs"><b>EXPERIENCE.md:</b> State Patterns, The whole screen and the header (Color mode); Component Patterns, The record, the settings and the feeds (settings-panel). <b>DESIGN.md:</b> Colors (the dark values); Components, Log, settings and health (settings-panel).</p>
+<div class="frame-1024" data-theme="dark"><div class="od-screen">
+<header class="app-header">
+  <a class="app-header__skip" href="#">Skip to the decision list</a>
+  <a class="app-header__home" href="#" aria-label="OcuDocket, home">
+    <img class="app-header__mark app-header__mark--light" src="../../../../../logo/web/OcuDocket-Mark-light.png" alt="" width="56" height="36"><img class="app-header__mark app-header__mark--dark" src="../../../../../logo/web/OcuDocket-Mark-dark.png" alt="" width="55" height="36">
+    <span class="app-header__wordmark">Ocu<span class="app-header__docket">Docket</span></span>
+  </a>
+  <span class="app-header__divider"></span>
+  <div class="readout"><span class="readout__label">Data as of</span><span class="readout__value">Friday, December 11, 2026</span></div>
+  <span class="app-header__spacer"></span>
+  <button type="button" class="app-header__switch" role="switch" aria-checked="true"><span>Guide</span><span class="app-header__switch-track"><span class="app-header__switch-knob"></span></span><span class="app-header__switch-state">On</span></button>
+  <span class="app-header__divider"></span>
+  <div class="readout demo-reset-info"><span class="readout__label">List starts fresh</span><span class="readout__value">Not due</span></div>
+  <a class="figure-link app-header__sign-out" href="#">Sign out</a>
+</header>
+<section class="guide-strip" aria-label="Guide">
+  <p class="guide-strip__intro">You are Sam, a warehouse manager, on the morning of Friday, December 11, 2026. These are the decisions your data needs from you.</p>
+  <div class="guide-strip__row">
+    <span class="guide-strip__tag">Guide</span>
+    <span class="guide-strip__time">About 5 minutes</span>
+    <p class="guide-strip__next"><span class="guide-strip__next-label">Next:</span><span class="guide-strip__next-words">Open the largest decision: Stop buying parts that are already covered.</span></p>
+    <span class="guide-strip__spacer"></span>
+    <button type="button" class="button-secondary">Hide guide</button>
+  </div>
+  <div class="guide-strip__part">
+    <div class="guide-strip__part-label">Try a decision · about 2 minutes</div>
+    <ol class="guide-strip__steps">
+      <li class="guide-step is-current"><span class="guide-step__disc">1</span><span>Open the largest decision</span></li>
+      <li class="guide-step"><span class="guide-step__disc">2</span><span>Read the recommended option</span></li>
+      <li class="guide-step"><span class="guide-step__disc">3</span><span>Approve it</span></li>
+      <li class="guide-step"><span class="guide-step__disc">4</span><a class="guide-step__link" href="#">Open the decision log</a></li>
+    </ol>
+  </div>
+  <div class="guide-strip__part">
+    <div class="guide-strip__part-label">Check the four tasks · about 3 minutes</div>
+    <ol class="guide-strip__steps">
+      <li class="guide-step"><span class="guide-step__disc">5</span><a class="guide-step__link" href="#">Supplier performance KPI</a></li>
+      <li class="guide-step"><span class="guide-step__disc">6</span><a class="guide-step__link" href="#">Next-expiring lot API</a></li>
+      <li class="guide-step"><span class="guide-step__disc">7</span><a class="guide-step__link" href="#">Humidity alerts</a></li>
+      <li class="guide-step"><span class="guide-step__disc">8</span><a class="guide-step__link" href="#">Warehouse dashboard</a></li>
+    </ol>
+  </div>
+</section>
+<main class="main-column">
+<a class="back-link" href="#"><svg class="icon"><use href="#i-chevron-left"/></svg>Decision list</a>
+<h1 class="view-title">Settings</h1>
+<div class="settings-panel">
+  <div class="settings-panel__row">
+    <div><p class="settings-panel__name">Minimum days</p><p class="settings-panel__affects">Shippable stock, the pack-first list, and every decision that depends on the minimum days</p></div>
+    <div><p class="settings-panel__value">21 days</p></div>
+    <div class="settings-panel__control">
+      <div class="settings-panel__segments" role="radiogroup" aria-label="Minimum days">
+        <button type="button" class="settings-panel__segment" role="radio" aria-checked="false">21</button>
+        <button type="button" class="settings-panel__segment is-chosen" role="radio" aria-checked="true"><svg class="icon"><use href="#i-check"/></svg>14</button>
+        <button type="button" class="settings-panel__segment" role="radio" aria-checked="false">7</button>
+        <button type="button" class="settings-panel__segment" role="radio" aria-checked="false">0 (pack until expiry)</button>
+      </div>
+      <div class="settings-panel__effects">
+        <div class="settings-panel__effect"><span class="label">Saves</span>Nothing<span class="label">Shelf life left for stores</span>17 days</div>
+        <div class="settings-panel__effect"><span class="label">Saves</span>5,906 units, $31,661.00<span class="label">Shelf life left for stores</span>10 days</div>
+        <div class="settings-panel__effect"><span class="label">Saves</span>11,689 units, $61,855.00<span class="label">Shelf life left for stores</span>3 days</div>
+        <div class="settings-panel__effect"><span class="label">Saves</span>18,129 units, $96,135.00<span class="label">Shelf life left for stores</span>None</div>
+      </div>
+      <button type="button" class="button-primary">Change to 14 days</button>
+    </div>
+  </div>
+  <div class="settings-panel__row">
+    <div><p class="settings-panel__name">Soft goods categories</p><p class="settings-panel__affects">The soft goods a storm warning counts</p></div>
+    <div><p class="settings-panel__value">Cookies and Candy</p><p class="settings-panel__origin">Set at install</p></div>
+  </div>
+  <div class="settings-panel__row">
+    <div><p class="settings-panel__name">Humidity threshold</p><p class="settings-panel__affects">The hours that count as humid</p></div>
+    <div><p class="settings-panel__value">90% relative humidity</p><p class="settings-panel__origin">Set at install</p></div>
+  </div>
+  <div class="settings-panel__row">
+    <div><p class="settings-panel__name">Shortest humid period</p><p class="settings-panel__affects">How long a humid period must last</p></div>
+    <div><p class="settings-panel__value">12 hours in a row</p><p class="settings-panel__origin">Set at install</p></div>
+  </div>
+  <div class="settings-panel__row">
+    <div><p class="settings-panel__name">How far ahead a storm warning looks</p><p class="settings-panel__affects">How soon a humid period must start to raise a storm warning</p></div>
+    <div><p class="settings-panel__value">48 hours</p><p class="settings-panel__origin">Set at install</p></div>
+  </div>
+  <div class="settings-panel__row">
+    <div><p class="settings-panel__name">Large amount</p><p class="settings-panel__affects">The amounts that ask first</p></div>
+    <div><p class="settings-panel__value">$10,000.00</p><p class="settings-panel__origin">Set at install</p></div>
+  </div>
+  <div class="settings-panel__row">
+    <div><p class="settings-panel__name">On-time share below which a supplier is unreliable</p><p class="settings-panel__affects">The suppliers that count as unreliable</p></div>
+    <div><p class="settings-panel__value">75%</p><p class="settings-panel__origin">Set at install</p></div>
+  </div>
+</div>
+</main>
+</div></div>
+</body>
+</html>
