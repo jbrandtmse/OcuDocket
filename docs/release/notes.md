@@ -1,6 +1,12 @@
 # Release notes
 
-OcuDocket 1.0.0 is a Monday-morning decision list for Sam, the warehouse manager in the Holiday Rush scenario, built on InterSystems Supply Chain Orchestrator. These notes list the release by build step. A later step adds to the screen and leaves what an earlier step shows as it was.
+OcuDocket 1.0.1 is a Monday-morning decision list for Sam, the warehouse manager in the Holiday Rush scenario, built on InterSystems Supply Chain Orchestrator. These notes list the release by build step. A later step adds to the screen and leaves what an earlier step shows as it was.
+
+## What changed in 1.0.1
+
+- 1.0.1 changes no feature and no screen. It moves the package version from 1.0.0 to 1.0.1, so that the Open Exchange listing and the package registry carry the README as it stands now.
+- The README's bonus table has two new rows: IPM Package Deployment, which installs the package from the community package registry with `zpm "install ocudocket"`, and Online Demo, the demo at https://demo.ocudocket.com/, where "Enter the demo" signs you in with no account or password.
+- An instance installed from 1.0.0 is refused at its start by 1.0.1. To move to 1.0.1, install on a new volume, as "Moving from an earlier version" below says.
 
 ## Step 0: the decision list, the install, the reset and the sign-in
 

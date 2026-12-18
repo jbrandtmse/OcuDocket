@@ -2320,7 +2320,7 @@
   "info": {
     "description": "The calls every area shares: the platform's three sign-in calls, the envelope, the error shape and the channel header.",
     "title": "OcuDocket API",
-    "version": "1.0.0"
+    "version": "1.0.1"
   },
   "openapi": "3.1.0",
   "paths": {

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Tier 1, hermetic: the package and image files, read as data. Starts no container. Pins:
-#   - module.xml's Version, 1.0.0 (ci/tests/package-version.test.sh pins the same version in every other place that holds one);
+#   - module.xml's Version, 1.0.1 (ci/tests/package-version.test.sh pins the same version in every other place that holds one);
 #   - module.xml: the module, its one resource, the seven file copies (data/, expected/ and release/ into the manager directory's
 #     ocudocket/, the three Python packages into its python/, never the whole python/ folder, and the screen's web/dist/ into
 #     ocudocket/web/; with no Overlay, so the installer removes stale files), that OcuDocket.Ops.Installer's Copies parameter lists
@@ -91,7 +91,7 @@ module = ET.parse(root + "/module.xml").getroot().find("Document/Module")
 def text(tag):
     node = module.find(tag)
     return node.text if node is not None else None
-for tag, want in (("Name", "ocudocket"), ("Version", "1.0.0"), ("SourcesRoot", "src"), ("Packaging", "module")):
+for tag, want in (("Name", "ocudocket"), ("Version", "1.0.1"), ("SourcesRoot", "src"), ("Packaging", "module")):
     if text(tag) != want:
         bad.append("%s is %r, not %r" % (tag, text(tag), want))
 resources = [r.attrib for r in module.findall("Resource")]

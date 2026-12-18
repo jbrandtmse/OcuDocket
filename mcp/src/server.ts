@@ -29,7 +29,7 @@ async function main(): Promise<void> {
   }
   const client = session.client;
   await serveStdio(() => {
-    const server = new McpServer({ name: 'ocudocket', version: '1.0.0' }, { capabilities: { tools: {} } });
+    const server = new McpServer({ name: 'ocudocket', version: '1.0.1' }, { capabilities: { tools: {} } });
     registerTools(server, client);
     return server;
   });

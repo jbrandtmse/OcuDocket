@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Tier 1, hermetic: the package version, read as data. Starts no container. Pins 1.0.0 (the owner's ruling for the entry's first
-# release) in module.xml, every contract file's info.version, mcp/ and web/ (package.json and each lock's root and packages entry)
+# Tier 1, hermetic: the package version, read as data. Starts no container. Pins 1.0.1 (the entry's release after 1.0.0)
+# in module.xml, every contract file's info.version, mcp/ and web/ (package.json and each lock's root and packages entry)
 # and the version mcp/src/server.ts announces, and reads the built contract bundle's info.version (the running server's announced version is pinned by mcp/test/server-version.test.mjs), with a mutant for the server, one contract file, module.xml alone and a lock's
 # packages entry. The module.xml version is also pinned by package-files.test.sh. Needs bash and python3. Prints one PASS or FAIL
 # line per case.
@@ -24,7 +24,7 @@ check() {
   if result=$("$@" 2>&1); then pass "$name"; else fail "$name: $result"; fi
 }
 
-# version_check <dir>: the package's version, 1.0.0 (the owner's ruling for the entry's first release), is the same in every place that
+# version_check <dir>: the package's version, 1.0.1 (the entry's release after 1.0.0), is the same in every place that
 # holds one literally: module.xml, the info.version of every contract file, the version of mcp/ and of web/ (package.json and each
 # lock's root and packages[""] entry) and the version mcp/src/server.ts announces to clients. Each place that differs is printed with both
 # versions. The other packages' own versions (the Superset engine spec, synthetic fixtures of other tests) are not read.
@@ -33,7 +33,7 @@ version_check() {
 import json, os, re, sys
 import xml.etree.ElementTree as ET
 root = sys.argv[1]
-want = "1.0.0"
+want = "1.0.1"
 bad = []
 def differs(place, got):
     if got != want:
@@ -60,22 +60,22 @@ if bad:
     sys.exit(1)
 PY
 }
-check "version: module.xml, every contract file, mcp/ and web/ package files and locks, and the MCP server's announced version are all 1.0.0" version_check "$root"
+check "version: module.xml, every contract file, mcp/ and web/ package files and locks, and the MCP server's announced version are all 1.0.1" version_check "$root"
 
 # bundle_check: the published contract, as the release tree builds it (ci/contract.py bundle, the call of ci/release-tree.sh), carries
-# info.version 1.0.0: the version a reader of contract/ocudocket-api.json sees, read from the built file, not from the sources.
+# info.version 1.0.1: the version a reader of contract/ocudocket-api.json sees, read from the built file, not from the sources.
 bundle_check() {
   local out=$tmp/ocudocket-api.json said
   said=$(python3 "$root/ci/contract.py" bundle "$out" "$root" 2>&1) || { echo "ci/contract.py bundle failed: $said"; return 1; }
   python3 - "$out" <<'PY'
 import json, sys
 got = json.load(open(sys.argv[1]))["info"]["version"]
-if got != "1.0.0":
-    print("the bundle's info.version is %r, not '1.0.0'" % got)
+if got != "1.0.1":
+    print("the bundle's info.version is %r, not '1.0.1'" % got)
     sys.exit(1)
 PY
 }
-check "the published contract bundle (ci/contract.py bundle) announces info.version 1.0.0" bundle_check
+check "the published contract bundle (ci/contract.py bundle) announces info.version 1.0.1" bundle_check
 
 # version_tree <name>: a copy of the files version_check reads in $tmp/version-<name>.
 version_tree() {
@@ -112,11 +112,11 @@ PY
     fail "version mutant $name: wanted $wanted named: $out"
   fi
 }
-version_mutant "server.ts at 0.1.0" mcp/src/server.ts "version: '1.0.0' }" "version: '0.1.0' }" "mcp/src/server.ts McpServer version is '0.1.0', not '1.0.0'"
-version_mutant "one contract file at 0.1.0" contract/strip.json '"version": "1.0.0"' '"version": "0.1.0"' "contract/strip.json info.version is '0.1.0', not '1.0.0'"
-version_mutant "module.xml at 1.0.1" module.xml "<Version>1.0.0</Version>" "<Version>1.0.1</Version>" "module.xml Version is '1.0.1', not '1.0.0'"
-version_mutant "a lock's packages entry at 0.1.0" web/package-lock.json '"version": "1.0.0",
+version_mutant "server.ts at 0.1.0" mcp/src/server.ts "version: '1.0.1' }" "version: '0.1.0' }" "mcp/src/server.ts McpServer version is '0.1.0', not '1.0.1'"
+version_mutant "one contract file at 0.1.0" contract/strip.json '"version": "1.0.1"' '"version": "0.1.0"' "contract/strip.json info.version is '0.1.0', not '1.0.1'"
+version_mutant "module.xml at 1.0.2" module.xml "<Version>1.0.1</Version>" "<Version>1.0.2</Version>" "module.xml Version is '1.0.2', not '1.0.1'"
+version_mutant "a lock's packages entry at 0.1.0" web/package-lock.json '"version": "1.0.1",
       "license"' '"version": "0.1.0",
-      "license"' "web/package-lock.json packages[\"\"].version is '0.1.0', not '1.0.0'"
+      "license"' "web/package-lock.json packages[\"\"].version is '0.1.0', not '1.0.1'"
 
 [ "$fails" -eq 0 ]
