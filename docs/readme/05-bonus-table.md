@@ -14,3 +14,4 @@ Each row is subject to the contest's published bonus definitions.
 | Find a Bug in Supply Chain Orchestrator | https://github.com/intersystems-community/sco-bug-reports/issues/7 and https://github.com/intersystems-community/sco-bug-reports/issues/8 | + |
 | Complete the Survey | The contest survey was completed on December 19, 2026, with this entry's Open Exchange link. | + |
 | First Article on Developer Community | [From issue to decision: what happens after Supply Chain Orchestrator raises an issue](https://community.intersystems.com/post/issue-decision-what-happens-after-supply-chain-orchestrator-raises-issue) | + |
+| Second Article on Developer Community | [Three arrival dates, one delivery record: the back-test behind OcuDocket's estimated arrival](https://community.intersystems.com/post/three-arrival-dates-one-delivery-record-back-test-behind-ocudockets-estimated-arrival) | + |

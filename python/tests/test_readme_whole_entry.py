@@ -272,6 +272,14 @@ PLACED_ROWS = [
         ),
         '+',
     ),
+    (
+        'Second Article on Developer Community',
+        (
+            "[Three arrival dates, one delivery record: the back-test behind OcuDocket's estimated "
+            'arrival](https://community.intersystems.com/post/three-arrival-dates-one-delivery-record-back-test-behind-ocudockets-estimated-arrival)'
+        ),
+        '+',
+    ),
 ]
 
 
@@ -1004,10 +1012,11 @@ class WholeEntryTest(CopyAndMutant, unittest.TestCase):
         self.red(check_placed, self.in_part("05-bonus-table.md", "the view is a KPI of the product's KPI framework", "the view is a KPI"), "Community Idea")
         self.red(check_placed, self.in_part("05-bonus-table.md", "was completed on December 19, 2026", "was completed on December 20, 2026"), "Complete the Survey")
         self.red(check_placed, self.in_part("05-bonus-table.md", "From issue to decision:", "From issue to a decision:"), "First Article on Developer Community")
+        self.red(check_placed, self.in_part("05-bonus-table.md", "Three arrival dates, one delivery record:", "Three arrival dates and one delivery record:"), "Second Article on Developer Community")
 
         def extra_row(root):
             with open(os.path.join(root, README_DIR, "05-bonus-table.md"), "a", encoding="utf-8") as handle:
-                handle.write("| Second Article on Developer Community | x | + |\n")
+                handle.write("| Video | x | + |\n")
 
         self.red(check_placed, extra_row, "no owner-approved words")
         self.red(check_placed, self.in_part("05-bonus-table.md", "So do the weather feed", "So does the weather feed"), "Embedded Python")
