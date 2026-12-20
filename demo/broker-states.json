@@ -81,10 +81,11 @@
       "%04",
       {
        "alt": [
-        "OCUDOCKETINVENTORY%04en2729274661",
-        "OCUDOCKETINVENTORY%04en3663539795",
-        "OCUDOCKETONTIME%04en2272104260",
-        "OCUDOCKETSALESLINES%04en2406675638",
+        "OCUDOCKETINVENTORY%04en1717630704",
+        "OCUDOCKETINVENTORY%04en3091352686",
+        "OCUDOCKETINVENTORY%04en3254362547",
+        "OCUDOCKETONTIME%04en3184242209",
+        "OCUDOCKETSALESLINES%04en521094851",
         "OCUDOCKETSALESORDERS%04en504022294",
         "OCUDOCKETSUPPLYSHIPMENTS%04en220823893"
        ]
@@ -184,10 +185,11 @@
       "%04",
       {
        "alt": [
-        "OCUDOCKETINVENTORY%04en2729274661",
-        "OCUDOCKETINVENTORY%04en3663539795",
-        "OCUDOCKETONTIME%04en2272104260",
-        "OCUDOCKETSALESLINES%04en2406675638",
+        "OCUDOCKETINVENTORY%04en1717630704",
+        "OCUDOCKETINVENTORY%04en3091352686",
+        "OCUDOCKETINVENTORY%04en3254362547",
+        "OCUDOCKETONTIME%04en3184242209",
+        "OCUDOCKETSALESLINES%04en521094851",
         "OCUDOCKETSALESORDERS%04en504022294",
         "OCUDOCKETSUPPLYSHIPMENTS%04en220823893"
        ]
@@ -303,10 +305,11 @@
       "%04",
       {
        "alt": [
-        "OcuDocketInventory%04en2729274661",
-        "OcuDocketInventory%04en3663539795",
-        "OcuDocketOnTime%04en2272104260",
-        "OcuDocketSalesLines%04en2406675638",
+        "OcuDocketInventory%04en1717630704",
+        "OcuDocketInventory%04en3091352686",
+        "OcuDocketInventory%04en3254362547",
+        "OcuDocketOnTime%04en3184242209",
+        "OcuDocketSalesLines%04en521094851",
         "OcuDocketSalesOrders%04en504022294",
         "OcuDocketSupplyShipments%04en220823893"
        ]
@@ -314,8 +317,8 @@
       "%04ASC%040%04",
       {
        "alt": [
-        "row",
-        "col"
+        "col",
+        "row"
        ]
       },
       "%04",
@@ -412,10 +415,11 @@
      [
       {
        "alt": [
-        "OcuDocketInventory%04en2729274661",
-        "OcuDocketInventory%04en3663539795",
-        "OcuDocketOnTime%04en2272104260",
-        "OcuDocketSalesLines%04en2406675638",
+        "OcuDocketInventory%04en1717630704",
+        "OcuDocketInventory%04en3091352686",
+        "OcuDocketInventory%04en3254362547",
+        "OcuDocketOnTime%04en3184242209",
+        "OcuDocketSalesLines%04en521094851",
         "OcuDocketSalesOrders%04en504022294",
         "OcuDocketSupplyShipments%04en220823893"
        ]
@@ -436,6 +440,267 @@
       {
        "slot": "index"
       }
+     ]
+    ],
+    [
+     "WARG_9",
+     [
+      "SC"
+     ]
+    ],
+    [
+     "WARG_10",
+     [
+      {
+       "slot": "counter"
+      }
+     ]
+    ]
+   ]
+  },
+  {
+   "name": "refresh-182",
+   "fields": [
+    [
+     "WARGC",
+     [
+      "10"
+     ]
+    ],
+    [
+     "WEVENT",
+     [
+      {
+       "slot": "event"
+      }
+     ]
+    ],
+    [
+     "WARG_1",
+     [
+      "182"
+     ]
+    ],
+    [
+     "WARG_2",
+     [
+      "ReallyRefreshContents"
+     ]
+    ],
+    [
+     "WARG_3",
+     [
+      ""
+     ]
+    ],
+    [
+     "WARG_4",
+     [
+      "1"
+     ]
+    ],
+    [
+     "WARG_5",
+     [
+      "%25DeepSee.UserPortal.DashboardViewer%01%25ZEN.Component.hgroup%01%25ZEN.Component.vgroup%01%25ZEN.Component.pane%01%25ZEN.Component.group%01%25ZEN.Component.snapGrid%01%25DeepSee.Component.Widget.pivot%01%25DeepSee.Component.pivotLevel%01%25DeepSee.Component.pivotTable%041%011%01%042%0137%01%042%0138%01%043%0150%01%044%0151%01%045%0164%01%046%0165%01%047%01174%01%042%01178%01%048%01180%01%048%01181%01%049%01182%01"
+     ]
+    ],
+    [
+     "WARG_6",
+     [
+      "1542855066%011%01%01%01%01%01%25ZEN.SVGComponent.timeRangeControl%2C%25ZEN.SVGComponent.barChart%2C%25DeepSee.UserPortal.DashboardViewer%01Dashboard%20Viewer%01%01_CSP.UI.Portal.About.zen%3FUSERPORTAL%3D1%01%01%01%01%01%01%011000%011%010%01%01%01%01top%01%01%01-1%01%01%01%01%013%01%01SC%01%01demo%01%7Bbackground%3A%20%7Bstyle%3A'background%3Awhite%3B'%7D%2Cheader%3A%20%7Btext%3A'%24type'%7D%2Cfooter%3A%20%7Btext%3A'%24owner'%7D%2Ctitle%3A%20%7Btext%3A'%24title'%7D%2Cimage%3A%20%7Bsrc%3A'deepsee%2Fds2_dashboard_44.png'%2CimageStyle%3A'width%3A64px%3Bheight%3A64px%3B'%7D%7D%01%01%0110%0110%01%010%010%01OcuDocket%2FOcuDocket%20KPIs.dashboard%01%011%010%01%011%011%01OcuDocket%20KPIs%01OcuDocket%20KPIs%010%010%011%010%011%010%010%01zendiv%01%01%01page%01%010%01100%25%010%01%01zenHint%01%01_DeepSee.UserPortal.Home.zen%010%010%010%010%010%01%01zenLabel%01zenLabelDisabled%01top%01%010%01",
+      {
+       "slot": "t22"
+      },
+      "%010%01You%20are%20not%20permitted%20to%20perform%20this%20action%010%01191%010%010%010%01%01%01%01%01%01%01%01%01%01%01%010%010%01%010.5in%010.5in%010.5in%010.5in%01%01portrait%018.5x11%20in%011%01%010%010%01%01%01%01%01%011%011%01%010%01_CSP.Portal.SourceControl.Dialog.Manager.zen%01HTML%01_CSP.Portal.SourceControl.Dialog.ServerOutput.zen%010%01",
+      {
+       "slot": "digits"
+      },
+      "%01%24Temp%2FDashboard%2F%01%23(%25page.StdTitle)%23%01%01%01%01%010%01%01%010%011%011%01demo%01%01_DeepSee.UserPortal.DashboardViewer.zen%011%011px%20solid%20%23F0F0F0%01%23F0F0F0%01solid%01edit%011%011%01%01%010%01%01%01%01100%25%010%010%042521056755%0137%01contentsOuter%01%011%01%01%01%01%01%01%01top%01-1%01%010%010%010%010%01contentsOuter%01%01%01group%01%01%010%01%01zenHint%01%01%01zenLabel%01zenLabelDisabled%01top%01%01",
+      {
+       "slot": "t22"
+      },
+      "%01%01%01%01%01%01%01%01%01%010%010%011%01%01%01%01%011%01%042521056755%0138%01contentsInner%01%0137%01%01%01%01%01%01%01top%01-1%01%010%010%010%010%01contentsInner%01%01%01group%01%01%010%01%01zenHint%01%01%01zenLabel%01zenLabelDisabled%01top%01%01",
+      {
+       "slot": "t22"
+      },
+      "%01%01%01%01%01%01%01%01%01%010%010%011%01%01%01%01%011%01%042521056755%0150%01contentsRight%01%0138%01%01%01%01%01%01%01%01-1%01%010%010%010%010%01zendiv%01%01%01group%01%01%010%01%01zenHint%01%01%01zenLabel%01zenLabelDisabled%01top%01%01",
+      {
+       "slot": "t22"
+      },
+      "%01%01%01%01%01%01%01%01%01%010%010%011%01%01%01%01%011%01%043306517082%0151%01%01%0150%01%01%01%01%01%01%01%01-1%01%010%010%010%010%01zendiv%01%01%01group%01%01%010%01%01zenHint%01%01%01zenLabel%01zenLabelDisabled%01top%01%01",
+      {
+       "slot": "t22"
+      },
+      "%01%01%01%01%01%01%01%01%01%010%01contentsRightPane%010%011%01%01%01%01%011%01%042521056755%0164%01desktopGroup%01%0151%01%01%01%01%01%01%01%01-1%01%010%010%010%010%01zendiv%01%01%01group%01%01200%010%01%01zenHint%01%01%01zenLabel%01zenLabelDisabled%01top%01%01",
+      {
+       "slot": "t22"
+      },
+      "%01%01%01zenPage.widgetSelected(zenEvent%2C'')%3B%01%01%01%01%01%01%010%010%011%01%01%01%01%011%01500%04413071784%0165%01desktop%01%0164%01%01%01%01-1%0110%01%01%01%010%010%010%010%01activeGroup%01%01%01snapGrid%01%010%01%01zenHint%01%01%01zenLabel%01zenLabelDisabled%01%01%01%01%01%01%01%01%01%010%010%0110%01%01%011%01%01%01%01%011%01%042121805451%01174%01%24widget_7%01OnTime%0165%01%01%01%01%23F0F0F0%01%01%01%01top%010%01none%01-1%01%01%01%01%01%015%01%23F0F0F0%01%01%01",
+      {
+       "alt": [
+        "",
+        "%25FILTER%20(%5BExpiry%5D.%5BH1%5D.%5BStatus%5D.%26%5BExpired%5D)%20",
+        "%25FILTER%20(%5BSupplier%5D.%5BH1%5D.%5BSupplier%5D.%26%5BSUP-0001%5D)%20",
+        "%25FILTER%20(%5BSupplier%5D.%5BH1%5D.%5BSupplier%5D.%26%5BSUP-0002%5D)%20",
+        "%25FILTER%20(%5BSupplier%5D.%5BH1%5D.%5BSupplier%5D.%26%5BSUP-0003%5D)%20",
+        "%25FILTER%20(%5BSupplier%5D.%5BH1%5D.%5BSupplier%5D.%26%5BSUP-0004%5D)%20",
+        "%25FILTER%20(%5BSupplier%5D.%5BH1%5D.%5BSupplier%5D.%26%5BSUP-0005%5D)%20",
+        "%25FILTER%20(%5BSupplier%5D.%5BH1%5D.%5BSupplier%5D.%26%5BSUP-0006%5D)%20"
+       ]
+      },
+      "%01",
+      {
+       "slot": "small"
+      },
+      "%01",
+      {
+       "slot": "small"
+      },
+      "%01",
+      {
+       "alt": [
+        "",
+        "59.550561797752806",
+        "63.6986301369863",
+        "89.4927536231884",
+        "92.66409266409266",
+        "94.40789473684211",
+        "97.39776951672863"
+       ]
+      },
+      "%01",
+      {
+       "alt": [
+        "",
+        "Lots",
+        "On-time%20share%20(%25)"
+       ]
+      },
+      "%01%01OcuDocket%2FOn-time%20share%20by%20supplier.pivot%010%010%010%010%01dragGroup%01%01%01%01%01%010%01group%01%010%010%010%01On-time%20share%20by%20supplier%01FT%01%010%01%01zenHint%01%015%016%01%010%01images%2FMacCloseX.png%01%0116%01images%2FMacIconifyDash.png%01%0116%01images%2FMacIconifyDash.png%01%0116%01images%2FMacFullScreenPlus.png%01%0116%01images%2FMacIconifyDash.png%01%0116%01images%2FgrayDragResize.png%0116%010%01%01zenLabel%01zenLabelDisabled%01top%01%011%01",
+      {
+       "slot": "t22"
+      },
+      "%01right%01%01table%010%0196%010%01%01%01%01zenThis.abortClose()%3B%20zenThis.closeWidget()%3B%01%01%01%01%01zenPage.getComponent(174).adjustSizes(false)%3B%01%01%01zenThis.setModifiedIfDragged()%3B%01zenThis.initializeHomeRowCol()%3B%011%011%01%01%01%01%010%01OcuDocket%2FOn-time%20share%20by%20supplier.pivot%01chart%01%01%010%011%010%013%01",
+      {
+       "slot": "t50"
+      },
+      "%01%010%011%010%010%011%010%01%01%01%01barChart%01backgroundStyle%2CplotAreaStyle%2CplotEdgeStyle%2CtitleAlign%2CtitleStyle%2CsubtitleStyle%2CtitleBoxStyle%2CborderStyle%2CstripesVisible%2CstripeStyle%2CseriesColorsOverride%2CseriesColorScheme%2CgridStyle%2ClabelStyle%2CmaxLabelLen%2CaxisTitleStyle%2CvalueLabelStyle%2CvalueBoxStyle%2CplotStyle%2ClineStyle%2CmarkerStyle%01%01%01%01pivot%011%012267822161%01%01%042521056755%01178%01%24widget_7%2Fmain%01%01174%01%01%01%01%01%01%01top%01-1%01%010%010%010%010%01zendiv%01%01%01group%01%01%010%01%01zenHint%01%01%01zenLabel%01zenLabelDisabled%01top%01%01",
+      {
+       "slot": "t22"
+      },
+      "%01%01%01%01%01%01%01%01%01%010%010%011%01%01%01%01%011%01%042692284612%01181%01%01%01%01%010%010%01%01%01%01%01%01%010%01%011%01%010%01%01%01%010%01%01%01%01%01%01%01%01%01BDESC%010%01%01%010%01%010%01%010%01%01%010%042692284612%01180%01%01%01%01%010%010%01%01%01%01%01%01%010%01%011%01%010%01%01%01%010%01%01%01%01%01%01%01%01%01BDESC%010%01%01%010%01%010%01%010%01%01%010%041425764322%01182%01%24widget_7%2Ftable%01%01178%01%01",
+      {
+       "alt": [
+        "",
+        "OcuDocketInventory",
+        "OcuDocketOnTime"
+       ]
+      },
+      "%01",
+      {
+       "alt": [
+        "",
+        "en1717630704",
+        "en3184242209"
+       ]
+      },
+      "%01",
+      {
+       "slot": "counter"
+      },
+      "%011%01%011%010%011%01%01%01.12%01%01%01%01%01%01%01%01%01%01%01%01%01%011%010%01%01",
+      {
+       "slot": "small"
+      },
+      "%0122%01%01120%010%01%01181%011%01%011%01%01%01sum%010%010%01%01%010%01OCUDOCKETONTIME%01OcuDocketOnTime%01-1%011%01",
+      {
+       "slot": "blob"
+      },
+      "%01",
+      {
+       "alt": [
+        "",
+        "%5Bobject%20Object%5D"
+       ]
+      },
+      "%01manual%01OcuDocket%2FOn-time%20share%20by%20supplier.pivot%01%010%01%01%011%010%01dsPivotEnclosingDiv%01%01%01%01%01%01%01%01%01%01%01%01%01%01%010%01%011%01%011%01%01zenHint%01%011%010%010%012500%01%01%01zenLabel%01zenLabelDisabled%01%01%011%01%01%01%01%01100%01%01%01multi%010%01ASC%01table%01400%01%01",
+      {
+       "slot": "blob"
+      },
+      "%01columns%01%01%01%01%01zenPage.getComponent(174).cellClickHandler(pivot)%3B%01%01%01return%20zenPage.getComponent(174).drillHandler(pivot)%3B%01%01%01zenPage.getComponent(174).listingSelectHandler(pivot)%3B%01%01%01%010%01%01%01%01%01100%01%01",
+      {
+       "slot": "digits"
+      },
+      "%01%01%010%0125%01%01%01%01%01%01%01%01%01%01%01%01",
+      {
+       "alt": [
+        "",
+        "Calculating...",
+        "Computing%20axes...",
+        "Preparing%20final%20result...",
+        "Working..."
+       ]
+      },
+      "%01",
+      {
+       "slot": "small"
+      },
+      "%01",
+      {
+       "slot": "small"
+      },
+      "%01en3184242209%010%01",
+      {
+       "slot": "small"
+      },
+      "%01SELECT%010%010%01",
+      {
+       "slot": "blob"
+      },
+      "%01180%01%01%01",
+      {
+       "slot": "small"
+      },
+      "%01%011%01%01sum%01page%010%010%01rgb(47%2C98%2C128)%01white%01",
+      {
+       "alt": [
+        "",
+        "1%2C1%2C1%2C1%2C0%2C0",
+        "2%2C1%2C2%2C1%2C0%2C0",
+        "3%2C1%2C3%2C1%2C0%2C0",
+        "4%2C1%2C4%2C1%2C0%2C0",
+        "5%2C1%2C5%2C1%2C0%2C0",
+        "6%2C1%2C6%2C1%2C0%2C0"
+       ]
+      },
+      "%01%01%010%010%01%011%01%011%010%010%010%011%010%01%010%01%011%01%010%01ASC%01%010%01background-color%3Awhite%01%01",
+      {
+       "alt": [
+        "",
+        "0",
+        "497.2117024755909",
+        "59.55",
+        "63.70",
+        "89.49",
+        "92.66",
+        "94.41",
+        "97.40"
+       ]
+      },
+      "%01%01WITH%20MEMBER%20%5BMeasures%5D.%5BOn-time%20share%20(%25)%5D%20AS%20'IIF((%5BMeasures%5D.%5BShipments%5D%2C%5BDelivery%5D.%5BH1%5D.%5BDelivered%5D.%26%5BDelivered%5D)%3E0%2C100*(%5BMeasures%5D.%5BShipments%5D%2C%5BOnTime%5D.%5BH1%5D.%5BOnTime%5D.%26%5BOnTime%5D)%2F(%5BMeasures%5D.%5BShipments%5D%2C%5BDelivery%5D.%5BH1%5D.%5BDelivered%5D.%26%5BDelivered%5D)%2C%22%22)'%2C%20FORMAT_STRING%3D'%23.%23'%20SELECT%20%7B%5BMeasures%5D.%5BOn-time%20share%20(%25)%5D%7D%20ON%200%2C%20%7B%5BSupplier%5D.%5BH1%5D.%5BSupplier%5D.Members%7D%20ON%201%20FROM%20%5BOcuDocketOnTime%5D%01%01%011%01"
+     ]
+    ],
+    [
+     "WARG_7",
+     [
+      ""
+     ]
+    ],
+    [
+     "WARG_8",
+     [
+      ""
      ]
     ],
     [
@@ -508,7 +773,7 @@
       {
        "slot": "t22"
       },
-      "%010%01You%20are%20not%20permitted%20to%20perform%20this%20action%010%01173%010%010%010%01%01%01%01%01%01%01%01%01%01%01%010%010%01%010.5in%010.5in%010.5in%010.5in%01%01portrait%018.5x11%20in%011%01%010%010%01%01%01%01%01%011%011%01%010%01_CSP.Portal.SourceControl.Dialog.Manager.zen%01HTML%01_CSP.Portal.SourceControl.Dialog.ServerOutput.zen%010%01",
+      "%010%01You%20are%20not%20permitted%20to%20perform%20this%20action%010%01191%010%010%010%01%01%01%01%01%01%01%01%01%01%01%010%010%01%010.5in%010.5in%010.5in%010.5in%01%01portrait%018.5x11%20in%011%01%010%010%01%01%01%01%01%011%011%01%010%01_CSP.Portal.SourceControl.Dialog.Manager.zen%01HTML%01_CSP.Portal.SourceControl.Dialog.ServerOutput.zen%010%01",
       {
        "slot": "digits"
       },
@@ -532,19 +797,88 @@
       {
        "slot": "t22"
       },
-      "%01%01%01zenPage.widgetSelected(zenEvent%2C'')%3B%01%01%01%01%01%01%010%010%011%01%01%01%01%011%01500%04413071784%0165%01desktop%01%0164%01%01%01%01-1%0110%01%01%01%010%010%010%010%01activeGroup%01%01%01snapGrid%01%010%01%01zenHint%01%01%01zenLabel%01zenLabelDisabled%01%01%01%01%01%01%01%01%01%010%010%0110%01%01%011%01%01%01%01%011%01%042121805451%01156%01%24widget_6%01OnTime%0165%01%01%01%01%23F0F0F0%01%01%01%01top%010%01none%01-1%01%01%01%01%01%015%01%23F0F0F0%01%01%01%01%01%01%01%01%01OcuDocket%2FOn-time%20share%20by%20supplier.pivot%010%010%010%010%01dragGroup%01%01%01%01%01%010%01group%01%010%010%010%01On-time%20share%20by%20supplier%01FT%01%010%01%01zenHint%01%015%016%01%010%01images%2FMacCloseX.png%01%0116%01images%2FMacIconifyDash.png%01%0116%01images%2FMacIconifyDash.png%01%0116%01images%2FMacFullScreenPlus.png%01%0116%01images%2FMacIconifyDash.png%01%0116%01images%2FgrayDragResize.png%0116%010%01%01zenLabel%01zenLabelDisabled%01top%01%011%01",
+      "%01%01%01zenPage.widgetSelected(zenEvent%2C'')%3B%01%01%01%01%01%01%010%010%011%01%01%01%01%011%01500%04413071784%0165%01desktop%01%0164%01%01%01%01-1%0110%01%01%01%010%010%010%010%01activeGroup%01%01%01snapGrid%01%010%01%01zenHint%01%01%01zenLabel%01zenLabelDisabled%01%01%01%01%01%01%01%01%01%010%010%0110%01%01%011%01%01%01%01%011%01%042121805451%01156%01%24widget_6%01Revenue%0165%01%01%01%01%23F0F0F0%01%01%01%01top%010%01none%01-1%01%01%01%01%01%015%01%23F0F0F0%01%01%01",
+      {
+       "alt": [
+        "",
+        "%25FILTER%20(%5BBasket%5D.%5BH1%5D.%5BBasket%5D.%26%5BChocolate%20Deluxe%20Basket%5D)%20",
+        "%25FILTER%20(%5BBasket%5D.%5BH1%5D.%5BBasket%5D.%26%5BClassic%20Holiday%20Cookie%20Basket%5D)%20",
+        "%25FILTER%20(%5BBasket%5D.%5BH1%5D.%5BBasket%5D.%26%5BFireside%20Snack%20Box%5D)%20",
+        "%25FILTER%20(%5BBasket%5D.%5BH1%5D.%5BBasket%5D.%26%5BGingerbread%20House%20Kit%20Basket%5D)%20",
+        "%25FILTER%20(%5BBasket%5D.%5BH1%5D.%5BBasket%5D.%26%5BNutcracker%20Nut%20Sampler%5D)%20",
+        "%25FILTER%20(%5BBasket%5D.%5BH1%5D.%5BBasket%5D.%26%5BOffice%20Party%20Sharing%20Tray%5D)%20",
+        "%25FILTER%20(%5BBasket%5D.%5BH1%5D.%5BBasket%5D.%26%5BPeppermint%20Lovers%20Basket%5D)%20",
+        "%25FILTER%20(%5BBasket%5D.%5BH1%5D.%5BBasket%5D.%26%5BWinter%20Wonderland%20Grand%20Basket%5D)%20",
+        "%25FILTER%20(%5BExpiry%5D.%5BH1%5D.%5BStatus%5D.%26%5BExpired%5D)%20"
+       ]
+      },
+      "%01",
+      {
+       "slot": "small"
+      },
+      "%01",
+      {
+       "slot": "small"
+      },
+      "%01",
+      {
+       "alt": [
+        "",
+        "26091.3",
+        "31491",
+        "38510.37",
+        "38781.38",
+        "43991.2",
+        "50370.84",
+        "53091.15",
+        "79641.15"
+       ]
+      },
+      "%01",
+      {
+       "alt": [
+        "",
+        "Lots",
+        "Revenue"
+       ]
+      },
+      "%01%01OcuDocket%2FRevenue%20by%20basket.pivot%010%010%010%010%01dragGroup%01%01%01%01%01%010%01group%01%010%010%010%01Revenue%20by%20basket%01FT%01%010%01%01zenHint%01%010%016%01%010%01images%2FMacCloseX.png%01%0116%01images%2FMacIconifyDash.png%01%0116%01images%2FMacIconifyDash.png%01%0116%01images%2FMacFullScreenPlus.png%01%0116%01images%2FMacIconifyDash.png%01%0116%01images%2FgrayDragResize.png%0116%010%01%01zenLabel%01zenLabelDisabled%01top%01%011%01",
       {
        "slot": "t22"
       },
-      "%01right%01%01table%010%0196%010%01%01%01%01zenThis.abortClose()%3B%20zenThis.closeWidget()%3B%01%01%01%01%01zenPage.getComponent(156).adjustSizes(false)%3B%01%01%01zenThis.setModifiedIfDragged()%3B%01zenThis.initializeHomeRowCol()%3B%011%011%01%01%01%01%010%01OcuDocket%2FOn-time%20share%20by%20supplier.pivot%01chart%01%01%010%011%010%013%01",
+      "%01right%01%01table%010%0196%010%01%01%01%01zenThis.abortClose()%3B%20zenThis.closeWidget()%3B%01%01%01%01%01zenPage.getComponent(156).adjustSizes(false)%3B%01%01%01zenThis.setModifiedIfDragged()%3B%01zenThis.initializeHomeRowCol()%3B%011%011%01%01%01%01%010%01OcuDocket%2FRevenue%20by%20basket.pivot%01chart%01%01%010%011%010%013%01",
       {
        "slot": "t50"
       },
-      "%01%010%011%010%010%011%010%01%01%01%01barChart%01backgroundStyle%2CplotAreaStyle%2CplotEdgeStyle%2CtitleAlign%2CtitleStyle%2CsubtitleStyle%2CtitleBoxStyle%2CborderStyle%2CstripesVisible%2CstripeStyle%2CseriesColorsOverride%2CseriesColorScheme%2CgridStyle%2ClabelStyle%2CmaxLabelLen%2CaxisTitleStyle%2CvalueLabelStyle%2CvalueBoxStyle%2CplotStyle%2ClineStyle%2CmarkerStyle%01%01%01%01pivot%011%012267822161%01%01%042521056755%01160%01%24widget_6%2Fmain%01%01156%01%01%01%01%01%01%01top%01-1%01%010%010%010%010%01zendiv%01%01%01group%01%01%010%01%01zenHint%01%01%01zenLabel%01zenLabelDisabled%01top%01%01",
+      "%01%010%011%010%010%011%010%01%01%01%01columnChart%01backgroundStyle%2CplotAreaStyle%2CplotEdgeStyle%2CtitleAlign%2CtitleStyle%2CsubtitleStyle%2CtitleBoxStyle%2CborderStyle%2CstripesVisible%2CstripeStyle%2CseriesColorsOverride%2CseriesColorScheme%2CgridStyle%2ClabelStyle%2CmaxLabelLen%2CaxisTitleStyle%2CvalueLabelStyle%2CvalueBoxStyle%2CplotStyle%2ClineStyle%2CmarkerStyle%01%01%01%01pivot%011%01648828185%01%01%042521056755%01160%01%24widget_6%2Fmain%01%01156%01%01%01%01%01%01%01top%01-1%01%010%010%010%010%01zendiv%01%01%01group%01%01%010%01%01zenHint%01%01%01zenLabel%01zenLabelDisabled%01top%01%01",
       {
        "slot": "t22"
       },
-      "%01%01%01%01%01%01%01%01%01%010%010%011%01%01%01%01%011%01%042692284612%01163%01%01%01%01%010%010%01%01%01%01%01%01%010%01%011%01%010%01%01%01%010%01%01%01%01%01%01%01%01%01BDESC%010%01%01%010%01%010%01%010%01%01%010%042692284612%01162%01%01%01%01%010%010%01%01%01%01%01%01%010%01%011%01%010%01%01%01%010%01%01%01%01%01%01%01%01%01BDESC%010%01%01%010%01%010%01%010%01%01%010%041425764322%01164%01%24widget_6%2Ftable%01%01160%01%01%01%010%011%01%011%010%011%01%01%01.12%01%01%01%01%01%01%01%01%01%01%01%01%01%011%010%01%011%0122%01%01120%010%01%01163%011%01%011%01%01%01sum%010%010%01%01%010%01OCUDOCKETONTIME%01OcuDocketOnTime%01-1%011%01",
+      "%01%01%01%01%01%01%01%01%01%010%010%011%01%01%01%01%011%01%042692284612%01163%01%01%01%01%010%010%01%01%01%01%01%01%010%01%011%01%010%01%01%01%010%01%01%01%01%01%01%01%01%01BDESC%010%01%01%010%01%010%01%010%01%01%010%042692284612%01162%01%01%01%01%010%010%01%01%01%01%01%01%010%01%011%01%010%01%01%01%010%01%01%01%01%01%01%01%01%01BDESC%010%01%01%010%01%010%01%010%01%01%010%041425764322%01164%01%24widget_6%2Ftable%01%01160%01%01",
+      {
+       "alt": [
+        "",
+        "OcuDocketInventory",
+        "OcuDocketSalesLines"
+       ]
+      },
+      "%01",
+      {
+       "alt": [
+        "",
+        "en1717630704",
+        "en521094851"
+       ]
+      },
+      "%01",
+      {
+       "slot": "counter"
+      },
+      "%011%01%011%010%011%01%01%01.12%01%01%01%01%01%01%01%01%01%01%01%01%01%011%010%01%01",
+      {
+       "slot": "small"
+      },
+      "%0122%01%01120%010%01%01163%011%01%011%01%01%01sum%010%010%01%01%010%01OCUDOCKETSALESLINES%01OcuDocketSalesLines%01-1%011%01",
       {
        "slot": "blob"
       },
@@ -555,7 +889,7 @@
         "%5Bobject%20Object%5D"
        ]
       },
-      "%01manual%01OcuDocket%2FOn-time%20share%20by%20supplier.pivot%01%010%01%01%011%010%01dsPivotEnclosingDiv%01%01%01%01%01%01%01%01%01%01%01%01%01%01%010%01%011%01%011%01%01zenHint%01%011%010%010%012500%01%01%01zenLabel%01zenLabelDisabled%01%01%011%01%01%01%01%01100%01%01%01multi%010%01ASC%01table%01400%01%01",
+      "%01manual%01OcuDocket%2FRevenue%20by%20basket.pivot%01%010%01%01%011%010%01dsPivotEnclosingDiv%01%01%01%01%01%01%01%01%01%01%01%01%01%01%010%01%011%01%011%01%01zenHint%01%011%010%010%012500%01%01%01zenLabel%01zenLabelDisabled%01%01%011%01%01%01%01%01100%01%01%01multi%010%01ASC%01table%01400%01%01",
       {
        "slot": "blob"
       },
@@ -567,10 +901,10 @@
       {
        "alt": [
         "",
-        "Working...",
         "Calculating...",
+        "Computing%20axes...",
         "Preparing%20final%20result...",
-        "Computing%20axes..."
+        "Working..."
        ]
       },
       "%01",
@@ -581,7 +915,7 @@
       {
        "slot": "small"
       },
-      "%01en2272104260%010%01",
+      "%01en521094851%010%01",
       {
        "slot": "small"
       },
@@ -589,7 +923,40 @@
       {
        "slot": "blob"
       },
-      "%01162%01%01%011%01%011%01%01sum%01page%010%010%01rgb(47%2C98%2C128)%01white%01%01%01%010%010%01%011%01%011%010%010%010%011%010%01%010%01%011%01%010%01ASC%01%010%01background-color%3Awhite%01%01%01%01SELECT%20%7B(%5BMeasures%5D.%5BShipments%5D%2C%5BOnTime%5D.%5BH1%5D.%5BOnTime%5D.%26%5BOnTime%5D)%2C(%5BMeasures%5D.%5BShipments%5D%2C%5BDelivery%5D.%5BH1%5D.%5BDelivered%5D.%26%5BDelivered%5D)%7D%20ON%200%2C%20%7B%5BSupplier%5D.%5BH1%5D.%5BSupplier%5D.Members%7D%20ON%201%20FROM%20%5BOcuDocketOnTime%5D%01%01%011%01"
+      "%01162%01%01%01",
+      {
+       "slot": "small"
+      },
+      "%01%011%01%01sum%01page%010%010%01rgb(47%2C98%2C128)%01white%01",
+      {
+       "alt": [
+        "",
+        "1%2C1%2C1%2C1%2C0%2C0",
+        "2%2C1%2C2%2C1%2C0%2C0",
+        "3%2C1%2C3%2C1%2C0%2C0",
+        "4%2C1%2C4%2C1%2C0%2C0",
+        "5%2C1%2C5%2C1%2C0%2C0",
+        "6%2C1%2C6%2C1%2C0%2C0",
+        "7%2C1%2C7%2C1%2C0%2C0",
+        "8%2C1%2C8%2C1%2C0%2C0"
+       ]
+      },
+      "%01%01%010%010%01%011%01%011%010%010%010%011%010%01%010%01%011%01%010%01ASC%01%010%01background-color%3Awhite%01%01",
+      {
+       "alt": [
+        "",
+        "26%2C091.30",
+        "31%2C491",
+        "361968.39",
+        "38%2C510.37",
+        "38%2C781.38",
+        "43%2C991.20",
+        "50%2C370.84",
+        "53%2C091.15",
+        "79%2C641.15"
+       ]
+      },
+      "%01%01SELECT%20%7B%5BMeasures%5D.%5BRevenue%5D%7D%20ON%200%2C%20%7B%5BBasket%5D.%5BH1%5D.%5BBasket%5D.Members%7D%20ON%201%20FROM%20%5BOcuDocketSalesLines%5D%01%01%011%01"
      ]
     ],
     [
@@ -674,7 +1041,7 @@
       {
        "slot": "t22"
       },
-      "%010%01You%20are%20not%20permitted%20to%20perform%20this%20action%010%01173%010%010%010%01%01%01%01%01%01%01%01%01%01%01%010%010%01%010.5in%010.5in%010.5in%010.5in%01%01portrait%018.5x11%20in%011%01%010%010%01%01%01%01%01%011%011%01%010%01_CSP.Portal.SourceControl.Dialog.Manager.zen%01HTML%01_CSP.Portal.SourceControl.Dialog.ServerOutput.zen%010%01",
+      "%010%01You%20are%20not%20permitted%20to%20perform%20this%20action%010%01191%010%010%010%01%01%01%01%01%01%01%01%01%01%01%010%010%01%010.5in%010.5in%010.5in%010.5in%01%01portrait%018.5x11%20in%011%01%010%010%01%01%01%01%01%011%011%01%010%01_CSP.Portal.SourceControl.Dialog.Manager.zen%01HTML%01_CSP.Portal.SourceControl.Dialog.ServerOutput.zen%010%01",
       {
        "slot": "digits"
       },
@@ -698,19 +1065,78 @@
       {
        "slot": "t22"
       },
-      "%01%01%01zenPage.widgetSelected(zenEvent%2C'')%3B%01%01%01%01%01%01%010%010%011%01%01%01%01%011%01500%04413071784%0165%01desktop%01%0164%01%01%01%01-1%0110%01%01%01%010%010%010%010%01activeGroup%01%01%01snapGrid%01%010%01%01zenHint%01%01%01zenLabel%01zenLabelDisabled%01%01%01%01%01%01%01%01%01%010%010%0110%01%01%011%01%01%01%01%011%01%042121805451%01138%01%24widget_5%01Revenue%0165%01%01%01%01%23F0F0F0%01%01%01%01top%010%01none%01-1%01%01%01%01%01%015%01%23F0F0F0%01%01%01%01%01%01%01%01%01OcuDocket%2FRevenue%20by%20basket.pivot%010%010%010%010%01dragGroup%01%01%01%01%01%010%01group%01%010%010%010%01Revenue%20by%20basket%01FT%01%010%01%01zenHint%01%010%016%01%010%01images%2FMacCloseX.png%01%0116%01images%2FMacIconifyDash.png%01%0116%01images%2FMacIconifyDash.png%01%0116%01images%2FMacFullScreenPlus.png%01%0116%01images%2FMacIconifyDash.png%01%0116%01images%2FgrayDragResize.png%0116%010%01%01zenLabel%01zenLabelDisabled%01top%01%011%01",
+      "%01%01%01zenPage.widgetSelected(zenEvent%2C'')%3B%01%01%01%01%01%01%010%010%011%01%01%01%01%011%01500%04413071784%0165%01desktop%01%0164%01%01%01%01-1%0110%01%01%01%010%010%010%010%01activeGroup%01%01%01snapGrid%01%010%01%01zenHint%01%01%01zenLabel%01zenLabelDisabled%01%01%01%01%01%01%01%01%01%010%010%0110%01%01%011%01%01%01%01%011%01%042121805451%01138%01%24widget_5%01Overdue%0165%01%01%01%01%23F0F0F0%01%01%01%01top%010%01none%01-1%01%01%01%01%01%015%01%23F0F0F0%01%01%01",
+      {
+       "alt": [
+        "",
+        "%25FILTER%20(%5BExpiry%5D.%5BH1%5D.%5BStatus%5D.%26%5BExpired%5D)%20",
+        "%25FILTER%20(%5BOverdue%5D.%5BH1%5D.%5BStatus%5D.%26%5BDelivered%5D)%20",
+        "%25FILTER%20(%5BOverdue%5D.%5BH1%5D.%5BStatus%5D.%26%5BOnTheWay%5D)%20",
+        "%25FILTER%20(%5BOverdue%5D.%5BH1%5D.%5BStatus%5D.%26%5BOverdue%5D)%20"
+       ]
+      },
+      "%01",
+      {
+       "slot": "small"
+      },
+      "%01",
+      {
+       "slot": "small"
+      },
+      "%01",
+      {
+       "alt": [
+        "",
+        "1667",
+        "18",
+        "92"
+       ]
+      },
+      "%01",
+      {
+       "alt": [
+        "",
+        "Lots",
+        "Shipments"
+       ]
+      },
+      "%01%01OcuDocket%2FOverdue%20shipments.pivot%010%010%010%010%01dragGroup%01%01%01%01%01%010%01group%01%010%010%010%01Overdue%20shipments%01FT%01%010%01%01zenHint%01%015%013%01%010%01images%2FMacCloseX.png%01%0116%01images%2FMacIconifyDash.png%01%0116%01images%2FMacIconifyDash.png%01%0116%01images%2FMacFullScreenPlus.png%01%0116%01images%2FMacIconifyDash.png%01%0116%01images%2FgrayDragResize.png%0116%010%01%01zenLabel%01zenLabelDisabled%01top%01%011%01",
       {
        "slot": "t22"
       },
-      "%01right%01%01table%010%0196%010%01%01%01%01zenThis.abortClose()%3B%20zenThis.closeWidget()%3B%01%01%01%01%01zenPage.getComponent(138).adjustSizes(false)%3B%01%01%01zenThis.setModifiedIfDragged()%3B%01zenThis.initializeHomeRowCol()%3B%011%011%01%01%01%01%010%01OcuDocket%2FRevenue%20by%20basket.pivot%01chart%01%01%010%011%010%013%01",
+      "%01right%01%01table%010%0196%010%01%01%01%01zenThis.abortClose()%3B%20zenThis.closeWidget()%3B%01%01%01%01%01zenPage.getComponent(138).adjustSizes(false)%3B%01%01%01zenThis.setModifiedIfDragged()%3B%01zenThis.initializeHomeRowCol()%3B%011%011%01%01%01%01%010%01OcuDocket%2FOverdue%20shipments.pivot%01chart%01%01%010%011%010%013%01",
       {
        "slot": "t50"
       },
-      "%01%010%011%010%010%011%010%01%01%01%01columnChart%01backgroundStyle%2CplotAreaStyle%2CplotEdgeStyle%2CtitleAlign%2CtitleStyle%2CsubtitleStyle%2CtitleBoxStyle%2CborderStyle%2CstripesVisible%2CstripeStyle%2CseriesColorsOverride%2CseriesColorScheme%2CgridStyle%2ClabelStyle%2CmaxLabelLen%2CaxisTitleStyle%2CvalueLabelStyle%2CvalueBoxStyle%2CplotStyle%2ClineStyle%2CmarkerStyle%01%01%01%01pivot%011%01648828185%01%01%042521056755%01142%01%24widget_5%2Fmain%01%01138%01%01%01%01%01%01%01top%01-1%01%010%010%010%010%01zendiv%01%01%01group%01%01%010%01%01zenHint%01%01%01zenLabel%01zenLabelDisabled%01top%01%01",
+      "%01%010%011%010%010%011%010%01%01%01%01columnChart%01backgroundStyle%2CplotAreaStyle%2CplotEdgeStyle%2CtitleAlign%2CtitleStyle%2CsubtitleStyle%2CtitleBoxStyle%2CborderStyle%2CstripesVisible%2CstripeStyle%2CseriesColorsOverride%2CseriesColorScheme%2CgridStyle%2ClabelStyle%2CmaxLabelLen%2CaxisTitleStyle%2CvalueLabelStyle%2CvalueBoxStyle%2CplotStyle%2ClineStyle%2CmarkerStyle%01%01%01%01pivot%011%011123999616%01%01%042521056755%01142%01%24widget_5%2Fmain%01%01138%01%01%01%01%01%01%01top%01-1%01%010%010%010%010%01zendiv%01%01%01group%01%01%010%01%01zenHint%01%01%01zenLabel%01zenLabelDisabled%01top%01%01",
       {
        "slot": "t22"
       },
-      "%01%01%01%01%01%01%01%01%01%010%010%011%01%01%01%01%011%01%042692284612%01145%01%01%01%01%010%010%01%01%01%01%01%01%010%01%011%01%010%01%01%01%010%01%01%01%01%01%01%01%01%01BDESC%010%01%01%010%01%010%01%010%01%01%010%042692284612%01144%01%01%01%01%010%010%01%01%01%01%01%01%010%01%011%01%010%01%01%01%010%01%01%01%01%01%01%01%01%01BDESC%010%01%01%010%01%010%01%010%01%01%010%041425764322%01146%01%24widget_5%2Ftable%01%01142%01%01%01%010%011%01%011%010%011%01%01%01.12%01%01%01%01%01%01%01%01%01%01%01%01%01%011%010%01%011%0122%01%01120%010%01%01145%011%01%011%01%01%01sum%010%010%01%01%010%01OCUDOCKETSALESLINES%01OcuDocketSalesLines%01-1%011%01",
+      "%01%01%01%01%01%01%01%01%01%010%010%011%01%01%01%01%011%01%042692284612%01145%01%01%01%01%010%010%01%01%01%01%01%01%010%01%011%01%010%01%01%01%010%01%01%01%01%01%01%01%01%01BDESC%010%01%01%010%01%010%01%010%01%01%010%042692284612%01144%01%01%01%01%010%010%01%01%01%01%01%01%010%01%011%01%010%01%01%01%010%01%01%01%01%01%01%01%01%01BDESC%010%01%01%010%01%010%01%010%01%01%010%041425764322%01146%01%24widget_5%2Ftable%01%01142%01%01",
+      {
+       "alt": [
+        "",
+        "OcuDocketInventory",
+        "OcuDocketSupplyShipments"
+       ]
+      },
+      "%01",
+      {
+       "alt": [
+        "",
+        "en1717630704",
+        "en220823893"
+       ]
+      },
+      "%01",
+      {
+       "slot": "counter"
+      },
+      "%011%01%011%010%011%01%01%01.12%01%01%01%01%01%01%01%01%01%01%01%01%01%011%010%01%01",
+      {
+       "slot": "small"
+      },
+      "%0122%01%01120%010%01%01145%011%01%011%01%01%01sum%010%010%01%01%010%01OCUDOCKETSUPPLYSHIPMENTS%01OcuDocketSupplyShipments%01-1%011%01",
       {
        "slot": "blob"
       },
@@ -721,7 +1147,7 @@
         "%5Bobject%20Object%5D"
        ]
       },
-      "%01manual%01OcuDocket%2FRevenue%20by%20basket.pivot%01%010%01%01%011%010%01dsPivotEnclosingDiv%01%01%01%01%01%01%01%01%01%01%01%01%01%01%010%01%011%01%011%01%01zenHint%01%011%010%010%012500%01%01%01zenLabel%01zenLabelDisabled%01%01%011%01%01%01%01%01100%01%01%01multi%010%01ASC%01table%01400%01%01",
+      "%01manual%01OcuDocket%2FOverdue%20shipments.pivot%01%010%01%01%011%010%01dsPivotEnclosingDiv%01%01%01%01%01%01%01%01%01%01%01%01%01%01%010%01%011%01%011%01%01zenHint%01%011%010%010%012500%01%01%01zenLabel%01zenLabelDisabled%01%01%011%01%01%01%01%01100%01%01%01multi%010%01ASC%01table%01400%01%01",
       {
        "slot": "blob"
       },
@@ -733,10 +1159,10 @@
       {
        "alt": [
         "",
-        "Working...",
         "Calculating...",
+        "Computing%20axes...",
         "Preparing%20final%20result...",
-        "Computing%20axes..."
+        "Working..."
        ]
       },
       "%01",
@@ -747,7 +1173,7 @@
       {
        "slot": "small"
       },
-      "%01en2406675638%010%01",
+      "%01en220823893%010%01",
       {
        "slot": "small"
       },
@@ -755,7 +1181,30 @@
       {
        "slot": "blob"
       },
-      "%01144%01%01%011%01%011%01%01sum%01page%010%010%01rgb(47%2C98%2C128)%01white%01%01%01%010%010%01%011%01%011%010%010%010%011%010%01%010%01%011%01%010%01ASC%01%010%01background-color%3Awhite%01%01%01%01SELECT%20%7B%5BMeasures%5D.%5BRevenue%5D%7D%20ON%200%2C%20%7B%5BBasket%5D.%5BH1%5D.%5BBasket%5D.Members%2C%5BBasket%5D.%5BH1%5D.%5BAll%20baskets%5D%7D%20ON%201%20FROM%20%5BOcuDocketSalesLines%5D%01%01%011%01"
+      "%01144%01%01%01",
+      {
+       "slot": "small"
+      },
+      "%01%011%01%01sum%01page%010%010%01rgb(47%2C98%2C128)%01white%01",
+      {
+       "alt": [
+        "",
+        "1%2C1%2C1%2C1%2C0%2C0",
+        "2%2C1%2C2%2C1%2C0%2C0",
+        "3%2C1%2C3%2C1%2C0%2C0"
+       ]
+      },
+      "%01%01%010%010%01%011%01%011%010%010%010%011%010%01%010%01%011%01%010%01ASC%01%010%01background-color%3Awhite%01%01",
+      {
+       "alt": [
+        "",
+        "1%2C667",
+        "1777",
+        "18",
+        "92"
+       ]
+      },
+      "%01%01SELECT%20%7B%5BMeasures%5D.%5BShipments%5D%7D%20ON%200%2C%20%7B%5BOverdue%5D.%5BH1%5D.%5BStatus%5D.Members%7D%20ON%201%20FROM%20%5BOcuDocketSupplyShipments%5D%01%01%011%01"
      ]
     ],
     [
@@ -840,7 +1289,7 @@
       {
        "slot": "t22"
       },
-      "%010%01You%20are%20not%20permitted%20to%20perform%20this%20action%010%01173%010%010%010%01%01%01%01%01%01%01%01%01%01%01%010%010%01%010.5in%010.5in%010.5in%010.5in%01%01portrait%018.5x11%20in%011%01%010%010%01%01%01%01%01%011%011%01%010%01_CSP.Portal.SourceControl.Dialog.Manager.zen%01HTML%01_CSP.Portal.SourceControl.Dialog.ServerOutput.zen%010%01",
+      "%010%01You%20are%20not%20permitted%20to%20perform%20this%20action%010%01191%010%010%010%01%01%01%01%01%01%01%01%01%01%01%010%010%01%010.5in%010.5in%010.5in%010.5in%01%01portrait%018.5x11%20in%011%01%010%010%01%01%01%01%01%011%011%01%010%01_CSP.Portal.SourceControl.Dialog.Manager.zen%01HTML%01_CSP.Portal.SourceControl.Dialog.ServerOutput.zen%010%01",
       {
        "slot": "digits"
       },
@@ -864,19 +1313,76 @@
       {
        "slot": "t22"
       },
-      "%01%01%01zenPage.widgetSelected(zenEvent%2C'')%3B%01%01%01%01%01%01%010%010%011%01%01%01%01%011%01500%04413071784%0165%01desktop%01%0164%01%01%01%01-1%0110%01%01%01%010%010%010%010%01activeGroup%01%01%01snapGrid%01%010%01%01zenHint%01%01%01zenLabel%01zenLabelDisabled%01%01%01%01%01%01%01%01%01%010%010%0110%01%01%011%01%01%01%01%011%01%042121805451%01120%01%24widget_4%01Overdue%0165%01%01%01%01%23F0F0F0%01%01%01%01top%010%01none%01-1%01%01%01%01%01%015%01%23F0F0F0%01%01%01%01%01%01%01%01%01OcuDocket%2FOverdue%20shipments.pivot%010%010%010%010%01dragGroup%01%01%01%01%01%010%01group%01%010%010%010%01Overdue%20shipments%01FT%01%010%01%01zenHint%01%015%013%01%010%01images%2FMacCloseX.png%01%0116%01images%2FMacIconifyDash.png%01%0116%01images%2FMacIconifyDash.png%01%0116%01images%2FMacFullScreenPlus.png%01%0116%01images%2FMacIconifyDash.png%01%0116%01images%2FgrayDragResize.png%0116%010%01%01zenLabel%01zenLabelDisabled%01top%01%011%01",
+      "%01%01%01zenPage.widgetSelected(zenEvent%2C'')%3B%01%01%01%01%01%01%010%010%011%01%01%01%01%011%01500%04413071784%0165%01desktop%01%0164%01%01%01%01-1%0110%01%01%01%010%010%010%010%01activeGroup%01%01%01snapGrid%01%010%01%01zenHint%01%01%01zenLabel%01zenLabelDisabled%01%01%01%01%01%01%01%01%01%010%010%0110%01%01%011%01%01%01%01%011%01%042121805451%01120%01%24widget_4%01Late%0165%01%01%01%01%23F0F0F0%01%01%01%01top%010%01none%01-1%01%01%01%01%01%015%01%23F0F0F0%01%01%01",
+      {
+       "alt": [
+        "",
+        "%25FILTER%20(%5BExpiry%5D.%5BH1%5D.%5BStatus%5D.%26%5BExpired%5D)%20",
+        "%25FILTER%20(%5BLate%5D.%5BH1%5D.%5BStatus%5D.%26%5BLate%5D)%20",
+        "%25FILTER%20(%5BLate%5D.%5BH1%5D.%5BStatus%5D.%26%5BNotLate%5D)%20"
+       ]
+      },
+      "%01",
+      {
+       "slot": "small"
+      },
+      "%01",
+      {
+       "slot": "small"
+      },
+      "%01",
+      {
+       "alt": [
+        "",
+        "3526",
+        "94"
+       ]
+      },
+      "%01",
+      {
+       "alt": [
+        "",
+        "Lots",
+        "Orders"
+       ]
+      },
+      "%01%01OcuDocket%2FLate%20sales%20orders.pivot%010%010%010%010%01dragGroup%01%01%01%01%01%010%01group%01%010%010%010%01Late%20sales%20orders%01FT%01%010%01%01zenHint%01%010%013%01%010%01images%2FMacCloseX.png%01%0116%01images%2FMacIconifyDash.png%01%0116%01images%2FMacIconifyDash.png%01%0116%01images%2FMacFullScreenPlus.png%01%0116%01images%2FMacIconifyDash.png%01%0116%01images%2FgrayDragResize.png%0116%010%01%01zenLabel%01zenLabelDisabled%01top%01%011%01",
       {
        "slot": "t22"
       },
-      "%01right%01%01table%010%0196%010%01%01%01%01zenThis.abortClose()%3B%20zenThis.closeWidget()%3B%01%01%01%01%01zenPage.getComponent(120).adjustSizes(false)%3B%01%01%01zenThis.setModifiedIfDragged()%3B%01zenThis.initializeHomeRowCol()%3B%011%011%01%01%01%01%010%01OcuDocket%2FOverdue%20shipments.pivot%01chart%01%01%010%011%010%013%01",
+      "%01right%01%01table%010%0196%010%01%01%01%01zenThis.abortClose()%3B%20zenThis.closeWidget()%3B%01%01%01%01%01zenPage.getComponent(120).adjustSizes(false)%3B%01%01%01zenThis.setModifiedIfDragged()%3B%01zenThis.initializeHomeRowCol()%3B%011%011%01%01%01%01%010%01OcuDocket%2FLate%20sales%20orders.pivot%01chart%01%01%010%011%010%013%01",
       {
        "slot": "t50"
       },
-      "%01%010%011%010%010%011%010%01%01%01%01columnChart%01backgroundStyle%2CplotAreaStyle%2CplotEdgeStyle%2CtitleAlign%2CtitleStyle%2CsubtitleStyle%2CtitleBoxStyle%2CborderStyle%2CstripesVisible%2CstripeStyle%2CseriesColorsOverride%2CseriesColorScheme%2CgridStyle%2ClabelStyle%2CmaxLabelLen%2CaxisTitleStyle%2CvalueLabelStyle%2CvalueBoxStyle%2CplotStyle%2ClineStyle%2CmarkerStyle%01%01%01%01pivot%011%011123999616%01%01%042521056755%01124%01%24widget_4%2Fmain%01%01120%01%01%01%01%01%01%01top%01-1%01%010%010%010%010%01zendiv%01%01%01group%01%01%010%01%01zenHint%01%01%01zenLabel%01zenLabelDisabled%01top%01%01",
+      "%01%010%011%010%010%011%010%01%01%01%01columnChart%01backgroundStyle%2CplotAreaStyle%2CplotEdgeStyle%2CtitleAlign%2CtitleStyle%2CsubtitleStyle%2CtitleBoxStyle%2CborderStyle%2CstripesVisible%2CstripeStyle%2CseriesColorsOverride%2CseriesColorScheme%2CgridStyle%2ClabelStyle%2CmaxLabelLen%2CaxisTitleStyle%2CvalueLabelStyle%2CvalueBoxStyle%2CplotStyle%2ClineStyle%2CmarkerStyle%01%01%01%01pivot%011%013474501803%01%01%042521056755%01124%01%24widget_4%2Fmain%01%01120%01%01%01%01%01%01%01top%01-1%01%010%010%010%010%01zendiv%01%01%01group%01%01%010%01%01zenHint%01%01%01zenLabel%01zenLabelDisabled%01top%01%01",
       {
        "slot": "t22"
       },
-      "%01%01%01%01%01%01%01%01%01%010%010%011%01%01%01%01%011%01%042692284612%01127%01%01%01%01%010%010%01%01%01%01%01%01%010%01%011%01%010%01%01%01%010%01%01%01%01%01%01%01%01%01BDESC%010%01%01%010%01%010%01%010%01%01%010%042692284612%01126%01%01%01%01%010%010%01%01%01%01%01%01%010%01%011%01%010%01%01%01%010%01%01%01%01%01%01%01%01%01BDESC%010%01%01%010%01%010%01%010%01%01%010%041425764322%01128%01%24widget_4%2Ftable%01%01124%01%01%01%010%011%01%011%010%011%01%01%01.12%01%01%01%01%01%01%01%01%01%01%01%01%01%011%010%01%011%0122%01%01120%010%01%01127%011%01%011%01%01%01sum%010%010%01%01%010%01OCUDOCKETSUPPLYSHIPMENTS%01OcuDocketSupplyShipments%01-1%011%01",
+      "%01%01%01%01%01%01%01%01%01%010%010%011%01%01%01%01%011%01%042692284612%01127%01%01%01%01%010%010%01%01%01%01%01%01%010%01%011%01%010%01%01%01%010%01%01%01%01%01%01%01%01%01BDESC%010%01%01%010%01%010%01%010%01%01%010%042692284612%01126%01%01%01%01%010%010%01%01%01%01%01%01%010%01%011%01%010%01%01%01%010%01%01%01%01%01%01%01%01%01BDESC%010%01%01%010%01%010%01%010%01%01%010%041425764322%01128%01%24widget_4%2Ftable%01%01124%01%01",
+      {
+       "alt": [
+        "",
+        "OcuDocketInventory",
+        "OcuDocketSalesOrders"
+       ]
+      },
+      "%01",
+      {
+       "alt": [
+        "",
+        "en1717630704",
+        "en504022294"
+       ]
+      },
+      "%01",
+      {
+       "slot": "counter"
+      },
+      "%011%01%011%010%011%01%01%01.12%01%01%01%01%01%01%01%01%01%01%01%01%01%011%010%01%01",
+      {
+       "slot": "small"
+      },
+      "%0122%01%01120%010%01%01127%011%01%011%01%01%01sum%010%010%01%01%010%01OCUDOCKETSALESORDERS%01OcuDocketSalesOrders%01-1%011%01",
       {
        "slot": "blob"
       },
@@ -887,7 +1393,7 @@
         "%5Bobject%20Object%5D"
        ]
       },
-      "%01manual%01OcuDocket%2FOverdue%20shipments.pivot%01%010%01%01%011%010%01dsPivotEnclosingDiv%01%01%01%01%01%01%01%01%01%01%01%01%01%01%010%01%011%01%011%01%01zenHint%01%011%010%010%012500%01%01%01zenLabel%01zenLabelDisabled%01%01%011%01%01%01%01%01100%01%01%01multi%010%01ASC%01table%01400%01%01",
+      "%01manual%01OcuDocket%2FLate%20sales%20orders.pivot%01%010%01%01%011%010%01dsPivotEnclosingDiv%01%01%01%01%01%01%01%01%01%01%01%01%01%01%010%01%011%01%011%01%01zenHint%01%011%010%010%012500%01%01%01zenLabel%01zenLabelDisabled%01%01%011%01%01%01%01%01100%01%01%01multi%010%01ASC%01table%01400%01%01",
       {
        "slot": "blob"
       },
@@ -899,10 +1405,10 @@
       {
        "alt": [
         "",
-        "Working...",
         "Calculating...",
+        "Computing%20axes...",
         "Preparing%20final%20result...",
-        "Computing%20axes..."
+        "Working..."
        ]
       },
       "%01",
@@ -913,7 +1419,7 @@
       {
        "slot": "small"
       },
-      "%01en220823893%010%01",
+      "%01en504022294%010%01",
       {
        "slot": "small"
       },
@@ -921,7 +1427,28 @@
       {
        "slot": "blob"
       },
-      "%01126%01%01%011%01%011%01%01sum%01page%010%010%01rgb(47%2C98%2C128)%01white%01%01%01%010%010%01%011%01%011%010%010%010%011%010%01%010%01%011%01%010%01ASC%01%010%01background-color%3Awhite%01%01%01%01SELECT%20%7B%5BMeasures%5D.%5BShipments%5D%7D%20ON%200%2C%20%7B%5BOverdue%5D.%5BH1%5D.%5BStatus%5D.Members%7D%20ON%201%20FROM%20%5BOcuDocketSupplyShipments%5D%01%01%011%01"
+      "%01126%01%01%01",
+      {
+       "slot": "small"
+      },
+      "%01%011%01%01sum%01page%010%010%01rgb(47%2C98%2C128)%01white%01",
+      {
+       "alt": [
+        "",
+        "1%2C1%2C1%2C1%2C0%2C0",
+        "2%2C1%2C2%2C1%2C0%2C0"
+       ]
+      },
+      "%01%01%010%010%01%011%01%011%010%010%010%011%010%01%010%01%011%01%010%01ASC%01%010%01background-color%3Awhite%01%01",
+      {
+       "alt": [
+        "",
+        "3%2C526",
+        "3620",
+        "94"
+       ]
+      },
+      "%01%01SELECT%20%7B%5BMeasures%5D.%5BOrders%5D%7D%20ON%200%2C%20%7B%5BLate%5D.%5BH1%5D.%5BStatus%5D.Members%7D%20ON%201%20FROM%20%5BOcuDocketSalesOrders%5D%01%01%011%01"
      ]
     ],
     [
@@ -1006,7 +1533,7 @@
       {
        "slot": "t22"
       },
-      "%010%01You%20are%20not%20permitted%20to%20perform%20this%20action%010%01173%010%010%010%01%01%01%01%01%01%01%01%01%01%01%010%010%01%010.5in%010.5in%010.5in%010.5in%01%01portrait%018.5x11%20in%011%01%010%010%01%01%01%01%01%011%011%01%010%01_CSP.Portal.SourceControl.Dialog.Manager.zen%01HTML%01_CSP.Portal.SourceControl.Dialog.ServerOutput.zen%010%01",
+      "%010%01You%20are%20not%20permitted%20to%20perform%20this%20action%010%01191%010%010%010%01%01%01%01%01%01%01%01%01%01%01%010%010%01%010.5in%010.5in%010.5in%010.5in%01%01portrait%018.5x11%20in%011%01%010%010%01%01%01%01%01%011%011%01%010%01_CSP.Portal.SourceControl.Dialog.Manager.zen%01HTML%01_CSP.Portal.SourceControl.Dialog.ServerOutput.zen%010%01",
       {
        "slot": "digits"
       },
@@ -1030,19 +1557,68 @@
       {
        "slot": "t22"
       },
-      "%01%01%01zenPage.widgetSelected(zenEvent%2C'')%3B%01%01%01%01%01%01%010%010%011%01%01%01%01%011%01500%04413071784%0165%01desktop%01%0164%01%01%01%01-1%0110%01%01%01%010%010%010%010%01activeGroup%01%01%01snapGrid%01%010%01%01zenHint%01%01%01zenLabel%01zenLabelDisabled%01%01%01%01%01%01%01%01%01%010%010%0110%01%01%011%01%01%01%01%011%01%042121805451%01102%01%24widget_3%01Late%0165%01%01%01%01%23F0F0F0%01%01%01%01top%010%01none%01-1%01%01%01%01%01%015%01%23F0F0F0%01%01%01%01%01%01%01%01%01OcuDocket%2FLate%20sales%20orders.pivot%010%010%010%010%01dragGroup%01%01%01%01%01%010%01group%01%010%010%010%01Late%20sales%20orders%01FT%01%010%01%01zenHint%01%010%013%01%010%01images%2FMacCloseX.png%01%0116%01images%2FMacIconifyDash.png%01%0116%01images%2FMacIconifyDash.png%01%0116%01images%2FMacFullScreenPlus.png%01%0116%01images%2FMacIconifyDash.png%01%0116%01images%2FgrayDragResize.png%0116%010%01%01zenLabel%01zenLabelDisabled%01top%01%011%01",
+      "%01%01%01zenPage.widgetSelected(zenEvent%2C'')%3B%01%01%01%01%01%01%010%010%011%01%01%01%01%011%01500%04413071784%0165%01desktop%01%0164%01%01%01%01-1%0110%01%01%01%010%010%010%010%01activeGroup%01%01%01snapGrid%01%010%01%01zenHint%01%01%01zenLabel%01zenLabelDisabled%01%01%01%01%01%01%01%01%01%010%010%0110%01%01%011%01%01%01%01%011%01%042121805451%01102%01%24widget_3%01ExpiredUnits%0165%01%01%01%01%23F0F0F0%01%01%01%01top%010%01none%01-1%01%01%01%01%01%013%01%23F0F0F0%01%01%01",
+      {
+       "alt": [
+        "",
+        "%25FILTER%20(%5BExpiry%5D.%5BH1%5D.%5BStatus%5D.%26%5BExpired%5D)%20"
+       ]
+      },
+      "%01",
+      {
+       "slot": "small"
+      },
+      "%01",
+      {
+       "slot": "small"
+      },
+      "%01",
+      {
+       "alt": [
+        "",
+        "5091"
+       ]
+      },
+      "%01",
+      {
+       "alt": [
+        "",
+        "Lots",
+        "Units"
+       ]
+      },
+      "%01%01OcuDocket%2FExpired%20stock%20in%20units.pivot%010%010%010%010%01dragGroup%01%01%01%01%01%010%01group%01%010%010%010%01Expired%20stock%20in%20units%01FT%01%010%01%01zenHint%01%017%010%01%010%01images%2FMacCloseX.png%01%0116%01images%2FMacIconifyDash.png%01%0116%01images%2FMacIconifyDash.png%01%0116%01images%2FMacFullScreenPlus.png%01%0116%01images%2FMacIconifyDash.png%01%0116%01images%2FgrayDragResize.png%0116%010%01%01zenLabel%01zenLabelDisabled%01top%01%011%01",
       {
        "slot": "t22"
       },
-      "%01right%01%01table%010%0196%010%01%01%01%01zenThis.abortClose()%3B%20zenThis.closeWidget()%3B%01%01%01%01%01zenPage.getComponent(102).adjustSizes(false)%3B%01%01%01zenThis.setModifiedIfDragged()%3B%01zenThis.initializeHomeRowCol()%3B%011%011%01%01%01%01%010%01OcuDocket%2FLate%20sales%20orders.pivot%01chart%01%01%010%011%010%013%01",
+      "%01right%01%01table%010%0196%010%01%01%01%01zenThis.abortClose()%3B%20zenThis.closeWidget()%3B%01%01%01%01%01zenPage.getComponent(102).adjustSizes(false)%3B%01%01%01zenThis.setModifiedIfDragged()%3B%01zenThis.initializeHomeRowCol()%3B%011%011%01%01%01%01%010%01OcuDocket%2FExpired%20stock%20in%20units.pivot%01chart%01%01%010%011%010%013%01",
       {
        "slot": "t50"
       },
-      "%01%010%011%010%010%011%010%01%01%01%01columnChart%01backgroundStyle%2CplotAreaStyle%2CplotEdgeStyle%2CtitleAlign%2CtitleStyle%2CsubtitleStyle%2CtitleBoxStyle%2CborderStyle%2CstripesVisible%2CstripeStyle%2CseriesColorsOverride%2CseriesColorScheme%2CgridStyle%2ClabelStyle%2CmaxLabelLen%2CaxisTitleStyle%2CvalueLabelStyle%2CvalueBoxStyle%2CplotStyle%2ClineStyle%2CmarkerStyle%01%01%01%01pivot%011%013474501803%01%01%042521056755%01106%01%24widget_3%2Fmain%01%01102%01%01%01%01%01%01%01top%01-1%01%010%010%010%010%01zendiv%01%01%01group%01%01%010%01%01zenHint%01%01%01zenLabel%01zenLabelDisabled%01top%01%01",
+      "%01%010%011%010%010%011%010%01%01%01%01columnChart%01backgroundStyle%2CplotAreaStyle%2CplotEdgeStyle%2CtitleAlign%2CtitleStyle%2CsubtitleStyle%2CtitleBoxStyle%2CborderStyle%2CstripesVisible%2CstripeStyle%2CseriesColorsOverride%2CseriesColorScheme%2CgridStyle%2ClabelStyle%2CmaxLabelLen%2CaxisTitleStyle%2CvalueLabelStyle%2CvalueBoxStyle%2CplotStyle%2ClineStyle%2CmarkerStyle%01%01%01%01pivot%011%013685749741%01%01%042521056755%01106%01%24widget_3%2Fmain%01%01102%01%01%01%01%01%01%01top%01-1%01%010%010%010%010%01zendiv%01%01%01group%01%01%010%01%01zenHint%01%01%01zenLabel%01zenLabelDisabled%01top%01%01",
       {
        "slot": "t22"
       },
-      "%01%01%01%01%01%01%01%01%01%010%010%011%01%01%01%01%011%01%042692284612%01109%01%01%01%01%010%010%01%01%01%01%01%01%010%01%011%01%010%01%01%01%010%01%01%01%01%01%01%01%01%01BDESC%010%01%01%010%01%010%01%010%01%01%010%042692284612%01108%01%01%01%01%010%010%01%01%01%01%01%01%010%01%011%01%010%01%01%01%010%01%01%01%01%01%01%01%01%01BDESC%010%01%01%010%01%010%01%010%01%01%010%041425764322%01110%01%24widget_3%2Ftable%01%01106%01%01%01%010%011%01%011%010%011%01%01%01.12%01%01%01%01%01%01%01%01%01%01%01%01%01%011%010%01%011%0122%01%01120%010%01%01109%011%01%011%01%01%01sum%010%010%01%01%010%01OCUDOCKETSALESORDERS%01OcuDocketSalesOrders%01-1%011%01",
+      "%01%01%01%01%01%01%01%01%01%010%010%011%01%01%01%01%011%01%042692284612%01109%01%01%01%01%010%010%01%01%01%01%01%01%010%01%011%01%010%01%01%01%010%01%01%01%01%01%01%01%01%01BDESC%010%01%01%010%01%010%01%010%01%01%010%042692284612%01108%01%01%01%01%010%010%01%01%01%01%01%01%010%01%011%01%010%01%01%01%010%01%01%01%01%01%01%01%01%01BDESC%010%01%01%010%01%010%01%010%01%01%010%041425764322%01110%01%24widget_3%2Ftable%01%01106%01%01",
+      {
+       "alt": [
+        "",
+        "OcuDocketInventory"
+       ]
+      },
+      "%01",
+      {
+       "alt": [
+        "",
+        "en1717630704",
+        "en3254362547"
+       ]
+      },
+      "%01",
+      {
+       "slot": "counter"
+      },
+      "%011%01%011%010%011%01%01%01.12%01%01%01%01%01%01%01%01%01%01%01%01%01%011%010%01%011%0122%01%01120%010%01%01109%011%01%011%01%01%01sum%010%010%01%01%010%01OCUDOCKETINVENTORY%01OcuDocketInventory%01-1%011%01",
       {
        "slot": "blob"
       },
@@ -1053,7 +1629,7 @@
         "%5Bobject%20Object%5D"
        ]
       },
-      "%01manual%01OcuDocket%2FLate%20sales%20orders.pivot%01%010%01%01%011%010%01dsPivotEnclosingDiv%01%01%01%01%01%01%01%01%01%01%01%01%01%01%010%01%011%01%011%01%01zenHint%01%011%010%010%012500%01%01%01zenLabel%01zenLabelDisabled%01%01%011%01%01%01%01%01100%01%01%01multi%010%01ASC%01table%01400%01%01",
+      "%01manual%01OcuDocket%2FExpired%20stock%20in%20units.pivot%01%010%01%01%011%010%01dsPivotEnclosingDiv%01%01%01%01%01%01%01%01%01%01%01%01%01%01%010%01%011%01%011%01%01zenHint%01%011%010%010%012500%01%01%01zenLabel%01zenLabelDisabled%01%01%011%01%01%01%01%01100%01%01%01multi%010%01ASC%01table%01400%01%01",
       {
        "slot": "blob"
       },
@@ -1065,10 +1641,10 @@
       {
        "alt": [
         "",
-        "Working...",
         "Calculating...",
+        "Computing%20axes...",
         "Preparing%20final%20result...",
-        "Computing%20axes..."
+        "Working..."
        ]
       },
       "%01",
@@ -1079,7 +1655,7 @@
       {
        "slot": "small"
       },
-      "%01en504022294%010%01",
+      "%01en3254362547%010%01",
       {
        "slot": "small"
       },
@@ -1087,7 +1663,22 @@
       {
        "slot": "blob"
       },
-      "%01108%01%01%011%01%011%01%01sum%01page%010%010%01rgb(47%2C98%2C128)%01white%01%01%01%010%010%01%011%01%011%010%010%010%011%010%01%010%01%011%01%010%01ASC%01%010%01background-color%3Awhite%01%01%01%01SELECT%20%7B%5BMeasures%5D.%5BOrders%5D%7D%20ON%200%2C%20%7B%5BLate%5D.%5BH1%5D.%5BStatus%5D.Members%7D%20ON%201%20FROM%20%5BOcuDocketSalesOrders%5D%01%01%011%01"
+      "%01108%01%01%011%01%011%01%01sum%01page%010%010%01rgb(47%2C98%2C128)%01white%01",
+      {
+       "alt": [
+        "",
+        "1%2C1%2C1%2C1%2C0%2C0"
+       ]
+      },
+      "%01%01%010%010%01%011%01%011%010%010%010%011%010%01%010%01%011%01%010%01ASC%01%010%01background-color%3Awhite%01%01",
+      {
+       "alt": [
+        "",
+        "5%2C091",
+        "5091"
+       ]
+      },
+      "%01%01SELECT%20%7B%5BMeasures%5D.%5BUnits%5D%7D%20ON%200%2C%20%7B%5BExpiry%5D.%5BH1%5D.%5BStatus%5D.%26%5BExpired%5D%7D%20ON%201%20FROM%20%5BOcuDocketInventory%5D%01%01%011%01"
      ]
     ],
     [
@@ -1172,7 +1763,7 @@
       {
        "slot": "t22"
       },
-      "%010%01You%20are%20not%20permitted%20to%20perform%20this%20action%010%01173%010%010%010%01%01%01%01%01%01%01%01%01%01%01%010%010%01%010.5in%010.5in%010.5in%010.5in%01%01portrait%018.5x11%20in%011%01%010%010%01%01%01%01%01%011%011%01%010%01_CSP.Portal.SourceControl.Dialog.Manager.zen%01HTML%01_CSP.Portal.SourceControl.Dialog.ServerOutput.zen%010%01",
+      "%010%01You%20are%20not%20permitted%20to%20perform%20this%20action%010%01191%010%010%010%01%01%01%01%01%01%01%01%01%01%01%010%010%01%010.5in%010.5in%010.5in%010.5in%01%01portrait%018.5x11%20in%011%01%010%010%01%01%01%01%01%011%011%01%010%01_CSP.Portal.SourceControl.Dialog.Manager.zen%01HTML%01_CSP.Portal.SourceControl.Dialog.ServerOutput.zen%010%01",
       {
        "slot": "digits"
       },
@@ -1196,19 +1787,63 @@
       {
        "slot": "t22"
       },
-      "%01%01%01zenPage.widgetSelected(zenEvent%2C'')%3B%01%01%01%01%01%01%010%010%011%01%01%01%01%011%01500%04413071784%0165%01desktop%01%0164%01%01%01%01-1%0110%01%01%01%010%010%010%010%01activeGroup%01%01%01snapGrid%01%010%01%01zenHint%01%01%01zenLabel%01zenLabelDisabled%01%01%01%01%01%01%01%01%01%010%010%0110%01%01%011%01%01%01%01%011%01%042121805451%0184%01%24widget_2%01Expired%0165%01%01%01%01%23F0F0F0%01%01%01%01top%010%01none%01-1%01%01%01%01%01%015%01%23F0F0F0%01%01%01%01%01%01%01%01%01OcuDocket%2FExpired%20stock.pivot%010%010%010%010%01dragGroup%01%01%01%01%01%010%01group%01%010%010%010%01Expired%20stock%01FT%01%010%01%01zenHint%01%015%010%01%010%01images%2FMacCloseX.png%01%0116%01images%2FMacIconifyDash.png%01%0116%01images%2FMacIconifyDash.png%01%0116%01images%2FMacFullScreenPlus.png%01%0116%01images%2FMacIconifyDash.png%01%0116%01images%2FgrayDragResize.png%0116%010%01%01zenLabel%01zenLabelDisabled%01top%01%011%01",
+      "%01%01%01zenPage.widgetSelected(zenEvent%2C'')%3B%01%01%01%01%01%01%010%010%011%01%01%01%01%011%01500%04413071784%0165%01desktop%01%0164%01%01%01%01-1%0110%01%01%01%010%010%010%010%01activeGroup%01%01%01snapGrid%01%010%01%01zenHint%01%01%01zenLabel%01zenLabelDisabled%01%01%01%01%01%01%01%01%01%010%010%0110%01%01%011%01%01%01%01%011%01%042121805451%0184%01%24widget_2%01ExpiredLots%0165%01%01%01%01%23F0F0F0%01%01%01%01top%010%01none%01-1%01%01%01%01%01%013%01%23F0F0F0%01%01%01",
+      {
+       "alt": [
+        "",
+        "%25FILTER%20(%5BExpiry%5D.%5BH1%5D.%5BStatus%5D.%26%5BExpired%5D)%20"
+       ]
+      },
+      "%01",
+      {
+       "slot": "small"
+      },
+      "%01",
+      {
+       "slot": "small"
+      },
+      "%01",
+      {
+       "slot": "small"
+      },
+      "%01",
+      {
+       "alt": [
+        "",
+        "Lots"
+       ]
+      },
+      "%01%01OcuDocket%2FExpired%20stock%20in%20lots.pivot%010%010%010%010%01dragGroup%01%01%01%01%01%010%01group%01%010%010%010%01Expired%20stock%20in%20lots%01FT%01%010%01%01zenHint%01%014%010%01%010%01images%2FMacCloseX.png%01%0116%01images%2FMacIconifyDash.png%01%0116%01images%2FMacIconifyDash.png%01%0116%01images%2FMacFullScreenPlus.png%01%0116%01images%2FMacIconifyDash.png%01%0116%01images%2FgrayDragResize.png%0116%010%01%01zenLabel%01zenLabelDisabled%01top%01%011%01",
       {
        "slot": "t22"
       },
-      "%01right%01%01table%010%0196%010%01%01%01%01zenThis.abortClose()%3B%20zenThis.closeWidget()%3B%01%01%01%01%01zenPage.getComponent(84).adjustSizes(false)%3B%01%01%01zenThis.setModifiedIfDragged()%3B%01zenThis.initializeHomeRowCol()%3B%011%011%01%01%01%01%010%01OcuDocket%2FExpired%20stock.pivot%01chart%01%01%010%011%010%013%01",
+      "%01right%01%01table%010%0196%010%01%01%01%01zenThis.abortClose()%3B%20zenThis.closeWidget()%3B%01%01%01%01%01zenPage.getComponent(84).adjustSizes(false)%3B%01%01%01zenThis.setModifiedIfDragged()%3B%01zenThis.initializeHomeRowCol()%3B%011%011%01%01%01%01%010%01OcuDocket%2FExpired%20stock%20in%20lots.pivot%01chart%01%01%010%011%010%013%01",
       {
        "slot": "t50"
       },
-      "%01%010%011%010%010%011%010%01%01%01%01columnChart%01backgroundStyle%2CplotAreaStyle%2CplotEdgeStyle%2CtitleAlign%2CtitleStyle%2CsubtitleStyle%2CtitleBoxStyle%2CborderStyle%2CstripesVisible%2CstripeStyle%2CseriesColorsOverride%2CseriesColorScheme%2CgridStyle%2ClabelStyle%2CmaxLabelLen%2CaxisTitleStyle%2CvalueLabelStyle%2CvalueBoxStyle%2CplotStyle%2ClineStyle%2CmarkerStyle%01%01%01%01pivot%011%013606238423%01%01%042521056755%0188%01%24widget_2%2Fmain%01%0184%01%01%01%01%01%01%01top%01-1%01%010%010%010%010%01zendiv%01%01%01group%01%01%010%01%01zenHint%01%01%01zenLabel%01zenLabelDisabled%01top%01%01",
+      "%01%010%011%010%010%011%010%01%01%01%01columnChart%01backgroundStyle%2CplotAreaStyle%2CplotEdgeStyle%2CtitleAlign%2CtitleStyle%2CsubtitleStyle%2CtitleBoxStyle%2CborderStyle%2CstripesVisible%2CstripeStyle%2CseriesColorsOverride%2CseriesColorScheme%2CgridStyle%2ClabelStyle%2CmaxLabelLen%2CaxisTitleStyle%2CvalueLabelStyle%2CvalueBoxStyle%2CplotStyle%2ClineStyle%2CmarkerStyle%01%01%01%01pivot%011%011231798498%01%01%042521056755%0188%01%24widget_2%2Fmain%01%0184%01%01%01%01%01%01%01top%01-1%01%010%010%010%010%01zendiv%01%01%01group%01%01%010%01%01zenHint%01%01%01zenLabel%01zenLabelDisabled%01top%01%01",
       {
        "slot": "t22"
       },
-      "%01%01%01%01%01%01%01%01%01%010%010%011%01%01%01%01%011%01%042692284612%0191%01%01%01%01%010%010%01%01%01%01%01%01%010%01%011%01%010%01%01%01%010%01%01%01%01%01%01%01%01%01BDESC%010%01%01%010%01%010%01%010%01%01%010%042692284612%0190%01%01%01%01%010%010%01%01%01%01%01%01%010%01%011%01%010%01%01%01%010%01%01%01%01%01%01%01%01%01BDESC%010%01%01%010%01%010%01%010%01%01%010%041425764322%0192%01%24widget_2%2Ftable%01%0188%01%01%01%010%011%01%011%010%011%01%01%01.12%01%01%01%01%01%01%01%01%01%01%01%01%01%011%010%01%011%0122%01%01120%010%01%0191%011%01%011%01%01%01sum%010%010%01%01%010%01OCUDOCKETINVENTORY%01OcuDocketInventory%01-1%011%01",
+      "%01%01%01%01%01%01%01%01%01%010%010%011%01%01%01%01%011%01%042692284612%0191%01%01%01%01%010%010%01%01%01%01%01%01%010%01%011%01%010%01%01%01%010%01%01%01%01%01%01%01%01%01BDESC%010%01%01%010%01%010%01%010%01%01%010%042692284612%0190%01%01%01%01%010%010%01%01%01%01%01%01%010%01%011%01%010%01%01%01%010%01%01%01%01%01%01%01%01%01BDESC%010%01%01%010%01%010%01%010%01%01%010%041425764322%0192%01%24widget_2%2Ftable%01%0188%01%01",
+      {
+       "alt": [
+        "",
+        "OcuDocketInventory"
+       ]
+      },
+      "%01",
+      {
+       "alt": [
+        "",
+        "en1717630704"
+       ]
+      },
+      "%01",
+      {
+       "slot": "counter"
+      },
+      "%011%01%011%010%011%01%01%01.12%01%01%01%01%01%01%01%01%01%01%01%01%01%011%010%01%011%0122%01%01120%010%01%0191%011%01%011%01%01%01sum%010%010%01%01%010%01OCUDOCKETINVENTORY%01OcuDocketInventory%01-1%011%01",
       {
        "slot": "blob"
       },
@@ -1219,7 +1854,7 @@
         "%5Bobject%20Object%5D"
        ]
       },
-      "%01manual%01OcuDocket%2FExpired%20stock.pivot%01%010%01%01%011%010%01dsPivotEnclosingDiv%01%01%01%01%01%01%01%01%01%01%01%01%01%01%010%01%011%01%011%01%01zenHint%01%011%010%010%012500%01%01%01zenLabel%01zenLabelDisabled%01%01%011%01%01%01%01%01100%01%01%01multi%010%01ASC%01table%01400%01%01",
+      "%01manual%01OcuDocket%2FExpired%20stock%20in%20lots.pivot%01%010%01%01%011%010%01dsPivotEnclosingDiv%01%01%01%01%01%01%01%01%01%01%01%01%01%01%010%01%011%01%011%01%01zenHint%01%011%010%010%012500%01%01%01zenLabel%01zenLabelDisabled%01%01%011%01%01%01%01%01100%01%01%01multi%010%01ASC%01table%01400%01%01",
       {
        "slot": "blob"
       },
@@ -1231,10 +1866,10 @@
       {
        "alt": [
         "",
-        "Working...",
         "Calculating...",
+        "Computing%20axes...",
         "Preparing%20final%20result...",
-        "Computing%20axes..."
+        "Working..."
        ]
       },
       "%01",
@@ -1245,7 +1880,7 @@
       {
        "slot": "small"
       },
-      "%01en3663539795%010%01",
+      "%01en1717630704%010%01",
       {
        "slot": "small"
       },
@@ -1253,7 +1888,18 @@
       {
        "slot": "blob"
       },
-      "%0190%01%01%011%01%011%01%01sum%01page%010%010%01rgb(47%2C98%2C128)%01white%01%01%01%010%010%01%011%01%011%010%010%010%011%010%01%010%01%011%01%010%01ASC%01%010%01background-color%3Awhite%01%01%01%01SELECT%20%7B%5BMeasures%5D.%5BLots%5D%2C%5BMeasures%5D.%5BUnits%5D%7D%20ON%200%2C%20%7B%5BExpiry%5D.%5BH1%5D.%5BStatus%5D.%26%5BExpired%5D%7D%20ON%201%20FROM%20%5BOcuDocketInventory%5D%01%01%011%01"
+      "%0190%01%01%011%01%011%01%01sum%01page%010%010%01rgb(47%2C98%2C128)%01white%01",
+      {
+       "alt": [
+        "",
+        "1%2C1%2C1%2C1%2C0%2C0"
+       ]
+      },
+      "%01%01%010%010%01%011%01%011%010%010%010%011%010%01%010%01%011%01%010%01ASC%01%010%01background-color%3Awhite%01%01",
+      {
+       "slot": "small"
+      },
+      "%01%01SELECT%20%7B%5BMeasures%5D.%5BLots%5D%7D%20ON%200%2C%20%7B%5BExpiry%5D.%5BH1%5D.%5BStatus%5D.%26%5BExpired%5D%7D%20ON%201%20FROM%20%5BOcuDocketInventory%5D%01%01%011%01"
      ]
     ],
     [
@@ -1338,7 +1984,7 @@
       {
        "slot": "t22"
       },
-      "%010%01You%20are%20not%20permitted%20to%20perform%20this%20action%010%01173%010%010%010%01%01%01%01%01%01%01%01%01%01%01%010%010%01%010.5in%010.5in%010.5in%010.5in%01%01portrait%018.5x11%20in%011%01%010%010%01%01%01%01%01%011%011%01%010%01_CSP.Portal.SourceControl.Dialog.Manager.zen%01HTML%01_CSP.Portal.SourceControl.Dialog.ServerOutput.zen%010%01",
+      "%010%01You%20are%20not%20permitted%20to%20perform%20this%20action%010%01191%010%010%010%01%01%01%01%01%01%01%01%01%01%01%010%010%01%010.5in%010.5in%010.5in%010.5in%01%01portrait%018.5x11%20in%011%01%010%010%01%01%01%01%01%011%011%01%010%01_CSP.Portal.SourceControl.Dialog.Manager.zen%01HTML%01_CSP.Portal.SourceControl.Dialog.ServerOutput.zen%010%01",
       {
        "slot": "digits"
       },
@@ -1362,7 +2008,41 @@
       {
        "slot": "t22"
       },
-      "%01%01%01zenPage.widgetSelected(zenEvent%2C'')%3B%01%01%01%01%01%01%010%010%011%01%01%01%01%011%01500%04413071784%0165%01desktop%01%0164%01%01%01%01-1%0110%01%01%01%010%010%010%010%01activeGroup%01%01%01snapGrid%01%010%01%01zenHint%01%01%01zenLabel%01zenLabelDisabled%01%01%01%01%01%01%01%01%01%010%010%0110%01%01%011%01%01%01%01%011%01%042121805451%0166%01%24widget_1%01Expiring%0165%01%01%01%01%23F0F0F0%01%01%01%01top%010%01none%01-1%01%01%01%01%01%015%01%23F0F0F0%01%01%01%01%01%01%01%01%01OcuDocket%2FStock%20expiring%20within%203%20weeks.pivot%010%010%010%010%01dragGroup%01%01%01%01%01%010%01group%01%010%010%010%01Stock%20expiring%20within%203%20weeks%01FT%01%010%01%01zenHint%01%010%010%01%010%01images%2FMacCloseX.png%01%0116%01images%2FMacIconifyDash.png%01%0116%01images%2FMacIconifyDash.png%01%0116%01images%2FMacFullScreenPlus.png%01%0116%01images%2FMacIconifyDash.png%01%0116%01images%2FgrayDragResize.png%0116%010%01%01zenLabel%01zenLabelDisabled%01top%01%011%01",
+      "%01%01%01zenPage.widgetSelected(zenEvent%2C'')%3B%01%01%01%01%01%01%010%010%011%01%01%01%01%011%01500%04413071784%0165%01desktop%01%0164%01%01%01%01-1%0110%01%01%01%010%010%010%010%01activeGroup%01%01%01snapGrid%01%010%01%01zenHint%01%01%01zenLabel%01zenLabelDisabled%01%01%01%01%01%01%01%01%01%010%010%0110%01%01%011%01%01%01%01%011%01%042121805451%0166%01%24widget_1%01Expiring%0165%01%01%01%01%23F0F0F0%01%01%01%01top%010%01none%01-1%01%01%01%01%01%014%01%23F0F0F0%01%01%01",
+      {
+       "alt": [
+        "",
+        "%25FILTER%20(%5BExpiry%5D.%5BH1%5D.%5BStatus%5D.%26%5BExpired%5D)%20",
+        "%25FILTER%20(%5BExpiry%5D.%5BH1%5D.%5BStatus%5D.%26%5BLater%5D)%20",
+        "%25FILTER%20(%5BExpiry%5D.%5BH1%5D.%5BStatus%5D.%26%5BWithin21%5D)%20"
+       ]
+      },
+      "%01",
+      {
+       "slot": "small"
+      },
+      "%01",
+      {
+       "slot": "small"
+      },
+      "%01",
+      {
+       "alt": [
+        "",
+        "5091",
+        "53123",
+        "64569"
+       ]
+      },
+      "%01",
+      {
+       "alt": [
+        "",
+        "Lots",
+        "Units"
+       ]
+      },
+      "%01%01OcuDocket%2FStock%20expiring%20within%203%20weeks.pivot%010%010%010%010%01dragGroup%01%01%01%01%01%010%01group%01%010%010%010%01Stock%20expiring%20within%203%20weeks%01FT%01%010%01%01zenHint%01%010%010%01%010%01images%2FMacCloseX.png%01%0116%01images%2FMacIconifyDash.png%01%0116%01images%2FMacIconifyDash.png%01%0116%01images%2FMacFullScreenPlus.png%01%0116%01images%2FMacIconifyDash.png%01%0116%01images%2FgrayDragResize.png%0116%010%01%01zenLabel%01zenLabelDisabled%01top%01%011%01",
       {
        "slot": "t22"
       },
@@ -1374,7 +2054,30 @@
       {
        "slot": "t22"
       },
-      "%01%01%01%01%01%01%01%01%01%010%010%011%01%01%01%01%011%01%042692284612%0173%01%01%01%01%010%010%01%01%01%01%01%01%010%01%011%01%010%01%01%01%010%01%01%01%01%01%01%01%01%01BDESC%010%01%01%010%01%010%01%010%01%01%010%042692284612%0172%01%01%01%01%010%010%01%01%01%01%01%01%010%01%011%01%010%01%01%01%010%01%01%01%01%01%01%01%01%01BDESC%010%01%01%010%01%010%01%010%01%01%010%041425764322%0174%01%24widget_1%2Ftable%01%0170%01%01%01%010%011%01%011%010%011%01%01%01.12%01%01%01%01%01%01%01%01%01%01%01%01%01%011%010%01%011%0122%01%01120%010%01%0173%011%01%011%01%01%01sum%010%010%01%01%010%01OCUDOCKETINVENTORY%01OcuDocketInventory%01-1%011%01",
+      "%01%01%01%01%01%01%01%01%01%010%010%011%01%01%01%01%011%01%042692284612%0173%01%01%01%01%010%010%01%01%01%01%01%01%010%01%011%01%010%01%01%01%010%01%01%01%01%01%01%01%01%01BDESC%010%01%01%010%01%010%01%010%01%01%010%042692284612%0172%01%01%01%01%010%010%01%01%01%01%01%01%010%01%011%01%010%01%01%01%010%01%01%01%01%01%01%01%01%01BDESC%010%01%01%010%01%010%01%010%01%01%010%041425764322%0174%01%24widget_1%2Ftable%01%0170%01%01",
+      {
+       "alt": [
+        "",
+        "OcuDocketInventory"
+       ]
+      },
+      "%01",
+      {
+       "alt": [
+        "",
+        "en1717630704",
+        "en3091352686"
+       ]
+      },
+      "%01",
+      {
+       "slot": "counter"
+      },
+      "%011%01%011%010%011%01%01%01.12%01%01%01%01%01%01%01%01%01%01%01%01%01%011%010%01%01",
+      {
+       "slot": "small"
+      },
+      "%0122%01%01120%010%01%0173%011%01%011%01%01%01sum%010%010%01%01%010%01OCUDOCKETINVENTORY%01OcuDocketInventory%01-1%011%01",
       {
        "slot": "blob"
       },
@@ -1397,10 +2100,10 @@
       {
        "alt": [
         "",
-        "Working...",
         "Calculating...",
+        "Computing%20axes...",
         "Preparing%20final%20result...",
-        "Computing%20axes..."
+        "Working..."
        ]
       },
       "%01",
@@ -1411,7 +2114,7 @@
       {
        "slot": "small"
       },
-      "%01en2729274661%010%01",
+      "%01en3091352686%010%01",
       {
        "slot": "small"
       },
@@ -1419,7 +2122,269 @@
       {
        "slot": "blob"
       },
-      "%0172%01%01%011%01%011%01%01sum%01page%010%010%01rgb(47%2C98%2C128)%01white%01%01%01%010%010%01%011%01%011%010%010%010%011%010%01%010%01%011%01%010%01ASC%01%010%01background-color%3Awhite%01%01%01%01SELECT%20%7B%5BMeasures%5D.%5BUnits%5D%7D%20ON%200%2C%20%7B%5BExpiry%5D.%5BH1%5D.%5BStatus%5D.Members%2C%5BExpiry%5D.%5BH1%5D.%5BAll%20stock%5D%7D%20ON%201%20FROM%20%5BOcuDocketInventory%5D%01%01%011%01"
+      "%0172%01%01%01",
+      {
+       "slot": "small"
+      },
+      "%01%011%01%01sum%01page%010%010%01rgb(47%2C98%2C128)%01white%01",
+      {
+       "alt": [
+        "",
+        "1%2C1%2C1%2C1%2C0%2C0",
+        "2%2C1%2C2%2C1%2C0%2C0",
+        "3%2C1%2C3%2C1%2C0%2C0"
+       ]
+      },
+      "%01%01%010%010%01%011%01%011%010%010%010%011%010%01%010%01%011%01%010%01ASC%01%010%01background-color%3Awhite%01%01",
+      {
+       "alt": [
+        "",
+        "122783",
+        "5%2C091",
+        "53%2C123",
+        "64%2C569"
+       ]
+      },
+      "%01%01SELECT%20%7B%5BMeasures%5D.%5BUnits%5D%7D%20ON%200%2C%20%7B%5BExpiry%5D.%5BH1%5D.%5BStatus%5D.Members%7D%20ON%201%20FROM%20%5BOcuDocketInventory%5D%01%01%011%01"
+     ]
+    ],
+    [
+     "WARG_7",
+     [
+      ""
+     ]
+    ],
+    [
+     "WARG_8",
+     [
+      ""
+     ]
+    ],
+    [
+     "WARG_9",
+     [
+      "SC"
+     ]
+    ],
+    [
+     "WARG_10",
+     [
+      {
+       "slot": "counter"
+      }
+     ]
+    ]
+   ]
+  },
+  {
+   "name": "refresh-182-deselected",
+   "fields": [
+    [
+     "WARGC",
+     [
+      "10"
+     ]
+    ],
+    [
+     "WEVENT",
+     [
+      {
+       "slot": "event"
+      }
+     ]
+    ],
+    [
+     "WARG_1",
+     [
+      "182"
+     ]
+    ],
+    [
+     "WARG_2",
+     [
+      "ReallyRefreshContents"
+     ]
+    ],
+    [
+     "WARG_3",
+     [
+      ""
+     ]
+    ],
+    [
+     "WARG_4",
+     [
+      "1"
+     ]
+    ],
+    [
+     "WARG_5",
+     [
+      "%25DeepSee.UserPortal.DashboardViewer%01%25ZEN.Component.hgroup%01%25ZEN.Component.vgroup%01%25ZEN.Component.pane%01%25ZEN.Component.group%01%25ZEN.Component.snapGrid%01%25DeepSee.Component.Widget.pivot%01%25DeepSee.Component.pivotLevel%01%25DeepSee.Component.pivotTable%041%011%01%042%0137%01%042%0138%01%043%0150%01%044%0151%01%045%0164%01%046%0165%01%047%01174%01%042%01178%01%048%01180%01%048%01181%01%049%01182%01"
+     ]
+    ],
+    [
+     "WARG_6",
+     [
+      "1542855066%011%01%01%01%01%01%25ZEN.SVGComponent.timeRangeControl%2C%25ZEN.SVGComponent.barChart%2C%25DeepSee.UserPortal.DashboardViewer%01Dashboard%20Viewer%01%01_CSP.UI.Portal.About.zen%3FUSERPORTAL%3D1%01%01%01%01%01%01%011000%011%010%01%01%01%01top%01%01%01-1%01%01%01%01%013%01%01SC%01%01demo%01%7Bbackground%3A%20%7Bstyle%3A'background%3Awhite%3B'%7D%2Cheader%3A%20%7Btext%3A'%24type'%7D%2Cfooter%3A%20%7Btext%3A'%24owner'%7D%2Ctitle%3A%20%7Btext%3A'%24title'%7D%2Cimage%3A%20%7Bsrc%3A'deepsee%2Fds2_dashboard_44.png'%2CimageStyle%3A'width%3A64px%3Bheight%3A64px%3B'%7D%7D%01%01%0110%0110%01%010%010%01OcuDocket%2FOcuDocket%20KPIs.dashboard%01%011%010%01%011%011%01OcuDocket%20KPIs%01OcuDocket%20KPIs%010%010%011%010%011%010%010%01zendiv%01%01%01page%01%010%01100%25%010%01%01zenHint%01%01_DeepSee.UserPortal.Home.zen%010%010%010%010%010%01%01zenLabel%01zenLabelDisabled%01top%01%010%01",
+      {
+       "slot": "t22"
+      },
+      "%010%01You%20are%20not%20permitted%20to%20perform%20this%20action%010%01191%010%010%010%01%01%01%01%01%01%01%01%01%01%01%010%010%01%010.5in%010.5in%010.5in%010.5in%01%01portrait%018.5x11%20in%011%01%010%010%01%01%01%01%01%011%011%01%010%01_CSP.Portal.SourceControl.Dialog.Manager.zen%01HTML%01_CSP.Portal.SourceControl.Dialog.ServerOutput.zen%010%01",
+      {
+       "slot": "digits"
+      },
+      "%01%24Temp%2FDashboard%2F%01%23(%25page.StdTitle)%23%01%01%01%01%010%01%01%010%011%011%01demo%01%01_DeepSee.UserPortal.DashboardViewer.zen%011%011px%20solid%20%23F0F0F0%01%23F0F0F0%01solid%01edit%011%011%01%01%010%01%01%01%01100%25%010%010%042521056755%0137%01contentsOuter%01%011%01%01%01%01%01%01%01top%01-1%01%010%010%010%010%01contentsOuter%01%01%01group%01%01%010%01%01zenHint%01%01%01zenLabel%01zenLabelDisabled%01top%01%01",
+      {
+       "slot": "t22"
+      },
+      "%01%01%01%01%01%01%01%01%01%010%010%011%01%01%01%01%011%01%042521056755%0138%01contentsInner%01%0137%01%01%01%01%01%01%01top%01-1%01%010%010%010%010%01contentsInner%01%01%01group%01%01%010%01%01zenHint%01%01%01zenLabel%01zenLabelDisabled%01top%01%01",
+      {
+       "slot": "t22"
+      },
+      "%01%01%01%01%01%01%01%01%01%010%010%011%01%01%01%01%011%01%042521056755%0150%01contentsRight%01%0138%01%01%01%01%01%01%01%01-1%01%010%010%010%010%01zendiv%01%01%01group%01%01%010%01%01zenHint%01%01%01zenLabel%01zenLabelDisabled%01top%01%01",
+      {
+       "slot": "t22"
+      },
+      "%01%01%01%01%01%01%01%01%01%010%010%011%01%01%01%01%011%01%043306517082%0151%01%01%0150%01%01%01%01%01%01%01%01-1%01%010%010%010%010%01zendiv%01%01%01group%01%01%010%01%01zenHint%01%01%01zenLabel%01zenLabelDisabled%01top%01%01",
+      {
+       "slot": "t22"
+      },
+      "%01%01%01%01%01%01%01%01%01%010%01contentsRightPane%010%011%01%01%01%01%011%01%042521056755%0164%01desktopGroup%01%0151%01%01%01%01%01%01%01%01-1%01%010%010%010%010%01zendiv%01%01%01group%01%01200%010%01%01zenHint%01%01%01zenLabel%01zenLabelDisabled%01top%01%01",
+      {
+       "slot": "t22"
+      },
+      "%01%01%01zenPage.widgetSelected(zenEvent%2C'')%3B%01%01%01%01%01%01%010%010%011%01%01%01%01%011%01500%04413071784%0165%01desktop%01%0164%01%01%01%01-1%0110%01%01%01%010%010%010%010%01activeGroup%01%01%01snapGrid%01%010%01%01zenHint%01%01%01zenLabel%01zenLabelDisabled%01%01%01%01%01%01%01%01%01%010%010%0110%01%01%011%01%01%01%01%011%01%042121805451%01174%01%24widget_7%01OnTime%0165%01%01%01%01%23F0F0F0%01%01%01%01top%010%01none%01-1%01%01%01%01%01%015%01%23F0F0F0%01%01%01",
+      {
+       "alt": [
+        "",
+        "%25FILTER%20(%5BExpiry%5D.%5BH1%5D.%5BStatus%5D.%26%5BExpired%5D)%20"
+       ]
+      },
+      "%01",
+      {
+       "slot": "small"
+      },
+      "%01",
+      {
+       "slot": "small"
+      },
+      "%01",
+      {
+       "slot": "small"
+      },
+      "%01",
+      {
+       "alt": [
+        "",
+        "Lots",
+        "On-time%20share%20(%25)"
+       ]
+      },
+      "%01%01OcuDocket%2FOn-time%20share%20by%20supplier.pivot%010%010%010%010%01dragGroup%01%01%01%01%01%010%01group%01%010%010%010%01On-time%20share%20by%20supplier%01FT%01%010%01%01zenHint%01%015%016%01%010%01images%2FMacCloseX.png%01%0116%01images%2FMacIconifyDash.png%01%0116%01images%2FMacIconifyDash.png%01%0116%01images%2FMacFullScreenPlus.png%01%0116%01images%2FMacIconifyDash.png%01%0116%01images%2FgrayDragResize.png%0116%010%01%01zenLabel%01zenLabelDisabled%01top%01%011%01",
+      {
+       "slot": "t22"
+      },
+      "%01right%01%01table%010%0196%010%01%01%01%01zenThis.abortClose()%3B%20zenThis.closeWidget()%3B%01%01%01%01%01zenPage.getComponent(174).adjustSizes(false)%3B%01%01%01zenThis.setModifiedIfDragged()%3B%01zenThis.initializeHomeRowCol()%3B%011%011%01%01%01%01%010%01OcuDocket%2FOn-time%20share%20by%20supplier.pivot%01chart%01%01%010%011%010%013%01",
+      {
+       "slot": "t50"
+      },
+      "%01%010%011%010%010%011%010%01%01%01%01barChart%01backgroundStyle%2CplotAreaStyle%2CplotEdgeStyle%2CtitleAlign%2CtitleStyle%2CsubtitleStyle%2CtitleBoxStyle%2CborderStyle%2CstripesVisible%2CstripeStyle%2CseriesColorsOverride%2CseriesColorScheme%2CgridStyle%2ClabelStyle%2CmaxLabelLen%2CaxisTitleStyle%2CvalueLabelStyle%2CvalueBoxStyle%2CplotStyle%2ClineStyle%2CmarkerStyle%01%01%01%01pivot%011%012267822161%01%01%042521056755%01178%01%24widget_7%2Fmain%01%01174%01%01%01%01%01%01%01top%01-1%01%010%010%010%010%01zendiv%01%01%01group%01%01%010%01%01zenHint%01%01%01zenLabel%01zenLabelDisabled%01top%01%01",
+      {
+       "slot": "t22"
+      },
+      "%01%01%01%01%01%01%01%01%01%010%010%011%01%01%01%01%011%01%042692284612%01181%01%01%01%01%010%010%01%01%01%01%01%01%010%01%011%01%010%01%01%01%010%01%01%01%01%01%01%01%01%01BDESC%010%01%01%010%01%010%01%010%01%01%010%042692284612%01180%01%01%01%01%010%010%01%01%01%01%01%01%010%01%011%01%010%01%01%01%010%01%01%01%01%01%01%01%01%01BDESC%010%01%01%010%01%010%01%010%01%01%010%041425764322%01182%01%24widget_7%2Ftable%01%01178%01%01",
+      {
+       "alt": [
+        "",
+        "OcuDocketInventory",
+        "OcuDocketOnTime"
+       ]
+      },
+      "%01",
+      {
+       "alt": [
+        "",
+        "en1717630704",
+        "en3184242209"
+       ]
+      },
+      "%01",
+      {
+       "slot": "counter"
+      },
+      "%011%01%011%010%011%01%01%01.12%01%01%01%01%01%01%01%01%01%01%01%01%01%011%010%01%01",
+      {
+       "slot": "small"
+      },
+      "%0122%01%01120%010%01%01181%011%01%011%01%01%01sum%010%010%01%01%010%01OCUDOCKETONTIME%01OcuDocketOnTime%01-1%011%01",
+      {
+       "slot": "blob"
+      },
+      "%01",
+      {
+       "alt": [
+        "",
+        "%5Bobject%20Object%5D"
+       ]
+      },
+      "%01manual%01OcuDocket%2FOn-time%20share%20by%20supplier.pivot%01%010%01%01%011%010%01dsPivotEnclosingDiv%01%01%01%01%01%01%01%01%01%01%01%01%01%01%010%01%011%01%011%01%01zenHint%01%011%010%010%012500%01%01%01zenLabel%01zenLabelDisabled%01%01%011%01%01%01%01%01100%01%01%01multi%010%01ASC%01table%01400%01%01",
+      {
+       "slot": "blob"
+      },
+      "%01columns%01%01%01%01%01zenPage.getComponent(174).cellClickHandler(pivot)%3B%01%01%01return%20zenPage.getComponent(174).drillHandler(pivot)%3B%01%01%01zenPage.getComponent(174).listingSelectHandler(pivot)%3B%01%01%01%010%01%01%01%01%01100%01%01",
+      {
+       "slot": "digits"
+      },
+      "%01%01%010%0125%01%01%01%01%01%01%01%01%01%01%01%01",
+      {
+       "alt": [
+        "",
+        "Calculating...",
+        "Computing%20axes...",
+        "Preparing%20final%20result...",
+        "Working..."
+       ]
+      },
+      "%01",
+      {
+       "slot": "small"
+      },
+      "%01",
+      {
+       "slot": "small"
+      },
+      "%01",
+      {
+       "alt": [
+        "",
+        "en3184242209"
+       ]
+      },
+      "%010%01",
+      {
+       "slot": "small"
+      },
+      "%01SELECT%010%010%01",
+      {
+       "slot": "blob"
+      },
+      "%01180%01%01%01",
+      {
+       "slot": "small"
+      },
+      "%01%011%01%01sum%01page%010%010%01rgb(47%2C98%2C128)%01white%01",
+      {
+       "alt": [
+        "",
+        "1%2C1%2C1%2C1%2C0%2C0"
+       ]
+      },
+      "%01%01%010%010%01%011%01%011%010%010%010%011%010%01%010%01%011%01%010%01ASC%01%010%01background-color%3Awhite%01%01",
+      {
+       "slot": "small"
+      },
+      "%01%01WITH%20MEMBER%20%5BMeasures%5D.%5BOn-time%20share%20(%25)%5D%20AS%20'IIF((%5BMeasures%5D.%5BShipments%5D%2C%5BDelivery%5D.%5BH1%5D.%5BDelivered%5D.%26%5BDelivered%5D)%3E0%2C100*(%5BMeasures%5D.%5BShipments%5D%2C%5BOnTime%5D.%5BH1%5D.%5BOnTime%5D.%26%5BOnTime%5D)%2F(%5BMeasures%5D.%5BShipments%5D%2C%5BDelivery%5D.%5BH1%5D.%5BDelivered%5D.%26%5BDelivered%5D)%2C%22%22)'%2C%20FORMAT_STRING%3D'%23.%23'%20SELECT%20%7B%5BMeasures%5D.%5BOn-time%20share%20(%25)%5D%7D%20ON%200%2C%20%7B%5BSupplier%5D.%5BH1%5D.%5BSupplier%5D.Members%7D%20ON%201%20FROM%20%5BOcuDocketOnTime%5D%01%01%011%01"
      ]
     ],
     [
@@ -1625,7 +2590,8 @@
        "alt": [
         "",
         "Ens%2FAnalytics%2FActivityVolumeAndDuration.dashboard",
-        "OcuDocket%2FExpired%20stock.pivot",
+        "OcuDocket%2FExpired%20stock%20in%20lots.pivot",
+        "OcuDocket%2FExpired%20stock%20in%20units.pivot",
         "OcuDocket%2FLate%20sales%20orders.pivot",
         "OcuDocket%2FOcuDocket%20KPIs.dashboard",
         "OcuDocket%2FOn-time%20share%20by%20supplier.pivot",
@@ -1787,7 +2753,8 @@
        "alt": [
         "",
         "Ens%2FAnalytics%2FActivityVolumeAndDuration.dashboard",
-        "OcuDocket%2FExpired%20stock.pivot",
+        "OcuDocket%2FExpired%20stock%20in%20lots.pivot",
+        "OcuDocket%2FExpired%20stock%20in%20units.pivot",
         "OcuDocket%2FLate%20sales%20orders.pivot",
         "OcuDocket%2FOcuDocket%20KPIs.dashboard",
         "OcuDocket%2FOn-time%20share%20by%20supplier.pivot",
@@ -1937,7 +2904,8 @@
        "alt": [
         "",
         "Ens%2FAnalytics%2FActivityVolumeAndDuration.dashboard",
-        "OcuDocket%2FExpired%20stock.pivot",
+        "OcuDocket%2FExpired%20stock%20in%20lots.pivot",
+        "OcuDocket%2FExpired%20stock%20in%20units.pivot",
         "OcuDocket%2FLate%20sales%20orders.pivot",
         "OcuDocket%2FOcuDocket%20KPIs.dashboard",
         "OcuDocket%2FOn-time%20share%20by%20supplier.pivot",
@@ -2087,7 +3055,8 @@
        "alt": [
         "",
         "Ens%2FAnalytics%2FActivityVolumeAndDuration.dashboard",
-        "OcuDocket%2FExpired%20stock.pivot",
+        "OcuDocket%2FExpired%20stock%20in%20lots.pivot",
+        "OcuDocket%2FExpired%20stock%20in%20units.pivot",
         "OcuDocket%2FLate%20sales%20orders.pivot",
         "OcuDocket%2FOcuDocket%20KPIs.dashboard",
         "OcuDocket%2FOn-time%20share%20by%20supplier.pivot",
@@ -2238,7 +3207,8 @@
        "alt": [
         "",
         "Ens%2FAnalytics%2FActivityVolumeAndDuration.dashboard",
-        "OcuDocket%2FExpired%20stock.pivot",
+        "OcuDocket%2FExpired%20stock%20in%20lots.pivot",
+        "OcuDocket%2FExpired%20stock%20in%20units.pivot",
         "OcuDocket%2FLate%20sales%20orders.pivot",
         "OcuDocket%2FOcuDocket%20KPIs.dashboard",
         "OcuDocket%2FOn-time%20share%20by%20supplier.pivot",
@@ -2378,7 +3348,8 @@
       {
        "alt": [
         "Ens%2FAnalytics%2FActivityVolumeAndDuration.dashboard",
-        "OcuDocket%2FExpired%20stock.pivot",
+        "OcuDocket%2FExpired%20stock%20in%20lots.pivot",
+        "OcuDocket%2FExpired%20stock%20in%20units.pivot",
         "OcuDocket%2FLate%20sales%20orders.pivot",
         "OcuDocket%2FOcuDocket%20KPIs.dashboard",
         "OcuDocket%2FOn-time%20share%20by%20supplier.pivot",
@@ -2470,7 +3441,8 @@
       {
        "alt": [
         "Ens%2FAnalytics%2FActivityVolumeAndDuration.dashboard",
-        "OcuDocket%2FExpired%20stock.pivot",
+        "OcuDocket%2FExpired%20stock%20in%20lots.pivot",
+        "OcuDocket%2FExpired%20stock%20in%20units.pivot",
         "OcuDocket%2FLate%20sales%20orders.pivot",
         "OcuDocket%2FOcuDocket%20KPIs.dashboard",
         "OcuDocket%2FOn-time%20share%20by%20supplier.pivot",
@@ -2562,7 +3534,8 @@
       {
        "alt": [
         "Ens%2FAnalytics%2FActivityVolumeAndDuration.dashboard",
-        "OcuDocket%2FExpired%20stock.pivot",
+        "OcuDocket%2FExpired%20stock%20in%20lots.pivot",
+        "OcuDocket%2FExpired%20stock%20in%20units.pivot",
         "OcuDocket%2FLate%20sales%20orders.pivot",
         "OcuDocket%2FOcuDocket%20KPIs.dashboard",
         "OcuDocket%2FOn-time%20share%20by%20supplier.pivot",

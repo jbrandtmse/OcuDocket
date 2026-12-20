@@ -43,3 +43,10 @@ dt {
 dd {
   white-space: pre-line;
 }
+
+/* Below 48rem a term stands above its text, as in a one-column tile. */
+@media screen and (width < 48rem) {
+  .term {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

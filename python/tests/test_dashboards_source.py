@@ -2,7 +2,9 @@
 needed): the dashboard is named by the catalog entry calls.dashboard.name, the widget titles and the pivot names are the tiles'
 catalog names, every pivot is in manual mode over an OcuDocket cube that src/OcuDocket/BI/ defines (none shipped) and mirrors the
 levels, members and measures of its KPI declarations (the on-time pivot lists the level named by the supplier's name, PIVOT_LEVELS,
-where its KPI expands over the level of the supplier uids), the supplier pivot is over the one on-time cube with one OcuOnTime
+where its KPI expands over the level of the supplier uids; the expired stock has two pivots, one for each measure), no pivot names an
+All member, every widget has no toolbar and the widgets tile the grid without overlap, the on-time pivot works the share in
+percent from the two counts of its KPI declaration, the supplier pivot is over the one on-time cube with one OcuOnTime
 declaration, and nothing in src/ or web/src/ opens the Analyzer, the Architect or the Workbench."""
 import json
 import os
@@ -18,7 +20,8 @@ LIBRARY = "{http://www.intersystems.com/deepsee/library}"
 # The catalog key of each tile's name, in the order of the dashboard's widgets, and the declaration that the pivot mirrors.
 TILES = [
     ("warehouse.expiring.name", "ExpiringStockKpi"),
-    ("warehouse.expired.name", "ExpiredStockKpi"),
+    ("warehouse.expired.lots-chart", "ExpiredStockKpi"),
+    ("warehouse.expired.units-chart", "ExpiredStockKpi"),
     ("warehouse.late.name", "LateSalesOrdersKpi"),
     ("warehouse.overdue.name", "OverdueShipmentsKpi"),
     ("warehouse.revenue.name", "RevenueByBasketKpi"),
@@ -139,7 +142,9 @@ class DashboardContainerSourceTest(unittest.TestCase):
             mdx = item.get("userMDX")
             with self.subTest(pivot=key):
                 self.assertEqual(item.get("cubeName"), parameter(text, "CubeName"))
-                self.assertIn("[Measures].[%s]" % parameter(text, "Measure"), mdx)
+                # The lots chart holds the declaration's count measure, the units chart its measure.
+                measure = parameter(text, "LotsMeasure" if key == "warehouse.expired.lots-chart" else "Measure")
+                self.assertIn("[Measures].[%s]" % measure, mdx)
                 for name in ("Conditions", "TotalConditions", "DimensionLevel"):
                     value = parameter(text, name)
                     if name == "DimensionLevel":
@@ -148,8 +153,51 @@ class DashboardContainerSourceTest(unittest.TestCase):
                         # A pivot that lists every member of the level holds the level; one that names its members holds each.
                         wanted = value if declaration in NAMED_MEMBERS else value.split(".&[")[0]
                         self.assertIn(wanted, mdx, "%s of %s" % (name, declaration))
-        expired = pivots()[1].get("userMDX")
-        self.assertIn("[Measures].[%s]" % parameter(source("Ops", "ExpiredStockKpi"), "LotsMeasure"), expired)
+
+    def test_the_two_expired_charts_each_hold_one_measure_of_the_expired_kpi(self):
+        text = source("Ops", "ExpiredStockKpi")
+        lots, units = pivots()[1].get("userMDX"), pivots()[2].get("userMDX")
+        self.assertIn("{[Measures].[%s]} ON 0" % parameter(text, "LotsMeasure"), lots)
+        self.assertNotIn("[Measures].[%s]" % parameter(text, "Measure"), lots)
+        self.assertIn("{[Measures].[%s]} ON 0" % parameter(text, "Measure"), units)
+        self.assertNotIn("[Measures].[%s]" % parameter(text, "LotsMeasure"), units)
+        for mdx in (lots, units):
+            self.assertIn("{%s} ON 1" % parameter(text, "Conditions"), mdx)
+
+    def test_no_pivot_names_an_all_member(self):
+        for item in pivots():
+            with self.subTest(pivot=item.get("name")):
+                self.assertNotIn("[All ", item.get("userMDX"))
+
+    def test_every_widget_has_no_toolbar_and_the_widgets_tile_the_grid_without_overlap(self):
+        dashboard = dashboards()[0]
+        rows, cols = int(dashboard.get("gridRows")), int(dashboard.get("gridCols"))
+        taken = set()
+        for widget in dashboard:
+            with self.subTest(widget=widget.get("name")):
+                self.assertEqual(widget.get("showToolbar"), "false")
+                row, col = int(widget.get("homeRowL")), int(widget.get("homeColL"))
+                height, width = int(widget.get("rowSpanL")), int(widget.get("colSpanL"))
+                self.assertTrue(row >= 0 and col >= 0 and row + height <= rows and col + width <= cols, "inside the grid")
+                cells = {(r, c) for r in range(row, row + height) for c in range(col, col + width)}
+                self.assertEqual(taken & cells, set(), "no overlap")
+                taken |= cells
+        self.assertEqual(len(list(dashboard)), len(TILES))
+
+    def test_the_on_time_pivot_is_the_share_in_percent_worked_from_the_two_counts(self):
+        mdx = pivots()[-1].get("userMDX")
+        text = source("Ops", "OnTimeKpi")
+        self.assertIn("WITH MEMBER [Measures].[On-time share (%)] AS", mdx)
+        self.assertIn("FORMAT_STRING='#.#'", mdx)
+        self.assertIn("{[Measures].[On-time share (%)]} ON 0", mdx)
+        delivered = "([Measures].[%s],%s)" % (parameter(text, "Measure"), parameter(text, "TotalConditions"))
+        on_time = "([Measures].[%s],%s)" % (parameter(text, "Measure"), parameter(text, "Conditions"))
+        self.assertIn("IIF(%s>0,100*%s/%s,\"\")" % (delivered, on_time, delivered), mdx)
+        self.assertNotIn("%PERCENT", mdx.upper())
+
+    def test_the_chart_subtypes_stay_bar_and_column(self):
+        subtypes = [widget.get("subtype") for widget in dashboards()[0]]
+        self.assertEqual(subtypes, ["columnChart"] * 6 + ["barChart"])
 
     def test_exactly_one_cube_is_over_on_time_and_one_declaration_reads_ocuontime(self):
         cubes = [name for name in cubes_defined() if "ontime" in name.lower()]

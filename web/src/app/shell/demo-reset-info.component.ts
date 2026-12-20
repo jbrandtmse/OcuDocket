@@ -4,8 +4,8 @@ import { formatInstant } from './clock-time';
 import { TextPipe } from './text.pipe';
 
 /**
- * The online demo's line in the header: "List starts fresh" over the clock time, with its zone and no date, of the instant given,
- * or over "Not due" while nothing is due. Text only: no icon, no timer, and nothing changes as the time nears.
+ * The online demo's line in the header: "Demo resets" over the clock time, with its zone and no date, of the instant given, or over
+ * "10 minutes after a change" while nothing has changed. Text only: no icon, no timer, and nothing changes as the time nears.
  */
 @Component({
   selector: 'ocu-demo-reset-info',

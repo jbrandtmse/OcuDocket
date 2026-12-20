@@ -45,3 +45,14 @@ test('frame words: each of the twelve entries of the frame is a quoted string of
     );
   }
 });
+
+// The online demo's header words, pinned word for word. The "10" is the configured default of the demo's reset delay, read from the
+// server's Config class the way ci/tests/wording-readme.test.sh reads it, so the words and the rule cannot drift apart.
+test('frame words: the demo header reads "Demo resets" over "10 minutes after a change", the 10 being Config DefaultFreshAfter', () => {
+  const strings = catalogStrings();
+  assert.equal(strings['shell.header.starts-fresh'], 'Demo resets');
+  const config = fs.readFileSync(path.join(realRoot, 'src/OcuDocket/Core/Config.cls'), 'utf8');
+  const minutes = /^Parameter DefaultFreshAfter = (\d+);$/m.exec(config)?.[1];
+  assert.ok(minutes !== undefined, 'Config.cls has a DefaultFreshAfter parameter line');
+  assert.equal(strings['shell.header.not-due'], `${minutes} minutes after a change`);
+});

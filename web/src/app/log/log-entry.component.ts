@@ -13,7 +13,8 @@ import { PackListComponent } from './pack-list.component';
  * title, then the option chosen, then, in muted type, the stated effect, one line for each of the entry's `figures` in the form of an
  * option's Effect line ("name: before \u2192 after", with the same words for a screen reader as "from ... to ...") when the entry
  * names its decision and has any (a job entry and a minimum-days change name none: their effect sentence already carries the
- * figures, so they show no figure line), and the by-line, then the links line: "See the decision" for
+ * figures, so they show no figure line), the by-line, then, for an entry that names its decision and its issue, the sentence that
+ * names the product's issue, then the links line: "See the decision" for
  * an entry that is done and names its decision (it opens the settled decision read-only with the log as its origin, and carries the
  * entry's title so that the title shows at once), then the slot the pack list fills: empty, unless the entry's `record` holds a pack
  * list, in which case the slot holds `ocu-pack-list`, which opens in place from the list the entry already carries (no call is made),
@@ -40,6 +41,11 @@ export class LogEntryComponent {
     const list = this.packList();
     return list === null ? Promise.reject(new Error('The entry holds no pack list.')) : Promise.resolve(list);
   };
+  /** The uid of the product's issue behind the decision the entry names: only a done entry that names one has it. */
+  protected readonly issue = computed<string | null>(() => {
+    const entry = this.entry();
+    return this.decision() !== null && typeof entry.issueUid === 'string' && entry.issueUid !== '' ? entry.issueUid : null;
+  });
   /** The uid of the decision the entry links to: only a done entry that names one has it. */
   protected readonly decision = computed<string | null>(() => {
     const entry = this.entry();

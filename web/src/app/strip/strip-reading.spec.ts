@@ -2,7 +2,7 @@ import { ApplicationRef } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { describe, expect, it } from 'vitest';
 
-import { Job } from '../../generated/api';
+import { Humidity, Job, Reading } from '../../generated/api';
 import { homeSlots } from '../../generated/areas';
 import { strings } from '../../generated/strings';
 import { HOME_SLOT_ORDER } from '../shell/area';
@@ -20,6 +20,9 @@ import { JOB, LIST, Served, all, confirmOf, deferred, jobRow, linkOf, one, rowBy
 // (web/components/strip.spec.ts).
 
 const RELATIVE = /\b(today|tomorrow|now)\b/i;
+const SAMPLE = 'This warning comes from a recorded sample and shows how a storm warning reads, not a storm ahead.';
+const LIVE: Reading = { humidity: { text: '81%', value: '81' }, at: '2026-12-11T04:30:00Z', dataTime: '2026-12-11T04:30:00Z', source: 'weather-source' };
+const humidity = (overrides: Partial<Humidity> = {}): { data: Humidity } => ({ data: { live: null, peak: null, recorded: null, stale: false, warnings: [], ...overrides } });
 const DATE_TIME = /^[A-Z][a-z]+day, [A-Z][a-z]+ \d{1,2}, \d{4}, \d{1,2}:\d{2} [AP]M \S+$/;
 
 useStripHooks();
@@ -148,7 +151,7 @@ describe('a fresh strip', () => {
   it('orders the body of the recorded warning: Starts, then the muted source line, then Recorded', async () => {
     const { host } = await stripWith();
     const parts = Array.from(one(host, 'ocu-warning-row .body').children).map((child) => (child.tagName === 'OCU-CLOCK-TIME' ? words(one(child as HTMLElement, '.label')) : words(child)));
-    expect(parts).toEqual(['Starts', 'Recorded sample', 'Recorded']);
+    expect(parts).toEqual(['Starts', 'Recorded sample', 'Recorded', SAMPLE]);
   });
 
   it('says no relative word anywhere in the strip, for every warning fixture', async () => {
@@ -216,14 +219,15 @@ describe('the soft goods block', () => {
       '16,823 units of Cookies and Candy worth $91,446.00 are exposed.',
       'Cookies: 12,783 units, $67,451.00. Candy: 4,040 units, $23,995.00.',
       'Recorded sample',
+      SAMPLE,
     ]);
     const order = Array.from(body.children).map((child) => child.tagName.toLowerCase());
-    expect(order).toEqual(['ocu-clock-time', 'p', 'p', 'p', 'ocu-clock-time']);
+    expect(order).toEqual(['ocu-clock-time', 'p', 'p', 'p', 'ocu-clock-time', 'p']);
   });
 
   it('puts no element in their place when the answer has no block', async () => {
     const { host } = await stripWith();
-    expect(all(one(host, 'ocu-warning-row .body'), 'p').map(words)).toEqual(['Recorded sample']);
+    expect(all(one(host, 'ocu-warning-row .body'), 'p').map(words)).toEqual(['Recorded sample', SAMPLE]);
   });
 });
 
@@ -371,5 +375,80 @@ describe('the load', () => {
     expect(stubs.confirmJob).not.toHaveBeenCalled();
     expect(host.querySelector('ocu-failure-notice')).toBeNull();
     expect(all(host, 'ocu-job-row')).toHaveLength(2);
+  });
+});
+
+describe('the sentence under the recorded warning', () => {
+  const withHumidity = (): void => stubs.frame.features.set(['decisions', 'strip', 'humidity']);
+  const sentenceOf = (host: HTMLElement): HTMLElement | null => one(host, 'ocu-warning-row .body').querySelector<HTMLElement>(':scope > p.sample');
+  const lastOf = (host: HTMLElement): Element => one(host, 'ocu-warning-row .body').lastElementChild!;
+
+  it('says the one sentence, last in the body, whatever the humidity answer holds, and makes no humidity call', async () => {
+    const answers: Record<string, { data: Humidity }> = {
+      'a live reading and no live warning': humidity({ live: LIVE, liveWarning: false }),
+      'a live reading and no liveWarning field': humidity({ live: LIVE }),
+      'a stale live reading': humidity({ live: LIVE, stale: true }),
+      'a live warning': humidity({ live: LIVE, liveWarning: true }),
+      'no live reading': humidity({ live: null }),
+    };
+    for (const [name, answer] of Object.entries(answers)) {
+      withHumidity();
+      stubs.getHumidity.mockImplementation(() => Promise.resolve(answer));
+      const { fixture, host } = await stripWith();
+      expect(words(sentenceOf(host)!), name).toBe(SAMPLE);
+      expect(lastOf(host), name).toBe(sentenceOf(host));
+      fixture.destroy();
+    }
+    expect(stubs.getHumidity).not.toHaveBeenCalled();
+  });
+
+  it('says it too while a humidity call would be pending or would fail, with no failure notice in the row, and without the humidity feature', async () => {
+    withHumidity();
+    stubs.getHumidity.mockImplementation(() => deferred<{ data: Humidity }>().promise);
+    const pending = await stripWith();
+    expect(words(sentenceOf(pending.host)!)).toBe(SAMPLE);
+    pending.fixture.destroy();
+    stubs.getHumidity.mockImplementation(() => Promise.reject(new Error('down')));
+    const failed = await stripWith();
+    expect(words(sentenceOf(failed.host)!)).toBe(SAMPLE);
+    expect(one(failed.host, 'ocu-warning-row').querySelector('ocu-failure-notice, [role="alert"]')).toBeNull();
+    failed.fixture.destroy();
+    stubs.frame.features.set(['decisions', 'strip']);
+    const without = await stripWith();
+    expect(words(sentenceOf(without.host)!)).toBe(SAMPLE);
+    expect(stubs.getHumidity).not.toHaveBeenCalled();
+  });
+
+  it('keeps the same sentence after the version moves, and still makes no humidity call', async () => {
+    withHumidity();
+    stubs.getHumidity.mockImplementation(() => Promise.resolve(humidity({ live: LIVE })));
+    const { fixture, host } = await stripWith();
+    expect(words(sentenceOf(host)!)).toBe(SAMPLE);
+    stubs.frame.version.set('2-0');
+    await settle(fixture);
+    expect(words(sentenceOf(host)!)).toBe(SAMPLE);
+    expect(stubs.getHumidity).not.toHaveBeenCalled();
+  });
+
+  it('gives a live warning row no sentence, and the recorded row beside it exactly one', async () => {
+    withHumidity();
+    const { host } = await stripWith(served('withLive'));
+    const rows = all(host, 'ocu-warning-row');
+    expect(rows).toHaveLength(2);
+    const [live, recorded] = rows;
+    expect(live.querySelector('.sample')).toBeNull();
+    expect(all(recorded, '.sample').map(words)).toEqual([SAMPLE]);
+  });
+
+  it('uses no relative word in the sentence, and the strip holds none with it on screen', async () => {
+    expect(strings['strip.warning.sample']).not.toMatch(RELATIVE);
+    const { host } = await stripWith();
+    expect(words(host)).not.toMatch(RELATIVE);
+  });
+
+  it('takes the sentence from the catalog, and the catalog holds no forecast form of it', () => {
+    const catalog: Record<string, string | undefined> = strings;
+    expect(catalog['strip.warning.sample']).toBe(SAMPLE);
+    expect(Object.keys(catalog).filter((key) => key.startsWith('strip.warning.sample'))).toEqual(['strip.warning.sample']);
   });
 });

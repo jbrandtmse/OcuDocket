@@ -5,7 +5,7 @@ import path from 'node:path';
 import { expect, test } from '@playwright/test';
 
 // The juror's route on the online demo, in Chromium, from the gate to a reset with the tab open. One browser context passes the gate and
-// presses "Enter the demo". The header shows "List starts fresh" over "Not due" with the guide on, and the list holds as many rows as
+// presses "Enter the demo". The header shows "Demo resets" over "10 minutes after a change" with the guide on, and the list holds as many rows as
 // demo/expected-count.py gives for the dataset, the as-of date and the features of the status call (the kinds whose expected file
 // holds a deadline: AD-21). The test opens "Stop buying parts that are already covered", approves its recommended option and agrees in
 // the large-amount step. Then: the home view shows the notice, the row has left the list, the count is marked "Changed", the header
@@ -14,7 +14,7 @@ import { expect, test } from '@playwright/test';
 // for that decision. The tab stays open while the host check restores the list. Once those checks of the press have passed, the test
 // samples the screen's address and the status call through the proxy every 250 ms; at the first sample that is the short "starting fresh" page, the tab reloads and must get that page at
 // the same address (503, X-OcuDocket-Proxy: fresh, no-store); then the tab returns by itself, signed in, on the same view, with banner 2
-// once, the header says "Not due", and the rows again equal what the expected files give and include stop-buying; a later reload shows
+// once, the header says "10 minutes after a change", and the rows again equal what the expected files give and include stop-buying; a later reload shows
 // no banner. A run with no `fresh` sample before the screen returns is a failure. One line of seconds goes to OCD_DEMO_TIMELINE: the
 // seconds from the press to the first `fresh` sample, and from there to the tab's return.
 // The guide's marker on stop-buying's row (decision-list.pill.next-step) is checked by its own test, which runs on every run
@@ -197,7 +197,7 @@ test('the route: the gate, Enter the demo, stop buying, Approve and Agree, then 
     expect(await tokens(tab), 'step 4: it is still signed in').not.toBe('');
     await expect(tab.locator('ocu-banner').filter({ hasText: text['shell.banner.fresh'] }), 'step 4: banner 2 shows once').toHaveCount(1);
     await expect(tab.locator('ocu-banner')).toHaveCount(1);
-    await expect(header.locator('.type-body-strong'), 'step 4: the header says Not due again').toHaveText(text['shell.header.not-due']);
+    await expect(header.locator('.type-body-strong'), 'step 4: the header says 10 minutes after a change again').toHaveText(text['shell.header.not-due']);
     const after = await expectedOpen(tab);
     expect(after.status.data.startsFreshAt, 'step 4: nothing is due').toBeNull();
     expect(after.count, 'step 4: the expected count is what it was').toBe(expectedAtStart);

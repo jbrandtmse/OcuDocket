@@ -23,6 +23,7 @@ XData Entries [ MimeType = application/json ]
         "strip.warning.starts": "Starts",
         "strip.warning.recorded-sample": "Recorded sample",
         "strip.warning.recorded": "Recorded",
+        "strip.warning.sample": "This warning comes from a recorded sample and shows how a storm warning reads, not a storm ahead.",
         "strip.warning.weather-source": "Weather source",
         "strip.warning.failed": "This warning could not be made ready.",
         "strip.soft-goods.group": "{name}: {units}, {value}."

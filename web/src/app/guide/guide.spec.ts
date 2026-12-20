@@ -813,7 +813,7 @@ describe('ocu-guide-strip', () => {
     expect(words(one(host, '.next-words'))).toBe(strings['shell.frame.narrow']);
   });
 
-  it('adds the demo\'s "List starts fresh" field to a line that asks for it, with the time through formatInstant or "Not due", and only on the demo', async () => {
+  it('adds the demo\'s "Demo resets" field to a line that asks for it, with the time through formatInstant or "10 minutes after a change", and only on the demo', async () => {
     const live = signal<GuideLive | null>({ next: { key: 'shell.frame.narrow', startsFresh: true } });
     const { fixture, host, frame, session } = await build([step(1, { live: () => live })]);
     expect(words(one(host, '.next-words'))).toBe(strings['shell.frame.narrow']);

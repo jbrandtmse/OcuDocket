@@ -596,7 +596,7 @@ describe('nothing open', () => {
       expect(words(host.querySelector('.next-words') as Element)).toBe(strings['guide-part-one.nothing.local']);
     });
 
-    it('on the demo is the decided line, then the "List starts fresh" field with the status\'s time, or "Not due"', async () => {
+    it('on the demo is the decided line, then the "Demo resets" field with the status\'s time, or "10 minutes after a change"', async () => {
       const started = startEmpty();
       setDemo(true);
       const fixture = TestBed.createComponent(GuideStripComponent);

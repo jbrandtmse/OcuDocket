@@ -1,6 +1,7 @@
 <div class="panel">
   <ocu-brand />
   <h1 class="title type-display">{{ 'shell.sign-in.title' | ocuText }}</h1>
+  <p class="about type-body">{{ 'shell.sign-in.about' | ocuText }}</p>
   <ocu-status>
     @if (unreadable()) {
       <ocu-failure-notice [read]="load" />

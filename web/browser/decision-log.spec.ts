@@ -4,8 +4,9 @@ import { join } from 'node:path';
 
 import { APIRequestContext, APIResponse, Page, expect, request, test } from '@playwright/test';
 
+import { runCi } from '../tools/common.mjs';
 import { pdfPages, squash } from './pdf-text';
-import { address, password, readSteps, restoreSteps, session, signIn, stackName, user, writeSteps } from './stack';
+import { address, password, readSteps, restoreSteps, root, session, signIn, stackName, user, writeSteps } from './stack';
 import { waysShown } from './task-steps';
 import { watchProblems } from './watch';
 
@@ -15,20 +16,22 @@ import { watchProblems } from './watch';
 // to be decided and the log is empty. The first tests build on each other: the empty log; Approve of the option half on
 // zz-t02 with the progress line watched on every frame (DW-419, printed as approve_press_ms= and approve_frames=); the notice's link
 // into the log; Confirm of the test job; the minimum days changed from 14 (what the stage holds them at) to 7 on the Settings screen, which is the newest entry of
-// the log and has no link to a decision (DW-493); the three entries as GET /v1/log serves them, in light and dark; the figure lines (a decision entry shows them, on a routed answer; the Confirm
+// the log and has no link to a decision (DW-493); the three entries as GET /v1/log serves them (the decision entry with the line that names its issue, the other two without), in light and dark; the figure lines (a decision entry shows them, on a routed answer; the Confirm
 // and the minimum-days change, though served figures, show none), in light and dark; the minimum days
 // put back to 14 through the API (a test.afterAll puts them back too when the file stops early); the "Decision log" entry under
 // "Other views", guide on and off; and the home view printed, in light and dark, as computed styles and as the text of each page of the
 // PDF. After those, the last two tests each settle a test decision of their own, which no other test approves, and read what the log
 // then holds from the API. The settled decision opened read-only from its log entry (light and dark; zz-t03 and zz-follow1 settled on
 // the screen, the answer of the Approve dropped on the way back so that its press stays carried): the settled copy as
-// GET /v1/decisions/<uid> serves it (figures, facts, notes, options and their effects and reasons), with no carried press, and with
+// GET /v1/decisions/<uid> serves it (figures, facts, notes, options and their effects and reasons, and the line that names its issue), with no carried press, and with
 // the way back to the log where it was left by the back link and by the browser's Back. The reset is last: zz-test-decision__all is
 // settled through the API, and after a real ./reset.sh (OCD_SCREEN_RESET_DIR names the stack's folder) the step list is put back as
 // found and the stack is staged again (printed as restage_seconds=), before the page signs in again; its address reloaded then
 // opens the home view with banner 3, and the four staged decisions are listed open with the log empty.
 // It reads the API with the page's request context and never imports web/src/generated/. OCD_SCREEN_URL has its trailing slash;
 // the account is in OCD_SCREEN_USER and OCD_SCREEN_PASSWORD, which are never printed.
+/** The catalogs' words, read from the catalog classes, so that the spec runs in a checkout where the generators have not run. */
+const strings = JSON.parse(runCi(root, 'catalogs.py', ['dump', root])) as Record<string, string>;
 const DECISION = 'zz-test-decision__zz-t02';
 // The decisions the later tests settle: the read-only test settles OWN_LIGHT in light mode and OWN_DARK in dark mode on the screen, the reset test settles RESET_DECISION through the API.
 const OWN_LIGHT = 'zz-test-decision__zz-t03';
@@ -53,6 +56,7 @@ interface Entry {
   figures: Array<{ name: string; before: { text: string }; after: { text: string } }>;
   byLine: string;
   decision: string | null;
+  issueUid: string | null;
 }
 interface Listed {
   title: string;
@@ -66,6 +70,7 @@ interface Copy {
   approvedAt: string;
   chosenOption: string;
   logEntry: string;
+  issueUid: string | null;
   moneyAtRisk: { text: string };
   deadlineText: string;
   facts: Array<{ figure?: { text: string }; sentence: string; notes: string[] }>;
@@ -359,6 +364,17 @@ test.describe('the decision log on the real API', () => {
         expect(look.ink.effect, 'the effect is muted').not.toBe(look.ink.choice);
         expect(look.ink.by, 'the by-line is muted').toBe(look.ink.effect);
         expect(look.ink.asOf, 'the data as-of line is muted').toBe(look.ink.effect);
+        // The entry that names its decision shows the issue line with the id GET /v1/log serves, right after the by-line; no other entry does.
+        const issueLine = row.locator('.what > .issue');
+        if (entry.decision === null) {
+          expect(entry.issueUid, 'an entry with no decision is served no issue').toBeNull();
+          await expect(issueLine).toHaveCount(0);
+        } else {
+          expect(typeof entry.issueUid === 'string' && entry.issueUid !== '', 'the decision entry is served its issue').toBe(true);
+          await expect(issueLine).toHaveCount(1);
+          await expect(issueLine).toHaveText(strings['log.entry.issue'].replace('{issue}', entry.issueUid as string));
+          expect(await issueLine.evaluate((node) => node.previousElementSibling?.classList.contains('by') ?? false), 'the line stands right after the by-line').toBe(true);
+        }
         if (at > 0) expect(look.top, 'entries stand in served order, one under another').toBeGreaterThan(lastTop);
         lastTop = look.top;
         const links = row.locator('a');
@@ -666,6 +682,9 @@ test.describe('the decision log on the real API', () => {
       await expect(view.locator('ocu-back-link a')).toHaveAttribute('href', '#/log');
       await expect(view.locator('h1')).toHaveText(copy.title);
       await expect(view.locator('.approved-line')).toHaveText(`Approved by ${copy.approvedBy}: ${chosen?.name}.`);
+      expect(typeof copy.issueUid === 'string' && copy.issueUid !== '', 'the settled copy is served its issue').toBe(true);
+      expect(entry?.issueUid, 'the log serves the id its copy holds').toBe(copy.issueUid);
+      await expect(view.locator('section.panel > .issue')).toHaveText(strings['decision-detail.issue.settled'].replace('{issue}', copy.issueUid as string));
       await expect(view.locator('ocu-clock-time.approved-at .label')).toHaveText('Approved');
       await expect(view.locator('ocu-clock-time.approved-at .value')).toHaveText(dateTime(copy.approvedAt));
       await expect(view.locator('.top .money')).toHaveText(copy.moneyAtRisk.text);

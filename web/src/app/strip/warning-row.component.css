@@ -34,7 +34,8 @@
   margin: 0;
 }
 
-.source {
+.source,
+.sample {
   color: var(--color-ink-muted);
 }
 

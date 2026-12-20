@@ -24,6 +24,9 @@
     </div>
   }
   <p class="by type-body">{{ entry().byLine }}</p>
+  @if (issue(); as uid) {
+    <p class="issue type-body">{{ 'log.entry.issue' | ocuText: { issue: uid } }}</p>
+  }
   <div class="links">
     @if (decision(); as uid) {
       <a class="link link-standalone type-body-strong" [routerLink]="['/log/decisions', uid]" [state]="{ title: entry().title }">{{ 'log.entry.decision' | ocuText }}</a>

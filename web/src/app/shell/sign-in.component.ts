@@ -32,12 +32,12 @@ interface Placed {
 const CHECKING: ProgressWords = { text: 'shell.sign-in.checking' };
 
 /**
- * The sign-in: the mark, a title, a Name field, a Password field with a way to show it, and the button. On the online demo the
- * button "Enter the demo" stands above the fields as the one filled button. A refusal keeps what was typed. The screen reads
- * sign-in.json first and shows the failure notice when it cannot be read. The panel's first region (the one that holds that
- * failure notice) stands from the panel's first render and speaks the words of the one notice that stands above a button (the session
- * notice, a refusal or a failed sign-in) once the form is drawn, as a visually hidden twin; the notice itself stands in a quiet host
- * with no role, so one region holds the words and only its content changes.
+ * The sign-in: the mark, a title, the line under it that says what OcuDocket is, a Name field, a Password field with a way to show
+ * it, and the button. On the online demo the button "Enter the demo" stands above the fields as the one filled button. A refusal
+ * keeps what was typed. The screen reads sign-in.json first and shows the failure notice when it cannot be read. The panel's first
+ * region (the one that holds that failure notice) stands from the panel's first render and speaks the words of the one notice that
+ * stands above a button (the session notice, a refusal or a failed sign-in) once the form is drawn, as a visually hidden twin; the
+ * notice itself stands in a quiet host with no role, so one region holds the words and only its content changes.
  */
 @Component({
   selector: 'ocu-sign-in',

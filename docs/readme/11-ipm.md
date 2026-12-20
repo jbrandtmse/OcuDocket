@@ -2,6 +2,18 @@
 
 If you run your own instance of the Supply Chain Orchestrator Community Edition image `containers.intersystems.com/intersystems/supplychainorchestrator-community:2026.1-1.7.3`, you can install OcuDocket into it with the InterSystems Package Manager (IPM) instead of Docker Compose. Use a clean instance of that image. It does not install on plain InterSystems IRIS.
 
+### From the package registry
+
+In the `SC` namespace of an instance that has the package manager, one line installs the package published with the Open Exchange listing:
+
+```text
+zpm "install ocudocket"
+```
+
+If the package manager has no repository yet, run `zpm "repo -r -n registry -url https://pm.community.intersystems.com/"` first. If the instance has no package manager, do the copy and the two `%SYS` lines of "From this folder" first, then run the line above in place of `zpm "load /tmp/ocudocket"`. What the install does then is the same both ways, and "What the install does" below describes it.
+
+### From this folder
+
 Copy this folder to `/tmp/ocudocket` on the machine that runs the instance. If the instance runs in a container, the folder must be visible inside it at that path.
 
 Open a terminal session in the `%SYS` namespace and run the next two lines. They load the package manager from this folder and map it into the `SC` namespace:
@@ -18,6 +30,8 @@ Then open a terminal session in the `SC` namespace and run:
 ```objectscript
 zpm "load /tmp/ocudocket"
 ```
+
+### What the install does
 
 The install needs internet access to github.com: it fetches the dataset's files at a pinned commit and checks each file's SHA-256 before it loads anything.
 

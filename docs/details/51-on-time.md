@@ -2,7 +2,7 @@
 
 [Back to the README](https://github.com/jbrandtmse/OcuDocket/blob/main/README.md)
 
-Each supplier's on-time share is a KPI of the product's KPI framework over OcuDocket's own cube, which brings in purchase orders and supplier shipments. With the guide on, open "Supplier performance KPI" under "The four tasks" on the home view: task check 1 sets each supplier's figures beside the ones below.
+Each supplier's on-time share comes from two raw KPIs of the product's KPI framework over OcuDocket's own cube, which brings in purchase orders and supplier shipments: its delivered shipments, and those delivered on time. OcuDocket works the share from the two counts, because the product's percentage KPI rounds its value up to a whole percent (reported as https://github.com/intersystems-community/sco-bug-reports/issues/23). With the guide on, open "Supplier performance KPI" under "The four tasks" on the home view: task check 1 sets each supplier's figures beside the ones below.
 
 For the supplied dataset as of Friday, December 11, 2026:
 

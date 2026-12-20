@@ -294,7 +294,7 @@ describe('the warehouse area\'s guide step', () => {
     expect(strings['warehouse.task.title']).toBe('Task 4: Warehouse dashboard');
     expect(strings['warehouse.task.asks']).toBe('The contest asks for the warehouse KPIs, each defined over a cube, and a dashboard over the same cubes.');
     expect(strings['warehouse.task.dashboard']).toBe('Open the dashboard "{name}"');
-    expect(strings['warehouse.task.dashboard-line']).toBe('The dashboard shows these figures as charts.');
+    expect(strings['warehouse.task.dashboard-line']).toBe('The dashboard charts the counts and amounts behind these figures.');
     expect(strings['warehouse.task.dashboard-compare']).toBe('This screen checks them against the README.');
     expect(strings['calls.dashboard.name']).toBe('OcuDocket KPIs');
   });

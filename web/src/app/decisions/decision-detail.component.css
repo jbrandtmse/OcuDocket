@@ -110,6 +110,13 @@ ocu-assumption-note {
   grid-column: 2;
 }
 
+/* The issue line stands last in the panel, in muted type, and wraps by word. */
+.issue {
+  margin: 0;
+  padding: var(--spacing-12) var(--spacing-24);
+  color: var(--color-ink-muted);
+}
+
 /* A rows link is on a line of its own, under the facts; its block opens under it. */
 .rows-line {
   padding: var(--spacing-8) var(--spacing-24);

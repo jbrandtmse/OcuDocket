@@ -21,3 +21,14 @@
   background-color: var(--color-line);
   overflow: hidden;
 }
+
+/* Below 48rem the tiles stand one across, in served order; a tile's own span (an inline style) gives way. */
+@media screen and (width < 48rem) {
+  .grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .grid > ocu-kpi-tile {
+    grid-column: 1 / -1 !important;
+  }
+}

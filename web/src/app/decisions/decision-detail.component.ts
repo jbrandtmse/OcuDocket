@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input, output, signal } from '@angular/core';
 
 import { Decision, Rows } from '../../generated/api';
+import type { StringKey } from '../../generated/strings';
 import { AssumptionNoteComponent } from '../shell/assumption-note.component';
 import { ClockTimeComponent } from '../shell/clock-time.component';
 import { FigureRowsComponent } from '../shell/figure-rows.component';
@@ -19,10 +20,12 @@ let nextGroup = 0;
 /**
  * One decision as the API serves it, in whichever state it is in. The panel holds the money at risk and the deadline, the facts
  * with their assumption notes beside them (a share shows its two counts beside it) and, for an open decision, the line of the rows
- * link, which opens its rows in place, and the line of the week link when the decision carries a week table; then the options stand in one
- * radio group, the recommended option first. The recommended option is selected to begin with, and a choice is kept while the
- * option is still served. An open decision shows Approve in the selected block while changes are not stopped; a settled one shows
- * who approved it, when, and the chosen option; a failed one shows its pill and its sentence. Both read only, with no radios.
+ * link, which opens its rows in place, and the line of the week link when the decision carries a week table; last, in every state
+ * and only when the decision carries the uid of the product's issue, the line that names that issue in the sentence for the state.
+ * Then the options stand in one radio group, the recommended option first. The recommended option is selected to begin with, and a
+ * choice is kept while the option is still served. An open decision shows Approve in the selected block while changes are not
+ * stopped; a settled one shows who approved it, when, and the chosen option; a failed one shows its pill and its sentence. Both read
+ * only, with no radios.
  * Every text is the API's as served; selecting calls nothing, and Approve only emits `approve` with the option's id. A caller that
  * presses passes the press that the decision carries (`press`: the option and what its block shows), whether a press is in flight
  * (`busy`) and the failure notice's "Try again" (`retry`); while a press is in flight or carried, no block holds Approve. A caller
@@ -85,6 +88,16 @@ export class DecisionDetailComponent {
   protected readonly failed = computed(() => {
     const decision = this.decision();
     return decision.state === 'failed' ? decision : null;
+  });
+  /**
+   * The line that names the product's issue behind the decision: the sentence for the decision's state (open, settled or failed) and
+   * the issue's uid as served; null while the uid is not a non-empty string.
+   */
+  protected readonly issue = computed<{ readonly key: StringKey; readonly uid: string } | null>(() => {
+    const decision = this.decision();
+    const uid = decision.issueUid;
+    if (typeof uid !== 'string' || uid === '') return null;
+    return { key: `decision-detail.issue.${decision.state}`, uid };
   });
   protected readonly chosenName = computed(() => {
     const settled = this.settled();

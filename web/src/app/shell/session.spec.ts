@@ -561,8 +561,8 @@ describe('ocu-sign-in', () => {
     expect(calls.length).toBe(1);
     expect(q(fixture, 'ocu-brand')).not.toBeNull();
     expect(q(fixture, 'h1')?.textContent?.trim()).toBe(words('shell.sign-in.title'));
-    const order = Array.from(host(fixture).querySelectorAll('ocu-brand, h1, label, input, button.show, ocu-button-primary, ocu-button-secondary, p.line')).map((element) => element.tagName.toLowerCase() + (element.id ? `#${element.id}` : ''));
-    expect(order).toEqual(['ocu-brand', 'h1', 'label', 'input#ocu-sign-in-name', 'label', 'input#ocu-sign-in-password', 'button', 'ocu-button-primary', 'p']);
+    const order = Array.from(host(fixture).querySelectorAll('ocu-brand, h1, label, input, button.show, ocu-button-primary, ocu-button-secondary, p.about, p.line')).map((element) => element.tagName.toLowerCase() + (element.id ? `#${element.id}` : ''));
+    expect(order).toEqual(['ocu-brand', 'h1', 'p', 'label', 'input#ocu-sign-in-name', 'label', 'input#ocu-sign-in-password', 'button', 'ocu-button-primary', 'p']);
     expect(q(fixture, 'ocu-button-secondary')).toBeNull();
     const submit = q(fixture, 'ocu-button-primary button') as HTMLButtonElement;
     expect(submit.type).toBe('submit');
@@ -571,6 +571,21 @@ describe('ocu-sign-in', () => {
     expect(q(fixture, 'p.line')?.textContent?.trim()).toBe(words('shell.sign-in.readme'));
     expect(q(fixture, '.demo')).toBeNull();
     expect(q(fixture, '[autofocus]')).toBeNull();
+  });
+
+  it('says what OcuDocket is in the element right after the title, on a local install and on the demo, and keeps it when the file cannot be read', async () => {
+    for (const file of [{ demo: false }, { demo: true, name: 'n', password: 'p' }, { demo: true }]) {
+      TestBed.resetTestingModule();
+      TestBed.configureTestingModule({ providers: [{ provide: ShellApi, useClass: ProbeApi }] });
+      const { fixture } = await render(file);
+      const about = q(fixture, 'p.about') as HTMLElement;
+      expect(about, JSON.stringify(file)).not.toBeNull();
+      expect(about.textContent?.trim()).toBe(words('shell.sign-in.about'));
+      expect(about.classList.contains('line')).toBe(false);
+      expect(about.classList.contains('type-body')).toBe(true);
+      expect(q(fixture, 'h1')?.nextElementSibling).toBe(about);
+      expect(host(fixture).querySelectorAll('p.about')).toHaveLength(1);
+    }
   });
 
   it('names each field by its label and gives the fields their attributes', async () => {

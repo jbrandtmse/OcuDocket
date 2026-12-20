@@ -10,7 +10,7 @@ import { apartFromRefusals, watchProblems } from './watch';
 // OCD_SCREEN_URL (with its trailing slash) and the account in OCD_SCREEN_USER and OCD_SCREEN_PASSWORD, which are never printed.
 // First test: with the guide on and then hidden, "Dashboards" stands in Other views with the words about the new tab and the
 // external-link icon, with nothing under it. Second test: the entry opens a new tab at the viewer with the dashboard that the
-// catalog names, the tab asks for no sign-in, every widget's title shows and the viewer's chart components hold the values of six
+// catalog names, the tab asks for no sign-in, every widget's title shows and the viewer's chart components hold the values of seven
 // charts (the categories and the values the bars are drawn from; the page's own svg elements are hidden watermarks, not charts);
 // the license units and holders of the instance are read, settled, before the tab, with it open, and after each of two calls of
 // the same account from the same address (DW-55): a Bearer GET of /v1/status with the tab's token, then one with HTTP Basic.
@@ -24,7 +24,7 @@ import { apartFromRefusals, watchProblems } from './watch';
 const strings = JSON.parse(runCi(root, 'catalogs.py', ['dump', root])) as Record<string, string>;
 
 const SESSION_KEY = 'ocudocket.session';
-const TITLES = ['warehouse.expiring.name', 'warehouse.expired.name', 'warehouse.late.name', 'warehouse.overdue.name', 'warehouse.revenue.name', 'ontime.kpi.name'].map((key) => strings[key]);
+const TITLES = ['warehouse.expiring.name', 'warehouse.expired.lots-chart', 'warehouse.expired.units-chart', 'warehouse.late.name', 'warehouse.overdue.name', 'warehouse.revenue.name', 'ontime.kpi.name'].map((key) => strings[key]);
 const REFUSED_PAGES = ['/csp/sc/_DeepSee.UI.Analyzer.zen?CUBE=OcuDocketInventory.cube', '/csp/sc/_DeepSee.UI.Architect.zen', '/csp/sc/EnsPortal.ProductionConfig.zen', '/csp/sys/sec/_CSP.UI.Portal.Users.zen', '/csp/sys/sec/_CSP.UI.Portal.Roles.zen'];
 const words = (text: string | null): string => (text ?? '').replace(/\s+/g, ' ').trim();
 
@@ -89,7 +89,7 @@ async function expectEntry(page: Page): Promise<void> {
   await expect(cell.locator(':scope > *')).toHaveCount(1);
 }
 
-/** The tab shows the viewer with no sign-in form and the six widget titles, and its chart components hold the values of six charts. */
+/** The tab shows the viewer with no sign-in form and the seven widget titles, and its chart components hold the values of seven charts. */
 async function expectRendered(tab: Page): Promise<void> {
   await expect(tab).toHaveURL(/DashboardViewer\.zen\?.*DASHBOARD=/);
   await expect(tab.locator('input[name="IRISPassword"]')).toHaveCount(0);
@@ -97,7 +97,7 @@ async function expectRendered(tab: Page): Promise<void> {
     await expect(tab.getByText(title, { exact: true }).first(), `the widget "${title}" shows`).toBeVisible({ timeout: 90_000 });
   }
   const holding = async (): Promise<number> => (await chartsOf(tab).catch((): Chart[] => [])).filter((chart) => chart.labels.length > 0 && chart.values.some((series) => series.length > 0)).length;
-  await expect.poll(holding, { message: "the viewer's chart components hold the values of six charts", timeout: 90_000 }).toBe(TITLES.length);
+  await expect.poll(holding, { message: "the viewer's chart components hold the values of seven charts", timeout: 90_000 }).toBe(TITLES.length);
   await expect(tab.locator('input[name="IRISPassword"]')).toHaveCount(0);
 }
 
@@ -108,7 +108,7 @@ interface Chart {
   values: number[][];
 }
 
-/** The six charts of the viewer, read from the chart components that the page holds (they draw the bars from these values). */
+/** The seven charts of the viewer, read from the chart components that the page holds (they draw the bars from these values). */
 async function chartsOf(tab: Page): Promise<Chart[]> {
   return tab.evaluate(() => {
     interface Node {
@@ -145,7 +145,7 @@ interface Tile {
   figure: { text: string; value: string };
   setting?: string;
   definition?: { counted: string };
-  rows?: { name: string; counts: { count: { value: string }; total: { value: string } } }[];
+  rows?: { name: string; counts: { share: { value: string }; count: { value: string }; total: { value: string } } }[];
 }
 
 /** The tiles of GET /v1/kpis as the token reads them, by id. */
@@ -179,38 +179,62 @@ function expectDrawn(charts: Chart[], label: string, name: string, want: number)
 
 const count = (text: string | undefined): number => Number((text ?? '').replace(/,/g, ''));
 
-/** The figures the charts draw equal the tiles': the expiring units and the units on hand, the expired lots and units, the late and overdue counts, the revenue total and each basket, and each supplier's two counts. */
+/** The half-up tenth of a share, as tenths: the one rounding of the tiles (the Formatter's share). */
+const tenthsOf = (value: number): number => Math.floor(value * 10 + 0.5);
+
+/** The figures the charts draw equal the tiles': the expiring units, the bars adding up to the units on hand, the expired lots and units each in a chart of their own, the late and overdue counts, each basket (adding up to the revenue total), and each supplier's share. No chart draws a total. */
 function expectFiguresOfTiles(charts: Chart[], tiles: Record<string, Tile>): void {
   expect(charts, 'the viewer holds one chart for each widget').toHaveLength(TITLES.length);
+  const totals = charts.flatMap((chart) => chart.labels.filter((label) => typeof label === 'string' && /^All\b/.test(label)));
+  expect(totals, 'no chart draws a total as a bar').toEqual([]);
   const [, within, onHand] = /^([\d,]+) of ([\d,]+) units/.exec(tiles['OcuExpiringUnits'].setting ?? '') ?? [];
   expect(within, 'the expiring tile names its two counts').toBeTruthy();
   expectDrawn(charts, 'Within21', 'Units', count(within));
-  expectDrawn(charts, 'All stock', 'Units', count(onHand));
+  const expiring = charts.find((chart) => placeOf(chart, 'Within21') >= 0 && chart.names.includes('Units') && chart.labels.length > 1);
+  expect(expiring, 'one chart draws the expiring stock by status').toBeDefined();
+  expect(
+    expiring!.values[expiring!.names.indexOf('Units')].reduce((sum, value) => sum + value, 0),
+    'the expiring bars add up to the units on hand',
+  ).toBe(count(onHand));
   const expired = tiles['OcuExpiredUnits'];
   const [, lots] = /^([\d,]+) lots?\b/.exec(expired.figure.text) ?? [];
   expect(lots, 'the expired tile names its lots').toBeTruthy();
+  const lotsChart = charts.find((chart) => chart.names.length === 1 && chart.names[0] === 'Lots');
+  const unitsChart = charts.find((chart) => chart.names.length === 1 && chart.names[0] === 'Units' && chart.labels.length === 1);
+  expect(lotsChart, 'one chart draws the expired lots alone').toBeDefined();
+  expect(unitsChart, 'one chart draws the expired units alone').toBeDefined();
+  expect([lotsChart!.labels, lotsChart!.values], 'the lots chart draws the one bar of expired lots').toEqual([['Expired'], [[count(lots)]]]);
+  expect([unitsChart!.labels, unitsChart!.values], 'the units chart draws the one bar of expired units').toEqual([['Expired'], [[Number(expired.figure.value)]]]);
   expectDrawn(charts, 'Expired', 'Units', Number(expired.figure.value));
-  expectDrawn(charts, 'Expired', 'Lots', count(lots));
   expectDrawn(charts, 'Late', 'Orders', Number(tiles['OcuLateSalesOrders'].figure.value));
   expectDrawn(charts, 'Overdue', 'Shipments', Number(tiles['OcuOverdueShipments'].figure.value));
   const revenue = tiles['OcuOrderedRevenue'];
-  expectDrawn(charts, 'All baskets', 'Revenue', Number(revenue.figure.value));
   const baskets = (revenue.definition?.counted ?? '').split('\n').slice(1);
   expect(baskets.length, 'the revenue tile lists its baskets').toBeGreaterThan(0);
+  let drawnSum = 0;
   for (const line of baskets) {
     const at = line.lastIndexOf(': $');
     expectDrawn(charts, line.slice(0, at), 'Revenue', count(line.slice(at + 3)));
+    drawnSum += count(line.slice(at + 3));
   }
+  const revenueChart = charts.find((chart) => chart.names.includes('Revenue'));
+  expect(revenueChart, 'one chart draws the revenue').toBeDefined();
+  expect(revenueChart!.labels, 'the revenue chart has one bar for each basket and no more').toHaveLength(baskets.length);
+  expect(revenueChart!.values[0].reduce((sum, value) => sum + value, 0), 'the basket bars add up to the revenue total').toBeCloseTo(Number(revenue.figure.value), 2);
+  expect(drawnSum, 'the baskets of the tile add up to its total').toBeCloseTo(Number(revenue.figure.value), 0);
   const suppliers = tiles['OcuOnTime'].rows ?? [];
   expect(suppliers.length, 'the on-time tile lists its suppliers').toBeGreaterThan(0);
-  const chart = charts.find((candidate) => candidate.names.length === 2 && candidate.names.every((name) => name.startsWith('Shipments/')));
-  expect(chart, 'one chart draws the on-time and the delivered shipments of each supplier').toBeDefined();
-  const drawnPairs = suppliers.map((supplier) => {
-    const at = placeOf(chart!, supplier.name);
-    return `${supplier.name}: ${at < 0 ? 'no bar' : `${chart!.values[0][at]}/${chart!.values[1][at]}`}`;
-  });
+  const chart = charts.find((candidate) => candidate.names.length === 1 && candidate.names[0] === 'On-time share (%)');
+  expect(chart, 'one chart draws the on-time share of each supplier, in one series').toBeDefined();
   expect(chart!.labels, 'the supplier chart has one category for each supplier of the tile').toHaveLength(suppliers.length);
-  expect(drawnPairs, "each supplier's bars are its tile row's on-time and delivered counts").toEqual(suppliers.map((supplier) => `${supplier.name}: ${supplier.counts.count.value}/${supplier.counts.total.value}`));
+  for (const supplier of suppliers) {
+    const at = placeOf(chart!, supplier.name);
+    expect(at, `the chart has a bar for ${supplier.name}`).toBeGreaterThanOrEqual(0);
+    const bar = chart!.values[0][at];
+    const delivered = Number(supplier.counts.total.value);
+    expect(Math.abs(bar - (100 * Number(supplier.counts.count.value)) / delivered), `${supplier.name}'s bar is 100 x on-time / delivered`).toBeLessThan(1e-9);
+    expect(tenthsOf(bar), `${supplier.name}'s bar shows the tile's share to one decimal`).toBe(Math.round(Number(supplier.counts.share.value) * 10));
+  }
 }
 
 test.describe('the Dashboards entry and the dashboard on a fresh step 1 install', () => {

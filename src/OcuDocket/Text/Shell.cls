@@ -13,8 +13,8 @@ XData Entries [ MimeType = application/json ]
     {
         "shell.header.as-of": "Data as of {date}",
         "shell.header.home": "OcuDocket, home",
-        "shell.header.starts-fresh": "List starts fresh",
-        "shell.header.not-due": "Not due",
+        "shell.header.starts-fresh": "Demo resets",
+        "shell.header.not-due": "10 minutes after a change",
         "shell.banner.stopped-lead": "Changes stopped.",
         "shell.banner.stopped": "An action could not be completed or put back. A reset starts changes again.",
         "shell.banner.stopped-no-reset": "An action could not be completed or put back. Install again on a clean instance.",
@@ -33,6 +33,7 @@ XData Entries [ MimeType = application/json ]
         "shell.banner.close": "Close",
         "shell.sign-in.enter-demo": "Enter the demo",
         "shell.sign-in.title": "Sign in to OcuDocket",
+        "shell.sign-in.about": "OcuDocket turns the warehouse's data in Supply Chain Orchestrator into a short list of decisions, each with its figures, its options and a deadline.",
         "shell.sign-in.name": "Name",
         "shell.sign-in.password": "Password",
         "shell.sign-in.show": "Show",

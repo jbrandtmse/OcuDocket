@@ -8,6 +8,7 @@ Both are held to the public-text rules: US spelling, the banned words, no "only"
 machine path, no review marker. The listing check passes on a file built at run time around the real TL;DR and fails, with its own line,
 on each one-item change. Each check is a function of a text that returns what is wrong, and a test runs it on the repository's text (no
 finding) and on a copy of the text with one change that breaks the rule (a finding). Nothing here starts a stack or reads an instance."""
+import hashlib
 import importlib.util
 import os
 import re
@@ -19,6 +20,7 @@ import unittest
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 PROCEDURE = os.path.join("docs", "release", "procedure.md")
 NOTES = os.path.join("docs", "release", "notes.md")
+MODULE = "module.xml"
 LISTING_CHECK = os.path.join(ROOT, "ci", "listing-check.py")
 
 HEADINGS = [
@@ -83,6 +85,10 @@ NOTE_HEADINGS = [
     "The second dataset",
     "The MCP server",
 ]
+# The published section "What changed in 1.0.1": the sha256 of its text, heading line to the next heading, as `git show
+# v1.0.1:docs/release/notes.md` holds it.
+PUBLISHED_SECTION = "What changed in 1.0.1"
+PUBLISHED_SHA256 = "16d89d751d74979f033833d92e9f6866f89fe53b5f324577b34332b74f0beb67"
 OLDER_VOLUME = (
     "Install on a new volume (docker compose down -v, then ./install.sh); on a test stack, run ci/stack.sh reload."
 )
@@ -442,8 +448,25 @@ def check_public(name, text):
     return found
 
 
+def package_version():
+    return re.search(r"<Version>([^<]+)</Version>", read(MODULE)).group(1)
+
+
 def check_notes(text):
     found = []
+    version = package_version()
+    intro = text.split("\n\n")[1] if len(text.split("\n\n")) > 1 else ""
+    if not intro.startswith("OcuDocket %s is " % version):
+        found.append("the notes' intro does not start with 'OcuDocket %s is' (the version of module.xml)" % version)
+    heads = [heading for heading, _ in sections(text)]
+    current = "What changed in %s" % version
+    if current not in heads:
+        found.append("the notes have no section %r" % current)
+    elif PUBLISHED_SECTION in heads and heads.index(current) > heads.index(PUBLISHED_SECTION):
+        found.append("the section %r is not above %r" % (current, PUBLISHED_SECTION))
+    published = [("## %s%s" % (heading, body)) for heading, body in sections(text) if heading == PUBLISHED_SECTION]
+    if len(published) != 1 or hashlib.sha256(published[0].encode("utf-8")).hexdigest() != PUBLISHED_SHA256:
+        found.append("the published section %r differs from the tag's text" % PUBLISHED_SECTION)
     got = [heading.split(":")[0] for heading, _ in sections(text)]
     for want in NOTE_HEADINGS:
         if want not in got:
@@ -458,10 +481,20 @@ def check_notes(text):
     return found
 
 
+def tldr_text():
+    """The README's TL;DR: the part's lines under "## TL;DR", with the hidden markers of its figures."""
+    lines = read(os.path.join("docs", "readme", "01-tldr.md")).split("\n")
+    return "\n".join(lines[lines.index("## TL;DR") + 1:]).strip()
+
+
+def without_markers(text):
+    return re.sub(r"<!--.*?-->", "", text, flags=re.S)
+
+
 def build_listing_dir(extra=""):
     """A folder with the listing text of the real TL;DR, built at run time, and its path."""
     scratch = tempfile.TemporaryDirectory()
-    tldr = read(os.path.join("docs", "readme", "01-tldr.md")).split("\n")[4]
+    tldr = tldr_text()
     path = os.path.join(scratch.name, "listing.txt")
     with open(path, "w", encoding="utf-8") as handle:
         handle.write("Supply chain decision support.\n\n" + tldr + "\n\n" + extra)
@@ -749,6 +782,28 @@ class NotesTest(unittest.TestCase):
         start = read(os.path.join("docker", "after-start.sh"))
         self.assertIn("Install on a new volume (docker compose down -v, then ./install.sh); on a test stack, run ci/stack.sh reload.", start)
 
+    def test_the_intro_names_the_version_of_the_package(self):
+        mutant = self.text.replace("OcuDocket %s is " % package_version(), "OcuDocket 1.0.1 is ", 1)
+        self.assertNotEqual(mutant, self.text)
+        self.assertTrue(any("intro" in line for line in check_notes(mutant)))
+
+    def test_the_section_of_this_version_is_above_the_published_one(self):
+        current, published = "## What changed in %s\n" % package_version(), "## What changed in 1.0.1\n"
+        first, second = self.text.index(current), self.text.index(published)
+        self.assertLess(first, second)
+        end = self.text.index("## Step 0")
+        swapped = self.text[:first] + self.text[second:end] + self.text[first:second] + self.text[end:]
+        self.assertNotEqual(swapped, self.text)
+        self.assertTrue(any("not above" in line for line in check_notes(swapped)))
+        gone = self.text[:first] + self.text[second:]
+        self.assertTrue(any("have no section" in line for line in check_notes(gone)))
+
+    def test_the_published_section_is_the_tags_text_byte_for_byte(self):
+        mutant = self.text.replace("carry the README as it stands now", "carry the README as it stands today", 1)
+        self.assertNotEqual(mutant, self.text)
+        self.assertTrue(any("differs from the tag" in line for line in check_notes(mutant)))
+        self.assertTrue(any("differs from the tag" in line for line in check_notes(self.text.replace("## What changed in 1.0.1", "## What changed in 1.0.1 ", 1))))
+
     def test_the_second_dataset_and_the_mcp_server_are_not_steps_of_the_list(self):
         flat = norm(self.text)
         self.assertIn("OCUDOCKET_DATASET=second", flat)
@@ -761,12 +816,33 @@ class NotesTest(unittest.TestCase):
 
 class ListingCheckTest(unittest.TestCase):
     def test_the_real_tldr_passes(self):
-        scratch, path, _ = build_listing_dir()
+        scratch, path, tldr = build_listing_dir()
+        self.assertEqual(tldr.count("<!-- expected: "), 4)
+        self.assertEqual(len([p for p in tldr.split("\n\n") if p.strip()]), 3)
         with scratch:
             code, out = run_listing(path)
         self.assertEqual(code, 0, out)
         self.assertEqual(out.count("PASS"), 3, out)
         self.assertNotIn("FAIL", out)
+
+    def test_the_tldr_pasted_without_its_four_hidden_markers_passes(self):
+        scratch, path, tldr = build_listing_dir()
+        with scratch:
+            with open(path, "w", encoding="utf-8") as handle:
+                handle.write("Intro\n\n" + without_markers(tldr) + "\n")
+            code, out = run_listing(path)
+        self.assertEqual(code, 0, out)
+        self.assertEqual(out.count("PASS"), 3, out)
+
+    def test_a_changed_figure_of_the_tldr_fails_with_or_without_the_markers(self):
+        scratch, path, tldr = build_listing_dir()
+        with scratch:
+            for text in (tldr, without_markers(tldr)):
+                with open(path, "w", encoding="utf-8") as handle:
+                    handle.write("Intro\n\n" + text.replace("172 purchase order lines", "173 purchase order lines") + "\n")
+                code, out = run_listing(path)
+                self.assertEqual(code, 1, out)
+                self.assertIn("FAIL the listing does not hold the README's TL;DR", out)
 
     def test_white_space_in_the_text_does_not_matter(self):
         scratch, path, tldr = build_listing_dir()
@@ -780,11 +856,22 @@ class ListingCheckTest(unittest.TestCase):
         scratch, path, tldr = build_listing_dir()
         with scratch:
             with open(path, "w", encoding="utf-8") as handle:
-                handle.write("Intro\n\n" + tldr.replace("Monday-morning", "Tuesday-morning") + "\n")
+                handle.write("Intro\n\n" + tldr.replace("Holiday Rush", "Holiday Crush") + "\n")
             code, out = run_listing(path)
         self.assertEqual(code, 1, out)
         self.assertIn("FAIL the listing does not hold the README's TL;DR", out)
         self.assertIn("PASS the listing holds the demo's address", out)
+
+    def test_one_changed_word_of_the_tldr_last_paragraph_fails(self):
+        scratch, path, tldr = build_listing_dir()
+        with scratch:
+            changed = tldr.replace("It installs with one command", "It installs with two commands")
+            self.assertNotEqual(changed, tldr)
+            with open(path, "w", encoding="utf-8") as handle:
+                handle.write("Intro\n\n" + changed + "\n")
+            code, out = run_listing(path)
+        self.assertEqual(code, 1, out)
+        self.assertIn("FAIL the listing does not hold the README's TL;DR", out)
 
     def test_a_listing_without_the_demo_address_fails(self):
         scratch, path, tldr = build_listing_dir()
@@ -797,12 +884,13 @@ class ListingCheckTest(unittest.TestCase):
         self.assertIn("FAIL the listing does not hold the README's TL;DR", out)
 
     def test_a_left_marker_fails_with_its_line(self):
-        for marker in ("[AFTER release]", "[CHECK the date]", "[Paste the text]", "[OWNER decides]"):
-            scratch, path, _ = build_listing_dir("A line with %s in it.\n" % marker)
+        for marker in ("[AFTER release]", "[CHECK the date]", "[Paste the text]", "[OWNER decides]", "[COUNT needed]", "[CONFIRM AT RELEASE]"):
+            scratch, path, tldr = build_listing_dir("A line with %s in it.\n" % marker)
             with scratch:
                 code, out = run_listing(path)
             self.assertEqual(code, 1, marker + out)
-            self.assertIn("FAIL line 5 holds the marker %s" % marker.split()[0].rstrip("]"), out)
+            # The intro line, a blank line, the TL;DR, a blank line, then the line with the marker.
+            self.assertIn("FAIL line %d holds the marker %s" % (4 + tldr.count("\n") + 1, marker.split()[0].rstrip("]")), out)
 
     def test_two_markers_are_two_lines(self):
         scratch, path, _ = build_listing_dir("[AFTER x]\n[OWNER y]\n")

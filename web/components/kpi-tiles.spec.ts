@@ -8,7 +8,7 @@ import { strings } from '../src/generated/strings';
 import { cssRgb as rgb } from '../tools/gen-tokens.mjs';
 import { serveDist } from '../tools/serve-dist.mjs';
 import { KpiStub, plan, tile } from './answers';
-import { Cell, Instance, box, cells, contrastOf, designTokens, newInstance, style, stubInstance, watchProblems } from './stub';
+import { Cell, Instance, box, boxesOf, cells, contrastOf, designTokens, newInstance, noSideways, style, stubInstance, watchProblems, wordsOnTwoLines } from './stub';
 
 // The KPI tiles in Chromium, in light and in dark, on the KPI harness of the gallery build (dist-gallery/, address `?kpi`): the real
 // root component with the KPI area in the home view's slot, the API stubbed through page.route. It checks the span rule on the
@@ -309,3 +309,65 @@ for (const scheme of ['light', 'dark'] as const) {
     });
   });
 }
+
+// The grid at phone width: below 48rem it is one tile across, in served order, and a definition's terms stand above their texts; from
+// 768 px it is three tracks with the span rule, and a wide tile's terms stand beside their texts.
+const PHONE_WIDTHS = [390, 600];
+
+test.describe('the KPI grid at phone width', () => {
+  test.use({ viewport: { width: 1024, height: 900 } });
+
+  for (const width of PHONE_WIDTHS) {
+    test(`phone width ${width}: one tile per row, each as wide as the grid and in served order, no word broken, every figure on one line, every definition's terms above their texts`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 900 });
+      const seen = await open(page, plan([...PLAN_8]));
+      const grid = page.locator('.grid');
+      const buttons = page.locator('ocu-kpi-tile ocu-in-place button');
+      for (let at = 0; at < 8; at += 1) await buttons.nth(at).click();
+      await expect(page.locator('ocu-kpi-definition')).toHaveCount(8);
+      const gridWidth = await grid.evaluate((element) => element.clientWidth);
+      const tiles = await boxesOf(page.locator('.grid > ocu-kpi-tile'));
+      expect(tiles).toHaveLength(8);
+      tiles.forEach((one, at) => {
+        expect.soft(Math.abs(one.width - gridWidth), `tile ${at + 1} is as wide as the grid`).toBeLessThanOrEqual(1);
+        if (at > 0) expect.soft(one.top, `tile ${at + 1} stands under tile ${at}`).toBeGreaterThanOrEqual(tiles[at - 1].bottom - 1);
+      });
+      expect.soft(await wordsOnTwoLines(page.locator('ocu-kpi-grid')), 'no word of the KPI area on two lines').toEqual([]);
+      const figures = await page.locator('.grid .type-figure').evaluateAll((nodes) =>
+        nodes.map((node) => ({ text: node.textContent ?? '', height: node.getBoundingClientRect().height, line: Number.parseFloat(getComputedStyle(node).lineHeight) })),
+      );
+      expect(figures.length).toBeGreaterThan(0);
+      for (const figure of figures) expect.soft(figure.height, `the figure "${figure.text}" is on one line`).toBeLessThanOrEqual(figure.line * 1.5);
+      const definitions = page.locator('ocu-kpi-definition');
+      let checked = 0;
+      for (let at = 0; at < 8; at += 1) {
+        const terms = definitions.nth(at).locator('.term');
+        for (let term = 0; term < (await terms.count()); term += 1) {
+          checked += 1;
+          const [name, text] = [await box(terms.nth(term).locator('dt')), await box(terms.nth(term).locator('dd'))];
+          expect.soft(text.top, `definition ${at + 1}, term ${term + 1}: the text stands under its term`).toBeGreaterThanOrEqual(name.bottom - 1);
+        }
+      }
+      expect(checked, 'some term is checked').toBeGreaterThanOrEqual(8);
+      expect(await noSideways(page)).toBe(true);
+      expect(seen.problems).toEqual([]);
+    });
+  }
+
+  for (const width of [768, 1366]) {
+    test(`phone width pin ${width}: the grid keeps three tracks and the span rule, and a wide tile's terms stand beside their texts`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 900 });
+      const seen = await open(page, plan([...PLAN_8]));
+      expect((await style(page.locator('.grid'), 'grid-template-columns'))[0].split(' ')).toHaveLength(3);
+      expectLaidOut(await cells(page), [...PLAN_8]);
+      await tileAt(page, 5).locator('ocu-in-place button').click();
+      const definition = tileAt(page, 5).locator('ocu-kpi-definition');
+      await expect(definition.locator('dt')).toHaveCount(3);
+      for (let at = 0; at < 3; at += 1) {
+        const [term, text] = [await box(definition.locator('dt').nth(at)), await box(definition.locator('dd').nth(at))];
+        expect(text.left, `term ${at + 1} stands beside its text`).toBeGreaterThan(term.right - 1);
+      }
+      expect(seen.problems).toEqual([]);
+    });
+  }
+});

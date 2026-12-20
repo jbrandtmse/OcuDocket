@@ -1,7 +1,8 @@
 /// Pins OcuDocket.Store.DecisionLog, its writer and its rows, on an installed instance of a stack: the copy of a settled decision
 /// (no rows, the extras, the id of the entry; equal to what Shape serves for the settled record), the refusals (an option the
 /// decision does not have, a decision that does not exist, each invalid field, text over its length, a record that is no object),
-/// each failed form (no copy, no decision), the record kept as the JSON text it came in, the order of entries written in the same
+/// each failed form (no copy, no decision), the issueUid each entry serves from its stored copy (null with no copy or no id), the
+/// record kept as the JSON text it came in, the order of entries written in the same
 /// second, an empty log and a gap left by a deleted entry, the instant read from the clock when none is given, and a write while changes are stopped. The decisions come from
 /// the test kind (OcuDocket.Test.Product.CandidateKpiFixture) through the helpers of Test.Flow.ShapeTest. Sample() writes one entry
 /// of each kind for the tier 2 script ci/tier2/log.test.sh and for Test.Api.LogAreaTest.
@@ -218,6 +219,36 @@ Method TestEachFailedFormKeepsNoCopyAndNoDecisionIsServedForIt()
     Set entry = ..Base("failed")
     Do $$$AssertStatusOK(..Put(entry, .id, .cause), "a failed entry that names no decision is written")
     Do $$$AssertEquals(..EntryOf(id).%GetTypeOf("decision"), "null", "its decision is null")
+}
+
+Method TestEntriesServeTheIssueUidOfTheStoredCopy()
+{
+    If '..Guard() Quit
+    Set object = $Parameter(..#Shapes, "CandidateObject")
+    Set uid = $ClassMethod(..#Shapes, "WriteDecision", "logissue")
+    $$$ThrowOnError(##class(OcuDocket.Flow.CandidateWriter).RecordIssue(object, uid, "ZZ-TEST-ISSUE-0001"))
+    Set entry = ..Base()
+    Do entry.%Set("decision", uid)
+    Do entry.%Set("chosenOption", "cancel")
+    Do $$$AssertStatusOK(..Put(entry, .id, .cause), "a done entry with a decision is written: " _ $Get(cause))
+    Set served = ..EntryOf(id)
+    Do $$$AssertEquals(served.%GetTypeOf("issueUid") _ "|" _ served.issueUid, "string|ZZ-TEST-ISSUE-0001", "Entries serves the issueUid its stored copy holds")
+    Do $$$AssertTrue(##class(OcuDocket.Store.DecisionLog).Settled(uid, .copy, .record, .found), "Settled finds the copy")
+    Do $$$AssertEquals(served.issueUid, copy.issueUid, "the same id as the copy's")
+    Set bare = $ClassMethod(..#Shapes, "WriteDecision", "logissuebare")
+    Set second = ..Base()
+    Do second.%Set("decision", bare)
+    Do second.%Set("chosenOption", "cancel")
+    Do $$$AssertStatusOK(..Put(second, .secondId), "a decision whose record holds no issue is written")
+    Do $$$AssertEquals(..EntryOf(secondId).%GetTypeOf("issueUid"), "null", "its issueUid is null")
+    Set job = ..Base()
+    Do $$$AssertStatusOK(..Put(job, .jobId), "an entry that names no decision is written")
+    Do $$$AssertEquals(..EntryOf(jobId).%GetTypeOf("issueUid"), "null", "its issueUid is null")
+    Set failed = ..Base("failed")
+    Do failed.%Set("decision", uid)
+    Do failed.%Set("chosenOption", "cancel")
+    Do $$$AssertStatusOK(..Put(failed, .failedId), "a failed entry that names a decision is written")
+    Do $$$AssertEquals(..EntryOf(failedId).%GetTypeOf("issueUid"), "null", "it keeps no copy, so its issueUid is null")
 }
 
 Method TestARecordIsKeptAsTheJsonTextItCameIn()
@@ -472,6 +503,7 @@ ClassMethod Sample() As %DynamicObject
         Do ..Clean()
         Set context = $ClassMethod(..#Shapes, "Context")
         Set uid = $ClassMethod(..#Shapes, "WriteDecision", "logsample")
+        $$$ThrowOnError(##class(OcuDocket.Flow.CandidateWriter).RecordIssue($Parameter(..#Shapes, "CandidateObject"), uid, "ZZ-LOG-SAMPLE-ISSUE-0001"))
         Set entry = ..Base()
         Do entry.%Set("title", "Stop buying parts that are already covered")
         Do entry.%Set("choice", "Cancel the lines that can still be stopped")

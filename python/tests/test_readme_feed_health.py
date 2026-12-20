@@ -22,6 +22,11 @@ IDEA_LINK = "https://ideas.intersystems.com/ideas/DPI-I-772"
 OWNER = "step-health-view-engine"
 MARKER = re.compile(r"<!--.*?-->", re.S)
 TERMS = ("feeds.kpi.counted", "feeds.kpi.against", "feeds.kpi.left-out")
+PICTURE = "![Data feed health with failed attempts: the attempts, the errors and a count for each type of error](https://github.com/jbrandtmse/OcuDocket/blob/main/docs/images/feed-health-errors.png?raw=true)"
+SOURCE_SENTENCE = (
+    "This picture is from a test install whose `.env` held the line `OCUDOCKET_WEATHER_SOURCE=https://weather-source.invalid`. "
+    'That address never resolves, so each attempt failed with "No answer".'
+)
 
 
 def text():
@@ -52,6 +57,13 @@ class ReadmeFeedHealth(unittest.TestCase):
         self.assertEqual(text().split("\n")[0], "## " + found["feeds.view.title"])
         self.assertIn('choose "%s" under "Other views"' % found["feeds.view.title"], words())
         self.assertIn('after "Dashboards"', words())
+
+    def test_the_picture_follows_the_live_counts_and_its_sentence_says_why_the_attempts_failed(self):
+        body = text()
+        self.assertEqual(body.count(PICTURE), 1)
+        self.assertEqual(body.count(SOURCE_SENTENCE), 1)
+        self.assertLess(body.index("with no reload."), body.index(PICTURE))
+        self.assertIn(PICTURE + "\n\n" + SOURCE_SENTENCE, body)
 
     def test_the_part_quotes_the_ideas_title_and_links_to_it(self):
         self.assertIn('"%s"' % IDEA_TITLE, words())

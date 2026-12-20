@@ -21,7 +21,7 @@
 #     (demo/slow-body.py); a body of exactly each path's cap passes (the API's and the broker's, which the stand-in echoes in full) and
 #     a body one byte over answers 413 from the proxy, which the stand-in never sees;
 #   - the viewer's broker (Story 18.11): a POST passes only with no query string, the form content type and a body that is one of the
-#     request states that the dashboards and the IRIS BI user portal send (demo/broker-states.json): a sample of each of the nineteen
+#     request states that the dashboards and the IRIS BI user portal send (demo/broker-states.json): a sample of each of the twenty-one
 #     kinds passes, and every changed sample (a part of the state changed, a field left out or added, a statement put in) answers 404
 #     from the proxy; the stand-in logs a request's marker from a header, never the query;
 #   - the proxy's pages (Story 18.3): the short "starting fresh" page for a page path when the instance is stopped or answers 502, 503
@@ -743,7 +743,7 @@ broker_try() { # broker_try <label> <body file> [curl arguments]: a POST that th
 }
 n_kinds=${bk_counts%% *}
 n_changes=${bk_counts##* }
-if [ "$n_kinds" = 19 ] && [ "$n_changes" -ge 1000 ]; then pass "the states file gives $n_kinds kinds of request state and $n_changes changed samples"; else fail "the states file gives '$bk_counts'"; fi
+if [ "$n_kinds" = 21 ] && [ "$n_changes" -ge 1000 ]; then pass "the states file gives $n_kinds kinds of request state and $n_changes changed samples"; else fail "the states file gives '$bk_counts'"; fi
 for f in "$tmp"/bk/pass-*.body; do
   n=${f##*/pass-}
   n=${n%.body}

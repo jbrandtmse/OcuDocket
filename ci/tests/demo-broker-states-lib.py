@@ -73,7 +73,7 @@ def outside(piece):
         "index": "12345",
         "counter": "x",
         "number": "1x",
-        "widget": "7",
+        "widget": "8",
     }[piece["slot"]]
 
 

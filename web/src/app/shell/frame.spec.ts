@@ -613,12 +613,22 @@ describe('ocu-demo-reset-info', () => {
     expect(render(STARTS_FRESH_AT).textContent).toBe(before);
   });
 
-  it('shows "Not due" while nothing is due', () => {
+  it('shows the rule\'s first step while nothing is due', () => {
     expect(render(null).querySelector('.type-body-strong')?.textContent?.trim()).toBe(strings['shell.header.not-due']);
   });
 
-  it('shows "Not due" for an instant it cannot read', () => {
+  it('shows the rule\'s first step for an instant it cannot read', () => {
     expect(render('soon').querySelector('.type-body-strong')?.textContent?.trim()).toBe(strings['shell.header.not-due']);
+  });
+
+  it('says "Demo resets" over "10 minutes after a change" while nothing has changed, and over the clock time alone after a change', () => {
+    const idle = render(null);
+    expect(idle.querySelector('.label')?.textContent?.trim()).toBe('Demo resets');
+    expect(idle.querySelector('.type-body-strong')?.textContent?.trim()).toBe('10 minutes after a change');
+    const changed = render(STARTS_FRESH_AT);
+    expect(changed.querySelector('.label')?.textContent?.trim()).toBe('Demo resets');
+    expect(changed.querySelector('.type-body-strong')?.textContent?.trim()).toBe(formatInstant(STARTS_FRESH_AT, 'time'));
+    expect(changed.textContent).not.toContain('after a change');
   });
 });
 

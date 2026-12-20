@@ -7,7 +7,8 @@ import { strings } from '../src/generated/strings';
 import { cssRgb as rgb } from '../tools/gen-tokens.mjs';
 import { confirmAnswers, decisionLists, pressAnswers, readContract, rowsAnswers, stripAnswers } from '../tools/contract-examples.mjs';
 import { serveDist } from '../tools/serve-dist.mjs';
-import { Instance, box, contrastOf, designTokens, newInstance, style, stubInstance, watchProblems } from './stub';
+import { humidityAnswers } from './answers';
+import { Instance, box, contrastOf, designTokens, newInstance, noSideways, style, stubInstance, watchProblems, wordsOnTwoLines } from './stub';
 
 // "To do and watch" in Chromium at 1024 by 768, in light and in dark, on the decisions harness of the gallery build (dist-gallery/,
 // address `?decisions`): the real root component with the decision count, the decision list and the strip. The API is stubbed through
@@ -33,6 +34,7 @@ const LIST = 'pack-first-list__all';
 const FEATURES = ['status', 'decisions', 'strip', 'kpis', 'lots/next-expiring', 'humidity'];
 const FIGURES_COLUMN = 372;
 const RELATIVE = /\b(today|tomorrow|now)\b/i;
+const SAMPLE = 'This warning comes from a recorded sample and shows how a storm warning reads, not a storm ahead.';
 
 let server: { url: string; close: () => Promise<void> };
 
@@ -49,7 +51,7 @@ test.afterAll(async () => {
 interface Opened {
   problems: string[];
   instance: Instance;
-  calls: { strip: number; rows: string[]; confirm: unknown[] };
+  calls: { strip: number; rows: string[]; confirm: unknown[]; humidity: number };
 }
 
 interface Options {
@@ -71,7 +73,7 @@ interface Options {
 async function open(page: Page, served: unknown = strips.mustShip, options: Options = {}): Promise<Opened> {
   const features = options.features ?? FEATURES;
   const instance = newInstance({ features, changesStopped: options.changesStopped ?? false });
-  const calls = { strip: 0, rows: [] as string[], confirm: [] as unknown[] };
+  const calls = { strip: 0, rows: [] as string[], confirm: [] as unknown[], humidity: 0 };
   const seen: Opened = { problems: watchProblems(page), instance, calls };
   await stubInstance(page, instance);
   await page.route('**/ocudocket/api/v1/decisions', (route) => route.fulfill({ contentType: 'application/json', body: JSON.stringify(lists.mustShip) }));
@@ -80,6 +82,11 @@ async function open(page: Page, served: unknown = strips.mustShip, options: Opti
     await options.hold;
     if (options.stripFails === true) return route.fulfill({ status: 500, contentType: 'application/json', body: JSON.stringify({ code: 'internal', message: 'x' }) });
     return route.fulfill({ contentType: 'application/json', body: JSON.stringify(served) });
+  });
+  // The strip asks for no humidity; a call here is counted, and answers a live reading with no live warning.
+  await page.route('**/ocudocket/api/v1/humidity', (route) => {
+    calls.humidity += 1;
+    return route.fulfill({ contentType: 'application/json', body: JSON.stringify({ asOf: '2026-12-11', asOfText: 'Friday, December 11, 2026', dataset: 'd', stateVersion: instance.stateVersion, data: humidityAnswers.live }) });
   });
   await page.route('**/ocudocket/api/v1/strip/*/rows', (route) => {
     calls.rows.push(decodeURIComponent(new URL(route.request().url()).pathname.split('/').at(-2) ?? ''));
@@ -347,6 +354,30 @@ for (const scheme of ['light', 'dark'] as const) {
       expect(seen.problems).toEqual([]);
     });
 
+    test('the recorded warning ends with the one sentence that explains the sample, whatever the live forecast holds: muted, by word, and no humidity call', async ({ page }) => {
+      const seen = await open(page);
+      const row = warnings(page).first();
+      const sentence = row.locator('.body > p.sample');
+      await expect(sentence).toHaveText(SAMPLE);
+      await drawn(page);
+      expect(await row.locator('.body').evaluate((body) => (body.lastElementChild as Element).classList.contains('sample'))).toBe(true);
+      expect(await style(sentence, 'color')).toEqual([color('ink-muted')]);
+      expect(await wordsOnTwoLines(row)).toEqual([]);
+      expect(await row.innerText()).not.toMatch(RELATIVE);
+      expect(await noSideways(page)).toBe(true);
+      expect(seen.calls.humidity).toBe(0);
+      expect(seen.problems).toEqual([]);
+    });
+
+    test('a live warning row has no sentence, and the recorded row beside it has the one sentence', async ({ page }) => {
+      const seen = await open(page, strips.withLive);
+      await expect(warnings(page).nth(1).locator('.body > p.sample')).toHaveText(SAMPLE);
+      await expect(warnings(page).first().locator('.sample')).toHaveCount(0);
+      await expect(page.locator('ocu-todo-strip .sample')).toHaveCount(1);
+      expect(seen.calls.humidity).toBe(0);
+      expect(seen.problems).toEqual([]);
+    });
+
     test('a live warning stands first with no recorded pill and no sample line, its source field is Weather source', async ({ page }) => {
       const seen = await open(page, strips.withLive);
       await expect(page.locator('ocu-todo-strip .rows > :not(ocu-status)')).toHaveCount(4);
@@ -363,12 +394,14 @@ for (const scheme of ['light', 'dark'] as const) {
     test('the soft goods block stands after Starts and before the source, as served', async ({ page }) => {
       const seen = await open(page, strips.withSoftGoods);
       const body = warnings(page).first().locator('.body');
+      await expect(body.locator('> p.sample')).toHaveText(SAMPLE);
       expect(await body.locator('> *').evaluateAll((elements) => elements.map((element) => (element.tagName === 'P' ? (element as HTMLElement).innerText : element.tagName.toLowerCase())))).toEqual([
         'ocu-clock-time',
         '16,823 units of Cookies and Candy worth $91,446.00 are exposed.',
         'Cookies: 12,783 units, $67,451.00. Candy: 4,040 units, $23,995.00.',
         strings['strip.warning.recorded-sample'],
         'ocu-clock-time',
+        SAMPLE,
       ]);
       expect(seen.problems).toEqual([]);
     });
@@ -828,3 +861,64 @@ for (const scheme of ['light', 'dark'] as const) {
     }
   });
 }
+
+// The decision count, the strip, a job row's opened lines and its Confirm step at phone width: no word of them is drawn on two lines,
+// no heading stands over an empty value, and the page does not scroll sideways.
+test.describe('the to-do strip at phone width', () => {
+  test.use({ viewport: { width: 1024, height: 900 }, timezoneId: 'America/New_York', locale: 'en-US' });
+
+  // From 768 px a job row's opened numbers stand on one line each (the lines are a table there), and the table stays inside its box,
+  // which clips.
+  for (const width of [768, 1024, 1366]) {
+    test(`lines one line ${width}: an opened job row keeps each amount and count on one line, inside its box`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 900 });
+      const seen = await open(page, strips.mustShip, { guide: false });
+      const row = jobRow(page, JOB);
+      await link(row).click();
+      await expect(row.locator('table')).toBeVisible();
+      await drawn(page);
+      const numbers = await row.locator('tbody td.num .words').evaluateAll((all) =>
+        all.map((words) => ({ text: (words.textContent ?? '').trim(), nowrap: getComputedStyle(words).whiteSpace, height: words.getBoundingClientRect().height, line: Number.parseFloat(getComputedStyle(words).lineHeight) })),
+      );
+      expect(numbers.length, 'some number is checked').toBeGreaterThan(0);
+      for (const number of numbers) {
+        expect(number.nowrap, `${number.text}: a number is not allowed to wrap`).toBe('nowrap');
+        expect(number.height, `${number.text}: a number stands on one line`).toBeLessThanOrEqual(number.line * 1.5);
+      }
+      const fit = await row.locator('table').evaluate((element) => {
+        const outer = element.closest('.box') as HTMLElement;
+        return { overhang: element.getBoundingClientRect().right - outer.getBoundingClientRect().right, clipped: outer.scrollWidth - outer.clientWidth };
+      });
+      expect(fit.overhang, 'the table ends inside its box').toBeLessThanOrEqual(0.5);
+      expect(fit.clipped, 'nothing of the table is clipped').toBeLessThanOrEqual(0);
+      expect(await noSideways(page), 'no sideways scroll').toBe(true);
+      expect(seen.problems).toEqual([]);
+    });
+  }
+
+  for (const width of [390, 600]) {
+    test(`phone width ${width}: the count, the strip, a job row's opened lines and its Confirm step keep whole words and do not scroll the page sideways`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 900 });
+      const seen = await open(page, strips.withSoftGoods, { guide: false });
+      await drawn(page);
+      expect.soft(await wordsOnTwoLines(page.locator('ocu-decision-count')), 'no word of the decision count on two lines').toEqual([]);
+      expect.soft(await wordsOnTwoLines(page.locator('ocu-todo-strip')), 'no word of the strip on two lines').toEqual([]);
+      const row = jobRow(page, JOB);
+      await link(row).click();
+      await expect(row.locator('table')).toBeVisible();
+      await drawn(page);
+      expect.soft(await wordsOnTwoLines(row), 'no word of the opened row on two lines').toEqual([]);
+      expect.soft(await style(row.locator('thead'), 'display'), 'the head row is not displayed').toEqual(['none']);
+      const cells = await row.locator('tbody tr:not(.note-row) td').evaluateAll((all) => all.map((cell) => ({ text: (cell.textContent ?? '').trim(), label: getComputedStyle(cell, '::before').content })));
+      expect(cells.filter((cell) => cell.text === '').length, 'some value is empty').toBeGreaterThan(0);
+      expect.soft(cells.filter((cell) => cell.text === '' && !['none', 'normal'].includes(cell.label)), 'no heading over an empty value').toEqual([]);
+      expect.soft(await noSideways(page), 'no sideways scroll with the lines').toBe(true);
+      await confirmButton(row).click();
+      await expect(stepOf(page)).toBeVisible();
+      await drawn(page);
+      expect.soft(await wordsOnTwoLines(stepOf(page)), 'no word of the step on two lines').toEqual([]);
+      expect.soft(await noSideways(page), 'no sideways scroll with the step').toBe(true);
+      expect(seen.problems).toEqual([]);
+    });
+  }
+});

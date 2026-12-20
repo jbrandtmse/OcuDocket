@@ -7,7 +7,7 @@ import { strings } from '../src/generated/strings';
 import { cssRgb as rgb } from '../tools/gen-tokens.mjs';
 import { decisionAnswers, decisionLists, readContract } from '../tools/contract-examples.mjs';
 import { serveDist } from '../tools/serve-dist.mjs';
-import { Instance, box, contrastOf, designTokens, newInstance, style, stubInstance, watchProblems } from './stub';
+import { Instance, box, contrastOf, designTokens, newInstance, noSideways, style, stubInstance, watchProblems, wordsOnTwoLines } from './stub';
 
 // The decision count and the decision list in Chromium at 1024 by 768, in light and in dark, on the decisions harness of the gallery
 // build (dist-gallery/, address `?decisions`): the real root component with the two slots and the guide, with test steps that make
@@ -445,3 +445,88 @@ for (const scheme of ['light', 'dark'] as const) {
     }
   });
 }
+
+// The list at phone width: below 48rem a row and a heading take more lines instead of more columns (the title, then the deadline
+// and the money, then the recommended option), and from 768 px, and in print, a row and a heading have four tracks: the title, the
+// deadline, the money and the chevron.
+const hideGuide = (page: Page): Promise<void> => page.evaluate(() => (window as unknown as { ocuGuide: (on: boolean) => void }).ocuGuide(false));
+
+test.describe('the list at phone width', () => {
+  test.use({ viewport: { width: 1024, height: 900 }, timezoneId: ZONE, locale: 'en-US' });
+
+  for (const width of [390, 600]) {
+    test(`phone width ${width}: every row stacks (title, then deadline and money, then the option), no title word breaks, money and chevron stay inside the window`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 900 });
+      const seen = await open(page, lists.fullPlan);
+      await hideGuide(page);
+      await drawn(page);
+      const all = rows(page);
+      await expect(all).toHaveCount(5);
+      for (let at = 0; at < 5; at += 1) {
+        const row = all.nth(at);
+        const [rowBox, title, deadline, money, option, chevron] = await Promise.all(['', '.title', '.deadline', '.money', '.option', '.chevron'].map((part) => box(part === '' ? row : row.locator(part))));
+        const label = `row ${at} at ${width} px`;
+        expect.soft(title.width, `${label}: the title takes at least half the row`).toBeGreaterThanOrEqual(rowBox.width / 2);
+        expect.soft(await wordsOnTwoLines(row.locator('.title')), `${label}: no title word on two lines`).toEqual([]);
+        expect.soft(deadline.top, `${label}: the deadline is under the title`).toBeGreaterThanOrEqual(title.bottom - 1);
+        expect.soft(Math.abs(deadline.left - title.left), `${label}: the deadline starts where the title does`).toBeLessThanOrEqual(1);
+        expect.soft(money.top, `${label}: the money is under the title`).toBeGreaterThanOrEqual(title.bottom - 1);
+        expect.soft(Math.abs(money.top + money.height / 2 - (deadline.top + deadline.height / 2)), `${label}: the money is on the deadline's line`).toBeLessThanOrEqual(deadline.height / 2);
+        expect.soft(money.height, `${label}: the money is on one line`).toBeLessThan(40);
+        expect.soft(money.left, `${label}: the money is right of the deadline`).toBeGreaterThanOrEqual(deadline.right - 1);
+        expect.soft(option.top, `${label}: the option is under the deadline and the money`).toBeGreaterThanOrEqual(Math.max(deadline.bottom, money.bottom) - 1);
+        expect.soft(money.right, `${label}: the money ends inside the window`).toBeLessThanOrEqual(width);
+        expect.soft(money.right, `${label}: the money ends before the chevron`).toBeLessThanOrEqual(chevron.left + 1);
+        expect.soft(chevron.right, `${label}: the chevron ends inside the window`).toBeLessThanOrEqual(width);
+        expect.soft(money.right, `${label}: the money ends inside the row, which the list clips`).toBeLessThanOrEqual(rowBox.right);
+        expect.soft(chevron.right, `${label}: the chevron ends inside the row, which the list clips`).toBeLessThanOrEqual(rowBox.right);
+        expect.soft(Math.abs(chevron.top + chevron.height / 2 - (rowBox.top + rowBox.height / 2)), `${label}: the chevron is centered down the row`).toBeLessThanOrEqual(2);
+        expect.soft(await wordsOnTwoLines(row), `${label}: no word of the row on two lines`).toEqual([]);
+      }
+      const money = await box(all.first().locator('.money'));
+      const headings = page.locator('ocu-deadline-group .heading');
+      await expect(headings).toHaveCount(2);
+      for (let at = 0; at < 2; at += 1) {
+        const heading = headings.nth(at);
+        const [name, deadline, label] = await Promise.all(['.name', '.column:not(.money)', '.column.money'].map((part) => box(heading.locator(part))));
+        expect(await wordsOnTwoLines(heading.locator('.name')), `heading ${at}`).toEqual([]);
+        expect(name.height, `heading ${at}: the name is on one line`).toBeLessThan(40);
+        expect(deadline.top, `heading ${at}: "Deadline" is under the name`).toBeGreaterThanOrEqual(name.bottom - 1);
+        expect(label.top, `heading ${at}: "Money at risk" is under the name`).toBeGreaterThanOrEqual(name.bottom - 1);
+        expect(Math.abs(label.top - deadline.top), `heading ${at}: both labels share a line`).toBeLessThanOrEqual(4);
+        expect(Math.abs(label.right - money.right), `heading ${at}: the money label ends where the row money does`).toBeLessThanOrEqual(1);
+      }
+      expect(await noSideways(page)).toBe(true);
+      expect(seen.problems).toEqual([]);
+    });
+  }
+
+  for (const [width, literal] of [
+    [768, '202px 264px 144px 28px'],
+    [1366, '554px 264px 144px 28px'],
+  ] as const) {
+    test(`phone width pin ${width}: the row and the heading keep their four tracks and the deadline stands beside the title`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 900 });
+      const seen = await open(page, lists.fullPlan);
+      await hideGuide(page);
+      await drawn(page);
+      expect(await style(rows(page).first(), 'grid-template-columns')).toEqual([literal]);
+      expect(await style(page.locator('ocu-deadline-group .heading').first(), 'grid-template-columns')).toEqual([literal]);
+      const [title, deadline] = [await box(rows(page).first().locator('.title')), await box(rows(page).first().locator('.deadline'))];
+      expect(deadline.left).toBeGreaterThanOrEqual(title.right);
+      expect(seen.problems).toEqual([]);
+    });
+  }
+
+  test('phone width print: a list printed from a 600 px window keeps its four tracks', async ({ page }) => {
+    await page.setViewportSize({ width: 600, height: 900 });
+    const seen = await open(page, lists.fullPlan);
+    await page.emulateMedia({ media: 'print' });
+    await drawn(page);
+    for (const selector of ['ocu-decision-row .row', 'ocu-deadline-group .heading']) {
+      const columns = await page.locator(selector).first().evaluate((element) => getComputedStyle(element).gridTemplateColumns.split(' ').length);
+      expect(columns, selector).toBe(4);
+    }
+    expect(seen.problems).toEqual([]);
+  });
+});

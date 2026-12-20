@@ -19,9 +19,11 @@
 #      pin, the step list), pinned to the records, ci/install-tier/lib.sh and ci/bare-compose.yml, and never says "word for word".
 #   6. Story 30.5 Part B: docs/rehearsal/50167149289/ holds the two install-readme records of the hosted release run (sha256 pins) and
 #      nothing else; each says result pass, fails 0, the release list of steps (the install-readme job's list in ci.yml), and the guide
-#      route and the four task checks passing; the part says that run installed the release tree on both architectures, names its two
-#      jobs and its records folder, names the two settings in which it differed from a reader's run as the rehearsal did, gives the
-#      same kind of facts as above for each runner, and says nothing of Tableau (it was not installed on hosted CI).
+#      route and the four task checks passing; the part says that run installed a release tree of version 1.0.0 on both architectures,
+#      names its two jobs and its records folder, names the two settings in which it differed from a reader's run as the rehearsal did,
+#      gives the same kind of facts as above for each runner, and says nothing of Tableau (it was not installed on hosted CI).
+#   7. docs/readme/10-install.md gives the range of the part's four install times: "the command took between <shortest> and
+#      <longest> in four installs", each time written as in the part.
 # Each rule also runs against mutated copies of the files and must fail there; a mutant whose change did nothing is a FAIL. No request is
 # made; no container is started. Needs bash and python3 (3.9 or later).
 set -u
@@ -279,7 +281,7 @@ if x64 and arm and ipm:
         day2 = datetime.strptime(x64b["budget"]["first_install_begins"][:10], "%Y-%m-%d")
         if armb["budget"]["first_install_begins"][:10] != x64b["budget"]["first_install_begins"][:10]:
             bad("the two records of run %s are of different days" % RUN2)
-        expected.append("Release run %s, on %s %d, %d, installed the release tree, with the steps this release switches on, by this README's install commands on clean GitHub-hosted runners: Linux on x86_64 and Linux on aarch64 (arm64). Both install jobs passed. Its records are in [`docs/rehearsal/%s/`](https://github.com/jbrandtmse/OcuDocket/blob/main/docs/rehearsal/%s/)." % (RUN2, day2.strftime("%B"), day2.day, day2.year, RUN2, RUN2))
+        expected.append("Release run %s, on %s %d, %d, installed a release tree of version 1.0.0, with the steps this release switches on, by this README's install commands on clean GitHub-hosted runners: Linux on x86_64 and Linux on aarch64 (arm64). Both install jobs passed. Its records are in [`docs/rehearsal/%s/`](https://github.com/jbrandtmse/OcuDocket/blob/main/docs/rehearsal/%s/)." % (RUN2, day2.strftime("%B"), day2.day, day2.year, RUN2, RUN2))
         expected.append("The jobs were `install-readme (ubuntu-24.04)` and `install-readme (ubuntu-24.04-arm)`. As in the rehearsal, `.env` named the Docker Compose project, and the live weather feed was pointed at an address that does not exist, so no call reached the US National Weather Service.")
         for label, record in (("**Linux on x86_64, release run.**", x64b), ("**Linux on aarch64 (arm64), release run.**", armb)):
             if record["runner"]["uname_m"] not in label:
@@ -471,6 +473,16 @@ if x64 and arm and terms and len(data) == 8:
         if re.search(r"passed before the installer began", flat_section):
             bad("the Install time section says the time outside the installer's stamps all passed before it began")
 
+# ---- 7. the install part's range of install times is the range of the part's own install times
+install_part = read("docs", "readme", "10-install.md")
+seconds = [int(m or 0) * 60 + int(sec) for m, sec in re.findall(r"With the images present, `\./install\.sh` took (?:([0-9]+) min )?([0-9]+) s", part)]
+if len(seconds) != 4:
+    bad("the part gives %d install times, not the four the install part counts" % len(seconds))
+else:
+    range_text = "the command took between %s and %s in four installs" % (fmt_time(min(seconds)), fmt_time(max(seconds)))
+    if range_text not in re.sub(r"\s+", " ", install_part):
+        bad("the install part lacks: %s" % range_text)
+
 for line in found:
     print("FAIL " + line)
 sys.exit(1 if found else 0)
@@ -533,6 +545,8 @@ part=docs/details/41-tested-on.md
 arch=docs/architecture.md
 mutant "a records byte changed" "docs/rehearsal/49778391326/docker-ubuntu-24.04.json" '"vcpus": 2' '"vcpus": 3' "differs from the artifact"
 mutant "a changed second" "$part" "2 min 38 s" "2 min 37 s" "the part lacks"
+mutant "an install range that left the records" "docs/readme/10-install.md" "3 min 7 s" "2 min 7 s" "the install part lacks"
+mutant "an install range of three installs" "docs/readme/10-install.md" "in four installs" "in three installs" "the install part lacks"
 mutant "a bare 158 s" "$part" "2 min 38 s" "158 s" "written as N min S s"
 mutant "a dropped arm64 bullet" "$part" "- **Linux on aarch64 (arm64).**" "- **Linux on something.**" "the part lacks"
 mutant "an extra figure" "$part" "gave a usable screen again in 15 s." "gave a usable screen again in 15 s, 42 times." "a number the records do not give: 42"

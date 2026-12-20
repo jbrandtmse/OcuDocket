@@ -14,7 +14,7 @@ WORDS = {
     "warehouse.task.title": "Task 4: Warehouse dashboard",
     "warehouse.task.asks": "The contest asks for the warehouse KPIs, each defined over a cube, and a dashboard over the same cubes.",
     "warehouse.task.dashboard": 'Open the dashboard "{name}"',
-    "warehouse.task.dashboard-line": "The dashboard shows these figures as charts.",
+    "warehouse.task.dashboard-line": "The dashboard charts the counts and amounts behind these figures.",
     "warehouse.task.dashboard-compare": "This screen checks them against the README.",
     "warehouse.guide.label": "Warehouse dashboard",
     "warehouse.guide.next": "Check task 4: warehouse dashboard.",

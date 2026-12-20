@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """The proxy's list of the request states that the dashboards and the IRIS BI user portal send to the broker (Story 18.11, DW-74).
 
-demo/broker-states.json holds one kind for each request that the six dashboards and the portal were measured to send: a list of fields, and for each
-field a list of pieces. A piece is a literal (as the browser sends it, percent-encoded), {"alt": [literals]} (one of them) or
+demo/broker-states.json holds one kind for each request that the seven widgets of the dashboard and the portal were measured to send:
+a list of fields, and for each field a list of pieces. A piece is a literal (as the browser sends it, percent-encoded), {"alt": [literals]} (one of them) or
 {"slot": name} (a value of the shape SLOTS gives: a session token, a counter, a number). A request passes only when its whole body is
 one kind, so every part of the posted state that is not a slot is one of the recorded values.
 
@@ -31,13 +31,13 @@ SLOTS = {
     "t22": (TOKEN + "{22}", lambda r: "".join(r.choice(string.ascii_letters + string.digits + "_") for _ in range(22))),
     "t43": (TOKEN + "{43}", lambda r: "".join(r.choice(string.ascii_letters + string.digits + "_") for _ in range(43))),
     "t50": (TOKEN + "{50}", lambda r: "".join(r.choice(string.ascii_letters + string.digits + "_") for _ in range(50))),
-    "blob": (TOKEN + "{100,400}", lambda r: "".join(r.choice(string.ascii_letters + string.digits + "_") for _ in range(r.randint(100, 300)))),
+    "blob": (TOKEN + "{100,800}", lambda r: "".join(r.choice(string.ascii_letters + string.digits + "_") for _ in range(r.randint(100, 300)))),
     "digits": ("[0-9]{7,10}", lambda r: str(r.randint(1000000, 999999999))),
     "small": ("[0-9]{0,3}", lambda r: str(r.randint(0, 100))),
     "index": ("[0-9]{1,4}", lambda r: str(r.randint(1, 60))),
     "counter": ("[0-9]{1,6}", lambda r: str(r.randint(1, 999))),
-    "number": ("-?[0-9]{1,12}(?:\\.[0-9]{1,6})?", lambda r: str(r.randint(1, 99999))),
-    "widget": ("[1-6]", lambda r: str(r.randint(1, 6))),
+    "number": ("-?[0-9]{1,12}(?:\\.[0-9]{1,17})?", lambda r: str(r.randint(1, 99999))),
+    "widget": ("[1-7]", lambda r: str(r.randint(1, 7))),
 }
 SPECIAL = set("\\.+*?()|[]{}^$")
 

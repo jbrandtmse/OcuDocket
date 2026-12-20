@@ -8178,6 +8178,146 @@ So that an install on a loaded machine finishes, and the release run is green wi
 - `AfterInstallTest:TestTheProductionIsUpdatedWhenAnItemSettingChangedAndNotOtherwise` and every caller of `UpdateProduction` (AfterInstall.Run included) keep passing; install.sh's container ceiling (4,180 s) and its terms still hold, or follow with their basis [AMENDED 2026-12-17, U-287 KEEP (Contest Planner, owner delegation): the ceiling follows to 4,402 s; every text that states it follows in this story, no stale 4,180 in public text; the job count per epic-30-per-job-bound is recorded in the spec]
 - DW-341 (ledger): this story owns it; the release run is its hosted proof
 
+### Story 30.24: Take in the published 1.0.1 changes and move the version to 1.0.2
+
+As the build team,
+I want the build branch to carry what was published as 1.0.1 and to say 1.0.2 everywhere the version is stated,
+So that the next release tree keeps the published changes and ships as 1.0.2.
+
+**Requirements:** NFR-16 [ADDED 2026-12-19, fix-forward for 1.0.2: the Contest Planner's judge-fixes brief (IN FORCE on the owner's go, 2026-12-19), relayed by the orchestrator; inside Epic 30, before Story 30.5's 1.0.2 release steps; nothing is pushed in this run]
+
+**Acceptance Criteria:**
+
+**Given** the two published commits on `main` that the build branch lacks (`8594acf`: the IPM Package Deployment and Online Demo rows in `docs/readme/05-bonus-table.md` and `README.md`, and `python/tests/test_readme_whole_entry.py` with `NOT_YET_PLACED = []`, two `PLACED_ROWS` entries and the changed reds; `d6ab4ab`, tag `v1.0.1`: version 1.0.1 in `module.xml`, the contract files, the `mcp/` and `web/` package files and locks, `mcp/src/server.ts`, the pins in `ci/tests/package-version.test.sh`, `ci/tests/package-files.test.sh` and `mcp/test/server-version.test.mjs`, and "What changed in 1.0.1" in `docs/release/notes.md`)
+**When** this story lands
+**Then** `git diff v1.0.0 v1.0.1` is applied to the build branch, leaving out `web/dist/` and `contract/ocudocket-api.json` (the release tree generates them)
+**And** the version is 1.0.2 in every place 1.0.1 now is, with every pin moved the same way (the package-version mutant moves one past the new version)
+**And** `docs/release/notes.md` keeps "What changed in 1.0.1" as published; the 1.0.2 notes are Story 30.27's (the owner-approved README pass)
+**And** the release tree of the new head, compared with `v1.0.1` (`git diff v1.0.1 <release tree>`), differs only by the version move; tier 1, `ci/static-checks.sh` and the package and README checks pass
+
+### Story 30.25: Make the home view, a decision's page, the confirm step and the log readable on a phone
+
+As a voter opening the demo on a phone,
+I want the decision list, the KPI tiles, a decision's page, the confirm step and the decision log to read and work at 390 px wide,
+So that I do not close the demo because titles stand one letter per line and the money is off screen.
+
+**Requirements:** NFR-16 [ADDED 2026-12-19, fix-forward for 1.0.2: judge-fixes brief item A1, never dropped; evidence: the mock judging of 1.0.1 (community voter, finding 1, with phone screenshots at 390 px)]
+
+**Acceptance Criteria:**
+
+**Given** the web client at 390 px wide (and at 600 px)
+**When** a visitor opens the home view, a decision's page, the confirm step and the decision log
+**Then** each is readable and usable with no sideways scrolling: decision titles wrap by word, the money column stays on screen, KPI tiles do not break words mid-word
+**And** the layout at 768 px and above is unchanged (a check pins it)
+- Red first: a test that FAILS on today's layout at 390 px by measuring what the judge saw (a decision title's rendered height, or the row's shape), not only an overflow check (the earlier narrow check looked for sideways scrolling and passed)
+- No screen text changes in this story; only layout
+
+### Story 30.26: Name the product's issue behind each decision, and say what OcuDocket is on the sign-in card
+
+As an expert judge,
+I want a decision's page and its log entry to name the Supply Chain Orchestrator issue behind it, and the sign-in card to say what OcuDocket is,
+So that I can see the integration with the product on the screen.
+
+**Requirements:** FR-41, NFR-16 [ADDED 2026-12-19, fix-forward for 1.0.2: judge-fixes brief item A2; evidence: the mock judging of 1.0.1 (expert C2, head-to-head C1 and C2, community voter finding 12)]
+
+**Acceptance Criteria:**
+
+**Given** a decision raised from the product's issue (the API already returns `issueUid`)
+**When** a visitor opens the decision's page, or its entry in the decision log
+**Then** one line names the product's issue behind it (the issue's id) and, in one plain sentence, says what the code does for that decision kind: that Supply Chain Orchestrator raised it, that its analysis holds these options, and that Approve answers its workflow task, saying only what the code does for that kind
+**And** the sign-in card carries one line that says what OcuDocket is
+- Every sentence goes through the screen catalog; the proposed sentences go to the Contest Planner (veto window) before the candidate is handed over
+- Red first: tests pin the line on the page and the log entry for each decision kind, and the sign-in card line; no sentence implies an Undo
+
+### Story 30.27: Place the owner-approved README pass of December 19
+
+As a judge reading the README,
+I want the approved README pass placed word for word,
+So that the top of the README shows what the entry does with Supply Chain Orchestrator, how it was built and how it was tested.
+
+**Requirements:** NFR-16 [ADDED 2026-12-19, fix-forward for 1.0.2: the owner-approved README pass (drafts as amended by the Planner's rulings, approved by the owner 2026-12-19)]
+
+**Acceptance Criteria:**
+
+**Given** the approved drafts, amended by the Planner's rulings (place of "How it uses Supply Chain Orchestrator", the TL;DR without "No Undo", the word limit raised to fit, the three test counts filled in from the 1.0.2 candidate with the command that counts each)
+**When** this story lands
+**Then** every draft is placed word for word in its named place, with the README check and the pinned-text tests moved red first
+**And** the picture file names the drafts assume are kept (or the new names are reported to the Planner)
+**And** if Story 30.26 changed what a decision's page shows, the README's sentences about that page are checked against it
+**And** `python3 ci/readme.py check`, the README tests and `ci/static-checks.test.sh` pass; the 1.0.2 release notes are placed
+- DW-855: Release notes: no test pins the intro version or the published 'What changed in 1.0.1' section; the upgrade bullet names only a 1.0.0 volume though 1.0.2 refuses a 1.0.1 volume too (ledger; routed by harvest 2026-12-19)
+- DW-857: `docs/details/41-tested-on.md:13` says release run 50167149289 installed the release tree with this release's steps; no hosted run is planned for 1.0.2, so after 30.25-30.32 it is false: a 1.0.2 run's id or wording the Contest Planner approves (ledger; routed by cr 2026-12-19)
+- DW-866: the feed-health picture needs a sentence saying the install's weather source never resolves (ledger; routed by cr 2026-12-20)
+- DW-867: the linked pictures and the Tableau sha have no committed signature, size or sha check (ledger; routed by cr 2026-12-20)
+- The Bonus Table gains the row "| First Article on Developer Community | [From issue to decision: what happens after Supply Chain Orchestrator raises an issue](https://community.intersystems.com/post/issue-decision-what-happens-after-supply-chain-orchestrator-raises-issue) | + |" word for word, right after the "Complete the Survey" row, with the pinned rows moved red first [ADDED 2026-12-20, the Contest Planner relayed by the orchestrator: the first article is published]
+- The Bonus Table gains the row "| Complete the Survey | The contest survey was completed on December 19, 2026, with this entry's Open Exchange link. | + |" word for word, after "Find a Bug in Supply Chain Orchestrator" and before the article rows (unless the table's test fixes another order), with the pinned rows in `python/tests/test_readme_whole_entry.py` moved red first [ADDED 2026-12-19, owner's standing rule relayed by the orchestrator: the survey was submitted on 2026-12-19]
+
+### Story 30.28: Make the IRIS BI dashboard's charts read honestly
+
+As a judge opening the IRIS BI dashboard,
+I want each chart to compare like with like,
+So that a total bar does not flatten the others and two units do not share one axis.
+
+**Requirements:** NFR-16 [ADDED 2026-12-19, fix-forward for 1.0.2: judge-fixes brief item A3; evidence: the mock judging of 1.0.1 (expert C3, community voter finding 5, head-to-head C3)]
+
+**Acceptance Criteria:**
+
+**Given** the dashboard's charts "Stock expiring within 3 weeks", "Revenue by basket", "Expired stock" and "On-time share by supplier"
+**When** a visitor opens the dashboard
+**Then** the first two do not plot the total ("All stock", "All baskets") as one more bar; "Expired stock" shows lots and units apart
+**And** "On-time share by supplier" shows the share as a percentage only if the product's pivot can do it honestly (never reintroducing the rounding defect the README describes for task 1); otherwise the chart says what it shows
+**And** the demo's switched-off controls stay switched off
+- Red first: a test pins each change
+
+### Story 30.29: Use plainer header words, explain the recorded storm warning and keep amounts on one line
+
+As a first-time visitor,
+I want the header's state words, the recorded storm warning and the amounts in "See the lines" to read plainly,
+So that nothing looks stale, faked or broken.
+
+**Requirements:** NFR-16 [ADDED 2026-12-19, fix-forward for 1.0.2: judge-fixes brief item A4; evidence: the mock judging of 1.0.1 (community voter findings 4, 6 and 10)]
+
+**Acceptance Criteria:**
+
+**Given** the header label "List starts fresh / Not due", the storm warning marked "recorded", and "See the lines" at 1366 px
+**When** this story lands
+**Then** both header states use plainer words; the recorded warning carries one sentence saying the live forecast has no humid period now, so a recorded sample is shown [AMENDED 2026-12-19, code review HIGH, unattended ruling U-299 (veto): the forecast clause can be false (a humid period 48 to 72 hours out, or a stale reading), so the row says in every state that the warning comes from a recorded sample and shows how a storm warning reads, not a storm ahead]; amounts in "See the lines" do not break across two lines at 1366 px
+**And** every place the old words appear (the README's "The online demo" part, the video script's quotes, tests) is listed, and the repository's copies follow
+- The proposed sentences go to the Contest Planner (veto window) before the candidate is handed over; red first
+- [AMENDED 2026-12-19, spec gate, Rule 5 tier 1] The demo's header shows "Demo resets" over the reset time, or over "10 minutes after a change" while nothing has changed since the last reset; these words replace UX-DR46's "List starts fresh" and "Not due" in 1.0.2 (subject to the Contest Planner's veto)
+
+### Story 30.30: Bring the architecture page to what 1.0.2 ships
+
+As an expert judge following the README's link,
+I want `docs/architecture.md` to describe what 1.0.2 ships,
+So that the page is not dated and "not released".
+
+**Requirements:** NFR-16 [ADDED 2026-12-19, fix-forward for 1.0.2: judge-fixes brief item A6 (second in the drop order); evidence: the mock judging of 1.0.1 (expert T1, head-to-head T1)]
+
+**Acceptance Criteria:**
+
+**Given** `docs/architecture.md`
+**When** this story lands
+**Then** line 9's dated, "not released" sentence is gone; the table of what each part of the product is used for and the sequence diagram match what 1.0.2 ships, each claim checked against the code
+- Every pin of the page follows; no sentence implies an Undo
+
+### Story 30.31: Take the README's pictures from a local stack of the candidate
+
+As a judge,
+I want pictures of the product's own side of the integration,
+So that I can see the issue, the production, the data write and the feed health that the README describes.
+
+**Requirements:** NFR-16 [ADDED 2026-12-19, fix-forward for 1.0.2: judge-fixes brief item A7; evidence: the mock judging of 1.0.1 (expert T1, T3, T4, head-to-head T4 to T6)]
+
+**Acceptance Criteria:**
+
+**Given** a local throwaway stack of the candidate
+**When** this story lands
+**Then** under `docs/images/`: a decision as the product's own issue (its options and its workflow task); the production with OcuDocket's items; one purchase order line before and after an Approve, read from the product's own data API; "Data feed health" with failed attempts counted by type (a weather source that does not answer); the decision page and log entry with the new issue line; the home view at 390 px
+**And** the file names are the ones the README drafts assume (or new names are reported); each picture's alt text goes to the Contest Planner (veto window)
+**And** no picture shows a password, a key, an absolute machine path or another entry
+- The Tableau picture is the Contest Planner's, not this story's
+
 ### Story 31.1: Name the three read-only SQL views and the account that reads only them
 
 As Sam, working in Tableau,

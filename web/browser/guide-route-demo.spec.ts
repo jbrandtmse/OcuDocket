@@ -34,7 +34,9 @@ import { watchProblems } from './watch';
 // 1, OCD_SCREEN_STACK names the stack and OCD_SCREEN_RESET_DIR names its folder that holds reset.sh. OCD_SCREEN_USER and
 // OCD_SCREEN_PASSWORD are the shared account `demo` and the password of the stack's sign-in.json, which are never printed, and the page
 // signs in only by "Enter the demo". Each test starts with the stack's reset.sh and ends with it, also on failure. The first follows the
-// route's Approve and the log, and settles the rest; the second resets after the Approve with the page open and goes on to the finish.
+// route's Approve and the log, and settles the rest; the second presses nothing and reads the header's words, the recorded warning's
+// last sentence and, at 1366 px, stop buying's opened lines; the third resets after the Approve with the page open and goes on to the
+// finish.
 
 const ROOM = /\d{1,2}:\d{2}/;
 /** The rows of the To do and watch strip: with nothing open it still lists the confirmed jobs and the warnings. */
@@ -81,7 +83,7 @@ test.describe('the guide\'s route on the demo setting, on a stack', () => {
       await expect(page.locator(PILL)).toHaveCount(1);
       await expect(page.locator('ocu-decision-row', { has: page.locator('ocu-status-pill[data-tone="guide"]') }).locator('.title .text')).toHaveText(named.title);
 
-      // The route's Approve: the field gives a clock time instead of "Not due".
+      // The route's Approve: the field gives a clock time instead of "10 minutes after a change".
       const { detail } = await openMarked(page);
       await expectStepTwoLine(page, detail);
       await approve(page, detail, false);
@@ -95,7 +97,7 @@ test.describe('the guide\'s route on the demo setting, on a stack', () => {
       expect(log.length, 'the log holds the one entry').toBe(1);
       await expect(page.locator('ocu-log-entry').first()).toContainText(fill('log.by.screen', { who: strings['shell.demo.visitor-name'] }));
 
-      // Everything decided: a new tab, whose guide starts at step 1, shows the demo's line with the "List starts fresh" field. The first
+      // Everything decided: a new tab, whose guide starts at step 1, shows the demo's line with the "Demo resets" field. The first
       // tab has finished Part 1, so its line is Part 2's.
       await settleAll(page);
       const second = await browser.newPage({ viewport: { width: 1024, height: 768 } });
@@ -110,6 +112,50 @@ test.describe('the guide\'s route on the demo setting, on a stack', () => {
       }
       expect(apartFromDrops(problems)).toEqual([]);
       expect(apartFromDrops(secondProblems), 'the second tab').toEqual([]);
+    });
+  });
+
+  test('the header says Demo resets over 10 minutes after a change, the recorded warning ends with the one sentence that says it is a sample, and stop buying\'s opened lines keep every amount on one line at 1366 px', async ({ page }) => {
+    test.setTimeout(900_000);
+    const problems: string[] = [];
+    await onFreshList(page, async () => {
+      await enterTheDemo(page, problems);
+
+      // The header, with nothing changed since the reset.
+      await expect(info(page).locator('.label')).toHaveText('Demo resets');
+      await expect(info(page).locator('.type-body-strong')).toHaveText('10 minutes after a change');
+
+      // The recorded warning ends with the one catalog sentence that says it is a sample, whatever the live forecast holds.
+      const expected = strings['strip.warning.sample'];
+      const recorded = page.locator('ocu-todo-strip ocu-warning-row', { has: page.locator('.source') });
+      await expect(recorded).toHaveCount(1);
+      await expect(recorded.locator('.body > p.sample')).toHaveText(expected);
+      expect(await recorded.locator('.body').evaluate((body) => (body.lastElementChild as Element).classList.contains('sample')), 'the sentence stands last in the body').toBe(true);
+      await expect(page.locator('ocu-todo-strip .sample')).toHaveCount(1);
+
+      // Stop buying's opened lines at 1366 px: every amount and count on one line, the table inside its box, no sideways scroll. Nothing is pressed.
+      await page.setViewportSize({ width: 1366, height: 768 });
+      await openMarked(page);
+      await page.locator('ocu-decision-detail .rows-line button').first().click();
+      const table = page.locator('ocu-decision-detail .rows-line table');
+      await expect(table).toBeVisible();
+      await expect(table.locator('tbody td.num .words').first()).toBeVisible();
+      const numbers = await table.locator('tbody td.num .words').evaluateAll((all) =>
+        all.map((words) => ({ text: (words.textContent ?? '').trim(), nowrap: getComputedStyle(words).whiteSpace, height: words.getBoundingClientRect().height, line: Number.parseFloat(getComputedStyle(words).lineHeight) })),
+      );
+      expect(numbers.length, 'the lines have numbers').toBeGreaterThan(0);
+      for (const number of numbers) {
+        expect(number.nowrap, `${number.text}: a number is not allowed to wrap`).toBe('nowrap');
+        expect(number.height, `${number.text}: a number stands on one line`).toBeLessThanOrEqual(number.line * 1.5);
+      }
+      const fit = await table.evaluate((element) => {
+        const box = element.closest('.box') as HTMLElement;
+        return { overhang: element.getBoundingClientRect().right - box.getBoundingClientRect().right, clipped: box.scrollWidth - box.clientWidth };
+      });
+      expect(fit.overhang, 'the table ends inside its box').toBeLessThanOrEqual(0.5);
+      expect(fit.clipped, 'nothing of the table is clipped').toBeLessThanOrEqual(0);
+      expect(await page.evaluate(() => (document.scrollingElement?.scrollWidth ?? 0) <= document.documentElement.clientWidth), 'no sideways scroll').toBe(true);
+      expect(apartFromDrops(problems)).toEqual([]);
     });
   });
 

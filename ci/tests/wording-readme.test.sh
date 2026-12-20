@@ -17,7 +17,12 @@
 #      calls with no REST call says what goes through REST (the changes and the KPI values) and names the loader, the analysis
 #      record and the result of the workflow action; the decision diagram has no ';' or '#' in a message, shows the wait for the
 #      issue to leave the workflow status, and shows the report of the workflow action's result once the issue reads "workflow
-#      action triggered".
+#      action triggered", and the raise arrow, which goes from OcuDocket to the product; the page has the line "This page describes
+#      OcuDocket <version>. It is updated at each release to match what shipped." with <version> the one in module.xml, does not
+#      say "released yet", and says "Inside the instance, OcuDocket reads the current time in one place, and a build check fails on
+#      any other read."; the parts table has a header, a rule and seven rows, each of two columns; the version line, the table's
+#      data model, cubes, KPI framework and IRIS BI rows, step 2 and the as-of and adapter bullets hold none of only, first, undo,
+#      guarantee, every KPI and all or nothing.
 #   4. 10-install.md and 11-ipm.md name the US National Weather Service, OCUDOCKET_WEATHER_SOURCE and "every N minutes by default"
 #      with N = Config.cls DefaultWeatherMinutes, and say that with the source empty the feed makes no call (10-install.md gives the
 #      line OCUDOCKET_WEATHER_SOURCE= in .env; 11-ipm.md says the variable set to an empty value).
@@ -128,9 +133,16 @@ check_data() {
 
 # check_architecture <root>
 check_architecture() {
-  local a=$1/docs/architecture.md p n f t
+  local a=$1/docs/architecture.md p n f t v
   why=""
   [ -f "$a" ] || { why="architecture.md is missing"; return 1; }
+  v=$(sed -n 's/^.*<Version>\([^<]*\)<\/Version>.*$/\1/p' "$1/module.xml" | head -n 1)
+  [ -n "$v" ] || { why="module.xml has no Version line"; return 1; }
+  grep -qi 'released yet' "$a" && { why="architecture.md says released yet"; return 1; }
+  t="This page describes OcuDocket $v. It is updated at each release to match what shipped."
+  grep -qxF -- "$t" "$a" || { why="architecture.md lacks the line: $t"; return 1; }
+  t="Inside the instance, OcuDocket reads the current time in one place, and a build check fails on any other read."
+  has "$a" "$t" || { why="architecture.md lacks: $t"; return 1; }
   p=$(paragraphs "$a" | awk 'BEGIN { RS = "\n@@\n" } index($0, "puts back every row") { print; exit }')
   [ -n "$p" ] || { why="no paragraph says a failed change puts every row back"; return 1; }
   case $p in *"commits late"*) ;; *) why="the paragraph that puts every row back lacks: commits late"; return 1 ;; esac
@@ -154,8 +166,17 @@ check_architecture() {
     case $p in *"$t"*) ;; *) why="the paragraph on calls with no REST call lacks: $t"; return 1 ;; esac
   done
   awk '/^```mermaid/ { m = 1; next } /^```/ { m = 0 } m' "$a" | grep -E -- '-{1,2}(>>|>|x|\))' | sed 's/^[^:]*://' | grep -q '[;#]' && { why="a diagram message holds ; or #"; return 1; }
+  awk '/^```mermaid/ { m = 1; next } /^```/ { m = 0 } m' "$a" | grep -qxF "  O->>P: Raise the KPI's issues (one for each record) and start their analysis" || { why="the diagram lacks the arrow from OcuDocket to the product: Raise the KPI's issues (one for each record) and start their analysis"; return 1; }
   for t in "Wait until the issue has left the workflow status" "Once the issue reads workflow action triggered, report the result of the workflow action"; do
     awk '/^```mermaid/ { m = 1; next } /^```/ { m = 0 } m' "$a" | grep -qF "$t" || { why="the diagram lacks: $t"; return 1; }
+  done
+  n=$(awk '/^\| The product.s part \|/ { t = 1 } t && /^\| / { c++ } t && !/^\| / { t = 0 } END { print c + 0 }' "$a")
+  [ "$n" = 9 ] || { why="the parts table does not hold a header, a rule and seven rows ($n table lines)"; return 1; }
+  awk '/^\| The product.s part \|/ { t = 1 } t && /^\| / { print } t && !/^\| / { t = 0 }' "$a" | awk -F'|' 'NF != 4 { bad = 1 } END { exit bad }' || { why="a parts table line does not have two columns"; return 1; }
+  for t in "This page describes OcuDocket" "| Data model and data API |" "| Analytics cubes |" "| KPI framework |" "| IRIS BI |" "2. **The product raises the issue.**" "- **One as-of date.**" "- **The rules know nothing about the product.**"; do
+    f=$(grep -F -- "$t" "$a" | head -n 1)
+    [ -n "$f" ] || { why="architecture.md lacks a line that holds: $t"; return 1; }
+    printf '%s\n' "$f" | grep -qiE '\b(only|first|undo|guarantee)\b|every KPI|all or nothing' && { why="a line pinned against claim words holds a banned claim word: $t"; return 1; }
   done
   return 0
 }
@@ -224,6 +245,7 @@ mkdir -p "$base/docs/readme" "$base/docs/details" "$base/src/OcuDocket/Core" "$b
 cp "$root"/docs/readme/*.md "$base/docs/readme/"
 cp "$root"/docs/details/*.md "$base/docs/details/"
 cp "$root/docs/architecture.md" "$base/docs/"
+cp "$root/module.xml" "$base/"
 cp "$root/src/OcuDocket/Core/Config.cls" "$base/src/OcuDocket/Core/"
 mkdir -p "$base/demo"
 cp "$root/demo/presses.py" "$base/demo/"
@@ -298,6 +320,16 @@ mutant data "the money at risk of ordering short parts rises" $E/order-short-par
 mutant data "a late supplier makes a new short part" $E/move-suppliers.json 's/^\( *"move-suppliers\.lateness\.new-short": \)[0-9]*/\13/'
 
 A=docs/architecture.md
+mutant architecture "the version moved alone" module.xml 's/<Version>[0-9.]*<\/Version>/<Version>99.0.0<\/Version>/' "This page describes OcuDocket"
+mutant architecture "the dated sentence back" $A 's/^This page describes OcuDocket [0-9.]*\. It is updated at each release to match what shipped\.$/This page describes the design as of November 30, 2026. It is updated at each release to match what shipped. Nothing described here has been released yet./'
+mutant architecture "the old raise arrow" $A "s/^  O->>P: Raise the KPI's issues (one for each record) and start their analysis$/  P->>P: The KPI finds the record and raises an issue/" "Raise the KPI"
+mutant architecture "the raise arrow reversed" $A "s/^  O->>P: Raise the KPI's issues/  P->>O: Raise the KPI's issues/" "Raise the KPI"
+mutant architecture "not released added" $A 's/^\(This page describes OcuDocket [0-9.]*\. It is updated at each release to match what shipped\.\)$/\1 Nothing described here has been released yet./' "released yet"
+mutant architecture "a table row dropped" $A '/^| IRIS BI |/d' "parts table"
+mutant architecture "a banned word in a changed row" $A 's/^| IRIS BI | A dashboard/| IRIS BI | The only dashboard/' "banned claim word"
+mutant architecture "a third column in a row" $A 's/^| IRIS BI | A dashboard/| IRIS BI | A | dashboard/' "two columns"
+mutant architecture "the update promise removed" $A 's/^\(This page describes OcuDocket [0-9.]*\.\) It is updated at each release to match what shipped\.$/\1/' "This page describes OcuDocket"
+mutant architecture "the clock sentence back" $A 's/Inside the instance, OcuDocket reads the current time in one place, and a build check fails on any other read\./The current time is read in one place, and a build check fails on any other read./' "Inside the instance"
 mutant architecture "the limit removed" $A 's/a write that times out and that the product commits late/a write that times out/'
 mutant architecture "the stop reworded back" $A 's/If OcuDocket cannot put every row back, or cannot tell whether the failed row changed, the screen and the API accept no further change/If a row cannot be put back, OcuDocket accepts no further change/'
 mutant architecture "all or nothing added" $A 's/^6\. \*\*The list updates\.\*\*/6. **The list updates, all or nothing.**/'

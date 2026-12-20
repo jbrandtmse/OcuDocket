@@ -79,3 +79,39 @@
 .today .deadline {
   color: var(--color-orange-ink);
 }
+
+/* Below 48rem the row takes more lines instead of more columns: the title, then the deadline and the money, then the option, with the
+   chevron down the right edge. */
+@media screen and (width < 48rem) {
+  .row {
+    grid-template-columns: minmax(0, 1fr) auto var(--spacing-28);
+  }
+
+  .title {
+    grid-column: 1 / 3;
+    grid-row: 1;
+  }
+
+  .deadline {
+    grid-column: 1;
+    grid-row: 2;
+  }
+
+  .money {
+    grid-column: 2;
+    grid-row: 2;
+  }
+
+  /* The recommended words go under their label when they do not fit beside it, so that an amount in them keeps whole. */
+  .option {
+    grid-column: 1 / 3;
+    grid-row: 3;
+    flex-wrap: wrap;
+    row-gap: var(--spacing-4);
+  }
+
+  .chevron {
+    grid-column: 3;
+    grid-row: 1 / 4;
+  }
+}

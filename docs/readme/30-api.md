@@ -9,4 +9,4 @@ This call reads the status of your instance:
 curl -s -u sam:ocudocket http://localhost:52773/ocudocket/api/v1/status
 ```
 
-If `./install.sh` printed another port, use that port in the address. The published contract is [`contract/ocudocket-api.json`](https://github.com/jbrandtmse/OcuDocket/blob/main/contract/ocudocket-api.json) (OpenAPI 3.1) in this repository.
+The published contract is [`contract/ocudocket-api.json`](https://github.com/jbrandtmse/OcuDocket/blob/main/contract/ocudocket-api.json) (OpenAPI 3.1) in this repository.

@@ -46,7 +46,21 @@ def table_rows(text):
     return rows
 
 
+REASON = (
+    "Each supplier's on-time share comes from two raw KPIs of the product's KPI framework over "
+    "OcuDocket's own cube, which brings in purchase orders and supplier shipments: its delivered "
+    'shipments, and those delivered on time. OcuDocket works the share from the two counts, because the '
+    "product's percentage KPI rounds its value up to a whole percent (reported as "
+    'https://github.com/intersystems-community/sco-bug-reports/issues/23).'
+)
+
+
 class ReadmeOnTime(unittest.TestCase):
+    def test_the_first_sentence_gives_the_reason_for_the_two_raw_kpis(self):
+        flat = " ".join(readme().split())
+        self.assertIn(REASON, flat)
+        self.assertEqual(flat.count("rounds its value up to a whole percent"), 1)
+
     def test_the_table_has_one_row_for_each_supplier_in_uid_order(self):
         rows = table_rows(readme())
         self.assertEqual([name for name, _ in rows], [name for _, name in suppliers()])

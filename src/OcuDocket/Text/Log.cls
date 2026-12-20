@@ -3,6 +3,7 @@
 /// of the minimum days. A before and after pair in a sentence is one parameter written by Formatter.Change, so no text here holds
 /// the arrow. The decision log view's own words are the log.view keys (its title, the loading line, the time zone line and the empty
 /// sentence) and log.entry.decision, the link of an entry to its decision.
+/// log.entry.issue names the product's issue behind the decision an entry names, with the issue's uid as the placeholder issue.
 Class OcuDocket.Text.Log Extends OcuDocket.Text.Catalog
 {
 
@@ -29,6 +30,7 @@ XData Entries [ MimeType = application/json ]
         "log.view.loading": "Loading the decision log\u2026",
         "log.view.zone": "Times are in your time zone ({zone}).",
         "log.view.empty": "Nothing is on record yet. Each decision you approve and each job you confirm is listed here with its date and time.",
+        "log.entry.issue": {"text": "Supply Chain Orchestrator raised this decision as issue {issue}, and this Approve answered its workflow task.", "allow": ["issue"]},
         "log.entry.decision": "See the decision"
     }
 }

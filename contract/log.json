@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "OcuDocket API: log",
-    "version": "1.0.1"
+    "version": "1.0.2"
   },
   "paths": {
     "/v1/log": {
@@ -72,7 +72,8 @@
                             }
                           ],
                           "byLine": "By Demo visitor. Channel: Sam's screen.",
-                          "decision": null
+                          "decision": null,
+                          "issueUid": null
                         },
                         {
                           "id": "log-0005",
@@ -97,7 +98,8 @@
                             }
                           ],
                           "byLine": "By Demo visitor. Channel: Sam's screen.",
-                          "decision": null
+                          "decision": null,
+                          "issueUid": null
                         },
                         {
                           "id": "log-0003",
@@ -110,7 +112,8 @@
                           "effect": "Nothing was changed.",
                           "figures": [],
                           "byLine": "By Demo visitor. Channel: Sam's screen.",
-                          "decision": "shipping-rule__all"
+                          "decision": "shipping-rule__all",
+                          "issueUid": "issue-0002"
                         },
                         {
                           "id": "log-0002",
@@ -123,7 +126,8 @@
                           "effect": "The action failed. Nothing was changed.",
                           "figures": [],
                           "byLine": "By Demo visitor. Channel: Sam's screen.",
-                          "decision": null
+                          "decision": null,
+                          "issueUid": null
                         }
                       ]
                     }
@@ -148,6 +152,7 @@
                           "figures": [],
                           "byLine": "By Demo visitor. Channel: Sam's screen.",
                           "decision": null,
+                          "issueUid": null,
                           "record": {
                             "packList": {
                               "columns": {
@@ -286,7 +291,7 @@
       "LogEntry": {
         "type": "object",
         "description": "One entry of the decision log: when it was made, the result, what was chosen, its effect as stated at the time, and who decided.",
-        "required": ["id", "at", "asOf", "asOfText", "result", "title", "choice", "effect", "figures", "byLine", "decision"],
+        "required": ["id", "at", "asOf", "asOfText", "result", "title", "choice", "effect", "figures", "byLine", "decision", "issueUid"],
         "additionalProperties": false,
         "properties": {
           "id": {
@@ -334,6 +339,17 @@
               }
             ],
             "description": "The uid of the settled decision the entry opens; null for an entry that has none."
+          },
+          "issueUid": {
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The uid of the product's issue behind the settled decision the entry opens; null for an entry that has none."
           },
           "record": {
             "$ref": "#/components/schemas/LogRecord"

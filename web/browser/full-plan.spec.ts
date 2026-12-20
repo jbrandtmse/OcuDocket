@@ -4,6 +4,7 @@ import { join } from 'node:path';
 import { Locator, Page, expect, test } from '@playwright/test';
 
 import { Detail, Envelope, Figure, Job, LIST, Pressed, PILL, Row, apartFromDrops, approve, expectedFigures, fill, openHome, post, PRESS_LIMIT_MS, read, resetDir, runReset, setGuide, strings } from './guide-route';
+import { wordsOnTwoLines } from '../components/stub';
 import { pdfPages, squash } from './pdf-text';
 import { quote, session, stackName, user } from './stack';
 
@@ -16,7 +17,7 @@ import { quote, session, stackName, user } from './stack';
 // it. Only wording marked Fixed (UX-DR154: "5 decisions" and the as-of line) is typed here and pinned word for word (AD-22); every
 // other text a test compares is the catalog's (ci/catalogs.py dump) rendered with served values, or the served text itself.
 // Each test starts on a fresh list (it runs reset.sh first only when the log holds an entry, or a decision, job or warning is not
-// open) and every test that changes anything ends with reset.sh in a finally, so the five pass in either order. The run prints
+// open) and every test that changes anything ends with reset.sh in a finally, so the six pass in either order. The run prints
 // full_plan_seconds= with the time the tests took.
 //   1. FRESH LIST and FRESH STRIP: GET /v1/decisions and /v1/strip, then the home view, with the as-of line, the count and the
 //      groups, rows and strip rows in the worked order.
@@ -27,6 +28,8 @@ import { quote, session, stackName, user } from './stack';
 //   2b. VALUE ON ORDER (U-275): at 1024 x 768 with the guide on, the first fact of stop buying: its figure is the file's value on order
 //      for the covered parts, and the figure and the "Value on order ..." sentence that follows it directly are both in view with no
 //      scroll. It changes nothing, so it needs no reset.
+//   2c. ISSUE LINE: at 390 px, the page of each listed decision (one of each of the five kinds) shows the open sentence that names
+//      its issue, with the issueUid GET /v1/decisions/<uid> serves, in whole words and inside the window. It changes nothing.
 //   3. GUIDE ORDER: the guide names each next item as the one before it is settled through the API, and never the pack-first list.
 //   4. GONE OPTION: a decision screen opened before the cautious option is left out presses it and says it could not do that.
 
@@ -623,6 +626,32 @@ test.describe('step 3 as a whole, on a stack', () => {
       expect(sentenceBox.top, 'the sentence starts inside the window').toBeGreaterThanOrEqual(0);
       expect(sentenceBox.bottom, 'and ends inside it, with no scroll').toBeLessThanOrEqual(WINDOW_HEIGHT);
       expect(sentenceBox.top, 'the sentence stands under the figure').toBeGreaterThanOrEqual(figureBox.bottom - 1);
+      expect(apartFromDrops(problems, true)).toEqual([]);
+    });
+  });
+
+  test('ISSUE LINE: at 390 px, the page of each of the five decisions shows the open line that names its issue, with the id GET /v1/decisions/<uid> serves, in whole words', async ({ page }) => {
+    await onFresh(page, false, async () => {
+      const problems: string[] = [];
+      await openHome(page, problems);
+      await page.setViewportSize({ width: 390, height: WINDOW_HEIGHT });
+      const listed = (await listAnswer(page)).data.groups.flatMap((group) => group.decisions);
+      const kinds: string[] = [];
+      for (const row of listed) {
+        const served = (await read<Envelope<{ kind: string; state: string; issueUid: string | null }>>(page, `${LIST}/${row.uid}`)).data;
+        kinds.push(served.kind);
+        expect(served.state, `${row.uid} is open`).toBe('open');
+        expect(typeof served.issueUid === 'string' && served.issueUid !== '', `${row.uid} is served with the uid of its issue`).toBe(true);
+        await page.evaluate((hash) => {
+          location.hash = hash;
+        }, `#/decisions/${row.uid}`);
+        const line = page.locator('ocu-decision-detail section.panel > .issue');
+        await expect(line, row.uid).toHaveCount(1);
+        await expect(line, row.uid).toHaveText(fill('decision-detail.issue.open', { issue: served.issueUid as string }));
+        expect(await wordsOnTwoLines(line), `${row.uid}: the line keeps whole words`).toEqual([]);
+        expect(await line.evaluate((node) => node.getBoundingClientRect().right <= document.documentElement.clientWidth), `${row.uid}: the line ends inside the window`).toBe(true);
+      }
+      expect([...kinds].sort(), 'one page of each of the five decision kinds').toEqual(['move-suppliers', 'order-short-parts', 'shipping-rule', 'short-today', 'stop-buying']);
       expect(apartFromDrops(problems, true)).toEqual([]);
     });
   });

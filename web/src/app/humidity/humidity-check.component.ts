@@ -10,6 +10,7 @@ import { StatusPillComponent } from '../shell/status-pill.component';
 import { TextPipe } from '../shell/text.pipe';
 import { TaskCheckComponent } from '../task-check/task-check.component';
 import { HumidityReadingComponent } from './humidity-reading.component';
+import { noLivePeriod } from './live-period';
 
 /** What a load read: task 3's answer and the humidity call's answer, which has the times and the reading's words. */
 interface Loaded {
@@ -70,10 +71,7 @@ export class HumidityCheckComponent {
    * True when the weather source has a reading and holds no live storm warning in any state the call counts: open or confirmed,
    * listed or not yet listed, or failed (the call's `liveWarning`; the warnings it serves leave the not yet listed one out).
    */
-  protected readonly noPeriod = computed(() => {
-    const loaded = this.loaded();
-    return loaded !== null && loaded.humidity.live !== null && loaded.humidity.liveWarning !== true;
-  });
+  protected readonly noPeriod = computed(() => noLivePeriod(this.loaded()?.humidity));
 
   private requests = 0;
 

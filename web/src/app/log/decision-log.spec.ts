@@ -154,7 +154,8 @@ describe('ocu-decision-log', () => {
       expect(Array.from(row.children).map((child) => child.className.split(' ')[0])).toEqual(['when', 'what']);
       expect(Array.from(one(row, '.when').children).map((child) => child.className.split(' ')[0])).toEqual(['at', 'as-of']);
       const middle = data[index].decision !== null && data[index].figures.length > 0 ? ['figures'] : [];
-      expect(Array.from(one(row, '.what').children).map((child) => child.className.split(' ')[0])).toEqual(['head', 'choice', 'effect', ...middle, 'by', 'links']);
+      const issue = data[index].result === 'done' && typeof data[index].issueUid === 'string' ? ['issue'] : [];
+      expect(Array.from(one(row, '.what').children).map((child) => child.className.split(' ')[0])).toEqual(['head', 'choice', 'effect', ...middle, 'by', ...issue, 'links']);
       expect(Array.from(one(row, '.head').children).map((child) => child.localName)).toEqual(['ocu-status-pill', 'span']);
       expect(Array.from(one(row, '.links').children).at(-1)?.className).toContain('pack-list');
     }
@@ -174,6 +175,14 @@ describe('ocu-decision-log', () => {
     expect(rows.map((row) => all(row, '.figures .shown').length)).toEqual(shownFigures.map((figures) => figures.length));
     expect(shownFigures.some((figures) => figures.length > 0)).toBe(true);
     expect(data.some((entry) => entry.figures.length > 0 && entry.decision === null)).toBe(true);
+  });
+
+  it('ISSUE: the line stands on the one entry that names its decision, with the id it is served, and on no other', async () => {
+    const data = newestFirst();
+    expect(data.map((entry) => entry.issueUid)).toEqual([null, null, 'issue-0002', null]);
+    const { host } = await viewWith(data);
+    const rows = all(host, 'ocu-log-entry');
+    expect(rows.map((row) => all(row, '.issue').map(words))).toEqual([[], [], [strings['log.entry.issue'].replace('{issue}', 'issue-0002')], []]);
   });
 
   it('ENTRIES: a done entry has the success pill "Done", the failed one the warning pill "Not done"', async () => {

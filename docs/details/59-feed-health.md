@@ -18,6 +18,10 @@ The readings stand side by side and wrap onto more lines where the window is nar
 
 It counts the attempts stored since the latest reset, or since the install when there has been no reset, and "Counting since" shows when that was (the time of the oldest stored attempt, if one is older). It follows the feed: each attempt moves the counts on the screen in place, with no reload.
 
+![Data feed health with failed attempts: the attempts, the errors and a count for each type of error](https://github.com/jbrandtmse/OcuDocket/blob/main/docs/images/feed-health-errors.png?raw=true)
+
+This picture is from a test install whose `.env` held the line `OCUDOCKET_WEATHER_SOURCE=https://weather-source.invalid`. That address never resolves, so each attempt failed with "No answer".
+
 - What is counted: <!-- definition: step-health-view-engine feeds.kpi.counted -->Every attempt of the weather feed that is stored, and how many of them failed, by how each failed.<!-- /definition -->
 - Against what: <!-- definition: step-health-view-engine feeds.kpi.against -->Nothing: these are plain counts, not a share of a total.<!-- /definition -->
 - What is left out: <!-- definition: step-health-view-engine feeds.kpi.left-out -->An attempt whose weather stations all failed to answer is recorded as good, so it is not counted as failed.<!-- /definition -->

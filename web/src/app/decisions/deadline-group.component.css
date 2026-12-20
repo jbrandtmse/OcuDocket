@@ -52,3 +52,30 @@ ocu-decision-row {
 :host(:last-child) ocu-decision-row:last-child {
   border-bottom: 0;
 }
+
+/* Below 48rem the heading shares the stacked row's three tracks: the name on a line, the column labels on the line under it. */
+@media screen and (width < 48rem) {
+  .heading {
+    grid-template-columns: minmax(0, 1fr) auto var(--spacing-28);
+    row-gap: var(--spacing-4);
+    padding-top: var(--spacing-8);
+    padding-bottom: var(--spacing-8);
+  }
+
+  .name {
+    grid-column: 1 / 3;
+    grid-row: 1;
+  }
+
+  .column {
+    grid-row: 2;
+  }
+
+  .column:not(.money) {
+    grid-column: 1;
+  }
+
+  .column.money {
+    grid-column: 2;
+  }
+}

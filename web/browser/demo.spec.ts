@@ -5,12 +5,12 @@ import { readSteps, restoreSteps, stackName, writeSteps } from './stack';
 import { apartFromRefusals, watchProblems } from './watch';
 
 // The online demo on an instance whose demo setting is on, in Chromium: "Enter the demo" signs in with the shared account of
-// sign-in.json, a press by that account records the full name "Demo visitor" and moves the header's line from "Not due" to a clock
+// sign-in.json, a press by that account records the full name "Demo visitor" and moves the header's line from "10 minutes after a change" to a clock
 // time, task check 2 shows the full command with the shared account "demo" and neither the service account nor the local one (U-63),
 // and when the tab's sign-in ends the screen signs in again by itself. It runs only when OCD_SCREEN_DEMO is set, and reads
 // OCD_SCREEN_URL (the screen's address with its trailing slash), and, for task check 2, OCD_SCREEN_STACK (the name of the stack). The test-only area zz-press must be on the instance: the install
 // tier writes it into the copy it starts the instance from. The tests run in order on an instance that has had no counted press:
-// the first reads "Not due" and the second makes the first press.
+// the first reads "10 minutes after a change" and the second makes the first press.
 const address = process.env['OCD_SCREEN_URL'] ?? '';
 const SESSION_KEY = 'ocudocket.session';
 const root = repositoryRoot(process.cwd());
@@ -69,7 +69,7 @@ test.describe('the online demo', () => {
   });
   test.setTimeout(120_000);
 
-  test('Enter the demo opens the home view, and the header says the list is not due', async ({ page }) => {
+  test('Enter the demo opens the home view, and the header says the demo resets 10 minutes after a change', async ({ page }) => {
     const seen = await watch(page);
     await enterTheDemo(page);
     expect(new URL(page.url()).hash).toBe('#/');
@@ -80,7 +80,7 @@ test.describe('the online demo', () => {
     expect(apartFromRefusals(seen.problems)).toEqual([]);
   });
 
-  test('a press by the visitor records Demo visitor, and the header shows a clock time instead of Not due', async ({ page, request }) => {
+  test('a press by the visitor records Demo visitor, and the header shows a clock time instead of 10 minutes after a change', async ({ page, request }) => {
     const seen = await watch(page);
     await enterTheDemo(page);
     const info = page.locator('ocu-app-header ocu-demo-reset-info');

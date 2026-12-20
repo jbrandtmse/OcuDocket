@@ -7,8 +7,9 @@
 # eight baskets of the revenue included, and the other reading of late sales orders behind sales.late-orders.on-or-before), each of
 # the 15 definition terms of the five KPIs and the dashboard's name behind their markers, that it says that expired stock is not in the
 # share and is shown separately and, behind their markers, the expired units and the share counting both, that it says "the KPIs of
-# the contest's tasks", names "Warehouse dashboard" under "The four tasks", says how the dashboards open (in a new tab, signed in
-# with the account you use, with no second sign-in), holds no fenced block and never says "every KPI", and that each change below
+# the contest's tasks", names "Warehouse dashboard" under "The four tasks", says that the IRIS BI dashboard, named behind its
+# marker, charts the counts and amounts behind these figures (the approved sentence, word for word), says how the dashboards open
+# (in a new tab, signed in with the account you use, with no second sign-in), holds no fenced block and never says "every KPI", and that each change below
 # fails the check on its own: a changed share, a changed share with expired stock, a changed expired figure, a changed late,
 # overdue, revenue or basket figure, a changed figure of the other reading of late sales orders (each the figure behind its marker
 # with its last digit changed, so no reference figure is written here), a changed definition term, a changed late definition term,
@@ -109,6 +110,7 @@ for kpi in expiring expired late overdue revenue; do
 done
 if [ "$terms" -eq 15 ]; then pass "the part states the 15 definition terms of the five KPIs behind their markers"; else fail "the part states $terms of the 15 definition terms behind their markers"; fi
 case "$text" in *"<!-- definition: step-1-engine calls.dashboard.name -->"*) pass "the part states the dashboard's name behind its marker" ;; *) fail "the part has no marker for the dashboard's name" ;; esac
+case "$text" in *'The IRIS BI dashboard "<!-- definition: step-1-engine calls.dashboard.name -->OcuDocket KPIs<!-- /definition -->" charts the counts and amounts behind these figures.'*) pass "the part says that the IRIS BI dashboard charts the counts and amounts behind these figures" ;; *) fail "the part does not say, word for word, that the IRIS BI dashboard charts the counts and amounts behind these figures" ;; esac
 case "$text" in *"the KPIs of the contest's tasks"*) pass "the part says \"the KPIs of the contest's tasks\"" ;; *) fail "the part does not say \"the KPIs of the contest's tasks\"" ;; esac
 case "$text" in *'"Warehouse dashboard" under "The four tasks"'*) pass "the part names \"Warehouse dashboard\" under \"The four tasks\"" ;; *) fail "the part does not name \"Warehouse dashboard\" under \"The four tasks\"" ;; esac
 case "$text" in *'open it in a new tab, signed in with the account you use, with no second sign-in.'*) pass "the part says how the dashboards open: in a new tab, with the same account and no second sign-in" ;; *) fail "the part does not say how the dashboards open (a new tab, the same account, no second sign-in)" ;; esac

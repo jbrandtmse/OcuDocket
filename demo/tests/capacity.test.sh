@@ -7,8 +7,8 @@
 # OCUDOCKET_STEPS=1), the demo overlay with the stand-in weather source, and removes it at the end (render: demo188r, visitors:
 # demo188v, sessions: demo188s, abandon: demo188a, hostcheck: demo188h, busy: demo188b). It copies demo/units.sh and demo/session.sh
 # into the stack's own demo/ folder and runs them there, so that nothing reads another instance. Pins:
-#   render     demo/tests/browser/dashboard.spec.mjs in Chromium (the "Dashboards" entry through the proxy: no sign-in form, six titles,
-#              six charts equal to the tiles, every request 2xx or 304 and none from the proxy), the kinds of request it saw
+#   render     demo/tests/browser/dashboard.spec.mjs in Chromium (the "Dashboards" entry through the proxy: no sign-in form, seven titles,
+#              seven charts equal to the tiles, every request 2xx or 304 and none from the proxy), the kinds of request it saw
 #              (RESULT render lines), and demo/check-exposure.sh --more demo/release-paths.txt;
 #   visitors   demo/capacity-test.py visitors (exit 0), then basic, with the RESULT lines;
 #   sessions   demo/capacity-test.py sessions --counts 10,30 --hold-max 300 --skip-abandon (DW-251), with the RESULT lines;

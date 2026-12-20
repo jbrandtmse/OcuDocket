@@ -22,7 +22,7 @@ import tempfile
 import unittest
 from decimal import Decimal
 
-from tests.test_second_dataset import RECORDED_SENTENCE
+from tests.readme_placed_lines import PLACED_LINES
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 README_DIR = os.path.join("docs", "readme")
@@ -31,8 +31,11 @@ REPO = "https://github.com/jbrandtmse/OcuDocket/blob/main/"
 NEW_PARTS = (
     "01-tldr.md",
     "02-screenshots.md",
+    "02a-how-it-uses-supply-chain-orchestrator.md",
     "03-five-minutes-as-sam.md",
     "04-why-i-built-this.md",
+    "04a-how-this-was-built.md",
+    "04b-how-it-was-tested.md",
     "05-bonus-table.md",
     "06-tour.md",
     "07-four-tasks.md",
@@ -67,16 +70,14 @@ TEMPLATE = [
     "Second Article on Developer Community",
     "Video",
 ]
-# Rows that the release places at its own time (IPM and Online Demo, once the package is published and the demo serves the release),
-# and the rows already placed from the owner-approved words. The story that places a row removes its title from NOT_YET_PLACED and
-# adds its owner-approved words to PLACED_ROWS: check (b) fails for a title of LATER_ROWS that is in neither.
-LATER_ROWS = ("Build Your Own Dataset", "Embedded Python", "IPM Package Deployment", "Online Demo")
-NOT_YET_PLACED = []
+# A Bonus row is placed from the owner-approved words, held in PLACED_ROWS below: check (b) fails for a row of the table whose title has
+# no words there, and for a row whose words differ.
 # The parts this story edits besides the new ones: their whole text is held to US spelling and the banned words.
 EDITED_PARTS = (
     "09-online-demo.md",
     "10-install.md",
     "11-ipm.md",
+    "50-for-developers.md",
     "80-second-dataset.md",
     "90-more-detail.md",
     "30-api.md",
@@ -85,6 +86,7 @@ EDITED_PARTS = (
     "39-move-suppliers.md",
     "39-order-short-parts.md",
     "41-tested-on.md",
+    "51-on-time.md",
     "53-humidity.md",
     "55-shipping-rule.md",
     "56-chase-overdue-shipments.md",
@@ -117,14 +119,29 @@ SAM_STEPS = [
 ]
 
 TLDR = (
-    'OcuDocket is a Monday-morning decision list for Sam, the warehouse manager in the Holiday Rush '
-    'scenario, built on InterSystems Supply Chain Orchestrator. Stated rules, which run as Embedded '
-    "Python inside IRIS with no AI model, turn the warehouse's data into five kinds of decisions, each "
-    'with its figures, options and deadline, plus three warehouse jobs and a storm warning. When Sam '
-    "approves an option, OcuDocket makes the real change in the product's data. If a change fails, it "
-    'puts back what it already changed (one limit is stated under "No Undo"). Every decision is logged '
-    'with its effect before and after, and it stands until a reset: there is no Undo. It installs with '
-    'one command in Docker or with IPM, and it has an online demo at https://demo.ocudocket.com/.'
+    (
+        'On the contest\'s data, the largest decision on Sam\'s list is "Stop buying parts that are already '
+        'covered": <!-- expected: supplied/2026-12-11/stop-buying/stop-buying.stoppable.value -->$343,457.50 '
+        'at risk, deadline Sunday, December 13, 2026. Sam approves the recommended option, and OcuDocket '
+        'cancels <!-- expected: supplied/2026-12-11/stop-buying/stop-buying.stoppable.lines -->172 purchase '
+        "order lines in Supply Chain Orchestrator's own data. The value on order for covered parts goes from "
+        '<!-- expected: supplied/2026-12-11/step-2a-engine/supply.covered.on-order.value -->$415,894.50 to '
+        '<!-- expected: supplied/2026-12-11/stop-buying/stop-buying.after.value -->$72,437.00, and the '
+        'decision log keeps both figures.'
+    ),
+    (
+        'OcuDocket is a decision list for Sam, the warehouse manager in the Holiday Rush scenario, built on '
+        "InterSystems Supply Chain Orchestrator. Each decision is one of the product's issues, and Approve "
+        "goes through the product's workflow and its data API, so the real change is made in the product's "
+        'data. If a change fails, OcuDocket puts back what it already changed. Every decision is logged with '
+        'its effect before and after. The recommendations come from stated rules, run as Embedded Python '
+        'inside IRIS, with no AI model: five kinds of decisions, each with its figures, options and deadline, '
+        'plus three warehouse jobs and a storm warning.'
+    ),
+    (
+        'It installs with one command in Docker or with IPM, and it has an online demo at '
+        'https://demo.ocudocket.com/.'
+    ),
 )
 
 WHY = [
@@ -155,11 +172,16 @@ PLACED_ROWS = [
     (
         'Build Your Own Dataset',
         (
-            'A second dataset in `data/second/`, made by OcuDocket\'s own dataset generator '
-            '(`python/ocudocket_tools/generator.py`) from seed `1` and the snapshot date 2026-12-11. It has the supplied '
-            'catalog with its own orders, stock, shipments, demand, prices and dates. It installs with '
-            '`OCUDOCKET_DATASET=second` (see "A second dataset"), and its expected figures are in '
-            '`expected/second/2026-12-11/`. ' + RECORDED_SENTENCE
+            "OcuDocket adds tables of its own to the product's data model and works from them: five custom "
+            'objects (`OcuCandidate`, `OcuHumidPeriod`, `OcuHumidityReading`, `OcuFeedEvent` and `OcuSetting`) '
+            "and one new column, `ocuChasedTime`, on the product's `SupplyShipment`. Its own data for the new "
+            'table `OcuHumidityReading` is `data/weather-sample-readings.json`: 80 humidity readings recorded '
+            'from the US National Weather Service, which the install loads. The storm warning labeled "recorded" '
+            'on Sam\'s screen is raised from those rows, and the job "Chase overdue shipments" writes and reads '
+            "the new column. There is also a second dataset in `data/second/`, made by OcuDocket's own dataset "
+            'generator (`python/ocudocket_tools/generator.py`): the supplied catalog with its own orders, stock, '
+            'shipments, demand, prices and dates. It installs with `OCUDOCKET_DATASET=second` (see "A second '
+            'dataset").'
         ),
         '+',
     ),
@@ -168,8 +190,11 @@ PLACED_ROWS = [
         (
             'A Tableau Desktop workbook, `bi/tableau/OcuDocket.twb`, with the dashboard "Late shipments and the '
             'sales orders they hold up". Sam picks a supplier and sees its late shipments and the sales orders '
-            'they hold up, to decide which supplier to call. It reads two of OcuDocket\'s three read-only SQL views over a read-only '
-            'account (see "[Tableau](' + REPO + 'docs/details/16-tableau.md)").'
+            "they hold up, to decide which supplier to call. It reads two of OcuDocket's three read-only SQL "
+            'views over a read-only account (see '
+            '"[Tableau](https://github.com/jbrandtmse/OcuDocket/blob/main/docs/details/16-tableau.md)"). [This '
+            'picture](https://github.com/jbrandtmse/OcuDocket/blob/main/docs/images/tableau-late-shipments.png) '
+            'shows the dashboard with a supplier picked.'
         ),
         '+',
     ),
@@ -212,10 +237,15 @@ PLACED_ROWS = [
     (
         'Implement an InterSystems Community Idea',
         (
-            '"[Data feed health](' + REPO + 'docs/details/59-feed-health.md)" implements the idea DPI-I-772, "Add an "error stats" visualizer (graph, dashboard'
-            ' or KPI) to production interface": https://ideas.intersystems.com/ideas/DPI-I-772. It counts the '
-            "weather feed's attempts and errors by type, so Sam can tell whether a humidity reading that looks "
-            'old comes from a failing feed.'
+            '"[Data feed '
+            'health](https://github.com/jbrandtmse/OcuDocket/blob/main/docs/details/59-feed-health.md)" '
+            'implements the idea DPI-I-772, "Add an "error stats" visualizer (graph, dashboard or KPI) to '
+            'production interface": https://ideas.intersystems.com/ideas/DPI-I-772. The interface is OcuDocket\'s '
+            "weather feed, a business service of the product's interoperability production, and the view is a KPI "
+            "of the product's KPI framework over a cube of the feed's attempts. It counts the attempts and the "
+            'errors by type, so Sam can tell whether a humidity reading that looks old comes from a failing feed. '
+            '[This picture](https://github.com/jbrandtmse/OcuDocket/blob/main/docs/images/feed-health-errors.png) '
+            'shows the view with failed attempts by type.'
         ),
         '+',
     ),
@@ -224,6 +254,21 @@ PLACED_ROWS = [
         (
             'https://github.com/intersystems-community/sco-bug-reports/issues/7 and '
             'https://github.com/intersystems-community/sco-bug-reports/issues/8'
+        ),
+        '+',
+    ),
+    (
+        'Complete the Survey',
+        (
+            "The contest survey was completed on December 19, 2026, with this entry's Open Exchange link."
+        ),
+        '+',
+    ),
+    (
+        'First Article on Developer Community',
+        (
+            '[From issue to decision: what happens after Supply Chain Orchestrator raises an '
+            'issue](https://community.intersystems.com/post/issue-decision-what-happens-after-supply-chain-orchestrator-raises-issue)'
         ),
         '+',
     ),
@@ -326,27 +371,79 @@ def check_order(root):
     return []
 
 
-def check_placed(root, not_yet=None):
-    """(b) The TL;DR, the placed Bonus rows and "Why I built this" are the owner-approved words, and a row of LATER_ROWS that is no
-    longer in `not_yet` (NOT_YET_PLACED by default) has its words in PLACED_ROWS."""
-    not_yet = NOT_YET_PLACED if not_yet is None else not_yet
+# The last two sentences of "How it was tested": what the badge is, with no interval of its own.
+BADGE_SENTENCES = (
+    "This badge is a scheduled check that asks the online demo for its sign-in, its status and its four task checks. "
+    "GitHub starts it every few hours."
+)
+
+
+def pinned(path, line):
+    """A line as the pin compares it: white space squeezed; in 04b the three test counts are `#`, because check_counts pins them."""
+    line = norm(line)
+    return re.sub(r"\d{1,3}(?:,\d{3})+", "#", line) if path.endswith("04b-how-it-was-tested.md") else line
+
+
+def check_placed_lines(root):
+    """(b, QA) Every line the owner-approved pass placed in a part (PLACED_LINES, word for word) is in its file; a new part (02a, 04a,
+    04b, 50) holds those lines and no other, in that order. The TL;DR, "Why I built this" and the Bonus rows are held above."""
     found = []
-    held = [title for title, _, _ in PLACED_ROWS]
-    for title in LATER_ROWS:
-        if title not in not_yet and title not in held:
-            found.append("Bonus row %s: placed with no owner-approved words in PLACED_ROWS" % title)
+    for path, held in PLACED_LINES.items():
+        lines = [pinned(path, line) for line in read(root, path).split("\n") if line.strip()]
+        if os.path.basename(path)[:3] in ("02a", "04a", "04b", "50-"):
+            if lines != [pinned(path, line) for line in held]:
+                found.append("%s: the lines differ from the owner-approved text" % path)
+            continue
+        for line in held:
+            if pinned(path, line) not in lines:
+                found.append("%s: a placed line differs from the owner-approved text: %s..." % (path, line[:60]))
+    return found
+
+
+def check_public_marks(root):
+    """(b, QA) No public text (the parts, the detail pages, the release notes) holds a drafter's or a release mark ([OWNER, [COUNT,
+    [CONFIRM AT RELEASE, [AFTER, [CHECK, [Paste) or says in one sentence that a check, a badge or GitHub runs every 15 minutes, in
+    digits or in words (the demo check's schedule is not stated)."""
+    found = []
+    for path in [os.path.join(README_DIR, name) for name in part_names(root)] + [os.path.join(DETAILS_DIR, name) for name in detail_names(root)] + [RELEASE_DOCS[1]]:
+        text = read(root, path)
+        for mark in ("[OWNER", "[COUNT", "[CONFIRM AT RELEASE", "[AFTER", "[CHECK", "[Paste"):
+            if mark in text:
+                found.append("%s: the drafter's mark %s is left in the text" % (path, mark))
+        for sentence in re.split(r"(?<=[.!?])\s+", norm(text)):
+            if re.search(r"\b(15|fifteen)[ -]minutes?\b", sentence, re.I) and re.search(r"check|badge|github", sentence, re.I):
+                found.append("%s: a sentence gives 15 minutes for the check: %s" % (path, sentence[:80]))
+    return found
+
+
+def check_placed(root):
+    """(b) The TL;DR, the Bonus rows and "Why I built this" are the owner-approved words, and every row of the table has its words in
+    PLACED_ROWS."""
+    found = []
     tldr = part(root, "01-tldr.md")
     if [line for line in tldr.split("\n") if line.strip()][:2] != ["# OcuDocket", "## TL;DR"]:
         found.append("TL;DR: the part does not open with '# OcuDocket' and '## TL;DR'")
-    if norm("\n".join(line for line in tldr.split("\n") if not line.startswith("#"))) != norm(TLDR):
-        found.append("TL;DR: the words differ from the owner-approved text")
+    body = "\n".join(line for line in tldr.split("\n") if not line.startswith("#"))
+    if [norm(p) for p in body.split("\n\n") if p.strip()] != [norm(p) for p in TLDR]:
+        found.append("TL;DR: the three paragraphs differ from the owner-approved text")
     why = part(root, "04-why-i-built-this.md")
     if why.split("\n")[0] != "## Why I built this":
         found.append("Why I built this: the heading differs")
     if [norm(p) for p in why.split("\n\n")[1:] if p.strip()] != [norm(p) for p in WHY]:
         found.append("Why I built this: the four paragraphs differ from the owner-approved text")
+    tested = norm(part(root, "04b-how-it-was-tested.md"))
+    if not tested.endswith(BADGE_SENTENCES):
+        found.append("How it was tested: the last two sentences differ from the owner-approved text")
+    if re.search(r"15 minutes|CONFIRM AT RELEASE", tested):
+        found.append("How it was tested: an interval or a release mark is left in the text")
+    found.extend(check_placed_lines(root))
+    found.extend(check_public_marks(root))
     _, rows = table(root)
     by_title = {row[0]: row for row in rows}
+    held = [title for title, _, _ in PLACED_ROWS]
+    for title in by_title:
+        if title not in held:
+            found.append("Bonus row %s: no owner-approved words in PLACED_ROWS" % title)
     for title, proof, added in PLACED_ROWS:
         row = by_title.get(title)
         if row is None:
@@ -383,8 +480,6 @@ def check_bonus(root):
             found.append("a Proof is blank or a placeholder: " + title)
         if added != "+":
             found.append("Added is not +: " + title)
-        if title in NOT_YET_PLACED:
-            found.append("a row that another story places is here: " + title)
     return found
 
 
@@ -404,13 +499,23 @@ def route_matches(path, uid, fragment):
 
 
 def check_claims(root):
-    """(d) Every backticked path, class (with its class method when one is named), section and link the new parts name exists."""
+    """(d) Every backticked path, class (with its class method when one is named), section and link the new parts and "For developers"
+    name exists."""
     found = []
     # A section quoted bare is a section of the README itself; a section that moved to docs/details is quoted as a link (below).
     paths, known, uid = route_paths(root), headings(root, details=False), decision_uid(root)
-    for name in NEW_PARTS:
+    for name in NEW_PARTS + ("50-for-developers.md",):
         text = part(root, name)
+        # A token that is the text of a link into the repository, [`Executor.cls`](REPO src/...), names the link's path.
+        linked_tokens = {
+            label: re.split(r"[?#]", path)[0]
+            for label, path in re.findall(r"\[`([^`\n]+)`\]\(%s([^)\s]+)\)" % re.escape(REPO), text)
+        }
         for token in re.findall(r"`([^`\n]+)`", text):
+            if token in linked_tokens:
+                if not os.path.exists(os.path.join(root, linked_tokens[token])):
+                    found.append("%s: the path does not exist: %s" % (name, linked_tokens[token]))
+                continue
             if re.fullmatch(r"(\./)?[A-Za-z0-9_.-]+(/[A-Za-z0-9_.-]+)*/?", token) and ("/" in token or re.search(r"\.[a-z]{1,4}$", token)):
                 if not os.path.exists(os.path.join(root, token)):
                     found.append("%s: the path does not exist: %s" % (name, token))
@@ -577,7 +682,7 @@ def check_assembled_wording(root):
 
 def check_assembled(root):
     """(m, QA) The README as ci/release-tree.sh joins the parts (C-locale name order): `# OcuDocket` is its first line and its only
-    top-level heading, the TL;DR is the first section and "Five minutes as Sam" the second, and every section a placed text names is a heading."""
+    top-level heading, the TL;DR, "How it uses Supply Chain Orchestrator" and "Five minutes as Sam" are its first three sections, and every section a placed text names is a heading."""
     assembled = assembled_readme(root)
     top, sections, fenced = [], [], False
     for line in assembled.split("\n"):
@@ -592,8 +697,8 @@ def check_assembled(root):
         found.append("the assembled README does not open with '# OcuDocket'")
     if top != ["# OcuDocket"]:
         found.append("the assembled README's top-level headings are %r, not just '# OcuDocket'" % top)
-    if sections[:2] != ["TL;DR", "Five minutes as Sam"]:
-        found.append("the first two sections are %r, not the TL;DR and Five minutes as Sam" % sections[:2])
+    if sections[:3] != ["TL;DR", "How it uses Supply Chain Orchestrator", "Five minutes as Sam"]:
+        found.append("the first three sections are %r, not the TL;DR, How it uses Supply Chain Orchestrator and Five minutes as Sam" % sections[:3])
     known = headings(root)
     for section in PLACED_SECTIONS:
         if section not in known:
@@ -697,6 +802,46 @@ def check_limit(root):
     return found
 
 
+def count_lines(root, folder, keep, pattern):
+    """The lines of the files under `folder` (node_modules left out) whose name `keep` accepts and that start with `pattern`."""
+    total = 0
+    for base, dirs, files in os.walk(os.path.join(root, folder)):
+        dirs[:] = [name for name in dirs if name != "node_modules"]
+        for name in files:
+            if keep(name):
+                with open(os.path.join(base, name), encoding="utf-8", errors="replace") as handle:
+                    total += sum(1 for line in handle if re.match(pattern, line))
+    return total
+
+
+def repository_counts(root=ROOT):
+    r"""The three counts of "How it was tested", each as the command beside it counts: (ObjectScript test methods, Python tests, tests
+    of the screen).
+      git ls-files 'src/OcuDocket/Test/*Test.cls' | xargs grep -h -E '^Method Test' | wc -l
+      git ls-files 'python/tests/*.py' | xargs grep -h -E '^\s*def test_' | wc -l
+      git ls-files 'web/*.spec.ts' | xargs grep -h -E '^\s*(it|test)\(' | wc -l"""
+    return (
+        count_lines(root, os.path.join("src", "OcuDocket", "Test"), lambda name: name.endswith("Test.cls"), r"Method Test"),
+        count_lines(root, os.path.join("python", "tests"), lambda name: name.endswith(".py"), r"\s*def test_"),
+        count_lines(root, "web", lambda name: name.endswith(".spec.ts"), r"\s*(it|test)\("),
+    )
+
+
+COUNTS = re.compile(r"holds ([\d,]+) ObjectScript test methods, ([\d,]+) Python tests and ([\d,]+) tests of the screen")
+
+
+def check_counts(root):
+    """(o) The three counts of "How it was tested" are the repository's counts: a story that adds or removes a test changes them."""
+    named = COUNTS.search(norm(part(root, "04b-how-it-was-tested.md")))
+    if not named:
+        return ["04b-how-it-was-tested.md: the sentence with the three test counts is missing"]
+    found = []
+    for label, held, counted in zip(("ObjectScript test methods", "Python tests", "tests of the screen"), named.groups(), repository_counts()):
+        if held != format(counted, ","):
+            found.append("04b-how-it-was-tested.md: %s %s, but the repository holds %s" % (held, label, format(counted, ",")))
+    return found
+
+
 # What the copy holds: the files the checks read.
 COPIED = [
     "docs",
@@ -709,8 +854,44 @@ COPIED = [
     os.path.join("src", "OcuDocket", "Rules", "Bridge.cls"),
     os.path.join("src", "OcuDocket", "Ops", "Generator.cls"),
     os.path.join("bi", "tableau", "OcuDocket.twb"),
+    os.path.join("data", "weather-sample-readings.json"),
     "install.sh",
+    "CLAUDE.md",
+] + [
+    # The class files the table of "How it uses Supply Chain Orchestrator" links.
+    os.path.join("src", "OcuDocket", *name.split("/")) + ".cls"
+    for name in (
+        "Ops/CustomObjectDeclaration",
+        "Product/DataModel",
+        "Ops/IssueKpiDeclaration",
+        "Product/Issues",
+        "Product/Analysis",
+        "Ops/WorkflowItem",
+        "Flow/Executor",
+        "Product/DataApi",
+        "BI/OnTime",
+        "Ops/OnTimeKpi",
+        "Product/Kpis",
+        "Api/Lots",
+        "Flow/Weather",
+        "Ops/StormWarningKpi",
+        "Ops/KpiDeclaration",
+        "BI/Dashboards",
+        "Product/Production",
+        # The class "For developers" names besides the catalog (src/OcuDocket/Text is copied whole).
+        "Ops/CandidateKpiDeclaration",
+    )
 ]
+# The folders "How this was built" and "For developers" name that the checks only look for: the copy holds them empty.
+STAND_INS = (
+    os.path.join("_bmad-output", "planning-artifacts"),
+    os.path.join("_bmad-output", "implementation-artifacts"),
+    "_bmad",
+    ".claude",
+    "ci",
+    "contract",
+    "mcp",
+)
 
 
 def copy_of_repository(target):
@@ -727,6 +908,8 @@ def copy_of_repository(target):
             destination = os.path.join(target, os.path.relpath(folder, ROOT))
             os.makedirs(destination, exist_ok=True)
             shutil.copy(os.path.join(folder, "routes.ts"), destination)
+    for item in STAND_INS:
+        os.makedirs(os.path.join(target, item), exist_ok=True)
 
 
 class CopyAndMutant:
@@ -794,15 +977,75 @@ class WholeEntryTest(CopyAndMutant, unittest.TestCase):
 
         self.red(check_order, to_details, "07-four-tasks.md")
 
+        def rename(root):
+            name = "02a-how-it-uses-supply-chain-orchestrator.md"
+            os.rename(os.path.join(root, README_DIR, name), os.path.join(root, README_DIR, "03a-how-it-uses-supply-chain-orchestrator.md"))
+
+        self.red(check_order, rename, "02a-how-it-uses")
+
+        def drop(root):
+            os.rename(os.path.join(root, README_DIR, "04b-how-it-was-tested.md"), os.path.join(root, DETAILS_DIR, "04b-how-it-was-tested.md"))
+
+        self.red(check_order, drop, "04b-how-it-was-tested.md")
+
     def test_b_the_placed_texts_are_the_owner_approved_words(self):
         self.green(check_placed)
         self.red(check_placed, self.in_part("01-tldr.md", "decision list", "decision page"), "TL;DR")
         self.red(check_placed, self.in_part("04-why-i-built-this.md", "stated rules", "fixed rules"), "Why I built this")
         self.red(check_placed, self.in_part("05-bonus-table.md", "Tableau Desktop workbook", "Tableau workbook"), "Business Intelligence")
-        self.red(check_placed, self.in_part("05-bonus-table.md", "from seed `1`", "from seed `2`"), "Build Your Own Dataset")
+        self.red(check_placed, self.in_part("01-tldr.md", "Holiday Rush", "Holiday Crush"), "TL;DR")
+        self.red(check_placed, self.in_part("04b-how-it-was-tested.md", "GitHub starts it every few hours.", "GitHub starts it every 15 minutes."), "How it was tested")
+        self.red(check_placed, self.in_part("04b-how-it-was-tested.md", "its four task checks.", "its four task checks and more."), "How it was tested")
+        self.red(check_placed, self.in_part("04b-how-it-was-tested.md", "GitHub starts it every few hours.", "GitHub starts it every few hours. [CONFIRM AT RELEASE]"), "How it was tested")
+        self.red(check_placed, self.in_part("01-tldr.md", "\n\nOcuDocket is a decision list", " OcuDocket is a decision list"), "TL;DR")
+        self.red(check_placed, self.in_part("01-tldr.md", "<!-- expected: supplied/2026-12-11/stop-buying/stop-buying.stoppable.lines -->", ""), "TL;DR")
+        self.red(check_placed, self.in_part("05-bonus-table.md", "five custom objects", "six custom objects"), "Build Your Own Dataset")
+        self.red(check_placed, self.in_part("05-bonus-table.md", "[This picture](", "[That picture]("), "Business Intelligence")
+        self.red(check_placed, self.in_part("05-bonus-table.md", "the view is a KPI of the product's KPI framework", "the view is a KPI"), "Community Idea")
+        self.red(check_placed, self.in_part("05-bonus-table.md", "was completed on December 19, 2026", "was completed on December 20, 2026"), "Complete the Survey")
+        self.red(check_placed, self.in_part("05-bonus-table.md", "From issue to decision:", "From issue to a decision:"), "First Article on Developer Community")
+
+        def extra_row(root):
+            with open(os.path.join(root, README_DIR, "05-bonus-table.md"), "a", encoding="utf-8") as handle:
+                handle.write("| Second Article on Developer Community | x | + |\n")
+
+        self.red(check_placed, extra_row, "no owner-approved words")
         self.red(check_placed, self.in_part("05-bonus-table.md", "So do the weather feed", "So does the weather feed"), "Embedded Python")
         self.red(check_placed, self.in_part("05-bonus-table.md", "community package registry", "package registry"), "IPM Package Deployment")
         self.red(check_placed, self.in_part("05-bonus-table.md", "no account or password is needed", "no account is needed"), "Online Demo")
+        # (QA, Story 30.27) Every other placed line is held word for word, and the drafter's marks and the 15 minutes stay out of all public text.
+        for name, old, new in (
+            ("02a-how-it-uses-supply-chain-orchestrator.md", "The rules and the screen are OcuDocket's own.", "The rules and the screen are our own."),
+            ("02a-how-it-uses-supply-chain-orchestrator.md", "nine issue KPIs", "ten issue KPIs"),
+            ("04a-how-this-was-built.md", "are mine.", "are ours."),
+            ("04b-how-it-was-tested.md", "ObjectScript test methods,", "ObjectScript tests,"),
+            ("03-five-minutes-as-sam.md", "the day the contest's data was taken.", "the day the data was taken."),
+            ("03-five-minutes-as-sam.md", "and the screen shows its progress.", "and the screen shows progress."),
+            ("06-tour.md", "takes about five seconds", "takes about six seconds"),
+            ("07-four-tasks.md", "because the product's percentage KPI rounds its value up to a whole percent", "because the product's percentage KPI rounds"),
+            ("10-install.md", "Get the repository:", "Get the code:"),
+            ("11-ipm.md", "one line installs the package published", "one line installs a package published"),
+            ("30-api.md", "(OpenAPI 3.1) in this repository.", "(OpenAPI 3.0) in this repository."),
+            ("35-decisions.md", "A uid that is not on the list gets the error `not-found`.", "A uid that is not on the list gets an error."),
+            ("50-for-developers.md", "A decision kind** is a set of new files", "A decision kind** is a set of files"),
+            ("50-for-developers.md", "- **Layout.**", "- **Structure.**"),
+            ("11-ipm.md", "### From this folder", "### From the folder"),
+        ):
+            self.red(check_placed, self.in_part(name, old, new), "owner-approved text")
+
+        def extra_line(root):
+            with open(os.path.join(root, README_DIR, "04a-how-this-was-built.md"), "a", encoding="utf-8") as handle:
+                handle.write("\nThe agents wrote all of it.\n")
+
+        self.red(check_placed, extra_line, "04a-how-this-was-built.md")
+        self.red(check_placed, self.edit(os.path.join("docs", "release", "notes.md"), "have plainer words", "have other words"), "notes.md")
+        self.red(check_placed, self.edit(os.path.join("docs", "release", "notes.md"), "the recorded storm warning says that it comes from a recorded sample", "the storm warning says it is recorded"), "notes.md")
+        self.red(check_placed, self.in_part("01-tldr.md", "decision list for Sam", "decision list for Sam. The check runs every 15 minutes"), "15 minutes")
+        self.red(check_placed, self.edit(os.path.join("docs", "details", "59-feed-health.md"), "no reload.", "no reload. [CONFIRM AT RELEASE]"), "drafter's mark")
+        self.red(check_placed, self.edit(os.path.join("docs", "readme", "10-install.md"), "Get the repository:", "Get the repository: [OWNER: say which]"), "drafter's mark")
+        self.red(check_placed, self.edit(os.path.join("docs", "details", "58-warehouse-kpis.md"), "## Warehouse KPIs", "## Warehouse KPIs\n\n[CHECK the figures]"), "drafter's mark")
+        for interval in ("every fifteen minutes", "on a 15-minute schedule"):
+            self.red(check_placed, self.edit(os.path.join("docs", "details", "59-feed-health.md"), "no reload.", "no reload. GitHub runs the demo Check %s." % interval), "15 minutes")
 
     def test_c_the_bonus_table_follows_the_template(self):
         self.green(check_bonus)
@@ -816,6 +1059,16 @@ class WholeEntryTest(CopyAndMutant, unittest.TestCase):
                 handle.write("\n".join(lines))
 
         self.red(check_bonus, swap, "out of the template")
+
+        def swap_survey(root):
+            path = os.path.join(root, README_DIR, "05-bonus-table.md")
+            lines = read(root, README_DIR, "05-bonus-table.md").split("\n")
+            rows = [i for i, line in enumerate(lines) if line.startswith("| Complete the Survey") or line.startswith("| First Article")]
+            lines[rows[0]], lines[rows[1]] = lines[rows[1]], lines[rows[0]]
+            with open(path, "w", encoding="utf-8") as handle:
+                handle.write("\n".join(lines))
+
+        self.red(check_bonus, swap_survey, "out of the template")
 
         def blank(root):
             path = os.path.join(root, README_DIR, "05-bonus-table.md")
@@ -847,7 +1100,12 @@ class WholeEntryTest(CopyAndMutant, unittest.TestCase):
         # The task-check links of "The four tasks" open routes, the same on the demo and on a local install.
         self.red(check_claims, self.in_part("07-four-tasks.md", "#/humidity-alerts", "#/humidity-alertz"), "humidity-alertz")
         self.red(check_claims, self.in_part("07-four-tasks.md", "(local: http://localhost:52773/ocudocket/#/supplier-kpi)", "(local: http://localhost:52773/ocudocket/#/humidity-alerts)"), "different routes")
-        self.red(check_claims, self.in_part("01-tldr.md", 'under "No Undo"', 'under "No Redo"'), "No Redo")
+        self.red(check_claims, self.in_part("02a-how-it-uses-supply-chain-orchestrator.md", 'under "No Undo"', 'under "No Redo"'), "No Redo")
+        # A class file the table links is a file of the repository; its link text is the file's name, not a path of the root.
+        self.red(check_claims, self.in_part("02a-how-it-uses-supply-chain-orchestrator.md", "src/OcuDocket/Flow/Executor.cls", "src/OcuDocket/Flow/Executors.cls"), "Executors.cls")
+        self.red(check_claims, self.in_part("04a-how-this-was-built.md", "`docs/handoff/`", "`docs/handoffs/`"), "docs/handoffs/")
+        self.red(check_claims, self.in_part("50-for-developers.md", "`python/ocudocket/kinds/`", "`python/ocudocket/kind/`"), "python/ocudocket/kind/")
+        self.red(check_claims, self.in_part("50-for-developers.md", "OcuDocket.Ops.CandidateKpiDeclaration", "OcuDocket.Ops.CandidateKpi"), "class does not exist")
         self.red(check_claims, self.in_part("03-five-minutes-as-sam.md", "http://localhost:52773/ocudocket/#/warehouse-dashboard", "http://localhost:52773/ocudocket/"), "different routes")
         self.red(check_claims, self.in_part("06-tour.md", "http://localhost:52773/ocudocket/#/log", "http://localhost:8080/ocudocket/#/log"), "neither")
         self.red(check_claims, self.edit(os.path.join("web", "src", "app", "log", "routes.ts"), "path: 'log'", "path: 'journal'"), "#/log")
@@ -864,6 +1122,10 @@ class WholeEntryTest(CopyAndMutant, unittest.TestCase):
         self.red(check_public, self.in_part("04-why-i-built-this.md", "There is no Undo", "There is an undo"), "undo")
         self.red(check_public, self.in_part("04-why-i-built-this.md", "the real change", "every KPI"), "every KPI")
         self.red(check_public, self.in_part("04-why-i-built-this.md", "the numbers", "the colours"), "British")
+        self.red(check_public, self.in_part("02a-how-it-uses-supply-chain-orchestrator.md", 'under "No Undo"', 'under "an Undo"'), "undo")
+        self.red(check_public, self.in_part("04a-how-this-was-built.md", "are mine", "are only mine"), "only")
+        self.red(check_public, self.in_part("04b-how-it-was-tested.md", "clean GitHub-hosted runners", "clean GitHub-hosted colour runners"), "British")
+        self.red(check_public, self.in_part("50-for-developers.md", "The project's CI", "The project's ticket CI"), "banned")
         self.red(check_public, self.in_part("04-why-i-built-this.md", "the numbers", "the tickets"), "banned")
         self.red(check_public, self.in_part("38-short-today.md", "No stock record changes.", "No stock record colour changes."), "British")
         self.red(check_public, self.in_part("06-tour.md", "When a part is short today,", "When 12 parts are short today,"), "figure")
@@ -960,7 +1222,8 @@ class WholeEntryTest(CopyAndMutant, unittest.TestCase):
     def test_m_the_assembled_readme_opens_with_one_title_the_tldr_and_five_minutes_as_sam(self):
         self.green(check_assembled)
         self.red(check_assembled, self.in_part("05-bonus-table.md", "## Bonus Table", "# Bonus Table"), "top-level")
-        self.red(check_assembled, self.in_part("01-tldr.md", "## TL;DR", "## Summary"), "first two sections")
+        self.red(check_assembled, self.in_part("01-tldr.md", "## TL;DR", "## Summary"), "first three sections")
+        self.red(check_assembled, self.in_part("02a-how-it-uses-supply-chain-orchestrator.md", "## How it uses Supply Chain Orchestrator", "## How it uses the product"), "first three sections")
 
         def move(root):
             os.rename(os.path.join(root, README_DIR, "01-tldr.md"), os.path.join(root, README_DIR, "06-tldr.md"))
@@ -968,6 +1231,14 @@ class WholeEntryTest(CopyAndMutant, unittest.TestCase):
         self.red(check_assembled, move, "does not open")
         self.red(check_assembled, self.in_part("59-feed-health.md", "## Data feed health", "## Feed health"), "Data feed health")
         self.red(check_assembled, self.in_part("03-five-minutes-as-sam.md", "## Five minutes as Sam", "## Five minutes with Sam"), "Five minutes as Sam")
+
+    def test_o_the_test_counts_are_the_repository_counts(self):
+        self.green(check_counts)
+        objectscript, python, screen = repository_counts()
+        for held, label in ((objectscript, "ObjectScript test methods"), (python, "Python tests"), (screen, "tests of the screen")):
+            old = "%s %s" % (format(held, ","), label)
+            self.red(check_counts, self.in_part("04b-how-it-was-tested.md", old, "%s %s" % (format(held + 1, ","), label)), label)
+        self.red(check_counts, self.in_part("04b-how-it-was-tested.md", " ObjectScript test methods,", " test methods,"), "missing")
 
     def test_the_limit_sentence_is_in_the_no_undo_part(self):
         self.green(check_limit)

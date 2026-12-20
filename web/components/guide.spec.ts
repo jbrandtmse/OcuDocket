@@ -7,7 +7,7 @@ import { StringKey, strings } from '../src/generated/strings';
 import { cssRgb as rgb } from '../tools/gen-tokens.mjs';
 import { serveDist } from '../tools/serve-dist.mjs';
 import { CHECK_901, CHECK_902, CHECK_HUMIDITY, CHECK_LOTS, figure, plan } from './answers';
-import { AS_OF_TEXT, Instance, box, boxesOf, contrastOf, designTokens, newInstance, style, stubInstance, watchProblems } from './stub';
+import { AS_OF_TEXT, Box, Instance, box, boxesOf, contrastOf, designTokens, newInstance, noSideways, style, stubInstance, watchProblems, wordsOnTwoLines } from './stub';
 
 // The guide in Chromium at 1024 by 768, in light and in dark, on the guide harness of the gallery build (dist-gallery/, address
 // `?guide`): the real root component with the guide, the KPI, task-check and "Other views" slots, four test steps of Part 1, the four
@@ -56,10 +56,11 @@ interface Options {
   signedIn?: boolean;
   features?: string[];
   hash?: string;
+  startsFreshAt?: string | null;
 }
 
 async function open(page: Page, options: Options = {}): Promise<Opened> {
-  const instance = newInstance({ features: options.features ?? FEATURES });
+  const instance = newInstance({ features: options.features ?? FEATURES, startsFreshAt: options.startsFreshAt ?? null });
   const calls: string[] = [];
   const gate: Opened['gate'] = { held: null };
   const seen: Opened = { problems: watchProblems(page), instance, gate, calls };
@@ -678,3 +679,65 @@ for (const scheme of ['light', 'dark'] as const) {
     });
   });
 }
+
+// The online demo's header line at a phone (390 px) and the two laptop widths (1024, 1366 px), in both of its states: "Demo resets"
+// over "10 minutes after a change" while nothing has changed, and over the clock time with its zone after a change. The label stands
+// above the value, each on one line; no item of the header is clipped, overlaps another or scrolls the page sideways at any width;
+// from 600 px the line shares its row with the guide switch (below 600 px the header wraps), and from 1366 px the whole header is one row.
+const DEMO_HEADER_STATES = [
+  { name: 'idle', startsFreshAt: null, value: strings['shell.header.not-due'] },
+  { name: 'clock', startsFreshAt: '2026-12-11T15:40:00Z', value: '10:40 AM EST' },
+] as const;
+test.describe('the demo header', () => {
+  test.use({ timezoneId: ZONE, locale: 'en-US' });
+  for (const width of [390, 1024, 1366]) {
+    for (const state of DEMO_HEADER_STATES) {
+      test(`demo header ${width} ${state.name}: reads the plain words, label over value, each on one line, nothing clipped, overlapping or scrolling sideways`, async ({ page }) => {
+        await page.setViewportSize({ width, height: 768 });
+        const seen = await open(page, { demo: true, startsFreshAt: state.startsFreshAt });
+        const info = page.locator('ocu-app-header ocu-demo-reset-info');
+        await expect(info.locator('.label')).toHaveText('Demo resets');
+        await expect(info.locator('.type-body-strong')).toHaveText(state.value);
+        if (state.startsFreshAt === null) await expect(info.locator('.type-body-strong')).toHaveText('10 minutes after a change');
+        const [label, value, readout, switchBox] = [await box(info.locator('.label')), await box(info.locator('.type-body-strong')), await box(info.locator('.readout')), await box(guideSwitch(page))];
+        expect(value.top, 'the value stands under the label').toBeGreaterThanOrEqual(label.bottom - 1);
+        expect(label.height, 'the label is one line').toBeLessThan(30);
+        expect(value.height, 'the value is one line').toBeLessThan(30);
+        if (width >= 600) {
+          expect(readout.top, 'the line shares its row with the guide switch').toBeLessThan(switchBox.bottom);
+          expect(readout.bottom, 'the line shares its row with the guide switch').toBeGreaterThan(switchBox.top);
+        }
+        if (width >= 1366) {
+          // One row from 1366 px: the brand and the as-of line stand beside the demo line, the guide switch and the sign-out link.
+          // Below that the idle value may push the end group to a second row; the checks that follow still hold.
+          const [start, end] = [await box(page.locator('ocu-app-header .group.start')), await box(page.locator('ocu-app-header .group.end'))];
+          expect(end.top, 'the header stays on one row').toBeLessThan(start.bottom);
+          expect(end.bottom, 'the header stays on one row').toBeGreaterThan(start.top);
+          await expect(page.locator('ocu-app-header .bar')).not.toHaveClass(/\bwrapped\b/);
+        }
+        // Clipped: every item of the header lies inside the window, and the demo line's text fits its own box.
+        const items = ['ocu-app-header .home', 'ocu-app-header .group.start .readout', 'ocu-app-header ocu-demo-reset-info .readout', 'ocu-app-header ocu-guide-switch button', 'ocu-app-header .group.end > button.link'];
+        const boxes: Box[] = [];
+        for (const item of items) {
+          const itemBox = await box(page.locator(item).first());
+          expect(itemBox.left, `${item} starts inside the window`).toBeGreaterThanOrEqual(0);
+          expect(itemBox.right, `${item} ends inside the window`).toBeLessThanOrEqual(width + 0.5);
+          boxes.push(itemBox);
+        }
+        expect(await info.locator('.readout').evaluate((element) => element.scrollWidth <= element.clientWidth + 1), 'the line is not clipped inside its box').toBe(true);
+        expect(await page.locator('ocu-app-header .bar').evaluate((element) => element.scrollWidth <= element.clientWidth + 1), 'the header bar holds its items').toBe(true);
+        // Overlap: no two items of the header share a patch of the screen.
+        for (let a = 0; a < boxes.length; a += 1) {
+          for (let b = a + 1; b < boxes.length; b += 1) {
+            const across = Math.min(boxes[a].right, boxes[b].right) - Math.max(boxes[a].left, boxes[b].left);
+            const down = Math.min(boxes[a].bottom, boxes[b].bottom) - Math.max(boxes[a].top, boxes[b].top);
+            expect(across > 0.5 && down > 0.5, `${items[a]} and ${items[b]} do not overlap`).toBe(false);
+          }
+        }
+        expect(await wordsOnTwoLines(page.locator('ocu-app-header')), 'no word of the header on two lines').toEqual([]);
+        expect(await noSideways(page), 'no sideways scroll').toBe(true);
+        expect(seen.problems).toEqual([]);
+      });
+    }
+  }
+});

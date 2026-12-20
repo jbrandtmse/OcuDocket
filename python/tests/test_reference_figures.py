@@ -198,6 +198,12 @@ EXAMPLES = {
         "stop-buying.stoppable.value",
         "supply.covered.on-order.value",
     ),
+    "python/tests/test_readme_whole_entry.py": (
+        "decision-order.stop-buying.money-at-risk",
+        "stop-buying.after.value",
+        "stop-buying.stoppable.value",
+        "supply.covered.on-order.value",
+    ),
     "src/OcuDocket/Test/Product/CandidateKpiFixture.cls": (
         "decision-order.stop-buying.money-at-risk",
         "stop-buying.after.value",

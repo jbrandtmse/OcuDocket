@@ -1,6 +1,14 @@
 # Release notes
 
-OcuDocket 1.0.1 is a Monday-morning decision list for Sam, the warehouse manager in the Holiday Rush scenario, built on InterSystems Supply Chain Orchestrator. These notes list the release by build step. A later step adds to the screen and leaves what an earlier step shows as it was.
+OcuDocket 1.0.2 is a Monday-morning decision list for Sam, the warehouse manager in the Holiday Rush scenario, built on InterSystems Supply Chain Orchestrator. These notes list the release by build step. A later step adds to the screen and leaves what an earlier step shows as it was.
+
+## What changed in 1.0.2
+
+- The decision list, the KPI tiles and a decision's page now fit a phone's screen.
+- A decision's page and its entry in the decision log show the Supply Chain Orchestrator issue behind the decision.
+- The charts of the IRIS BI dashboard "OcuDocket KPIs" are easier to read.
+- Two labels in the online demo's header have plainer words, and the recorded storm warning says that it comes from a recorded sample.
+- An instance installed from an earlier version is refused at its start by 1.0.2. To move to 1.0.2, install on a new volume (`docker compose down -v`, then `./install.sh`). `docker compose down -v` deletes the instance and all its data.
 
 ## What changed in 1.0.1
 

@@ -47,6 +47,7 @@ export const stubs = {
   },
   status: signal<unknown>(null),
   getStrip: vi.fn(),
+  getHumidity: vi.fn(),
   getJobRows: vi.fn(),
   listDecisions: vi.fn(),
   listKpis: vi.fn(),
@@ -124,10 +125,11 @@ export function useStripHooks(): void {
     stubs.frame.guideOn.set(true);
     stubs.frame.changesStopped.set(false);
     stubs.status.set(null);
-    for (const stub of [stubs.getStrip, stubs.getJobRows, stubs.listDecisions, stubs.listKpis, stubs.getDecision, stubs.confirmJob, stubs.approveDecision, stubs.frame.refresh, stubs.frame.pressStarted, stubs.frame.pause]) stub.mockReset();
+    for (const stub of [stubs.getStrip, stubs.getHumidity, stubs.getJobRows, stubs.listDecisions, stubs.listKpis, stubs.getDecision, stubs.confirmJob, stubs.approveDecision, stubs.frame.refresh, stubs.frame.pressStarted, stubs.frame.pause]) stub.mockReset();
     stubs.frame.refresh.mockImplementation(() => Promise.resolve());
     stubs.frame.pause.mockImplementation(() => vi.fn());
     stubs.getStrip.mockImplementation(() => Promise.resolve(served('mustShip')));
+    stubs.getHumidity.mockImplementation(() => Promise.reject(new Error('no humidity call expected')));
     stubs.getJobRows.mockImplementation(() => Promise.resolve(structuredClone(rows.jobRows)));
     stubs.listDecisions.mockImplementation(() => Promise.resolve(structuredClone(lists.mustShip)));
     TestBed.configureTestingModule({
@@ -139,6 +141,7 @@ export function useStripHooks(): void {
           provide: ShellApi,
           useValue: {
             getStrip: stubs.getStrip,
+            getHumidity: stubs.getHumidity,
             getJobRows: stubs.getJobRows,
             listDecisions: stubs.listDecisions,
             listKpis: stubs.listKpis,

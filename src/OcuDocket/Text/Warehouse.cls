@@ -24,6 +24,8 @@ XData Entries [ MimeType = application/json ]
         "warehouse.expiring.one-expired-unit": "expired unit",
         "warehouse.expiring.many-expired-units": "expired units",
         "warehouse.expired.name": "Expired stock",
+        "warehouse.expired.lots-chart": "Expired stock in lots",
+        "warehouse.expired.units-chart": "Expired stock in units",
         "warehouse.expired.figure": "{lots} \u00b7 {units}",
         "warehouse.expired.one-lot": "lot",
         "warehouse.expired.many-lots": "lots",
@@ -54,7 +56,7 @@ XData Entries [ MimeType = application/json ]
         "warehouse.task.title": {"text": "Task 4: Warehouse dashboard", "allow": ["dashboard"]},
         "warehouse.task.asks": {"text": "The contest asks for the warehouse KPIs, each defined over a cube, and a dashboard over the same cubes.", "allow": ["dashboard"]},
         "warehouse.task.dashboard": {"text": "Open the dashboard \"{name}\"", "allow": ["dashboard"]},
-        "warehouse.task.dashboard-line": {"text": "The dashboard shows these figures as charts.", "allow": ["dashboard"]},
+        "warehouse.task.dashboard-line": {"text": "The dashboard charts the counts and amounts behind these figures.", "allow": ["dashboard"]},
         "warehouse.task.dashboard-compare": "This screen checks them against the README.",
         "warehouse.guide.label": {"text": "Warehouse dashboard", "allow": ["dashboard"]},
         "warehouse.guide.next": {"text": "Check task 4: warehouse dashboard.", "allow": ["dashboard"]}

@@ -4970,6 +4970,7 @@ See _bmad/custom/skill-rules.md Rule 15 (entry grammar) and Rule 17 (the drain).
 - 2026-12-15T16:12:18Z status=routed owner=30-5-release-freeze-publish-the-ipm-package-write-the-release-not by=harvest note=Story 30.11 AC 1 (owner completed-only rule)
 - 2026-12-15T16:32:49Z occurrence=30-11-write-the-readme-s-whole-entry-parts-that-need-neither-epic by=cr note=also add both rows to PLACED_ROWS (check b fails otherwise); check the demo serves the release steps (5 kinds)
 - 2026-12-18T01:26:57Z occurrence=30-5-release-freeze-publish-the-ipm-package-write-the-release-not by=cr note=after the orphan release the two rows reach main with NOT_YET_PLACED in one commit; README-only route says so
+- 2026-12-20T07:00:12Z note=30.27_placed_both_rows(IPM_Package_Deployment,Online_Demo_from_v1.0.1)+survey+first_article;NOT_YET_PLACED_machinery_removed;release-day_demo-link_recheck_remains_with_30.5 by=adjudication
 
 ### DW-789: Tour steps 2-3 and Five minutes as Sam assume stop-buying__all is still open: on the shared demo another visitor may have approved it before the reset, and a second local tour needs ./reset.sh; the rehearsal decides whether a one-line note is wanted (new public text, veto)
 - source: spec-30-11-write-the-readme-s-whole-entry-parts-that-need-neither-epic.md | severity: med | fix-risk: low | footprint: in-epic
@@ -5434,3 +5435,112 @@ See _bmad/custom/skill-rules.md Rule 15 (entry grammar) and Rule 17 (the drain).
 - evidence: procedure's code-freeze section promises README commits until December 27 (spine Deferred row 841); check_orphan_release fails on any '--onto'; ci/release-commit.sh --onto origin/main is the tool's route
 - 2026-12-18T00:37:02Z status=routed owner=30-5-release-freeze-publish-the-ipm-package-write-the-release-not by=cr note=Part C: write the --onto origin/main route with the terms scan and public check, and narrow the ban to step 7
 - 2026-12-18T01:35:52Z status=resolved-by:30-5-release-freeze-publish-the-ipm-package-write-the-release-not by=adjudication note=rework_1+re-review:README-only_route_to_main(checkout-index_tree_outside_the_clone,release-commit_--onto,no_fetch,normal_push)_run_end_to_end_in_scratch;--onto_ban_kept_off_step_7;pinned
+
+### DW-855: Release notes: no test pins the intro version or the published 'What changed in 1.0.1' section; the upgrade bullet names only a 1.0.0 volume though 1.0.2 refuses a 1.0.1 volume too
+- source: _bmad-output/implementation-artifacts/spec-30-24-take-in-the-published-1-0-1-changes-and-move-the-version-to.md | severity: low | fix-risk: low | footprint: in-epic
+- evidence: docs/release/notes.md opening sentence + upgrade bullet; no pin in python/tests/test_release_docs.py
+- 2026-12-19T17:52:05Z status=routed owner=30-27-place-the-owner-approved-readme-pass-of-december-19 by=harvest note=the 1.0.2 notes placement (30.27) closes it
+- 2026-12-20T07:00:12Z status=resolved-by:30-27-place-the-owner-approved-readme-pass-of-december-19 by=adjudication note=placed_and_pinned_in_30.27
+
+### DW-856: docs/release/procedure.md still walks the 1.0.0 release (tag, publish, GitHub release and redeploy name v1.0.0/1.0.0) and line 226 calls the IPM and Online Demo rows not yet placed; no 1.0.2 story moves it
+- source: spec-30-24-take-in-the-published-1-0-1-changes-and-move-the-version-to.md | severity: med | fix-risk: med | footprint: in-epic
+- evidence: procedure.md:88-89,98,106,166,186,191 name v1.0.0 (pinned by test_release_docs.py:49,73,240,258,380); :226 is false since v1.0.1 (NOT_YET_PLACED = []); module.xml is now 1.0.2
+- 2026-12-19T18:04:46Z status=escalated owner=burndown by=cr note=owner-only: the 1.0.2 release route (tag, publish, redeploy) is the owner's text; 30.24's spec keeps the file
+
+### DW-857: Tested on says release run 50167149289 installed 'the release tree, with the steps this release switches on'; for 1.0.2 no hosted run is planned, so the sentence would claim a run of a tree it never installed
+- source: spec-30-24-take-in-the-published-1-0-1-changes-and-move-the-version-to.md | severity: med | fix-risk: med | footprint: in-epic
+- evidence: docs/details/41-tested-on.md:13, pinned word for word by ci/tests/tested-on.test.sh:282; that run installed a pre-1.0.2 tree; 30.25-30.32 change code and this batch runs local gates only
+- 2026-12-19T18:04:49Z status=routed owner=30-27-place-the-owner-approved-readme-pass-of-december-19 by=cr note=30.27 places 'How it was tested', which cites this page: a 1.0.2 run's id or Planner-approved wording
+- 2026-12-20T07:00:12Z status=resolved-by:30-27-place-the-owner-approved-readme-pass-of-december-19 by=adjudication note=placed_and_pinned_in_30.27
+
+### DW-858: test_readme_whole_entry keeps its not-yet-placed machinery after the last rows are placed: a dead check_bonus branch, a stale comment, and two mutants that no longer pin repeat detection or check_placed's LATER_ROWS loop
+- source: spec-30-24-take-in-the-published-1-0-1-changes-and-move-the-version-to.md | severity: low | fix-risk: low | footprint: in-story
+- evidence: python/tests/test_readme_whole_entry.py:70-74,335-337,386-387,830 (byte-identical to v1.0.1): weakening '<= last' to '< last' or deleting lines 335-337 leaves test_b and test_c green (verification-gap probe)
+- 2026-12-19T18:04:53Z status=wontfix-accepted owner=30-24-take-in-the-published-1-0-1-changes-and-move-the-version-to by=cr note=AC 1 holds the file to v1.0.1's bytes; reopen_if=a story edits this test file or check_bonus/check_placed
+
+### DW-859: EXPERIENCE.md's sign-in, decision-detail and log-entry rows do not list Story 30.26's issue line or the sign-in line under the title
+- source: spec-30-26-name-the-product-s-issue-behind-each-decision-and-say-what-o.md | severity: low | fix-risk: low | footprint: out-of-footprint
+- evidence: EXPERIENCE.md:116,363,420,568 list each surface's parts without the new lines; 30.26's spec forbids editing EXPERIENCE.md
+- 2026-12-19T21:06:22Z status=wontfix-accepted owner=30-26-name-the-product-s-issue-behind-each-decision-and-say-what-o by=cr note=reopen_if=a later plan or picture brief builds against these rows' parts lists; the lead may amend them (Rule 5)
+
+### DW-860: Addendum row E-262 still says proxy.test.sh all 740 after the dashboard states were re-recorded (742); demo-burndown-run.test.sh DW-82 check red
+- source: _bmad-output/implementation-artifacts/spec-30-28-make-the-iris-bi-dashboard-s-charts-read-honestly.md | severity: med | fix-risk: low | footprint: in-epic
+- evidence: ci/tests/demo-burndown-run.test.sh DW-82; addendum.md:404
+- 2026-12-20T02:05:11Z status=open owner=30-28-make-the-iris-bi-dashboard-s-charts-read-honestly by=harvest note=lead fixes the planning row (Rule 5 tier 1)
+- 2026-12-20T02:05:11Z status=resolved-by:30-28-make-the-iris-bi-dashboard-s-charts-read-honestly by=adjudication note=lead_amended_addendum_E-262_740->742;demo-burndown-run.test.sh_0_FAIL
+
+### DW-861: Demo proxy: the deselect-refresh broker state is allowed for the on-time widget only (seen in 1 of 15 recorded sessions); a rare deselect click on another dashboard widget could be refused on the demo
+- source: _bmad-output/implementation-artifacts/spec-30-28-make-the-iris-bi-dashboard-s-charts-read-honestly.md | severity: med | fix-risk: med | footprint: out-of-footprint
+- evidence: demo/broker-states.json refresh-182-deselected; forced-deselect sessions for every widget passed the rule
+- 2026-12-20T02:05:12Z status=escalated owner=burndown by=harvest note=for the Contest Planner: the demo suite after the 1.0.2 deploy is the check
+- 2026-12-20T02:39:24Z occurrence=30-28-make-the-iris-bi-dashboard-s-charts-read-honestly note=cr: click lists pin supplied figures; after an Approve moves a bar a cold-load click is refused (1.0.1: all refused)
+- 2026-12-20T04:00:29Z occurrence=30-28-make-the-iris-bi-dashboard-s-charts-read-honestly note=cr-rr1: grid clicks now start on selected charts; spec evidence on forced deselects conflicts
+
+### DW-862: IRIS BI on-time chart: hovering a bar shows the share to two decimals (59.55) where the tile shows one (59.6%); the viewer's FormatValue drops the column's '#.#' format
+- source: spec-30-28-make-the-iris-bi-dashboard-s-charts-read-honestly.md | severity: med | fix-risk: high | footprint: in-story
+- evidence: %DeepSee.Component.pivotTable.FormatValue sets the format from the row label after the column, so %ZEN.SVGComponent.chart.getToolTipInfo falls back to two decimals; the recorded refresh states hold 59.55 and 63.70; on the supplied data each rounds half up to the tile's share
+- 2026-12-20T02:39:27Z status=escalated owner=burndown by=cr note=for the Contest Planner: U-300 approved one decimal; the fix is ROUND in the MDX plus re-recorded broker states
+
+### DW-863: IRIS BI chart 'Stock expiring within 3 weeks' shows every expiry status under the tile's title, labeled by member keys (Expired, Later, Within21)
+- source: spec-30-28-make-the-iris-bi-dashboard-s-charts-read-honestly.md | severity: med | fix-risk: high | footprint: in-story
+- evidence: Dashboards.cls: the expiring pivot selects [Expiry].[H1].[Status].Members (Expired 5,091, Later 53,123, Within21 64,569 units); the widget title is the tile's name by the names rule; the captions come from OcuDocket.BI.Inventory, which the story may not change
+- 2026-12-20T02:39:30Z status=decision-pending owner=burndown by=cr note=for the Contest Planner: a chart title of its own or readable member captions; either re-records broker states
+
+### DW-864: Story 30.32 (A5: purchase order number column in 'See the lines'; lines still offered on an approved decision) dropped from 1.0.2 by the Contest Planner's Amendment 1 (owner's delegate): no work delivered
+- source: epics.md (removed block 30.32) | severity: low | fix-risk: low | footprint: in-epic
+- evidence: brief Amendment 1, 2026-12-20 02:55Z; mock judging expert C8
+- 2026-12-20T04:02:01Z status=open owner=burndown by=x0 note=dropped scope, for after 1.0.2
+- 2026-12-20T04:02:01Z status=dropped by=owner note=Amendment1_owner_delegate;no_delivered_work;for_a_later_release
+
+### DW-865: tableau-late-shipments.png (the Planner's copy) shows Tableau's Abc placeholder column in both text tables, cut-off date cells and half-cut last rows
+- source: spec-30-31-take-the-readme-s-pictures-from-a-local-stack-of-the-candida.md | severity: med | fix-risk: low | footprint: out-of-footprint
+- evidence: Seen by three layers and the reviewer: a fifth column of Abc in every row, dates cut (Sunday, November 22, 20..); OcuDocket.twb:348,395 put every field on Rows and none on Text
+- 2026-12-20T04:56:07Z status=decision-pending owner=burndown by=cr note=human=Planner: retake in Tableau Desktop without the Abc column and with whole dates, re-pin the sha, or accept
+- 2026-12-20T04:59:06Z status=wontfix-accepted by=owner note=Planner(via_orchestrator_2026-12-19):'Abc'_column_is_how_the_shipped_workbook_draws;not_a_defect;bi/tableau_out_of_scope_for_1.0.2;picture_goes_in_as_is;reopen_if=Planner_retakes_in_Tableau_Desktop
+
+### DW-866: feed-health-errors.png shows failed attempts with no word that the install pointed the weather feed at an address that never resolves
+- source: spec-30-31-take-the-readme-s-pictures-from-a-local-stack-of-the-candida.md | severity: med | fix-risk: low | footprint: in-epic
+- evidence: Picture: Attempts 2, Errors 2, No answer 2, from the stack default https://weather-source.invalid (spec Boundaries); drafts.md leaves that sentence to the build team
+- 2026-12-20T04:56:07Z status=routed owner=30-27-place-the-owner-approved-readme-pass-of-december-19 by=cr note=30.27 places it in 59-feed-health.md: add a sentence on the .invalid source (veto item) or decline with reason
+- 2026-12-20T07:00:12Z status=resolved-by:30-27-place-the-owner-approved-readme-pass-of-december-19 by=adjudication note=placed_and_pinned_in_30.27
+
+### DW-867: The five pictures 30.27 links, and the Tableau sha, have no committed signature, size or sha check; check_links tests only that each file exists
+- source: spec-30-31-take-the-readme-s-pictures-from-a-local-stack-of-the-candida.md | severity: med | fix-risk: low | footprint: in-epic
+- evidence: check_images and ci/release-check.sh:78-85 loop over the three screenshots only; check_links uses os.path.exists (test_readme_layout.py:170)
+- 2026-12-20T04:56:07Z status=routed owner=30-27-place-the-owner-approved-readme-pass-of-december-19 by=cr note=30.27 edits test_readme_layout.py: extend check_images to the linked pictures and pin the Tableau sha (Rule 2)
+- 2026-12-20T07:00:13Z status=resolved-by:30-27-place-the-owner-approved-readme-pass-of-december-19 by=adjudication note=placed_and_pinned_in_30.27
+
+### DW-868: sco-production-items.png is 1160 px wide at scale 1, so at the 830 px README column its item names are about 9 px, the smallest text of the nine
+- source: spec-30-31-take-the-readme-s-pictures-from-a-local-stack-of-the-candida.md | severity: low | fix-risk: med | footprint: in-story
+- evidence: 830 px downscales viewed by the reviewer, the auditor and verification-gap: every item name legible; QA condition (5) pass, the smallest
+- 2026-12-20T04:56:07Z status=wontfix-accepted owner=30-31-take-the-readme-s-pictures-from-a-local-stack-of-the-candida by=cr note=reopen_if=the Planner or a judge reports the item names unreadable at the README width
+
+### DW-869: sco-issue-options.png: ids 13-15 appear only in the ActionScenario caption, the options show twice, and the picture is about 2,120 px tall at 830 px
+- source: spec-30-31-take-the-readme-s-pictures-from-a-local-stack-of-the-candida.md | severity: low | fix-risk: med | footprint: in-story
+- evidence: The GET's scenarios carry no ids; Decided in-stage (1) records why the WHERE lists ids; the task block links by workflowId 33; a fix needs a new read and a caption change
+- 2026-12-20T04:56:08Z status=wontfix-accepted owner=30-31-take-the-readme-s-pictures-from-a-local-stack-of-the-candida by=cr note=reopen_if=the Planner asks for the option rows tied to the analysis in the frame, or for a shorter picture
+
+### DW-870: sco-issue-options.png wraps long JSON string values back to column 0 (2027", on its own line), so those lines read like broken JSON
+- source: spec-30-31-take-the-readme-s-pictures-from-a-local-stack-of-the-candida.md | severity: low | fix-risk: low | footprint: in-story
+- evidence: Seen in the rootCauseAnalysis and option 1-2 values: the renderer uses pre-wrap with no hanging indent
+- 2026-12-20T04:56:08Z status=wontfix-accepted owner=30-31-take-the-readme-s-pictures-from-a-local-stack-of-the-candida by=cr note=reopen_if=the picture is retaken for another reason (render with a hanging indent), or a reader reports it
+
+### DW-871: README prose counts (five custom objects, nine issue KPIs, eight production items, 80 readings) are pinned to the words, not to the code or the data file
+- source: _bmad-output/implementation-artifacts/spec-30-27-place-the-owner-approved-readme-pass-of-december-19.md | severity: low | fix-risk: med | footprint: in-epic
+- evidence: docs/readme/02a-*.md, 05-bonus-table.md; no test derives them from src/ or data/
+- 2026-12-20T05:57:21Z status=wontfix-accepted owner=30-27-place-the-owner-approved-readme-pass-of-december-19 by=harvest note=reopen_if=a story changes the custom objects, the issue KPIs, the production items or the weather sample
+
+### DW-872: README 02a table, Task 4 row: the KPIs are 'shown as tiles and on an IRIS BI dashboard'; since Story 30.28 the dashboard charts the counts and amounts behind them
+- source: spec-30-27-place-the-owner-approved-readme-pass-of-december-19.md | severity: low | fix-risk: low | footprint: in-story
+- evidence: docs/readme/02a-how-it-uses-supply-chain-orchestrator.md:15 (owner-approved B1 text, placed word for word) vs src/OcuDocket/BI/Dashboards.cls:18-32 (the expiring widget charts units by status, not the share) and 58-warehouse-kpis.md:9 (U-300: 'charts the counts and amounts behind these figures'). Looser, not false. Proposed: 'KPIs over OcuDocket's own cubes, shown as tiles; an IRIS BI dashboard charts the counts and amounts behind them'
+- 2026-12-20T06:51:37Z status=decision-pending owner=burndown by=cr note=Planner: keep the approved row or place the proposed words (evidence); not false today
+
+### DW-873: The Planner's README-pass ruling 10 asks the build team to confirm that the demo check stays green through the demo's daily install; the repository cannot show it
+- source: spec-30-27-place-the-owner-approved-readme-pass-of-december-19.md | severity: low | fix-risk: low | footprint: in-story
+- evidence: gh run list (read at code review 2026-12-20): 12 demo-check runs from 2026-12-18T05:23Z to 2026-12-20T06:35Z, all success; whether any fell inside the demo host's daily install is not shown (the install time is on the demo host)
+- 2026-12-20T06:51:42Z status=decision-pending owner=burndown by=cr note=human=Planner or owner: set the demo host's daily install time against the run times, then keep the badge in 04b or not
+
+### DW-874: LogAreaTest's null-issueUid method feeds Api.Log.Shown an entry with no issueUid key, not the JSON null Store.DecisionLog.EntryOf gives it
+- source: spec-30-26-name-the-product-s-issue-behind-each-decision-and-say-what-o.md | severity: low | fix-risk: low | footprint: in-story
+- evidence: Api/Log.cls:62 tests %GetTypeOf("issueUid") = "string"; a check of '= "unassigned" or %IsDefined keeps LogAreaTest.cls:142-145 green while serving "" for a stored null
+- 2026-12-20T10:41:19Z status=wontfix-accepted owner=30-26-name-the-product-s-issue-behind-each-decision-and-say-what-o by=cr note=reopen_if=src/OcuDocket/Api/Log.cls tests issueUid with anything but %GetTypeOf("issueUid") = "string"

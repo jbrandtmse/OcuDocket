@@ -3,7 +3,8 @@ import { join } from 'node:path';
 
 import { Page, expect, test } from '@playwright/test';
 
-import { NAMED, PILL, expectStepTwoLine, freshList, openHome, openMarked, read, resetDir, strings, words } from './guide-route';
+import { noSideways, wordsOnTwoLines } from '../components/stub';
+import { NAMED, PILL, expectStepTwoLine, fill, freshList, openHome, openMarked, read, resetDir, strings, words } from './guide-route';
 import { readSteps, restoreSteps, stackName, writeSteps } from './stack';
 
 // Part 1 of the guide on a served instance, in Chromium, on the production build the stack serves, with the real decisions and
@@ -15,7 +16,8 @@ import { readSteps, restoreSteps, stackName, writeSteps } from './stack';
 // in the page) and it changes nothing else there. It checks, against what it reads from GET /v1/decisions and
 // GET /v1/decisions/<uid>: Part 1's four labels in order; step 1 current with the Fixed line, on two lines at 1024; the one "Next
 // step" pill, on the row with the served stop buying title; no "Open it" and no link on the labels of steps 1 to 3; no sideways
-// scroll at 320 and 375 px, on the home view at step 1 and in the opened decision at step 2 (DW-346); that the header is static at
+// scroll at 320 and 375 px, on the home view at step 1 and in the opened decision at step 2, and on that home view every decision
+// title in whole words and every row's money and chevron inside the window (DW-346); that the header is static at
 // 320 and 375 px, ends inside the page, and with the marked row's center 100 px below the top of the window leaves that point to
 // the row, whose click opens it (DW-652); that there it is under 200 px tall and keeps the as-of readout's words whole (DW-699);
 // that it is sticky at top 0 at 600, 768 and 1024 px after the window scrolls 400 px (DW-652), with its groups not wrapping
@@ -236,6 +238,41 @@ test.describe('Part 1 of the guide on the real decisions and strip API', () => {
     });
   }
 
+  // The line that names the product's issue: every decision the list serves, opened by its address (of the five kinds, those the
+  // stack's steps list), is open and shows the open sentence with the issue uid GET /v1/decisions/<uid> serves, in whole words at
+  // 390 px, with no sideways scroll.
+  test.describe('at 390 px wide', () => {
+    test.use({ viewport: { width: 390, height: 800 } });
+
+    test('every listed decision shows the open issue line with the id the API serves, in whole words', async ({ page }) => {
+      const problems: string[] = [];
+      const list = (await read<{ data: { groups: Array<{ decisions: Array<{ uid: string }> }> } }>(page, 'ocudocket/api/v1/decisions')).data;
+      const uids = list.groups.flatMap((group) => group.decisions.map((row) => row.uid));
+      expect(uids.length).toBeGreaterThan(0);
+      await openHome(page, problems);
+      const kinds = new Set<string>();
+      for (const uid of uids) {
+        const served = (await read<{ data: { kind: string; issueUid: string | null; state: string } }>(page, `ocudocket/api/v1/decisions/${uid}`)).data;
+        kinds.add(served.kind);
+        expect(served.state, uid).toBe('open');
+        expect(typeof served.issueUid === 'string' && served.issueUid !== '', `${uid} is served with an issue uid`).toBe(true);
+        await page.evaluate((hash) => {
+          window.location.hash = hash;
+        }, `#/decisions/${uid}`);
+        const line = page.locator('ocu-decision-detail section.panel > .issue');
+        await expect(line, uid).toHaveCount(1);
+        await expect(line, uid).toHaveText(fill('decision-detail.issue.open', { issue: served.issueUid as string }));
+        await drawn(page);
+        expect(await wordsOnTwoLines(page.locator('ocu-decision-detail')), `${uid} at 390 px`).toEqual([]);
+        expect(await noSideways(page), `${uid} does not scroll sideways`).toBe(true);
+      }
+      // The stack lists the decisions of steps 1 and 2a (stop buying and the shipping rule); each is one of the five kinds.
+      expect(kinds.has('stop-buying'), 'the named decision is listed').toBe(true);
+      for (const kind of kinds) expect(['stop-buying', 'shipping-rule', 'move-suppliers', 'order-short-parts', 'short-today'], kind).toContain(kind);
+      expect(problems).toEqual([]);
+    });
+  });
+
   for (const width of [320, 375]) {
     test.describe(`at ${width} px wide`, () => {
       test.use({ viewport: { width, height: 700 } });
@@ -266,22 +303,11 @@ test.describe('Part 1 of the guide on the real decisions and strip API', () => {
         expect(measured.height, 'the header is short once its groups wrap').toBeLessThan(200);
         await expect(page.locator('ocu-app-header .group.start .readout')).toBeVisible();
         // The as-of readout keeps whole words: no word of its text is drawn on more than one line.
-        const broken = await page.evaluate(() => {
-          const words: string[] = [];
-          const walker = document.createTreeWalker(document.querySelector('ocu-app-header .group.start .readout') as Node, NodeFilter.SHOW_TEXT);
-          for (let node = walker.nextNode(); node !== null; node = walker.nextNode()) {
-            for (const match of (node.textContent ?? '').matchAll(/\S+/g)) {
-              const range = document.createRange();
-              range.setStart(node, match.index ?? 0);
-              range.setEnd(node, (match.index ?? 0) + match[0].length);
-              if (new Set([...range.getClientRects()].map((rect) => Math.round(rect.top))).size > 1) words.push(match[0]);
-            }
-          }
-          return { words, text: ((document.querySelector('ocu-app-header .group.start .readout') as HTMLElement | null)?.innerText ?? '').trim() };
-        });
-        console.log(`readout at ${width}: ${broken.text}`);
-        expect(broken.text).not.toBe('');
-        expect(broken.words).toEqual([]);
+        const readout = page.locator('ocu-app-header .group.start .readout');
+        const text = (await readout.innerText()).trim();
+        console.log(`readout at ${width}: ${text}`);
+        expect(text).not.toBe('');
+        expect(await wordsOnTwoLines(readout)).toEqual([]);
         const row = page.locator('ocu-decision-row', { has: page.locator('ocu-status-pill[data-tone="guide"]') }).locator('button.row');
         // The row's center goes to 100 px below the top of the window, where a header stuck at the top would be, and the point there
         // is read in the same step; the row is put back there if the shell has moved the window since.
@@ -304,13 +330,23 @@ test.describe('Part 1 of the guide on the real decisions and strip API', () => {
         expect(problems).toEqual([]);
       });
 
-      test('the page does not scroll sideways with the guide on at step 1 (DW-346)', async ({ page }) => {
+      test('the page does not scroll sideways and the list reads at phone width with the guide on at step 1 (DW-346)', async ({ page }) => {
         const problems: string[] = [];
         await openHome(page, problems);
         await expect(page.locator('ocu-guide-strip .next-words')).toHaveText(strings['guide-part-one.open.first']);
         await expect(page.locator(PILL)).toHaveCount(1);
         await fits(page);
         expect(words(await page.locator('ocu-guide-strip .next-words').textContent())).toBe(strings['guide-part-one.open.first']);
+        // The list reads at this width: every decision title keeps whole words, and every row's money and chevron end inside the window.
+        const titles = page.locator('ocu-decision-row .title');
+        const count = await titles.count();
+        expect(count).toBeGreaterThan(0);
+        for (let at = 0; at < count; at += 1) expect(await wordsOnTwoLines(titles.nth(at)), `the title of row ${at} at phone width`).toEqual([]);
+        for (const part of ['.money', '.chevron']) {
+          const ends = await page.locator(`ocu-decision-row ${part}`).evaluateAll((nodes) => nodes.map((node) => node.getBoundingClientRect().right));
+          expect(ends.length, part).toBe(count);
+          for (const end of ends) expect(end, `${part} ends inside the window`).toBeLessThanOrEqual(width + 0.5);
+        }
         expect(problems).toEqual([]);
       });
 

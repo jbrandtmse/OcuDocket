@@ -265,17 +265,53 @@ export function guideTerms(): string[] {
   return [...new Set(terms)];
 }
 
-/** The words of the guide and the contest that the page's text holds now, lower case: the contest's three and the guide's, from the catalog. */
-export const guideWords = (page: Page): Promise<string[]> =>
-  page.evaluate(
-    ({ terms }) => {
-      const text = document.body.innerText.replace(/\s+/g, ' ').toLowerCase();
-      return [...['contest', 'readme', 'task'], ...terms].filter((word) => text.includes(word));
-    },
-    { terms: guideTerms() },
-  );
+/** The catalog keys of the four issue sentences: a decision's page open, settled and failed, and a decision's log entry. */
+const ISSUE_KEYS = ['decision-detail.issue.open', 'decision-detail.issue.settled', 'decision-detail.issue.failed', 'log.entry.issue'];
+/** The product's own phrase that ends the issue sentences that hold it, with the period that closes the sentence. */
+const PRODUCT_PHRASE = 'workflow task.';
 
-/** While the guide is hidden: no strip, no task ways and no guide marker, and none of the guide's or the contest's words on the page. */
+/** A line that is one of the four issue sentences with an id of one word (not empty, no space): lower case, as the scan reads the page. */
+const issueSentence = (line: string): boolean =>
+  ISSUE_KEYS.some((key) => {
+    const [before, after] = strings[key].toLowerCase().split('{issue}');
+    return line.length > before.length + after.length && line.startsWith(before) && line.endsWith(after) && !/\s/.test(line.slice(before.length, line.length - after.length));
+  });
+
+/**
+ * The words of the guide and the contest that a page's text holds, lower case: the contest's three and the guide's `terms`. `text` is the
+ * page's text with its whitespace collapsed, lower case; `issueLines` are the texts of its `p.issue` lines in the same form. The product's
+ * phrase "workflow task." is read out of a p.issue line only when that line is one of the four issue sentences, so the sentence's "task"
+ * is not the contest's, once for each such line. Anywhere else, and every other word of such a line, it counts as it did before.
+ */
+export function wordsOnPage(text: string, issueLines: string[], terms: string[]): string[] {
+  let rest = text;
+  // One p.issue line frees one occurrence of its sentence: the same sentence anywhere else on the page keeps its "task".
+  for (const line of issueLines) {
+    const at = issueSentence(line) ? rest.indexOf(line) : -1;
+    if (at >= 0) rest = rest.slice(0, at) + line.split(PRODUCT_PHRASE).join('') + rest.slice(at + line.length);
+  }
+  return [...['contest', 'readme', 'task'], ...terms].filter((word) => rest.includes(word));
+}
+
+/**
+ * The words of the guide and the contest that the page's text holds now, lower case: the contest's three and the guide's, from the catalog.
+ * It reads the page's text and its `p.issue` lines; the product's phrase "workflow task." in an issue sentence is not read (wordsOnPage).
+ */
+export async function guideWords(page: Page): Promise<string[]> {
+  const read = await page.evaluate(() => {
+    const normal = (text: string): string => text.replace(/\s+/g, ' ').trim().toLowerCase();
+    return {
+      text: document.body.innerText.replace(/\s+/g, ' ').toLowerCase(),
+      issueLines: Array.from(document.querySelectorAll<HTMLElement>('p.issue'), (line) => normal(line.innerText)),
+    };
+  });
+  return wordsOnPage(read.text, read.issueLines, guideTerms());
+}
+
+/**
+ * While the guide is hidden: no strip, no task ways and no guide marker, and none of the guide's or the contest's words on the page
+ * (guideWords, which does not read the product's phrase "workflow task." in an issue sentence).
+ */
 export async function expectHidden(page: Page): Promise<void> {
   await expect(page.locator('ocu-guide-strip')).toHaveCount(0);
   await expect(page.locator('ocu-task-ways')).toHaveCount(0);

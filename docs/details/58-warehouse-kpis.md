@@ -6,7 +6,7 @@ Task 4 asks for the warehouse KPIs, each defined over a cube. This part covers t
 
 With the guide on, open "Warehouse dashboard" under "The four tasks" on the home view: task check 4 sets each KPI's figure below beside the figure now.
 
-The same figures are on the IRIS BI dashboard "<!-- definition: step-1-engine calls.dashboard.name -->OcuDocket KPIs<!-- /definition -->". "Dashboards" under "Other views", and the link under the rows of task check 4, open it in a new tab, signed in with the account you use, with no second sign-in.
+The IRIS BI dashboard "<!-- definition: step-1-engine calls.dashboard.name -->OcuDocket KPIs<!-- /definition -->" charts the counts and amounts behind these figures. "Dashboards" under "Other views", and the link under the rows of task check 4, open it in a new tab, signed in with the account you use, with no second sign-in.
 
 ### Stock expiring within 3 weeks
 

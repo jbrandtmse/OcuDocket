@@ -54,6 +54,9 @@
       <ocu-figure-rows [label]="table.label" [hideLabel]="table.hideLabel" [load]="weeksLoad" [reloadOnVersion]="false" [reloadKey]="table" />
     </div>
   }
+  @if (issue(); as line) {
+    <p class="issue type-body">{{ line.key | ocuText: { issue: line.uid } }}</p>
+  }
 </section>
 <fieldset class="options">
   <legend class="options-title"><h2 class="type-display">{{ 'decision-detail.options.title' | ocuText }}</h2></legend>

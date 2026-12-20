@@ -55,7 +55,7 @@ export class GuideStripComponent {
   /** The "Next" words: the line's text with its placeholders filled. */
   protected readonly nextWords = computed(() => this.words(this.guide.nextLine()));
 
-  /** The online demo's field after the "Next" line: the time the list starts fresh, or "Not due"; null when the line has none. */
+  /** The online demo's field after the "Next" line: the time the demo resets, or "10 minutes after a change"; null when the line has none. */
   protected readonly startsFresh = computed(() => {
     if (this.guide.nextLine()?.startsFresh !== true || !this.frame.demo()) return null;
     const at = this.frame.startsFreshAt();

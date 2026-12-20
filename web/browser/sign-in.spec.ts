@@ -3,23 +3,27 @@ import path from 'node:path';
 
 import { BrowserContext, Page, expect, test } from '@playwright/test';
 
-import { repositoryRoot } from '../tools/common.mjs';
+import { wordsOnTwoLines } from '../components/stub';
+import { repositoryRoot, runCi } from '../tools/common.mjs';
 import { apartFromRefusals, watchProblems } from './watch';
 import { DESIGN_PATH, cssRgb as rgb, modeColors, parseFrontMatter } from '../tools/gen-tokens.mjs';
 
 // The sign-in in Chromium against a served screen: what a tab with no token shows and calls, the layout of the sign-in in light
-// and dark, a refusal (the app's own notice and no browser dialog), a good sign-in, a reload and a new tab, sign-out, and the
-// one refresh of a refused token. It reads OCD_SCREEN_URL (the printed address with its trailing slash) and the account in
-// OCD_SCREEN_USER and OCD_SCREEN_PASSWORD, which are never printed. When OCD_SCREEN_REFUSED_USER and OCD_SCREEN_REFUSED_PASSWORD
-// are set, an account that must be refused is tried too. One test (DW-40) checks that the notice above the button is announced: the
-// panel's first region (`ocu-sign-in .panel > ocu-status`) stands before sign-in.json answers and then holds the notice's words as
-// a hidden twin, the notice stands in no live region, and a later refusal is spoken by the same region.
+// and dark, the line under the title that says what OcuDocket is (also at 390 and 600 px), a refusal (the app's own notice and no
+// browser dialog), a good sign-in, a reload and a new tab, sign-out, and the one refresh of a refused token. It reads
+// OCD_SCREEN_URL (the printed address with its trailing slash) and the account in OCD_SCREEN_USER and OCD_SCREEN_PASSWORD, which are
+// never printed. When OCD_SCREEN_REFUSED_USER and OCD_SCREEN_REFUSED_PASSWORD are set, an account that must be refused is tried
+// too. One test (DW-40) checks that the notice above the button is announced: the panel's first region
+// (`ocu-sign-in .panel > ocu-status`) stands before sign-in.json answers and then holds the notice's words as a hidden twin, the
+// notice stands in no live region, and a later refusal is spoken by the same region.
 const address = process.env['OCD_SCREEN_URL'] ?? '';
 const user = process.env['OCD_SCREEN_USER'] ?? '';
 const password = process.env['OCD_SCREEN_PASSWORD'] ?? '';
 const refusedUser = process.env['OCD_SCREEN_REFUSED_USER'] ?? '';
 const refusedPassword = process.env['OCD_SCREEN_REFUSED_PASSWORD'] ?? '';
 const SESSION_KEY = 'ocudocket.session';
+/** The catalogs' words, read from the catalog classes, so that the spec runs in a checkout where the generators have not run. */
+const strings = JSON.parse(runCi(repositoryRoot(process.cwd()), 'catalogs.py', ['dump', repositoryRoot(process.cwd())])) as Record<string, string>;
 
 const design = fs.readFileSync(path.join(repositoryRoot(process.cwd()), DESIGN_PATH), 'utf8');
 const groups = parseFrontMatter(design);
@@ -222,6 +226,59 @@ for (const scheme of ['light', 'dark'] as const) {
       expect(seen.problems).toEqual([]);
     });
   });
+}
+
+// The line that says what OcuDocket is: the element right after the title on a local install and on the demo, in both modes, with the
+// panel's other lines as they were, and in whole words with no sideways scroll at 390 and 600 px.
+for (const scheme of ['light', 'dark'] as const) {
+  for (const demo of [false, true]) {
+    test(`the ${demo ? 'online demo' : 'local'} sign-in says what OcuDocket is right under the title, in ${scheme} mode`, async ({ browser }) => {
+      const mode = scheme === 'light' ? colors.light : colors.dark;
+      const context = await browser.newContext({ colorScheme: scheme });
+      try {
+        const page = await context.newPage();
+        const seen = await watch(page);
+        if (demo) await page.route('**/sign-in.json', (route) => route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ demo: true, name: 'fixture-name', password: 'fixture-secret' }) }));
+        await openAt(page, '#/');
+        const about = page.locator('ocu-sign-in p.about');
+        await expect(about).toHaveCount(1);
+        await expect(about).toHaveText(strings['shell.sign-in.about']);
+        const measured = await about.evaluate((node) => {
+          const style = getComputedStyle(node);
+          const title = document.querySelector('ocu-sign-in h1') as HTMLElement;
+          return { right: title.nextElementSibling === node, color: style.color, size: style.fontSize, weight: style.fontWeight, lineHeight: style.lineHeight, below: node.getBoundingClientRect().top >= title.getBoundingClientRect().bottom };
+        });
+        expect(measured.right, 'the element right after the title').toBe(true);
+        expect(measured.below).toBe(true);
+        expect(measured.color).toBe(rgb(mode['ink']));
+        expect([measured.size, measured.weight, measured.lineHeight]).toEqual([typography['body']['fontSize'], typography['body']['fontWeight'], typography['body']['lineHeight']]);
+        expect(await page.locator('ocu-sign-in p.line').count(), 'the panel keeps its one line').toBe(1);
+        expect(seen.problems).toEqual([]);
+      } finally {
+        await context.close();
+      }
+    });
+  }
+}
+
+for (const width of [390, 600]) {
+  for (const demo of [false, true]) {
+    test(`the ${demo ? 'online demo' : 'local'} sign-in keeps whole words and does not scroll sideways at ${width} px`, async ({ browser }) => {
+      const context = await browser.newContext({ viewport: { width, height: 800 } });
+      try {
+        const page = await context.newPage();
+        const seen = await watch(page);
+        if (demo) await page.route('**/sign-in.json', (route) => route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ demo: true, name: 'fixture-name', password: 'fixture-secret' }) }));
+        await openAt(page, '#/');
+        await expect(page.locator('ocu-sign-in p.about')).toHaveText(strings['shell.sign-in.about']);
+        expect(await wordsOnTwoLines(page.locator('ocu-sign-in'))).toEqual([]);
+        expect(await page.evaluate(() => (document.scrollingElement?.scrollWidth ?? 0) <= document.documentElement.clientWidth)).toBe(true);
+        expect(seen.problems).toEqual([]);
+      } finally {
+        await context.close();
+      }
+    });
+  }
 }
 
 test('the online demo\'s sign-in puts the filled Enter the demo first, and both buttons as wide as the form', async ({ page }) => {

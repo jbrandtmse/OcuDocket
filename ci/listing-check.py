@@ -4,10 +4,12 @@
   python3 ci/listing-check.py <file>
 
 Three checks, one PASS or FAIL line each, and exit 1 on any FAIL (exit 2 on a usage error or an unreadable file):
-  - the file holds the README's TL;DR paragraph (docs/readme/01-tldr.md, the paragraph under its "## TL;DR" heading) word for word:
-    runs of white space count as one space, and nothing else is changed;
+  - the file holds the README's TL;DR (docs/readme/01-tldr.md, the paragraphs under its "## TL;DR" heading) word for word: runs of
+    white space count as one space, and hidden comments (<!-- ... -->, the markers of the TL;DR's figures) are dropped from both
+    texts, so a listing may hold them or not; nothing else is changed;
   - the file holds the demo's address, https://demo.ocudocket.com/;
-  - no bracketed marker is left: no text that starts [AFTER, [CHECK, [Paste or [OWNER (one FAIL line for each, with its line number).
+  - no bracketed marker is left: no text that starts [AFTER, [CHECK, [Paste, [OWNER, [COUNT or [CONFIRM AT RELEASE (one FAIL line for
+    each, with its line number).
 """
 import os
 import re
@@ -15,15 +17,19 @@ import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DEMO = "https://demo.ocudocket.com/"
-MARKERS = ("[AFTER", "[CHECK", "[Paste", "[OWNER")
+MARKERS = ("[AFTER", "[CHECK", "[Paste", "[OWNER", "[COUNT", "[CONFIRM AT RELEASE")
 
 
 def squeeze(text):
     return " ".join(text.split())
 
 
+def drop_comments(text):
+    return re.sub(r"<!--.*?-->", "", text, flags=re.S)
+
+
 def tldr(root):
-    """The README's TL;DR paragraph: the lines under the "## TL;DR" heading up to the next heading, joined."""
+    """The README's TL;DR: the lines under the "## TL;DR" heading up to the next heading, joined, without its hidden comments."""
     with open(os.path.join(root, "docs", "readme", "01-tldr.md"), encoding="utf-8") as handle:
         lines = handle.read().split("\n")
     start = lines.index("## TL;DR") + 1
@@ -32,13 +38,13 @@ def tldr(root):
         if line.startswith("#"):
             break
         found.append(line)
-    return squeeze(" ".join(found))
+    return squeeze(drop_comments(" ".join(found)))
 
 
 def check(text, root=ROOT):
     """The result lines, as (ok, line)."""
     results = []
-    if tldr(root) in squeeze(text):
+    if tldr(root) in squeeze(drop_comments(text)):
         results.append((True, "PASS the listing holds the README's TL;DR word for word"))
     else:
         results.append((False, "FAIL the listing does not hold the README's TL;DR (docs/readme/01-tldr.md) word for word"))

@@ -271,7 +271,7 @@ EOF
       if (cd "$checkout_web" && OCD_SCREEN_URL="$sscreen/" OCD_SCREEN_STACK="$sname" OCD_SCREEN_DEMO=1 node_modules/.bin/playwright test browser/demo.spec.ts) > "$scratch/playwright-demo.raw" 2>&1; then demo_rc=0; else demo_rc=1; fi
       mask_pw < "$scratch/playwright-demo.raw" > "$scratch/playwright-demo.out"
       if [ "$demo_rc" -eq 0 ] && ! grep -q 'skipped' "$scratch/playwright-demo.out" && grep -qE '(^|[^0-9])4 passed' "$scratch/playwright-demo.out"; then
-        pass "$1: demo.spec.ts ran in Chromium and passed: Enter the demo opens ocu-home at #/ with Not due in the header, a press records Demo visitor and the header shows a clock time, task check 2 shows the command with the shared account demo, and after a logout from outside the screen signs in again from sign-in.json"
+        pass "$1: demo.spec.ts ran in Chromium and passed: Enter the demo opens ocu-home at #/ with the line 10 minutes after a change in the header, a press records Demo visitor and the header shows a clock time, task check 2 shows the command with the shared account demo, and after a logout from outside the screen signs in again from sign-in.json"
       else
         fail "$1: demo.spec.ts failed or skipped a test"
         tail -n 40 "$scratch/playwright-demo.out"

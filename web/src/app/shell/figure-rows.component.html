@@ -35,7 +35,7 @@
                     </div>
                   </th>
                 } @else {
-                  <td [class.type-body-strong]="line.row.kind === 'total'" [class.type-body]="line.row.kind !== 'total'" [class.num]="shown.columns[$index]?.numeric">
+                  <td [class.type-body-strong]="line.row.kind === 'total'" [class.type-body]="line.row.kind !== 'total'" [class.num]="shown.columns[$index]?.numeric" [attr.data-label]="cell.text === '' ? null : shown.columns[$index]?.heading || null">
                     <div class="cell">
                       <span class="words">{{ cell.text }}</span>
                     </div>

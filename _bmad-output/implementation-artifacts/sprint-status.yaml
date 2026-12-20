@@ -29,7 +29,7 @@
 # - Dev moves story to 'review', then runs code-review (fresh context, different LLM recommended)
 # - Retrospective appends its action items to action_items; the status view surfaces open ones
 generated: 11-30-2026 12:00
-last_updated: 12-17-2026 17:39
+last_updated: 12-20-2026 14:27
 project: OcuDocket
 project_key: NOKEY
 tracking_system: file-system
@@ -311,6 +311,14 @@ development_status:
   30-21-make-the-minimum-days-cleanup-wait-for-its-analysis-instead: done
   30-22-apply-the-planner-s-last-release-rulings-the-log-s-figure-li: done
   30-23-make-the-after-install-production-update-try-again-when-the: done
+  30-24-take-in-the-published-1-0-1-changes-and-move-the-version-to: done
+  30-25-make-the-home-view-a-decision-s-page-the-confirm-step-and-th: done
+  30-26-name-the-product-s-issue-behind-each-decision-and-say-what-o: done
+  30-27-place-the-owner-approved-readme-pass-of-december-19: done
+  30-28-make-the-iris-bi-dashboard-s-charts-read-honestly: done
+  30-29-use-plainer-header-words-explain-the-recorded-storm-warning: done
+  30-30-bring-the-architecture-page-to-what-1-0-2-ships: done
+  30-31-take-the-readme-s-pictures-from-a-local-stack-of-the-candida: done
   epic-30-retrospective: done
 
   epic-31: done

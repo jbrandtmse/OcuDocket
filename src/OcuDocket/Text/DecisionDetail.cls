@@ -3,6 +3,8 @@
 /// read aloud), the heading of an assumption note and the two pieces of the approval of a settled decision. The title, the deadline,
 /// the figures, the facts, the notes, the option names and reasons, the rows link, the failure sentence and the name of whoever
 /// approved are the API's own words and are not here.
+/// The three sentences that name the product's issue behind a decision (decision-detail.issue.open, .settled and .failed) hold
+/// the issue's uid as the placeholder issue.
 Class OcuDocket.Text.DecisionDetail Extends OcuDocket.Text.Catalog
 {
 
@@ -26,6 +28,9 @@ XData Entries [ MimeType = application/json ]
         "decision-detail.effect.spoken": "{name}: from {before} to {after}",
         "decision-detail.note.heading": "Assumption note",
         "decision-detail.approved.line": "Approved by {who}: {option}.",
+        "decision-detail.issue.open": {"text": "Supply Chain Orchestrator raised this decision as issue {issue}; its analysis holds the decision's options, and Approve answers its workflow task.", "allow": ["issue"]},
+        "decision-detail.issue.settled": {"text": "Supply Chain Orchestrator raised this decision as issue {issue}; its analysis holds the decision's options, and Approve answered its workflow task.", "allow": ["issue"]},
+        "decision-detail.issue.failed": {"text": "Supply Chain Orchestrator raised this decision as issue {issue}.", "allow": ["issue"]},
         "decision-detail.approved.label": "Approved"
     }
 }

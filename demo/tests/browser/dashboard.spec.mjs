@@ -3,7 +3,7 @@ import { writeFileSync } from 'node:fs';
 import { expect, test } from '@playwright/test';
 
 // The dashboard through the demo's proxy, in Chromium: the gate, "Enter the demo", the screen's "Dashboards" entry (a new tab), and
-// then, in that tab, no sign-in form, the six widget titles, the six charts whose values equal the tiles of GET /v1/kpis read with
+// then, in that tab, no sign-in form, the seven widget titles, the seven charts whose values equal the tiles of GET /v1/kpis read with
 // the tab's token, and every request of the tab answered 2xx or 304 with no X-OcuDocket-Proxy header (nothing refused by the
 // allow-list; the one file that the platform has no copy of is the exception named in NO_SUCH_FILE). It reads OCD_DEMO_PROXY_URL
 // (the proxy's address) and DEMO_GATE_PASSWORD (never printed); the instance must have the demo setting on, step 1 on and the gate on. OCD_DEMO_OUTCOME names a file that gets one line for each kind of request the tab
@@ -11,10 +11,12 @@ import { expect, test } from '@playwright/test';
 // tiles follow web/browser/dashboards.spec.ts. OCD_DEMO_BODIES names a file that gets the number of POSTs the tab made to the viewer's broker
 // and the size in bytes of the largest body among them; when OCD_DEMO_CAP_BYTES names the proxy's cap for the broker, the run fails unless
 // that largest body is a quarter of the cap or less; the demo's specs run from a scratch copy of this folder, which holds no other file.
-// After the charts are read, the run clicks in each widget (the charts and the tables) and waits until every broker POST of the tab has
-// its answer: the proxy's rule on the broker must pass every body that the viewer sends for those clicks too, and the run fails unless
+// After the charts are read, the run selects one bar in each of the seven charts, from the chart's own bar positions, and asserts for
+// each widget that the click made the viewer post to its broker with a body that names that widget's query (its cube and query key)
+// and that every one of those POSTs was answered 2xx with no X-OcuDocket-Proxy header. It then clicks a grid of points in each widget
+// and waits until every broker POST of the tab has its answer: the proxy's rule on the broker must pass every body that the viewer sends for those clicks too, and the run fails unless
 // every broker POST carries no query string and the content type application/x-www-form-urlencoded and every query text that a body
-// holds is a whole element set apart by %01.
+// holds, a SELECT or a WITH query counted from its first word, is a whole element set apart by %01.
 const origin = (process.env.OCD_DEMO_PROXY_URL ?? '').replace(/\/$/, '');
 const password = process.env.DEMO_GATE_PASSWORD ?? '';
 const outcome = process.env.OCD_DEMO_OUTCOME ?? '';
@@ -28,7 +30,8 @@ const ENTRY = 'Dashboards';
 const NO_SUCH_FILE = '/csp/sc/none';
 const TITLES = [
   'Stock expiring within 3 weeks',
-  'Expired stock',
+  'Expired stock in lots',
+  'Expired stock in units',
   'Late sales orders',
   'Overdue shipments',
   'Revenue by basket',
@@ -79,42 +82,56 @@ function expectDrawn(charts, label, name, want) {
   expect(drawn(charts, label, name), `the charts draw "${label}" with ${name} as ${want}`).toEqual(drawn(charts, label, name).map(() => want));
 }
 
+/** The half-up tenth of a share, as tenths: the one rounding of the tiles (the Formatter's share). */
+const tenthsOf = (value) => Math.floor(value * 10 + 0.5);
+
 function expectFiguresOfTiles(charts, tiles) {
   expect(charts, 'the viewer holds one chart for each widget').toHaveLength(TITLES.length);
+  const totals = charts.flatMap((chart) => chart.labels.filter((label) => typeof label === 'string' && /^All\b/.test(label)));
+  expect(totals, 'no chart draws a total as a bar').toEqual([]);
   const [, within, onHand] = /^([\d,]+) of ([\d,]+) units/.exec(tiles.OcuExpiringUnits.setting ?? '') ?? [];
   expect(within, 'the expiring tile names its two counts').toBeTruthy();
   expectDrawn(charts, 'Within21', 'Units', count(within));
-  expectDrawn(charts, 'All stock', 'Units', count(onHand));
+  const expiring = charts.find((chart) => placeOf(chart, 'Within21') >= 0 && chart.names.includes('Units') && chart.labels.length > 1);
+  expect(expiring, 'one chart draws the expiring stock by status').toBeDefined();
+  expect(expiring.values[expiring.names.indexOf('Units')].reduce((sum, value) => sum + value, 0), 'the expiring bars add up to the units on hand').toBe(count(onHand));
   const expired = tiles.OcuExpiredUnits;
   const [, lots] = /^([\d,]+) lots?\b/.exec(expired.figure.text) ?? [];
   expect(lots, 'the expired tile names its lots').toBeTruthy();
-  expectDrawn(charts, 'Expired', 'Units', Number(expired.figure.value));
-  expectDrawn(charts, 'Expired', 'Lots', count(lots));
+  const lotsChart = charts.find((chart) => chart.names.length === 1 && chart.names[0] === 'Lots');
+  const unitsChart = charts.find((chart) => chart.names.length === 1 && chart.names[0] === 'Units' && chart.labels.length === 1);
+  expect(lotsChart, 'one chart draws the expired lots alone').toBeDefined();
+  expect(unitsChart, 'one chart draws the expired units alone').toBeDefined();
+  expect([lotsChart.labels, lotsChart.values], 'the lots chart draws the one bar of expired lots').toEqual([['Expired'], [[count(lots)]]]);
+  expect([unitsChart.labels, unitsChart.values], 'the units chart draws the one bar of expired units').toEqual([['Expired'], [[Number(expired.figure.value)]]]);
   expectDrawn(charts, 'Late', 'Orders', Number(tiles.OcuLateSalesOrders.figure.value));
   expectDrawn(charts, 'Overdue', 'Shipments', Number(tiles.OcuOverdueShipments.figure.value));
   const revenue = tiles.OcuOrderedRevenue;
-  expectDrawn(charts, 'All baskets', 'Revenue', Number(revenue.figure.value));
   const baskets = (revenue.definition?.counted ?? '').split('\n').slice(1);
   expect(baskets.length, 'the revenue tile lists its baskets').toBeGreaterThan(0);
   for (const line of baskets) {
     const at = line.lastIndexOf(': $');
     expectDrawn(charts, line.slice(0, at), 'Revenue', count(line.slice(at + 3)));
   }
+  const revenueChart = charts.find((chart) => chart.names.includes('Revenue'));
+  expect(revenueChart, 'one chart draws the revenue').toBeDefined();
+  expect(revenueChart.labels, 'the revenue chart has one bar for each basket and no more').toHaveLength(baskets.length);
+  expect(revenueChart.values[0].reduce((sum, value) => sum + value, 0), 'the basket bars add up to the revenue total').toBeCloseTo(Number(revenue.figure.value), 2);
   const suppliers = tiles.OcuOnTime.rows ?? [];
   expect(suppliers.length, 'the on-time tile lists its suppliers').toBeGreaterThan(0);
-  const chart = charts.find((candidate) => candidate.names.length === 2 && candidate.names.every((name) => name.startsWith('Shipments/')));
-  expect(chart, 'one chart draws the on-time and the delivered shipments of each supplier').toBeDefined();
-  const pairs = suppliers.map((supplier) => {
-    const at = placeOf(chart, supplier.name);
-    return `${supplier.name}: ${at < 0 ? 'no bar' : `${chart.values[0][at]}/${chart.values[1][at]}`}`;
-  });
+  const chart = charts.find((candidate) => candidate.names.length === 1 && candidate.names[0] === 'On-time share (%)');
+  expect(chart, 'one chart draws the on-time share of each supplier, in one series').toBeDefined();
   expect(chart.labels, 'the supplier chart has one category for each supplier of the tile').toHaveLength(suppliers.length);
-  expect(pairs, "each supplier's bars are its tile row's on-time and delivered counts").toEqual(
-    suppliers.map((supplier) => `${supplier.name}: ${supplier.counts.count.value}/${supplier.counts.total.value}`),
-  );
+  for (const supplier of suppliers) {
+    const at = placeOf(chart, supplier.name);
+    expect(at, `the chart has a bar for ${supplier.name}`).toBeGreaterThanOrEqual(0);
+    const bar = chart.values[0][at];
+    expect(Math.abs(bar - (100 * Number(supplier.counts.count.value)) / Number(supplier.counts.total.value)), `${supplier.name}'s bar is 100 x on-time / delivered`).toBeLessThan(1e-9);
+    expect(tenthsOf(bar), `${supplier.name}'s bar shows the tile's share to one decimal`).toBe(Math.round(Number(supplier.counts.share.value) * 10));
+  }
 }
 
-test('the Dashboards entry renders the dashboard through the proxy: no sign-in form, six titles, six charts equal to the tiles, every request 2xx or 304', async ({ browser }) => {
+test('the Dashboards entry renders the dashboard through the proxy: no sign-in form, seven titles, seven charts equal to the tiles, every request 2xx or 304', async ({ browser }) => {
   if (!origin || !password) throw new Error('OCD_DEMO_PROXY_URL and DEMO_GATE_PASSWORD are required');
   const context = await browser.newContext({ ignoreHTTPSErrors: true, viewport: { width: 1024, height: 768 } });
   try {
@@ -136,12 +153,12 @@ test('the Dashboards entry renders the dashboard through the proxy: no sign-in f
       (async () => {
         context.on('page', (opened) => {
           opened.on('response', (response) =>
-            seen.push({ method: response.request().method(), url: response.url(), status: response.status(), proxy: response.headers()['x-ocudocket-proxy'] ?? '' }),
+            seen.push({ request: response.request(), method: response.request().method(), url: response.url(), status: response.status(), proxy: response.headers()['x-ocudocket-proxy'] ?? '' }),
           );
           opened.on('request', (request) => {
             if (request.method() === 'POST' && decodeURIComponent(new URL(request.url()).pathname) === BROKER) {
               sent.push(request.postDataBuffer()?.length ?? 0);
-              shapes.push({ search: new URL(request.url()).search, type: request.headers()['content-type'] ?? '', body: request.postData() ?? '' });
+              shapes.push({ request, search: new URL(request.url()).search, type: request.headers()['content-type'] ?? '', body: request.postData() ?? '' });
             }
           });
         });
@@ -154,7 +171,7 @@ test('the Dashboards entry renders the dashboard through the proxy: no sign-in f
       await expect(tab.getByText(title, { exact: true }).first(), `the widget "${title}" shows`).toBeVisible({ timeout: 90_000 });
     }
     const holding = async () => (await chartsOf(tab).catch(() => [])).filter((chart) => chart.labels.length > 0 && chart.values.some((series) => series.length > 0)).length;
-    await expect.poll(holding, { message: "the viewer's chart components hold the values of six charts", timeout: 90_000 }).toBe(TITLES.length);
+    await expect.poll(holding, { message: "the viewer's chart components hold the values of seven charts", timeout: 90_000 }).toBe(TITLES.length);
     await tab.waitForLoadState('networkidle');
     await tab.waitForTimeout(1500);
     await expect(tab.locator('input[name="IRISPassword"]')).toHaveCount(0);
@@ -165,6 +182,55 @@ test('the Dashboards entry renders the dashboard through the proxy: no sign-in f
     expect(answer.status()).toBe(200);
     const tiles = Object.fromEntries(((await answer.json()).data ?? []).map((tile) => [tile.id, tile]));
     expectFiguresOfTiles(await chartsOf(tab), tiles);
+
+    // One bar selected in each chart: the click goes to the middle of the chart's largest bar by drawn area (the tallest bar of a
+    // column chart, the longest of the on-time chart, whose bars lie across) in the chart's own drawing (an embedded SVG document),
+    // and the viewer must answer it with a broker POST that names this widget's query, answered 2xx and not by the proxy.
+    const beforeBars = shapes.length;
+    const queries = [];
+    for (const [at, title] of TITLES.entries()) {
+      const widget = `$widget_${at + 1}`;
+      const named = await tab.evaluate((id) => {
+        const table = zenPage.getComponentById(`${id}/table`);
+        return `${table.cubeKey}%04${table.queryKey}`;
+      }, widget);
+      queries.push(named);
+      const frame = tab.locator(`[id="${widget}/svgFrame"] object`);
+      await frame.scrollIntoViewIfNeeded();
+      const bar = await tab.evaluate((id) => {
+        const object = document.getElementById(`${id}/svgFrame`).querySelector('object');
+        const origin = object.getBoundingClientRect();
+        const bars = Array.from(object.contentDocument.querySelectorAll('rect.chart-seriesBar')).map((rect) => {
+          const box = rect.getBoundingClientRect();
+          return { x: origin.x + box.x + box.width / 2, y: origin.y + box.y + box.height / 2, width: box.width, height: box.height };
+        });
+        return bars.sort((a, b) => b.width * b.height - a.width * a.height)[0] ?? null;
+      }, widget);
+      expect(bar, `the chart of "${title}" draws a bar to click`).not.toBeNull();
+      expect(Math.min(bar.width, bar.height), `the bar to click in "${title}" has a width and a height`).toBeGreaterThan(0);
+      const first = shapes.length;
+      await tab.mouse.click(bar.x, bar.y);
+      await expect
+        .poll(() => tab.evaluate((id) => zenPage.getComponentById(`${id}/svgChart`).getSelectedItem(), widget), { message: `the click selects a bar of "${title}"`, timeout: 15_000 })
+        .toBeGreaterThanOrEqual(0);
+      await expect
+        .poll(() => shapes.slice(first).filter((s) => s.body.toLowerCase().includes(named.toLowerCase())).length, { message: `the selection in "${title}" makes the viewer post a body that names ${named}`, timeout: 30_000 })
+        .toBeGreaterThan(0);
+      await tab.waitForTimeout(1500);
+    }
+    // The broker POSTs of the bar clicks, each checked against the query its widget had when clicked; a POST sent after this point
+    // is checked with the rest of the tab at the end.
+    const clicked = shapes.slice(beforeBars);
+    await expect
+      .poll(() => clicked.filter((s) => !seen.some((r) => r.request === s.request)).length, { message: 'every broker POST of the bar clicks has its answer', timeout: 30_000 })
+      .toBe(0);
+    for (const [at, title] of TITLES.entries()) {
+      const answers = clicked.filter((s) => s.body.toLowerCase().includes(queries[at].toLowerCase())).map((s) => seen.find((r) => r.request === s.request));
+      expect(
+        answers.map((r) => `${r.status} ${r.proxy}`.trim()).filter((line) => !/^2\d\d$/.test(line)),
+        `every broker POST that names the query of "${title}" is answered 2xx and not by the proxy`,
+      ).toEqual([]);
+    }
 
     // Clicks in every widget: a few points of each widget's area, scrolled into view first.
     const beforeClicks = sent.length;
@@ -202,9 +268,15 @@ test('the Dashboards entry renders the dashboard through the proxy: no sign-in f
     let texts = 0;
     let set = 0;
     for (const { body } of shapes) {
-      for (const hit of body.matchAll(/select%20/gi)) {
+      // A query text starts at its first word: SELECT wherever it stands, WITH when no letter or digit comes before it other than
+      // the %01 before it (so a word that ends in "with" is not a query); the SELECT inside a WITH text is part of the text, which
+      // the position of the text's end skips.
+      let upTo = -1;
+      for (const hit of body.matchAll(/select%20|(?:(?<=%01)|(?<![0-9a-z]))with%20/gi)) {
+        if (hit.index < upTo) continue;
         texts++;
         const end = body.indexOf('%01', hit.index);
+        if (end > 0) upTo = end;
         const closed = end > 0 && !/[&]/.test(body.slice(hit.index, end));
         if (body.slice(hit.index - 3, hit.index) === '%01' && closed) set++;
       }

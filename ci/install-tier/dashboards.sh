@@ -3,7 +3,7 @@
 #         holds step 0 only and stays as it is) at the default as-of date (2026-12-11). Nothing that builds a cube, sends a command or
 #         changes the step list runs on it after its install: only the install's own recompute builds the cubes. It checks that
 #         ci/stack.sh up exits 0 (with its seconds); that GET /v1/status as sam answers 200 with asOf 2026-12-11; that
-#         ci/tier2/dashboards.test.sh in its fresh mode (OCD_DASHBOARDS_FRESH=1) exits 0 (every cell of the six pivots of the
+#         ci/tier2/dashboards.test.sh in its fresh mode (OCD_DASHBOARDS_FRESH=1) exits 0 (every cell of the seven pivots of the
 #         dashboard "OcuDocket KPIs" equals the tile's figure and the engine owner's file, the viewer with the named dashboard answers
 #         200 for sam, and the Analyzer, the Architect, the production configuration and the system pages answer 403); and that
 #         web/browser/dashboards.spec.ts runs in Chromium (OCD_SCREEN_STACK names the stack) and passes only on exit code 0, with the

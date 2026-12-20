@@ -11,11 +11,11 @@ ClassMethod DashboardName() As %String
     Quit ##class(OcuDocket.BI.Dashboards).#Folder _ "/" _ ##class(OcuDocket.Text.Renderer).Render("calls.dashboard.name") _ ".dashboard"
 }
 
-/// The full names of the six pivots, in the order of the widgets, as an array of strings.
+/// The full names of the seven pivots, in the order of the widgets, as an array of strings.
 ClassMethod Names() As %DynamicArray
 {
     Set pivots = []
-    For key = "warehouse.expiring.name", "warehouse.expired.name", "warehouse.late.name", "warehouse.overdue.name", "warehouse.revenue.name", "ontime.kpi.name" {
+    For key = "warehouse.expiring.name", "warehouse.expired.lots-chart", "warehouse.expired.units-chart", "warehouse.late.name", "warehouse.overdue.name", "warehouse.revenue.name", "ontime.kpi.name" {
         Do pivots.%Push(##class(OcuDocket.BI.Dashboards).#Folder _ "/" _ ##class(OcuDocket.Text.Renderer).Render(key) _ ".pivot")
     }
     Quit pivots
@@ -28,9 +28,10 @@ ClassMethod Open(fullName As %String) As %DeepSee.Dashboard.Pivot
     Quit $Select($$$ISOK(sc) && $IsObject(pivot) && pivot.%IsA("%DeepSee.Dashboard.Pivot"): pivot, 1: "")
 }
 
-/// The cells of the pivot as {columns: [label, ...], rows: [{label, values: [value, ...]}, ...]}, or an empty string when the
-/// pivot is missing or its query fails. A column label joins the labels of the column's members, from the most general to the most
-/// specific, with a bar; a value is the cell's raw value as text (an empty cell is an empty text).
+/// The cells of the pivot as {columns: [label, ...], formats: [format, ...], rows: [{label, values: [value, ...]}, ...]}, or an
+/// empty string when the pivot is missing or its query fails. A column label joins the labels of the column's members, from the
+/// most general to the most specific, with a bar; a column's format is the format that the query gives its cells (the FORMAT_STRING
+/// of a calculated member, or an empty text); a value is the cell's raw value as text (an empty cell is an empty text).
 ClassMethod Cells(fullName As %String) As %DynamicObject
 {
     Set pivot = ..Open(fullName)
@@ -39,10 +40,12 @@ ClassMethod Cells(fullName As %String) As %DynamicObject
     Set sc = result.%PrepareMDX(pivot.%GetBaseMDX())
     If $$$ISOK(sc) Set sc = result.%Execute()
     If $$$ISERR(sc) Quit ""
-    Set columns = [], rows = []
+    Set columns = [], formats = [], rows = []
     Set columnCount = result.%GetColumnCount(), rowCount = result.%GetRowCount()
     For column = 1:1:columnCount {
         Do columns.%Push(..Label(result, 1, column))
+        Do result.%GetOrdinalLabel(.labels, 1, column, .format)
+        Do formats.%Push($Get(format))
     }
     For row = 1:1:rowCount {
         Set values = []
@@ -51,7 +54,7 @@ ClassMethod Cells(fullName As %String) As %DynamicObject
         }
         Do rows.%Push({"label":(..Label(result, 2, row)), "values":(values)})
     }
-    Quit {"columns":(columns), "rows":(rows)}
+    Quit {"columns":(columns), "formats":(formats), "rows":(rows)}
 }
 
 /// The label of an item of an axis (1 columns, 2 rows): its member labels from the most general to the most specific, with a bar.

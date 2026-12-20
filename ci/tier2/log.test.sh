@@ -9,6 +9,7 @@
 #   4. Signed in, data holds the five newest first. The whole answer, with the record of the one entry that has it, validates against
 #      listLogEntries (the record is a LogRecord). That entry's record equals the record the sample attached as JSON, its decision is the copy's uid, and the copy
 #      of the decision (no rows, its logEntry the entry's id) validates against SettledDecision (contract/decisions.json). The
+#      entry's issueUid is the copy's, and every other entry's is null. The
 #      by-lines, the failure sentences and the settings strings are those the renderer gives in a session for the Log catalog's keys
 #      (only "Demo visitor" is fixed wording, so no sentence is written out here).
 #      The class is then compiled again, and the entries are the same.
@@ -190,8 +191,12 @@ assert copy["logEntry"] == ids[0], "the copy carries the id of its entry"
 assert copy["chosenOption"] == "cancel", "the chosen option"
 data = json.load(open(folder + "/log.json"))["data"]
 assert data[4]["decision"] == copy["uid"], "the entry names the uid of the decision it settled: %r" % data[4]["decision"]
+assert isinstance(copy["issueUid"], str) and copy["issueUid"], "the copy holds an issue id: %r" % copy["issueUid"]
+assert data[4]["issueUid"] == copy["issueUid"], "the entry serves the issue id of its copy: %r" % data[4]["issueUid"]
+assert [entry["issueUid"] for entry in data[:4]] == [None] * 4, "every other entry serves a null issueUid"
+assert list(data[4])[list(data[4]).index("decision") + 1] == "issueUid", "issueUid stands right after decision"
 ' "$scratch" 2> "$scratch/check.err"; then
-  pass "log: the copy has no rows and carries the id of its entry, and the entry names the copy's decision"
+  pass "log: the copy has no rows and carries the id of its entry, and the entry names the copy's decision and its issue"
 else
   fail "log: the copy is not as written: $(tail -n 1 "$scratch/check.err")"
 fi

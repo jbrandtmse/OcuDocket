@@ -76,7 +76,7 @@ async function press(page: Page, ...events: string[]): Promise<void> {
   for (const event of events) await page.locator(`[data-probe="report-${event}"] button`).click();
 }
 
-/** The time the demo's "List starts fresh" field shows, from the screen's own formatter in the tests' time zone. */
+/** The time the demo's "Demo resets" field shows, from the screen's own formatter in the tests' time zone. */
 const FRESH_TIME = formatInstant('2026-12-11T15:19:00Z', 'time', 'America/New_York') ?? 'no time';
 
 /** The "nothing open" texts as the strip shows them: the local line, the line of an install with no saved copy, and the demo's line with its field's label and time. */

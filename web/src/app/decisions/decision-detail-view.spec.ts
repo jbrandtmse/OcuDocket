@@ -580,3 +580,107 @@ describe('several effects and several notes (QA)', () => {
     expect(all(host, 'ocu-assumption-note')).toHaveLength(6);
   });
 });
+
+// The line that names the product's issue behind the decision: one line in the panel, after the rows and weeks lines, worded for the
+// state, shown only while the decision carries an issue uid as a non-empty string, and outside the approved and failed blocks.
+describe('the issue line', () => {
+  const GUID = 'F83D469A-F507-11F1-97EE-52C4903992DA';
+  const kinds = ['stop-buying', 'shipping-rule', 'move-suppliers', 'order-short-parts', 'short-today'];
+  const lineOf = (host: HTMLElement): HTMLElement[] => all(host, 'section.panel > .issue');
+  const sentence = (key: 'decision-detail.issue.open' | 'decision-detail.issue.settled' | 'decision-detail.issue.failed', issue: string): string => strings[key].replace('{issue}', issue);
+
+  for (const kind of kinds) {
+    it(`reads the open sentence with the id of an open ${kind} decision, after the rows line and before the options`, async () => {
+      const answer = served('open');
+      answer.data.kind = kind;
+      answer.data.issueUid = `${GUID}-${kind}`;
+      api.getDecision.mockImplementation(() => Promise.resolve(structuredClone(answer)));
+      const { host } = await openAt(answer.data.uid, null);
+      const lines = lineOf(host);
+      expect(lines).toHaveLength(1);
+      expect(words(lines[0])).toBe(sentence('decision-detail.issue.open', `${GUID}-${kind}`));
+      expect(lines[0].classList.contains('type-body')).toBe(true);
+      expect(lines[0].previousElementSibling?.classList.contains('rows-line')).toBe(true);
+      expect(lines[0].parentElement?.nextElementSibling?.classList.contains('options')).toBe(true);
+    });
+  }
+
+  it('comes after the rows line and the weeks line when both are served', async () => {
+    const answer = served('withWeeks');
+    answer.data.issueUid = GUID;
+    api.getDecision.mockImplementation(() => Promise.resolve(structuredClone(answer)));
+    const { host } = await openAt(answer.data.uid, null);
+    const order = Array.from(host.querySelectorAll('section.panel > .rows-line, section.panel > .issue')).map((node) => node.className.split(' ')[0]);
+    expect(order).toEqual(['rows-line', 'rows-line', 'issue']);
+  });
+
+  it('reads the settled sentence on a settled decision, outside the approved block', async () => {
+    const { host } = await open('settled');
+    const lines = lineOf(host);
+    expect(lines).toHaveLength(1);
+    expect(words(lines[0])).toBe(sentence('decision-detail.issue.settled', answers.settled.data.issueUid as string));
+    expect(one(host, '.approved').contains(lines[0])).toBe(false);
+  });
+
+  for (const name of ['failed', 'failedProduct'] as const) {
+    it(`reads the failed sentence on the ${name} decision, outside the failed block, which keeps exactly its pill and its sentence`, async () => {
+      const { host } = await open(name);
+      const lines = lineOf(host);
+      expect(lines).toHaveLength(1);
+      expect(words(lines[0])).toBe(sentence('decision-detail.issue.failed', answers[name].data.issueUid as string));
+      const failed = one(host, '.failed');
+      expect(failed.contains(lines[0])).toBe(false);
+      expect(Array.from(failed.children).map((child) => child.tagName.toLowerCase())).toEqual(['ocu-status-pill', 'p']);
+    });
+  }
+
+  for (const name of ['open', 'settled', 'failed'] as const) {
+    for (const missing of [null, ''] as const) {
+      it(`shows no line on the ${name} decision when its issue uid is ${JSON.stringify(missing)}`, async () => {
+        const answer = served(name);
+        answer.data.issueUid = missing;
+        api.getDecision.mockImplementation(() => Promise.resolve(structuredClone(answer)));
+        const { host } = await openAt(answer.data.uid, null);
+        expect(host.querySelector('.issue')).toBeNull();
+      });
+    }
+  }
+
+  // The words as the Contest Planner approved them (U-297), written out here so a change to the catalog line turns this red; the other tests
+  // in this block read the catalog and would follow the change.
+  const wanted = {
+    open: 'Supply Chain Orchestrator raised this decision as issue ' + GUID + "; its analysis holds the decision's options, and Approve answers its workflow task.",
+    settled: 'Supply Chain Orchestrator raised this decision as issue ' + GUID + "; its analysis holds the decision's options, and Approve answered its workflow task.",
+    failed: 'Supply Chain Orchestrator raised this decision as issue ' + GUID + '.',
+  } as const;
+  for (const name of ['open', 'settled', 'failed'] as const) {
+    it(`reads the approved words on the ${name} decision, with the id filled in`, async () => {
+      const answer = served(name);
+      answer.data.issueUid = GUID;
+      api.getDecision.mockImplementation(() => Promise.resolve(structuredClone(answer)));
+      const { host } = await openAt(answer.data.uid, null);
+      expect(words(one(host, '.issue'))).toBe(wanted[name]);
+    });
+
+    // The id is plain text: the line holds no link, and nothing around it is one.
+    it(`holds the id as plain text on the ${name} decision: no link and no control in or around the line`, async () => {
+      const answer = served(name);
+      answer.data.issueUid = GUID;
+      api.getDecision.mockImplementation(() => Promise.resolve(structuredClone(answer)));
+      const { host } = await openAt(answer.data.uid, null);
+      const line = one(host, '.issue');
+      expect(line.querySelector('a, button, [role="link"], [tabindex]')).toBeNull();
+      expect(line.children).toHaveLength(0);
+      expect(line.closest('a')).toBeNull();
+    });
+  }
+
+  it('shows the id as served, with no markup read from it and no placeholder filled twice', async () => {
+    const answer = served('open');
+    answer.data.issueUid = '<b>{issue}</b> 007';
+    api.getDecision.mockImplementation(() => Promise.resolve(structuredClone(answer)));
+    const { host } = await openAt(answer.data.uid, null);
+    expect(words(one(host, '.issue'))).toBe(sentence('decision-detail.issue.open', '<b>{issue}</b> 007'));
+    expect(host.querySelector('.issue b')).toBeNull();
+  });
+});

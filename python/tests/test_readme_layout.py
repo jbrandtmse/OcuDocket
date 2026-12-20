@@ -4,6 +4,7 @@ The README is assembled from docs/readme/*.md in name order (ci/release-tree.sh)
 a link-back line, the README lists them under "More detail", and every Markdown link or image target is an absolute URL under REPO.
 Each check is a function of a root folder that returns what is wrong, as a list of lines. A test runs it on the repository (no
 finding) and on a copy with one change that breaks the rule (a finding). Nothing here starts a stack or reads an instance."""
+import hashlib
 import os
 import re
 import shutil
@@ -17,8 +18,11 @@ BACK = "[Back to the README](" + REPO + "README.md)"
 ORDER = [
     "01-tldr.md",
     "02-screenshots.md",
+    "02a-how-it-uses-supply-chain-orchestrator.md",
     "03-five-minutes-as-sam.md",
     "04-why-i-built-this.md",
+    "04a-how-this-was-built.md",
+    "04b-how-it-was-tested.md",
     "05-bonus-table.md",
     "06-tour.md",
     "07-four-tasks.md",
@@ -30,6 +34,7 @@ ORDER = [
     "35-decisions.md",
     "36-no-undo.md",
     "45-mcp.md",
+    "50-for-developers.md",
     "70-back-test.md",
     "80-second-dataset.md",
     "90-more-detail.md",
@@ -84,7 +89,20 @@ TASK_DOCS = ["51-on-time.md", "52-lots.md", "53-humidity.md", "58-warehouse-kpis
 # The part id is written in two pieces: test_reference_figures reads a whole id as a figure that no source file may state.
 PART = "PART00" + "1"
 NEXT_EXPIRING = 'curl -s -u sam:ocudocket "http://localhost:52773/ocudocket/api/v1/lots/next-expiring?part=' + PART + '"'
-LIMIT_WORDS = 5000
+LIMIT_WORDS = 6200
+# The online demo's check: the badge of "How it was tested" is the image of this workflow and links to it, and the two addresses are
+# the only ones into the repository that need no `blob/main` (a workflow's page and its badge are not files of the tree).
+WORKFLOW = "demo-check.yml"
+ACTIONS = "https://github.com/jbrandtmse/OcuDocket/actions/workflows/" + WORKFLOW
+BADGE = (ACTIONS + "/badge.svg", ACTIONS)
+# The Planner's picture of the Tableau dashboard, and the size under which every linked picture stays.
+TABLEAU_PICTURE = "tableau-late-shipments.png"
+TABLEAU_SHA256 = "723e5efd93ea1b4ec11c9a003162fdcfd90297e778966271ba0f682e17bee047"
+# (QA) The Planner's shortened picture of the issue's options is pinned the same way.
+ISSUE_OPTIONS_PICTURE = "sco-issue-options.png"
+ISSUE_OPTIONS_SHA256 = "b32578f3526dac32998f776cce7e3adcdbd28bc1306dfeff10028e7af35ee2a8"
+PLANNER_PICTURES = {TABLEAU_PICTURE: TABLEAU_SHA256, ISSUE_OPTIONS_PICTURE: ISSUE_OPTIONS_SHA256}
+MAX_PICTURE_BYTES = 1024 * 1024
 # What the release tree generates: a link to it needs no file in the repository.
 GENERATED = ("README.md", "contract/ocudocket-api.json")
 # Never public text: tooling, reference source, build output and the local reports of test runs (web/test-results, ...).
@@ -113,8 +131,10 @@ def heading(root, name):
 
 
 def link_targets(text):
-    """Every Markdown link or image: (is an image, its text, its target)."""
-    return [(match.group(1) == "!", match.group(2), match.group(3)) for match in re.finditer(r"(!?)\[([^\]]*)\]\(([^)\s]*)\)", text)]
+    """Every Markdown link or image: (is an image, its text, its target). A badge, a link whose text is an image, is listed twice, both
+    times as a link: to the image's address (its text cut at the image's bracket) and to the link's target."""
+    found = [(match.group(1) == "!", match.group(2), match.group(3)) for match in re.finditer(r"(!?)\[([^\]]*)\]\(([^)\s]*)\)", text)]
+    return found + [(False, match.group(1), match.group(2)) for match in re.finditer(r"\[(!\[[^\]]*\]\([^)\s]*\))\]\(([^)\s]*)\)", text)]
 
 
 def check_order(root):
@@ -161,6 +181,9 @@ def check_links(root):
             for image, _, target in link_targets(read(root, folder, name)):
                 if not re.match(r"https?://", target):
                     found.append("%s: a relative target: %s" % (label, target))
+                elif target in BADGE:
+                    if not os.path.isfile(os.path.join(root, ".github", "workflows", WORKFLOW)):
+                        found.append("%s: the workflow of the badge does not exist: .github/workflows/%s" % (label, WORKFLOW))
                 elif target.startswith("https://github.com/jbrandtmse/OcuDocket") and not target.startswith(REPO):
                     found.append("%s: a link into the repository without the prefix: %s" % (label, target))
                 elif target.startswith(REPO):
@@ -185,17 +208,34 @@ def check_screens(root):
     return found
 
 
+def linked_pictures(root):
+    """The names under docs/images that any part or detail doc links, as an image or as a link."""
+    prefix, found = REPO + "docs/images/", set()
+    for folder in (README, DETAILS):
+        for name in names(root, folder):
+            for _, _, target in link_targets(read(root, folder, name)):
+                if target.startswith(prefix):
+                    found.add(re.split(r"[?#]", target[len(prefix):])[0])
+    return sorted(found)
+
+
 def check_images(root):
-    """(e) The three screenshots exist and carry the PNG signature."""
+    """(e) Every picture a part or a detail doc links, and the three screenshots, exists, carries the PNG signature and is under 1 MiB;
+    each picture of PLANNER_PICTURES is the Planner's file (its sha256)."""
     found = []
-    for image in IMAGES:
+    for image in sorted(set(linked_pictures(root)) | set(IMAGES) | set(PLANNER_PICTURES)):
         path = os.path.join(root, "docs", "images", image)
         if not os.path.isfile(path):
             found.append("docs/images/%s is missing" % image)
-        else:
-            with open(path, "rb") as handle:
-                if handle.read(8) != b"\x89PNG\r\n\x1a\n":
-                    found.append("docs/images/%s is not a PNG" % image)
+            continue
+        with open(path, "rb") as handle:
+            content = handle.read()
+        if content[:8] != b"\x89PNG\r\n\x1a\n":
+            found.append("docs/images/%s is not a PNG" % image)
+        if len(content) >= MAX_PICTURE_BYTES:
+            found.append("docs/images/%s is 1 MiB or more" % image)
+        if image in PLANNER_PICTURES and hashlib.sha256(content).hexdigest() != PLANNER_PICTURES[image]:
+            found.append("docs/images/%s is not the Planner's file (sha256 %s)" % (image, PLANNER_PICTURES[image]))
     return found
 
 
@@ -342,6 +382,8 @@ def check_api_words(root):
 def copy_of_layout(target):
     copy_of_repository(target)
     shutil.copy(os.path.join(ROOT, ".env.example"), os.path.join(target, ".env.example"))
+    os.makedirs(os.path.join(target, ".github", "workflows"), exist_ok=True)
+    shutil.copy(os.path.join(ROOT, ".github", "workflows", WORKFLOW), os.path.join(target, ".github", "workflows", WORKFLOW))
 
 
 class LayoutTest(CopyAndMutant, unittest.TestCase):
@@ -392,6 +434,16 @@ class LayoutTest(CopyAndMutant, unittest.TestCase):
         self.red(check_links, self.edit(os.path.join(README, "90-more-detail.md"), "docs/details/16-tableau.md", "docs/details/16-tableaux.md"), "16-tableaux.md")
         self.red(check_links, self.edit(os.path.join(README, "90-more-detail.md"), REPO + "docs/details/16-tableau.md", REPO.replace("blob/main", "tree/main") + "docs/details/16-tableau.md"), "without the prefix")
         self.red(check_links, self.edit(os.path.join(README, "02-screenshots.md"), "decision-list.png?raw=true", "decision-list.png"), "?raw=true")
+        # The badge of "How it was tested": its two addresses are the only ones into the repository without `blob/main`.
+        badge = os.path.join(README, "04b-how-it-was-tested.md")
+        self.assertEqual(sum(1 for _, _, target in link_targets(read(self.base, badge)) if target in BADGE), 2)
+        self.red(check_links, self.edit(badge, WORKFLOW, "demo-checks.yml"), "without the prefix")
+        self.red(check_links, self.edit(badge, ACTIONS + ")", ACTIONS + "/runs)"), "without the prefix")
+
+        def no_workflow(root):
+            os.remove(os.path.join(root, ".github", "workflows", WORKFLOW))
+
+        self.red(check_links, no_workflow, "workflow of the badge")
 
     def test_d_the_screenshots_are_the_three_images_with_their_alt_texts(self):
         self.green(check_screens)
@@ -406,8 +458,13 @@ class LayoutTest(CopyAndMutant, unittest.TestCase):
 
         self.red(check_screens, drop)
 
-    def test_e_the_three_png_files_are_png_files(self):
+    def test_e_every_linked_picture_is_a_png_under_one_mebibyte(self):
         self.green(check_images)
+        self.assertEqual(
+            linked_pictures(self.base),
+            ["decision-list.png", "decision-log.png", "decision-options.png", "feed-health-errors.png", "sco-issue-options.png",
+             "sco-order-line-before-after.png", "sco-production-items.png", "tableau-late-shipments.png"],
+        )
 
         def missing(root):
             os.remove(os.path.join(root, "docs", "images", "decision-log.png"))
@@ -419,6 +476,40 @@ class LayoutTest(CopyAndMutant, unittest.TestCase):
                 handle.write(b"not a png")
 
         self.red(check_images, stub, "decision-list.png is not a PNG")
+
+        def missing_linked(root):
+            os.remove(os.path.join(root, "docs", "images", "sco-production-items.png"))
+
+        self.red(check_images, missing_linked, "sco-production-items.png is missing")
+
+        def stub_linked(root):
+            with open(os.path.join(root, "docs", "images", "sco-order-line-before-after.png"), "wb") as handle:
+                handle.write(b"not a png")
+
+        self.red(check_images, stub_linked, "sco-order-line-before-after.png is not a PNG")
+
+        def large(root):
+            with open(os.path.join(root, "docs", "images", "feed-health-errors.png"), "wb") as handle:
+                handle.write(b"\x89PNG\r\n\x1a\n" + b"\0" * MAX_PICTURE_BYTES)
+
+        self.red(check_images, large, "feed-health-errors.png is 1 MiB or more")
+
+        def one_byte(root):
+            path = os.path.join(root, "docs", "images", TABLEAU_PICTURE)
+            with open(path, "rb") as handle:
+                content = bytearray(handle.read())
+            content[-1] ^= 1
+            with open(path, "wb") as handle:
+                handle.write(bytes(content))
+
+        self.red(check_images, one_byte, "not the Planner's file")
+
+        def longer_picture(root):
+            # (QA) The picture before the Planner cut it was longer and still under 1 MiB: any other bytes of the name are red.
+            with open(os.path.join(root, "docs", "images", ISSUE_OPTIONS_PICTURE), "ab") as handle:
+                handle.write(b"\0")
+
+        self.red(check_images, longer_picture, "sco-issue-options.png is not the Planner's file")
 
     def test_f_the_four_tasks_link_their_pages_and_hold_the_command(self):
         self.green(check_four_tasks)
@@ -456,7 +547,7 @@ class LayoutTest(CopyAndMutant, unittest.TestCase):
 
         def long(root):
             with open(os.path.join(root, README, "09-online-demo.md"), "a", encoding="utf-8") as handle:
-                handle.write("\n" + "word " * 600 + "\n")
+                handle.write("\n" + "word " * 2000 + "\n")
 
         self.red(check_words, long, "words")
 

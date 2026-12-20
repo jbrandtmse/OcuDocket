@@ -22,6 +22,7 @@
   @if (recorded()) {
     <p class="source type-body">{{ 'strip.warning.recorded-sample' | ocuText }}</p>
     <ocu-clock-time label="strip.warning.recorded" [instant]="warning().dataTime" />
+    <p class="sample type-body">{{ 'strip.warning.sample' | ocuText }}</p>
   } @else {
     <ocu-clock-time label="strip.warning.weather-source" [instant]="warning().dataTime" />
   }

@@ -13,6 +13,9 @@ import { fill, TextPipe } from '../shell/text.pipe';
  * this order: the sentence of a failed warning, "Starts" over the time of the first fact that carries one, the soft goods block when
  * the answer has it, and the source field (a muted "Recorded sample" line and "Recorded", or "Weather source") over the data's time.
  * The assumption note stands in the note column. Every time goes through the shell's clock helper, and no relative word is drawn.
+ *
+ * A recorded warning ends with one sentence that says it is a sample and not a storm ahead. It is the same in every state: it names
+ * nothing the live forecast holds, so the row makes no call of its own. A live warning has no sentence.
  */
 @Component({
   selector: 'ocu-warning-row',

@@ -1,4 +1,4 @@
-/* A column centered on the canvas that holds one panel: the mark, the title, the fields and the button. */
+/* A column centered on the canvas that holds one panel: the mark, the title, the line under it, the fields and the button. */
 :host {
   display: flex;
   justify-content: center;
@@ -29,6 +29,11 @@
 
 .title {
   margin: 0;
+}
+
+.about {
+  margin: 0;
+  color: var(--color-ink);
 }
 
 .form,

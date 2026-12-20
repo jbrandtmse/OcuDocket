@@ -31,6 +31,8 @@ export interface Instance {
   capturedAt: string | null;
   failing: boolean;
   statusCalls: number;
+  /** The instant the demo starts fresh (an ISO 8601 UTC instant), or null while nothing has changed since the last reset. */
+  startsFreshAt?: string | null;
 }
 
 export function newInstance(overrides: Partial<Instance> = {}): Instance {
@@ -61,7 +63,7 @@ export async function stubInstance(page: Page, instance: Instance): Promise<void
       capturedAt: instance.capturedAt,
       resetNumber: instance.resetNumber,
       restoredAt: null,
-      startsFreshAt: null,
+      startsFreshAt: instance.startsFreshAt ?? null,
       changesStopped: instance.changesStopped,
       serverTime: '2026-12-11T15:00:00Z',
       features: instance.features,
@@ -96,6 +98,44 @@ export const box = (locator: Locator): Promise<Box> =>
   locator.evaluate((element) => {
     const rect = element.getBoundingClientRect();
     return { left: rect.left, top: rect.top, right: rect.right, bottom: rect.bottom, width: rect.width, height: rect.height };
+  });
+
+/** True when the page is no wider than its window, so that it does not scroll sideways. */
+export const noSideways = (page: Page): Promise<boolean> =>
+  page.evaluate(() => (document.scrollingElement?.scrollWidth ?? 0) <= document.documentElement.clientWidth);
+
+/**
+ * The words of the locator's subtree that are drawn on more than one line, so that a word broken inside itself shows. A break right
+ * after a hyphen is a word break and does not count; text inside a visually hidden element (a box of 2 px or less) is skipped.
+ */
+export const wordsOnTwoLines = (locator: Locator): Promise<string[]> =>
+  locator.evaluate((root) => {
+    const hidden = (node: Node): boolean => {
+      for (let element = node.parentElement; element !== null; element = element.parentElement) {
+        const rect = element.getBoundingClientRect();
+        if (rect.width <= 2 && rect.height <= 2 && getComputedStyle(element).overflow !== 'visible') return true;
+        if (element === root) break;
+      }
+      return false;
+    };
+    const words: string[] = [];
+    const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+    for (let node = walker.nextNode(); node !== null; node = walker.nextNode()) {
+      if (hidden(node)) continue;
+      for (const match of (node.textContent ?? '').matchAll(/\S+/g)) {
+        const start = match.index ?? 0;
+        for (const part of match[0].matchAll(/[^-]+-?|-/g)) {
+          const range = document.createRange();
+          range.setStart(node, start + (part.index ?? 0));
+          range.setEnd(node, start + (part.index ?? 0) + part[0].length);
+          if (new Set([...range.getClientRects()].map((rect) => Math.round(rect.top))).size > 1) {
+            words.push(match[0]);
+            break;
+          }
+        }
+      }
+    }
+    return words;
   });
 
 /** The box of every element the locator matches now, read in one pass: it waits for none, so a re-render cannot leave a stale index. */

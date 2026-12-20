@@ -5,7 +5,8 @@
 /// texts, a confirmed job, a failed action and one that was not put back), answers 200 in the envelope with the entries newest first, each with
 /// the by-line, failure sentence and settings strings that the renderer gives for the Log catalog's keys (only "Demo visitor" is
 /// fixed wording, so no sentence is written out here), the instant, the as-of date and the decision uid as written, the record
-/// only on the entry that has one, and a failed entry with no decision. STACK ONLY, NEVER A DEVELOPMENT SLOT: the sample writes entries and test records. The install-time
+/// only on the entry that has one, and a failed entry with no decision; issueUid follows decision, the copy's on the decision entry
+/// and null on every other, also for an entry built in the test whose decision has no issue id. STACK ONLY, NEVER A DEVELOPMENT SLOT: the sample writes entries and test records. The install-time
 /// step list ^OcuDocket.Config("steps") is put back as it was after each test, and the entries the sample wrote are deleted by id.
 Class OcuDocket.Test.Api.LogAreaTest Extends %UnitTest.TestCase
 {
@@ -95,7 +96,7 @@ Method TestADispatchServesTheSampleEntriesNewestFirstWithTheCatalogsTexts()
             Set expected = expected _ $ListBuild(ids.%Get(place))
         }
         Do $$$AssertEquals(order, expected, "newest first")
-        Set keys = "id,at,asOf,asOfText,result,title,choice,effect,figures,byLine,decision"
+        Set keys = "id,at,asOf,asOfText,result,title,choice,effect,figures,byLine,decision,issueUid"
         Set renderer = "OcuDocket.Text.Renderer", formatter = "OcuDocket.Text.Formatter"
         Set who = {"who": "Demo visitor"}
         Set screen = $ClassMethod(renderer, "Render", "log.by.screen", who)
@@ -120,6 +121,9 @@ Method TestADispatchServesTheSampleEntriesNewestFirstWithTheCatalogsTexts()
         Do $$$AssertEquals(decision.decision, sample.copy.uid, "the uid of the decision it settled")
         Do $$$AssertEquals(decision.record.%ToJSON(), sample.record.%ToJSON(), "and its record is served as it came in")
         Do $$$AssertEquals(##class(OcuDocket.Test.Flow.ShapeTest).Keys(decision), keys _ ",record", "with the record key last")
+        Do $$$AssertTrue(sample.copy.issueUid '= "", "the sample's copy holds an issue id, so that a null would show")
+        Do $$$AssertEquals(decision.%GetTypeOf("issueUid") _ "|" _ decision.issueUid, "string|" _ sample.copy.issueUid, "the decision entry carries the id its stored copy holds")
+        Do $$$AssertEquals(stopped.%GetTypeOf("issueUid") _ "|" _ failed.%GetTypeOf("issueUid") _ "|" _ job.%GetTypeOf("issueUid") _ "|" _ setting.%GetTypeOf("issueUid"), "null|null|null|null", "every other entry carries a null issueUid")
         Do $$$AssertNotTrue(job.%IsDefined("record") || setting.%IsDefined("record"), "an entry with no record has no record key")
     } Catch exception {
         Do $$$AssertTrue(0, "the dispatch test raised: " _ $System.Status.GetErrorText(exception.AsStatus()))
@@ -128,6 +132,24 @@ Method TestADispatchServesTheSampleEntriesNewestFirstWithTheCatalogsTexts()
     While each.%GetNext(.place, .id) {
         Do ##class(OcuDocket.Test.Store.DecisionLogTest).Remove(id)
     }
+}
+
+/// A done entry that names a decision whose stored copy holds no issue id is served issueUid as a null, with the key present and
+/// right after decision; one that holds an id is served the id. The entry is built here, so no stored data is involved. It needs
+/// step 2a on, as the log area does: the by-line comes from the log catalog, which is not loaded while step 2a is off.
+Method TestAShownDecisionEntryWithoutAnIssueIdServesANullIssueUid()
+{
+    Set ^OcuDocket.Config("steps") = "0 1 2a"
+    Set entry = {"id": "L-0001", "at": "2026-12-11T14:05:00Z", "asOf": "2026-12-11", "result": "done", "title": "t", "choice": "c", "effect": "e", "figures": [], "who": "Demo visitor", "channel": "screen", "decision": "decision-0001"}
+    Set shown = ##class(OcuDocket.Api.Log).Shown(entry)
+    Do $$$AssertEquals(shown.%GetTypeOf("decision") _ "|" _ shown.%GetTypeOf("issueUid"), "string|null", "no id in the entry, so a null issueUid")
+    Do $$$AssertEquals(##class(OcuDocket.Test.Flow.ShapeTest).Keys(shown), "id,at,asOf,asOfText,result,title,choice,effect,figures,byLine,decision,issueUid", "the key is present, right after decision")
+    Do entry.%Set("issueUid", "issue-0001")
+    Set shown = ##class(OcuDocket.Api.Log).Shown(entry)
+    Do $$$AssertEquals(shown.%GetTypeOf("issueUid") _ "|" _ shown.issueUid, "string|issue-0001", "an id in the entry is served as it is")
+    Do entry.%Set("result", "failed")
+    Set shown = ##class(OcuDocket.Api.Log).Shown(entry)
+    Do $$$AssertEquals(shown.%GetTypeOf("decision") _ "|" _ shown.%GetTypeOf("issueUid"), "null|null", "a failed entry names no decision and carries no issueUid")
 }
 
 }

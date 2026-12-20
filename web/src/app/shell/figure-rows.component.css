@@ -89,6 +89,11 @@ td:last-child {
   min-width: 0;
 }
 
+/* A number never wraps, at any width: an amount or a count stands on one line, and the text columns give the room. */
+td.num .words {
+  white-space: nowrap;
+}
+
 tbody th,
 tbody td {
   border-top: var(--spacing-hairline) solid var(--color-line);
@@ -115,4 +120,80 @@ tr.note-row td {
 
 tr.note-row ocu-assumption-note {
   margin-left: auto;
+}
+
+/* Below 48rem each line of the table is one block: its first cell leads, and every other value follows its column heading, with
+   numbers at the line's end on one line. The head row goes; nothing else is hidden. */
+@media screen and (width < 48rem) {
+  .table,
+  tbody,
+  tr,
+  th,
+  td {
+    display: block;
+  }
+
+  thead {
+    display: none;
+  }
+
+  tbody tr {
+    padding: var(--spacing-12) var(--cell-edge);
+    border-top: var(--spacing-hairline) solid var(--color-line);
+  }
+
+  tbody tr.total {
+    border-top: var(--spacing-hairline) solid var(--color-line-strong);
+  }
+
+  /* The first line has no rule above it, a total line included. */
+  tbody tr:first-child {
+    border-top: 0;
+  }
+
+  tbody tr.note-row {
+    padding-top: 0;
+    border-top: 0;
+  }
+
+  tbody tr th,
+  tbody tr td {
+    padding: 0;
+    border-top: 0;
+  }
+
+  tbody tr.total th,
+  tbody tr.total td {
+    border-top: 0;
+  }
+
+  tbody tr th {
+    font-size: var(--type-body-strong-font-size);
+    font-weight: var(--type-body-strong-font-weight);
+    line-height: var(--type-body-strong-line-height);
+  }
+
+  tbody tr:not(.note-row) td {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--spacing-4) var(--spacing-8);
+    margin-top: var(--spacing-4);
+  }
+
+  tbody tr td[data-label]::before {
+    content: attr(data-label);
+    color: var(--color-ink-muted);
+    font-size: var(--type-label-font-size);
+    font-weight: var(--type-label-font-weight);
+    line-height: var(--type-label-line-height);
+  }
+
+  .cell {
+    min-height: 0;
+  }
+
+  td.num .cell {
+    margin-left: auto;
+  }
 }

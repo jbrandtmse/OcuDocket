@@ -43,10 +43,12 @@ p {
   gap: var(--spacing-8);
 }
 
-/* The effect, its figure lines and the by-line state what was done and by whom: muted, below the option chosen. */
+/* The effect, its figure lines, the by-line and the issue line state what was done, by whom and for which issue: muted, below the
+   option chosen. */
 .effect,
 .figures,
-.by {
+.by,
+.issue {
   color: var(--color-ink-muted);
 }
 

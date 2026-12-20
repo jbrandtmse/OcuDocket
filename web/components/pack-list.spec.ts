@@ -5,9 +5,10 @@ import { Page, expect, test } from '@playwright/test';
 
 import { strings } from '../src/generated/strings';
 import { cssRgb as rgb } from '../tools/gen-tokens.mjs';
+import { readExample } from '../tools/contract-examples.mjs';
 import { SHIP_LINES, WAIT_LINES, packList, packListAnswer } from '../tools/pack-list-fixture.mjs';
 import { serveDist } from '../tools/serve-dist.mjs';
-import { box, boxesOf, contrastOf, designTokens, newInstance, style, stubInstance, watchProblems } from './stub';
+import { box, boxesOf, contrastOf, designTokens, newInstance, style, stubInstance, watchProblems, wordsOnTwoLines } from './stub';
 
 // The pack list in Chromium, in light and in dark, on the log harness of the gallery build (dist-gallery/, address `?log`): the real
 // root component with the log area's real routes and one test route that holds an open pack list in a container of 64 rem. The API is
@@ -38,10 +39,10 @@ test.afterAll(async () => {
 });
 
 /** Stubs the instance with the `log` feature and the log call with the fixture, and opens `address` of the log harness. */
-async function open(page: Page, address: string): Promise<string[]> {
+async function open(page: Page, address: string, served: unknown = answer): Promise<string[]> {
   const problems = watchProblems(page);
   await stubInstance(page, newInstance({ features: ['status', 'log'] }));
-  await page.route('**/ocudocket/api/v1/log', (route) => route.fulfill({ contentType: 'application/json', body: JSON.stringify(answer) }));
+  await page.route('**/ocudocket/api/v1/log', (route) => route.fulfill({ contentType: 'application/json', body: JSON.stringify(served) }));
   await page.goto(`${server.url}?log${address}`);
   await page.evaluate(async () => {
     await document.fonts.ready;
@@ -193,3 +194,52 @@ for (const scheme of ['light', 'dark'] as const) {
     });
   });
 }
+
+// The decision log at phone width: no entry has a word drawn on two lines, and the page does not scroll sideways (a guard: the log
+// stacks below 40rem on its own).
+test.describe('the decision log at phone width', () => {
+  test.use({ viewport: { width: 1024, height: 900 }, timezoneId: 'America/New_York', locale: 'en-US' });
+
+  for (const width of [390, 600]) {
+    test(`phone width ${width}: the log's entries and an opened pack list keep whole words and do not scroll the page sideways`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 900 });
+      const problems = await open(page, '#/log');
+      const control = page.locator('ocu-pack-list button');
+      await control.first().waitFor();
+      await control.click();
+      await expect(page.locator(LINES)).toHaveCount(SHIP_LINES + WAIT_LINES);
+      const entries = page.locator('ocu-log-entry');
+      const count = await entries.count();
+      expect(count).toBeGreaterThan(0);
+      for (let at = 0; at < count; at += 1) expect(await wordsOnTwoLines(entries.nth(at)), `entry ${at} at ${width} px`).toEqual([]);
+      expect(await noOverflow(page)).toBe(true);
+      expect(problems).toEqual([]);
+    });
+  }
+});
+
+// The log entry that names the product's issue, at phone width, with an id of 36 characters: the line is there on that entry only,
+// whole words only (a break after a hyphen is a word break), and the page does not scroll sideways.
+test.describe('the decision log issue line at phone width', () => {
+  test.use({ viewport: { width: 1024, height: 900 }, timezoneId: 'America/New_York', locale: 'en-US' });
+  const GUID = 'F83D469A-F507-11F1-97EE-52C4903992DA';
+
+  for (const width of [390, 600]) {
+    test(`phone width issue ${width}: the log entry's issue line keeps whole words and the page does not scroll sideways`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 900 });
+      const served = readExample('log', 'listLogEntries', 'newest-first') as { data: Array<{ decision: string | null; issueUid: string | null }> };
+      const named = served.data.filter((entry) => entry.decision !== null);
+      expect(named).toHaveLength(1);
+      named[0].issueUid = GUID;
+      const problems = await open(page, '#/log', served);
+      const lines = page.locator('ocu-log-entry .what > .issue');
+      await expect(lines).toHaveCount(1);
+      await expect(lines).toHaveText(strings['log.entry.issue'].replace('{issue}', GUID));
+      const entries = page.locator('ocu-log-entry');
+      const count = await entries.count();
+      for (let at = 0; at < count; at += 1) expect(await wordsOnTwoLines(entries.nth(at)), `entry ${at} at ${width} px`).toEqual([]);
+      expect(await noOverflow(page)).toBe(true);
+      expect(problems).toEqual([]);
+    });
+  }
+});

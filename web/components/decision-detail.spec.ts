@@ -7,7 +7,7 @@ import { strings } from '../src/generated/strings';
 import { cssRgb as rgb } from '../tools/gen-tokens.mjs';
 import { decisionAnswers, decisionLists, pressAnswers, readContract, rowsAnswers } from '../tools/contract-examples.mjs';
 import { serveDist } from '../tools/serve-dist.mjs';
-import { Instance, box, contrastOf, designTokens, newInstance, style, stubInstance, watchProblems } from './stub';
+import { Instance, box, contrastOf, designTokens, newInstance, noSideways, style, stubInstance, watchProblems, wordsOnTwoLines } from './stub';
 
 // The opened decision in Chromium at 1024 by 768, in light and in dark, on the decisions harness of the gallery build (dist-gallery/,
 // address `?decisions`): the real root component with the real route `#/decisions/<uid>`, the decision list in the home slot and the
@@ -1349,3 +1349,234 @@ for (const scheme of ['light', 'dark'] as const) {
     }
   });
 }
+
+// The lines and week tables of a decision's page and the large-amount step at phone width: below 48rem each line of a table stacks
+// with every value after its column heading and no heading over an empty value, and from 768 px, and in print, it is a table with its
+// head row.
+test.describe('the decision page at phone width', () => {
+  test.use({ viewport: { width: 1024, height: 900 }, timezoneId: ZONE, locale: 'en-US' });
+  const linkOf = (page: Page): Locator => page.locator('ocu-decision-detail .rows-line button');
+  /**
+   * The head cells' texts of a lines table, the top rule of its first body line, and for each body line the text, the label and the
+   * display of each cell.
+   */
+  const readTable = (table: Locator) =>
+    table.evaluate((element) => {
+      const headings = Array.from(element.querySelectorAll('thead tr > *')).map((cell) => (cell.textContent ?? '').trim());
+      const lines = Array.from(element.querySelectorAll('tbody tr:not(.note-row)')).map((line) =>
+        Array.from(line.children).map((cell, place) => {
+          const before = getComputedStyle(cell, '::before');
+          const words = cell.querySelector('.words');
+          return {
+            place,
+            heading: headings[place] ?? '',
+            text: (cell.textContent ?? '').trim(),
+            content: before.content,
+            color: before.color,
+            numeric: cell.classList.contains('num'),
+            nowrap: words === null ? '' : getComputedStyle(words).whiteSpace,
+            wordsHeight: words === null ? 0 : words.getBoundingClientRect().height,
+            lineHeight: words === null ? 0 : Number.parseFloat(getComputedStyle(words).lineHeight),
+          };
+        }),
+      );
+      const first = element.querySelector('tbody tr') as Element;
+      return { headings, lines, head: getComputedStyle(element.querySelector('thead') as Element).display, table: getComputedStyle(element).display, firstRule: getComputedStyle(first).borderTopWidth };
+    });
+
+  for (const [name, rows] of [
+    ['open', 'decisionRows'],
+    ['withWeeks', 'wide'],
+  ] as const) {
+    for (const width of [390, 600]) {
+      test(`phone width ${width}: the ${name} decision's opened tables stack each line with every value after its heading, and no word breaks`, async ({ page }) => {
+        await page.setViewportSize({ width, height: 900 });
+        const seen = await open(page, name, { rows });
+        await page.evaluate(() => (window as unknown as { ocuGuide: (on: boolean) => void }).ocuGuide(false));
+        const links = linkOf(page);
+        const count = await links.count();
+        for (let at = 0; at < count; at += 1) await links.nth(at).click();
+        const tables = page.locator('ocu-decision-detail .rows-line table');
+        await expect(tables).toHaveCount(count);
+        await drawn(page);
+        expect.soft(await wordsOnTwoLines(page.locator('ocu-decision-detail')), 'no word of the page on two lines').toEqual([]);
+        expect.soft(await noSideways(page), 'no sideways scroll').toBe(true);
+        let labeled = 0;
+        let numbers = 0;
+        let blanks = 0;
+        for (let at = 0; at < count; at += 1) {
+          const found = await readTable(tables.nth(at));
+          expect(found.head, `table ${at}: the head row is not displayed`).toBe('none');
+          expect(found.table, `table ${at}`).toBe('block');
+          expect(found.lines.length).toBeGreaterThan(0);
+          expect(found.firstRule, `table ${at}: no rule above the first line`).toBe('0px');
+          for (const line of found.lines) {
+            for (const cell of line.slice(1)) {
+              if (cell.text === '') {
+                blanks += 1;
+                expect(['none', 'normal'], `table ${at}, cell ${cell.place}: an empty value has no label`).toContain(cell.content);
+                continue;
+              }
+              if (cell.heading === '') continue;
+              labeled += 1;
+              expect(cell.content, `table ${at}, cell ${cell.place}: the heading is its label`).toBe(`"${cell.heading}"`);
+              expect(cell.color, `table ${at}, cell ${cell.place}: the label is muted`).toBe(rgb(colors.light['ink-muted']));
+              if (cell.numeric) {
+                numbers += 1;
+                expect(cell.nowrap, `table ${at}, cell ${cell.place}: a number stays on one line`).toBe('nowrap');
+                expect(cell.wordsHeight, `table ${at}, cell ${cell.place}: a number stands on one line`).toBeLessThanOrEqual(cell.lineHeight * 1.5);
+              }
+            }
+          }
+        }
+        expect(labeled, 'some value is labeled').toBeGreaterThan(0);
+        expect(numbers, 'some number is checked').toBeGreaterThan(0);
+        if (name === 'withWeeks') expect(blanks, 'some empty value is checked').toBeGreaterThan(0);
+        if (name === 'open') {
+          await pressApprove(page);
+          await expect(step(page)).toBeVisible();
+          await drawn(page);
+          expect(await wordsOnTwoLines(step(page)), 'no word of the step on two lines').toEqual([]);
+          expect(await noSideways(page), 'no sideways scroll with the step').toBe(true);
+        }
+        expect(seen.problems).toEqual([]);
+      });
+    }
+  }
+
+  for (const width of [768, 1366]) {
+    test(`phone width pin ${width}: an opened lines table is a table with its head row and no label`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 900 });
+      const seen = await open(page, 'open');
+      await linkOf(page).first().click();
+      const table = page.locator('ocu-decision-detail .rows-line table');
+      await expect(table).toHaveCount(1);
+      const found = await readTable(table);
+      expect(found.table).toBe('table');
+      expect(found.head).toBe('table-header-group');
+      expect(found.lines.length).toBeGreaterThan(0);
+      for (const line of found.lines) for (const cell of line) expect(['none', 'normal'], `cell ${cell.place} has no label`).toContain(cell.content);
+      expect(seen.problems).toEqual([]);
+    });
+  }
+
+  // From 768 px a number never wraps: each amount and count of an opened lines table stands on one line, the table stays inside its
+  // box (which clips) and the page does not scroll sideways. `wide` is the seven-column table of long texts.
+  for (const width of [768, 1024, 1366]) {
+    for (const rows of ['decisionRows', 'wide'] as const) {
+      test(`lines one line ${width}: the ${rows} lines' amounts and counts stand on one line, inside their box, with no sideways scroll`, async ({ page }) => {
+        await page.setViewportSize({ width, height: 900 });
+        const seen = await open(page, 'open', { rows });
+        await page.evaluate(() => (window as unknown as { ocuGuide: (on: boolean) => void }).ocuGuide(false));
+        await linkOf(page).first().click();
+        const table = page.locator('ocu-decision-detail .rows-line table');
+        await expect(table).toHaveCount(1);
+        await drawn(page);
+        const found = await readTable(table);
+        expect(found.table).toBe('table');
+        let numbers = 0;
+        for (const line of found.lines) {
+          for (const cell of line) {
+            if (!cell.numeric || cell.text === '') continue;
+            numbers += 1;
+            expect.soft(cell.wordsHeight, `cell ${cell.place} (${cell.text}): a number stands on one line`).toBeLessThanOrEqual(cell.lineHeight * 1.5);
+            expect.soft(cell.nowrap, `cell ${cell.place} (${cell.text}): a number is not allowed to wrap`).toBe('nowrap');
+          }
+        }
+        expect(numbers, 'some number is checked').toBeGreaterThan(0);
+        const fit = await table.evaluate((element) => {
+          const outer = (element.closest('.box') as Element).getBoundingClientRect();
+          const inner = element.getBoundingClientRect();
+          return { overhang: inner.right - outer.right, clipped: (element.closest('.box') as HTMLElement).scrollWidth - (element.closest('.box') as HTMLElement).clientWidth };
+        });
+        expect(fit.overhang, 'the table ends inside its box').toBeLessThanOrEqual(0.5);
+        expect(fit.clipped, 'nothing of the table is clipped').toBeLessThanOrEqual(0);
+        expect(await noSideways(page), 'no sideways scroll').toBe(true);
+        expect(seen.problems).toEqual([]);
+      });
+    }
+  }
+
+  // The same for both tables of a decision that has a week table, and for the seven-column table printed on a page about 720 px wide.
+  const numbersFit = async (page: Page, count: number): Promise<void> => {
+    const tables = page.locator('ocu-decision-detail .rows-line table');
+    await expect(tables).toHaveCount(count);
+    await drawn(page);
+    for (let place = 0; place < count; place += 1) {
+      const found = await readTable(tables.nth(place));
+      const numbers = found.lines.flat().filter((cell) => cell.numeric && cell.text !== '');
+      expect(numbers.length, `table ${place}: some number is checked`).toBeGreaterThan(0);
+      for (const cell of numbers) expect.soft(cell.wordsHeight, `table ${place}, cell ${cell.place} (${cell.text}): one line`).toBeLessThanOrEqual(cell.lineHeight * 1.5);
+      const fit = await tables.nth(place).evaluate((element) => {
+        const outer = element.closest('.box') as HTMLElement;
+        return { overhang: element.getBoundingClientRect().right - outer.getBoundingClientRect().right, clipped: outer.scrollWidth - outer.clientWidth };
+      });
+      expect(fit.overhang, `table ${place} ends inside its box`).toBeLessThanOrEqual(0.5);
+      expect(fit.clipped, `nothing of table ${place} is clipped`).toBeLessThanOrEqual(0);
+    }
+  };
+  for (const width of [768, 1024, 1366]) {
+    test(`lines one line ${width}: the lines and the week table of a decision with weeks keep each number on one line, inside their boxes`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 900 });
+      const seen = await open(page, 'withWeeks');
+      await page.evaluate(() => (window as unknown as { ocuGuide: (on: boolean) => void }).ocuGuide(false));
+      await linkOf(page).nth(0).click();
+      await linkOf(page).nth(1).click();
+      await numbersFit(page, 2);
+      expect(await noSideways(page), 'no sideways scroll').toBe(true);
+      expect(seen.problems).toEqual([]);
+    });
+  }
+  test('lines one line print: the seven-column lines printed on a page about 720 px wide keep each number on one line, inside the box', async ({ page }) => {
+    await page.setViewportSize({ width: 720, height: 900 });
+    const seen = await open(page, 'open', { rows: 'wide' });
+    await linkOf(page).first().click();
+    await page.emulateMedia({ media: 'print' });
+    await numbersFit(page, 1);
+    expect(seen.problems).toEqual([]);
+  });
+
+  test('phone width print: an opened lines table printed from a 600 px window is a table with its head row', async ({ page }) => {
+    await page.setViewportSize({ width: 600, height: 900 });
+    const seen = await open(page, 'open');
+    await linkOf(page).first().click();
+    const table = page.locator('ocu-decision-detail .rows-line table');
+    await expect(table).toHaveCount(1);
+    await page.emulateMedia({ media: 'print' });
+    await drawn(page);
+    const found = await readTable(table);
+    expect(found.table).toBe('table');
+    expect(found.head).toBe('table-header-group');
+    expect(seen.problems).toEqual([]);
+  });
+});
+
+// The line that names the product's issue, at phone width, with an id of 36 characters in the shape a real instance serves: the
+// line is there once, whole words only (a break after a hyphen is a word break), and the page does not scroll sideways.
+test.describe('the decision page issue line at phone width', () => {
+  test.use({ viewport: { width: 1024, height: 900 }, timezoneId: ZONE, locale: 'en-US' });
+  const GUID = 'F83D469A-F507-11F1-97EE-52C4903992DA';
+  const keys = { open: 'decision-detail.issue.open', settled: 'decision-detail.issue.settled', failed: 'decision-detail.issue.failed' } as const;
+
+  for (const name of ['open', 'settled', 'failed'] as const) {
+    for (const width of [390, 600]) {
+      test(`phone width issue ${width}: the ${name} decision's issue line keeps whole words and the page does not scroll sideways`, async ({ page }) => {
+        await page.setViewportSize({ width, height: 900 });
+        const answer = structuredClone(answers[name]);
+        (answer.data as { issueUid: string | null }).issueUid = GUID;
+        const seen = await open(page, name, { answer });
+        const line = page.locator('ocu-decision-detail section.panel > .issue');
+        await expect(line).toHaveCount(1);
+        await expect(line).toHaveText(strings[keys[name]].replace('{issue}', GUID));
+        expect.soft(await wordsOnTwoLines(page.locator('ocu-decision-detail')), 'no word of the page on two lines').toEqual([]);
+        expect.soft(await noSideways(page), 'no sideways scroll').toBe(true);
+        const inside = await line.evaluate((element) => {
+          const rect = element.getBoundingClientRect();
+          return rect.left >= 0 && rect.right <= document.documentElement.clientWidth && element.scrollWidth <= element.clientWidth;
+        });
+        expect(inside, 'the line stays inside the window').toBe(true);
+        expect(seen.problems).toEqual([]);
+      });
+    }
+  }
+});

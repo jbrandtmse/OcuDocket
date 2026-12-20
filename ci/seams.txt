@@ -370,6 +370,7 @@ step-2a-calls	contract/log.json	required effect
 step-2a-calls	contract/log.json	required figures
 step-2a-calls	contract/log.json	required byLine
 step-2a-calls	contract/log.json	required decision
+step-2a-calls	contract/log.json	required issueUid
 step-2a-calls	contract/settings.json	required id
 step-2a-calls	contract/settings.json	required name
 step-2a-calls	contract/settings.json	required value

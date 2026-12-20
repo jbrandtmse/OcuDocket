@@ -1,8 +1,9 @@
 /// The decision log area (contract/log.json). GET /v1/log serves every entry of the log, newest first, in the envelope, with no
 /// paging. An entry is served as Store.DecisionLog.Entries holds it, with what is worked out at the read: asOfText from the
 /// formatter, byLine from the Log catalog, and, for an entry that was not done (failed or not put back), the catalog's failure
-/// sentence for its effect, no figures and no decision. The record that a plan attached is served under record, as stored, only
-/// for an entry that has one.
+/// sentence for its effect, no figures and no decision. An entry that names its decision is served the uid of the product's issue
+/// behind it (issueUid, right after decision), the one its stored copy holds, and every other entry null. The record that a plan
+/// attached is served under record, as stored, only for an entry that has one.
 Class OcuDocket.Api.Log Extends OcuDocket.Api.Area
 {
 
@@ -58,8 +59,14 @@ ClassMethod Shown(entry As %DynamicObject) As %DynamicObject
     Do shown.%Set("byLine", ##class(OcuDocket.Text.Renderer).Render("log.by." _ $Case(entry.channel, "screen": "screen", "mcp": "mcp", : "api"), who), "string")
     If done && (entry.%GetTypeOf("decision") = "string") {
         Do shown.%Set("decision", entry.decision, "string")
+        If entry.%GetTypeOf("issueUid") = "string" {
+            Do shown.%Set("issueUid", entry.issueUid, "string")
+        } Else {
+            Do shown.%Set("issueUid", "", "null")
+        }
     } Else {
         Do shown.%Set("decision", "", "null")
+        Do shown.%Set("issueUid", "", "null")
     }
     If entry.%IsDefined("record") Do shown.%Set("record", entry.record)
     Quit shown

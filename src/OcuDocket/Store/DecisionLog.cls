@@ -160,8 +160,9 @@ ClassMethod CopyOf(entry As %DynamicObject, context As OcuDocket.Core.Context, a
 }
 
 /// Every entry as stored, newest first (by number, descending), read through the number index so that the caller needs no SQL
-/// privilege. Each holds id, at, asOf, who, channel, title, choice, effect, figures, result and decision (JSON null when empty), and
-/// record only when the entry has one.
+/// privilege. Each holds id, at, asOf, who, channel, title, choice, effect, figures, result, decision (JSON null when empty) and
+/// issueUid (the issueUid of the stored copy when it holds one as a non-empty string, else JSON null), and record only when the
+/// entry has one.
 ClassMethod Entries() As %DynamicArray
 {
     Set list = []
@@ -208,6 +209,16 @@ ClassMethod EntryOf(row As OcuDocket.Store.DecisionLog) As %DynamicObject [ Priv
         Do entry.%Set("decision", "", "null")
     } Else {
         Do entry.%Set("decision", row.Decision, "string")
+    }
+    Set issue = ""
+    If row.Copy.Size > 0 {
+        Set copy = ..ObjectOf(row.Copy)
+        If copy.%GetTypeOf("issueUid") = "string" Set issue = copy.issueUid
+    }
+    If issue = "" {
+        Do entry.%Set("issueUid", "", "null")
+    } Else {
+        Do entry.%Set("issueUid", issue, "string")
     }
     If row.Record.Size > 0 Do entry.%Set("record", ..ObjectOf(row.Record))
     Quit entry

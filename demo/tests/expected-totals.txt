@@ -15,7 +15,7 @@ host-check.test.sh stopped 16
 host-check.test.sh daily 34
 host-check.test.sh fallback 19
 host-check.test.sh outside 19
-proxy.test.sh all 740
+proxy.test.sh all 742
 release.test.sh shipped 11
 release.test.sh demo 20
 route.test.sh route 20

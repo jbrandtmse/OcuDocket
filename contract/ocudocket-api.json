@@ -976,6 +976,17 @@
           "id": {
             "type": "string"
           },
+          "issueUid": {
+            "description": "The uid of the product's issue behind the settled decision the entry opens; null for an entry that has none.",
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "record": {
             "$ref": "#/components/schemas/LogRecord"
           },
@@ -1001,7 +1012,8 @@
           "effect",
           "figures",
           "byLine",
-          "decision"
+          "decision",
+          "issueUid"
         ],
         "type": "object"
       },
@@ -2320,7 +2332,7 @@
   "info": {
     "description": "The calls every area shares: the platform's three sign-in calls, the envelope, the error shape and the channel header.",
     "title": "OcuDocket API",
-    "version": "1.0.1"
+    "version": "1.0.2"
   },
   "openapi": "3.1.0",
   "paths": {
@@ -3707,6 +3719,7 @@
                             }
                           ],
                           "id": "log-0006",
+                          "issueUid": null,
                           "result": "done",
                           "title": "Minimum days"
                         },
@@ -3732,6 +3745,7 @@
                             }
                           ],
                           "id": "log-0005",
+                          "issueUid": null,
                           "result": "done",
                           "title": "Remove expired stock"
                         },
@@ -3745,6 +3759,7 @@
                           "effect": "Nothing was changed.",
                           "figures": [],
                           "id": "log-0003",
+                          "issueUid": "issue-0002",
                           "result": "done",
                           "title": "Keep or relax the 3-week shipping rule"
                         },
@@ -3758,6 +3773,7 @@
                           "effect": "The action failed. Nothing was changed.",
                           "figures": [],
                           "id": "log-0002",
+                          "issueUid": null,
                           "result": "not-done",
                           "title": "Stop buying parts that are already covered"
                         }
@@ -3782,6 +3798,7 @@
                           "effect": "Two lines ship and one waits.",
                           "figures": [],
                           "id": "log-0007",
+                          "issueUid": null,
                           "record": {
                             "other": 1,
                             "packList": {

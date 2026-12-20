@@ -11,7 +11,7 @@
 #   source. A loop in the background of this script acts as cron: `bash demo/host-check.sh` of the stack's folder every 10 s, from another
 #   folder with only PATH and HOME set. demo/tests/browser/route.spec.mjs runs the route: the gate, "Enter the demo", stop buying, Approve and
 #   Agree, the log's newest entry, and the reset with the tab open (the short page for a reload, the tab back and signed in, banner 2
-#   once, "Not due", the rows equal the expected count). One ROUTE line prints the seconds from the press to the first short page and from
+#   once, "10 minutes after a change", the rows equal the expected count). One ROUTE line prints the seconds from the press to the first short page and from
 #   there to the tab's return. Then the loop ends and demo/outside-check.py --insecure --no-superset exits 0 with PASS task-checks (4 task
 #   checks), PASS decisions (2 expected) and PASS reading, and prints nothing of the gate password, the cookie or the shared password.
 # presses: the same stack; demo/tests/browser/race.spec.mjs (two browsers agree together on stop-buying: one applied, one refused, one log
