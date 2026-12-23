@@ -1,8 +1,13 @@
 ## MCP server
 
-OcuDocket has an optional MCP server, so that an MCP client can read the decision list and approve a decision. Its six tools are the decision list, one decision, the next-expiring lot for a part, the on-time share by supplier, the storm warning, and Approve. Each tool calls OcuDocket's API, so the client gets the same decisions, order and figures as Sam's screen. The tools that read return the API's answer as JSON, except that the on-time share tool keeps only the on-time share by supplier. The Approve tool applies nothing unless the request names one of the decision's options and repeats its amount (null for an option with no amount); when OcuDocket refuses the press because the decision is no longer open, the tool also returns the current decision list.
+OcuDocket has an optional MCP server, so that an MCP client can read the decision list and approve a decision. Its six tools are the decision list, one decision, the next-expiring lot for a part, the on-time share by supplier, the storm warning, and Approve. Each tool calls OcuDocket's API, so the client gets the same decisions, order and figures as Sam's screen. It runs on your own machine. The install does not start it, and the IPM package does not install it.
 
-The MCP server runs on your own machine and needs Node.js 26 and Python 3 there. The install does not start it, and the IPM package does not install it. It signs in to a running install of OcuDocket with an account of that install, which it reads from three environment variables:
+<details>
+<summary>What the tools return, and how to set the MCP server up</summary>
+
+The tools that read return the API's answer as JSON, except that the on-time share tool keeps only the on-time share by supplier. The Approve tool applies nothing unless the request names one of the decision's options and repeats its amount (null for an option with no amount); when OcuDocket refuses the press because the decision is no longer open, the tool also returns the current decision list.
+
+The MCP server needs Node.js 26 and Python 3 on your machine. It signs in to a running install of OcuDocket with an account of that install, which it reads from three environment variables:
 
 - `OCUDOCKET_MCP_URL`: the address of the install, for example `http://localhost:52773`.
 - `OCUDOCKET_MCP_USER`: the account's name, for example `sam`.
@@ -43,3 +48,5 @@ Each run also brings the API client that the MCP server uses up to date with the
 3. Start the client again. It lists the six tools of the MCP server.
 
 Keep the password in your client's own configuration on your machine, and do not commit it.
+
+</details>

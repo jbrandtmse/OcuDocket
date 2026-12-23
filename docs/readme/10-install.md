@@ -16,13 +16,22 @@ Then run this in the repository's folder:
 ./install.sh
 ```
 
-The script checks that Docker runs, picks a free host port once (52773, or the next free one) and pins it in `.env`, starts OcuDocket, waits until it is healthy and prints the address, for example `http://localhost:52773/ocudocket/`. The first start restarts the container once, on purpose; the script keeps waiting.
+The script checks that Docker runs, picks a free host port once (52773, or the next free one) and pins it in `.env`, starts OcuDocket, waits until it is healthy and prints the address, for example `http://localhost:52773/ocudocket/`. The first start restarts the container once, on purpose; the script keeps waiting. The ports are published on 127.0.0.1, so the address opens on the machine that runs Docker; from another machine, use an SSH tunnel to the port.
 
 With the images already there, the command took between 2 min 18 s and 3 min 7 s in four installs on clean GitHub-hosted runners, on Linux x86_64 and arm64 ([the records of those installs](https://github.com/jbrandtmse/OcuDocket/blob/main/docs/details/41-tested-on.md)).
 
+On a machine without the two images, the install also fetches them, which took between 1 min 1 s and 1 min 37 s more on those runners. During development OcuDocket was also installed on a Mac with Apple Silicon. That install is not among the recorded ones. Windows through WSL 2 is not tested.
+
+Sign in with the account `sam` and the password `ocudocket`.
+
+The script also builds and starts Apache Superset. The four tasks and the Bonus Table do not rest on it, so for a quick look you can install without it: see the options.
+
+<details>
+<summary>Options: install without Superset, another account, port or as-of date, and the weather feed</summary>
+
 `./install.sh` also builds and starts Apache Superset, on a second host port, after it has started OcuDocket. If Superset cannot be built or does not become healthy, the script still prints OcuDocket's address and OcuDocket runs, but the script ends with exit code 1. To install without Superset, put the line `COMPOSE_PROFILES=` in `.env` before the first install. See [Superset](https://github.com/jbrandtmse/OcuDocket/blob/main/docs/details/15-superset.md).
 
-Sign in with the account `sam` and the password `ocudocket`. To use another account name, password, as-of date or port, create a file named `.env` in the repository's folder before you install, with the lines you want to change:
+To use another account name, password, as-of date or port, create a file named `.env` in the repository's folder before you install, with the lines you want to change:
 
 ```text
 OCUDOCKET_USER=sam
@@ -37,7 +46,7 @@ An install with a later as-of date works from the same data: the dataset cannot 
 
 OcuDocket's live weather feed asks the US National Weather Service for the warehouse's forecast and latest readings every 10 minutes by default. To install without it, put the line `OCUDOCKET_WEATHER_SOURCE=` in `.env` before you install; the feed then makes no call.
 
-Windows through WSL 2 is not tested.
+</details>
 
 ### With no bash
 

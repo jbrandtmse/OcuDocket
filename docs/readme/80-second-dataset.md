@@ -2,6 +2,9 @@
 
 The repository holds a second dataset in `data/second/`. The dataset generator made it from seed `1` with the snapshot date `2026-12-11`. It has the same catalog of parts, baskets, recipes and suppliers as the supplied dataset, with its own orders, stock, shipments, demand, prices and dates. Its figures, worked by the same rules, are in `expected/second/2026-12-11/`. Its expected figures were checked against the CSV files: most by an independent recompute, and the week-by-week simulation's results by a review.
 
+<details>
+<summary>Install with the second dataset, or generate a dataset</summary>
+
 ### Install with it
 
 The second dataset installs by one setting. Put this line in a file named `.env` in the repository's folder before the first install:
@@ -45,3 +48,5 @@ docker compose cp iris:/tmp/ocudocket-generated/1-2026-12-11/. generated-1
 ```
 
 The first line prints the folder the instance wrote and the number of rows in each file. The second copies the files of that folder out of the container into `generated-1`, which is then byte for byte `data/second/`; run again, it writes the same files over them.
+
+</details>

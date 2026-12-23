@@ -35,6 +35,13 @@ zpm "load /tmp/ocudocket"
 
 The install needs internet access to github.com: it fetches the dataset's files at a pinned commit and checks each file's SHA-256 before it loads anything.
 
+The install ends before OcuDocket is ready: one last step runs in the background after `zpm` returns, and until it has passed, every press is refused and changes nothing. To see whether it has passed, run `Write ##class(OcuDocket.Core.SavedCopy).IsReady()` in the `SC` namespace: it prints 1 once it has, and 0 while it has not. If it keeps printing 0, the install did not finish: install again on a clean instance of the image. `zw ^OcuDocket.Config("afterInstall")` shows `passed` or `failed` and the step's lines; after a failed step, install again on a clean instance of the image. Once it has passed, open `/ocudocket/` on the instance's web server, for example `http://localhost:52773/ocudocket/`, and sign in with the account `sam` and the password `ocudocket`.
+
+The IPM install has no saved copy and no reset. To start again, install on a clean instance of the image. The MCP server is a separate, optional piece that this package does not install.
+
+<details>
+<summary>What the install loads and checks, its stop messages, and the weather feed</summary>
+
 The install loads the supplied dataset and the bill of materials, and checks every row count against the dataset's manifest. The terminal shows one line starting with `CHECK` for each of the 17 tables that matches. It compares the reference figures before it reports done: it works out each figure that the files under `expected/` give for the dataset and the as-of date, and the terminal shows one more line starting with `CHECK` for each figure that matches.
 
 On an instance that already holds the supplied dataset, or its main tables without the bill of materials, it loads only what is missing and replaces or deletes nothing. For example, if the product's own loader filled the main tables but not the bill of materials, it loads the bill of materials only.
@@ -49,10 +56,6 @@ If a file cannot be fetched, or differs from the manifest, the install stops wit
 
 A figure that differs from the files under `expected/` stops the install with a message that names the first figure that differs and says to install on a clean instance of the required image. An instance that held data before the install, with no reference figures to compare it with, stops in the same way.
 
-The install ends before OcuDocket is ready: one last step runs in the background after `zpm` returns, and until it has passed, every press is refused and changes nothing. To see whether it has passed, run `Write ##class(OcuDocket.Core.SavedCopy).IsReady()` in the `SC` namespace: it prints 1 once it has, and 0 while it has not. If it keeps printing 0, the install did not finish: install again on a clean instance of the image. `zw ^OcuDocket.Config("afterInstall")` shows `passed` or `failed` and the step's lines; after a failed step, install again on a clean instance of the image. Once it has passed, open `/ocudocket/` on the instance's web server, for example `http://localhost:52773/ocudocket/`, and sign in with the account `sam` and the password `ocudocket`.
-
 Once OcuDocket is ready, its live weather feed asks the US National Weather Service for the warehouse's forecast and latest readings every 10 minutes by default. The install reads the weather source from the environment variable `OCUDOCKET_WEATHER_SOURCE` of the session that runs `zpm`; with that variable set to an empty value, the feed makes no call.
 
-The IPM install has no saved copy and no reset. To start again, install on a clean instance of the image.
-
-The MCP server is a separate, optional piece that this package does not install.
+</details>

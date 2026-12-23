@@ -2,6 +2,9 @@
 
 These calls read what OcuDocket lists. They change nothing, and each one needs the account the install creates. The published contract, `contract/ocudocket-api.json`, holds every field and every error.
 
+<details>
+<summary>The four read calls, as commands</summary>
+
 The decision list gives the open decisions grouped by deadline, with the count of the open ones and the failed ones marked:
 
 <!-- ci-run: api-decisions -->
@@ -33,3 +36,5 @@ curl -s -u sam:ocudocket "http://localhost:52773/ocudocket/api/v1/log"
 ```
 
 The rows behind a decision's or a job's main number open from the `rows.path` the decision or the job carries (`/v1/decisions/{uid}/rows` or `/v1/strip/{uid}/rows`). The rows are worked when that path is read, with the as-of date they were worked for.
+
+</details>

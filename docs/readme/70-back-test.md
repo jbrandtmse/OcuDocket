@@ -10,6 +10,9 @@ The back-test compares three arrival estimates with the actual delivery date ove
 
 The table covers <!-- expected: supplied/2026-12-11/backtest/backtest.delivered -->1,667 delivered shipments.
 
+<details>
+<summary>Run the back-test yourself</summary>
+
 To run it after the install, run this in the repository's folder:
 
 <!-- ci-run: backtest -->
@@ -18,3 +21,5 @@ docker compose exec -T iris iris session IRIS -U SC '##class(OcuDocket.Ops.Backt
 ```
 
 It prints the number of shipments and the mean absolute error of each estimate.
+
+</details>
